@@ -4,6 +4,8 @@ The Minish Road is a browser-based fan remake of *The Legend of Zelda: The Minis
 
 **[Play on GitHub Pages](https://minishfan.github.io/MinishCap/)** · [Controls and saves](wiki/Controls.md) · [Completion guide](wiki/Completion35.md) · [Project wiki](wiki/README.md)
 
+For development, read the [project instructions](AGENTS.md) and [implementation and test notes](wiki/Development.md).
+
 ## Run locally
 
 Open [src/index.html](src/index.html) in a browser with WebGL 2, or serve the game over HTTP from the project directory.

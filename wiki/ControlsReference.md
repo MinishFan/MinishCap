@@ -1,0 +1,178 @@
+# Touch, keyboard and gamepad controls
+
+[Wiki](README.md) · [Quick controls guide](Controls.md) · [Development index](Development.md)
+
+[Play locally](../src/index.html) · Settings on desktop (`proof/src/quick-item-staged-desktop.png`) · Settings on a phone (`proof/src/quick-item-staged-phone.png`) · X and the separate shield button (`proof/src/quick-item-staged-phoneHud.png`)
+
+## Equip an item on X
+
+1. Open Inventory with **I**, **Esc** or gamepad **Start**. Choose a tool under **Equipment**, an empty bottle under **Bottles** or open **Settings → X item**.
+2. Tap the tool or highlight it and confirm with **Enter** or gamepad **A**. Moving the highlight alone lets you read an equipment description without changing X.
+3. Resume play. Use **X** on the gamepad or touchscreen, or **H** on the keyboard. **Keyboard X** still rolls. These are the [default controls](#default-layout).
+
+For the shield, choose **Small Shield** or **Mirror Shield** and hold X to guard. **LB** or **G** raises the shield even when another tool is on X. On touchscreens a separate shield button appears when you equip another tool.
+
+For an [empty bottle](BottleCatch.md), face a loose Fairy and press **H** or tap **X** to catch it. Use the same control again to release the Fairy. Each bottle keeps its own contents.
+
+The same tap or hold works as on the tool’s own control. Hold X to aim the Gust Jar and release it to blow. Select the Flame Lantern, resume and press X to toggle the light. To fly, equip the Ocarina of Wind, resume outdoors at full size and press X to call Zeffa. Choose a destination on the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel).
+
+The browser remembers your choice. When the current chapter lacks that tool, X uses the shield first, then a usable sword. With neither available, X stays inactive. Your preferred tool returns to X when you have it again. Equipping a tool keeps its usual room, size and ammunition requirements.
+
+## Mode and speed
+
+Open **Inventory → Settings**. Both choices take effect when you resume. Tap a value or move to the row with the up and down arrows. Use left and right to change the selection. The D-pad works the same way.
+
+| Setting | What changes |
+| --- | --- |
+| **Normal** | The default mode hides both the quest message and the direction arrow. You still see interaction prompts, dungeon key counts and the Cucco timer. |
+| **Easy** | The current quest appears during play and in the adventure menu. A gold arrow points to the objective. It appears over nearby targets and turns toward distant targets at the edge of the screen. Combat difficulty and puzzle rules stay the same. |
+| **1×** | Standard game speed. This is the default. |
+| **2×** and **5×** | Movement, enemies, timed puzzles, countdowns and story animations run faster. Dialogue waits for your input. Music, menu controls and sound effects keep their normal playback speed. |
+
+The arrow follows the next action. For a sword formation it marks the next panel or the turn needed to avoid another panel. In fights it can follow a moving enemy or an exposed weak point. When the quest calls for an Ocarina flight, [equip the Ocarina on X](#equip-an-item-on-x), resume play and use it to reach the named crest.
+
+A wall, pit or other obstacle can require a detour. The arrow hides during story scenes, while a prompt takes over or while a puzzle or enemy finishes changing state. Scripted reactions appear in both modes.
+
+Easy ×5 in the Sanctuary, Wind Ruins, castle and Vaati fight (`proof/src/guide-x5.png`) · Library rafters (`proof/src/guide-library.png`) · Bedroom stairs (`proof/src/guide-bedroom.png`) · Distant objective in South Hyrule Field (`proof/src/guide-field.png`)
+
+Both choices are saved in this browser independently of your adventure. Loading a chapter or importing a save keeps your settings.
+
+## On-screen controls
+
+Compare the same roll on a phone with touch controls on the left and a connected controller on the right (`proof/src/handheld-controller.png`)
+
+Hold **Right** on the D-pad with one thumb and press **B** with the other. The roll starts as soon as B goes down. Lift B to keep walking right after the roll, or lift the steering thumb first to stop walking after the roll. You can press B again when the roll finishes without lifting your first thumb.
+
+The browser hides the D-pad, X/Y/A/B buttons and tool tray as soon as it detects a joystick or gamepad. They stay hidden while the controller is idle or you use the keyboard. Disconnect the last controller to bring them back. Hearts, Rupees, Inventory, the Cucco timer and the Easy objective keep their usual visibility. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Settings**.
+
+Easy on desktop (`proof/src/handheld-desktop.png`) · Easy on a phone (`proof/src/handheld-small.png`) · Normal on a phone (`proof/src/handheld-phone.png`) · Landscape (`proof/src/handheld-wide.png`)
+
+Use the **D-pad** at the lower left. Hold a direction to walk, slide to change direction, or press between two arms for diagonal movement. Rest your thumb on the center star to stop. Tap-to-move still works on the world. The quest panel moves up on narrow screens when Link approaches the lower controls.
+
+| On-screen button | Position | Action |
+| --- | --- | --- |
+| **X** | Top | Use the [selected tool](#equip-an-item-on-x). Hold to guard with the shield. |
+| **Y** | Left | Swing or hold the sword to charge. At a portal, tap to shrink or grow. In water, dive or surface. |
+| **A** | Right | Interact, lift or throw. Swim faster with a stroke in water. |
+| **B** | Bottom | Roll in the direction of movement. |
+
+When visible, **B** lights up and presses down during a roll. It stays steady while Link charges his sword, guards or uses an item. Those actions still block rolling. Compare sword and roll feedback (`proof/src/roll-button-comparison.png`)
+
+A roll stops when Link reaches a living enemy on his level. Roll away or steer around it on the next attempt. An enemy beneath a bridge leaves the deck above clear. A defeated enemy stops blocking immediately, even while its defeat animation plays. With Roll Attack, the slide stops at contact and the sword can still strike from that side.
+
+Compare rolls on Lon Lon Ranch and in the Cave of Flames (`proof/src/roll-enemy-comparison.png`) · Roll collision tests (`proof/src/roll-enemy-test.cjs`)
+
+To repeat the two views, set `PICORI_RELEASE` to an unpacked copy of version 22 (`proof/release/The-Minish-Road-v22.zip`) and run `node src/roll-enemy-review.cjs`. Both sides start at the same room coordinates and use the same keyboard input for 27 game frames.
+
+The button pictures use the equipment models from Inventory, including sword upgrades. A dim letter marks an unavailable action. Additional tools appear between the pads or above them on small screens. Hold **Y** with one finger and steer across split panels with another. Lifting the steering finger leaves the charge active.
+
+The touch buttons keep their positions when you [remap keyboard or gamepad controls](#remap-buttons). The picture on X follows your equipment choice.
+
+## Adventure menu
+
+Settings beside the reference (`proof/src/options-comparison.png`) · Inventory beside the reference (`proof/src/menu-items.png`) · Chapters (`proof/src/menu-chapters.png`)
+
+The active page appears in the center. Tap a neighboring title to switch pages, or focus the title and use the left and right arrows. On a controller, **LB** and **RB** switch pages. The hearts and Rupees in the corners show the current save. The bottom line shows the button to resume and, in Easy mode, the current quest.
+
+In **Settings**, the ocarina marks the sound controls. Toggle **Sound** or adjust music and effects separately. Focus a slider and press left or right to adjust it by 5%, or drag the handle. On narrow screens the sound controls sit above the bindings. Scroll the middle of the menu to reach any rows below the fold. **Start over** asks for a second press before clearing the adventure. Switching tabs cancels that confirmation.
+
+Gold corners mark the selected input layout and the action being edited. The equipment pictures label actions even before you collect the items.
+
+## Inventory and dungeon maps
+
+Equipment and quest items (`proof/src/menu-inventory.png`) · Phone layout (`proof/src/menu-inventory-phone.png`) · Deepwood Shrine map (`proof/src/menu-dungeon.png`)
+
+Use the arrows or D-pad to browse descriptions. Tapping or confirming a tool under **Equipment** [assigns it to X](#equip-an-item-on-x). Equipment keeps the same positions as you collect new tools. The four bottle slots sit below it. Select milk or a charm to drink it. Bottles, story items and quest progress leave X unchanged.
+
+Look under **Story items** for Ezlo, the Jabber Nut and the Grip Ring. The four Elements share a panel next to **Pieces of Heart**. Earth, Fire and Water light up when recovered. Three pieces fill three quarters of the heart. Every fourth piece adds a Heart Container and starts the next at **0/4**. Select the heart to see the total collected across all containers.
+
+Choose **Dungeon map** below Link to check the Small Key count, Big Key, Map and Compass for your current dungeon. Dim icons indicate missing or spent items. Switch floors to explore the chart. Before finding the Map you can still see visited rooms. The Compass shows remaining treasure and the boss. Outside dungeons the same button opens **World map**.
+
+## Import and export saves
+
+Settings (`proof/src/options-comparison.png`) · Chapters (`proof/src/menu-chapters.png`) · Import confirmation (`proof/src/save-confirm.png`)
+
+Open Inventory and choose either **Chapters** or **Settings**. Both pages have the same two buttons next to **Resume**. On a narrow screen, these buttons take the place of the quest label.
+
+1. Choose **Export save** to download a JSON file. The file name shows your active chapter and the date. If you have just started, reach the first checkpoint before exporting.
+2. To move the adventure, copy the file to the other device or browser. Export any progress you want to keep on that device first.
+3. Choose **Import save** and select the JSON file. Check the incoming chapter and, when different, the furthest chapter. **Cancel**, **Esc** or gamepad **B** leaves your progress alone. **Replace save** replaces the whole adventure and reloads the game.
+
+The file contains the last autosave, chapter replay points, furthest progress, equipment, puzzle flags, opened routes and defeated enemies for the current life. Exporting during a cutscene keeps the last saved position. If you replay the opening, the file can start there while preserving later chapters under **Resume furthest progress**. Mode, speed, sound levels, keyboard and gamepad bindings and your preferred X item stay in each browser.
+
+The browser [checks the file](../src/save-files.js) for the game identifier, version, file size, room names, positions and checkpoint data. Version 9 introduces the transfer buttons. If you played version 8, open version 9 in the same browser at the same address or local file path. Check that your progress appears before exporting it.
+
+## Remap buttons
+
+In **Inventory → Settings**, choose **Keyboard** or **Gamepad**. Select an action, then press the key or button you want. If it already controls another action, the two assignments trade places. To move the control for your equipped tool, select **X item**. To change the tool itself, use the [equipment icons](#equip-an-item-on-x).
+
+| Layout | Assign a control | Cancel | Restore defaults |
+| --- | --- | --- | --- |
+| **Keyboard** | Press a letter, number, symbol, Space or Shift. Arrow keys, Enter, Tab and Esc stay reserved. | Esc | **Reset keys** |
+| **Gamepad** | Press a face button, shoulder button, trigger, stick button, View or Start. The D-pad and stick directions keep their movement controls. | D-pad or Esc | **Reset pad** |
+
+For a two-button tool such as the Cane, press only the second button when assigning it. The game adds the **Run / dash** button automatically. With the default layout, choosing **Y** for the Cane swaps **RB + X** and **RB + Y** between the Cane and Mole Mitts. Moving **Run / dash** changes the modifier for every combination. Combinations with **Interact / lift**, **Bomb** and **Inventory** are reserved.
+
+Reset affects only the selected layout. The browser stores keyboard bindings in `minishControls`, gamepad bindings in `minishPadControls` and your X item choice in `minishQuickItem` when local storage is available. Prompts follow the most recently used device. Story dialogue keeps its original text.
+
+## Default layout
+
+Settings shows the connection status. The game keeps the first controller it detects until that device disconnects. If another is available, release its controls to neutral before playing. The labels below follow the standard Xbox button positions. On a PlayStation controller, A, B, X and Y correspond to Cross, Circle, Square and Triangle.
+
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Walk or aim | W A S D or arrows | Left stick or D-pad |
+| Run or modify another action | Hold Shift | Hold RB |
+| [Pegasus Boots](Boots.md#clearing-leaves-with-the-boots) after waking Rem | Hold Shift while moving | Hold RB while moving |
+| Roll | X | B |
+| Talk, continue, lift or throw | E or Enter | A |
+| Push, pull or make a long jump | Shift + E | RB + A |
+| Use the [X item](#equip-an-item-on-x) | Tap or hold H | Tap or hold X |
+| Slash or charge the sword | Tap or hold Space | Tap or hold Y |
+| Raise the shield | Hold G | Hold LB |
+| [Gust Jar](Mushrooms.md#holding-the-jar-later-in-the-game) | Hold F to aim, release to blow | Hold LT and aim, release to blow |
+| Carry or throw a bomb | B | RT |
+| Set a bomb down | Shift + B | RB + RT |
+| Cane of Pacci | C | RB + X |
+| Change size at a portal | R | Right stick click (R3) |
+| Ask Ezlo | Q | View |
+| Inventory | I | Start / Menu |
+| [Bow](WindCombat.md) | V | Left stick click (L3) |
+| [Boomerang](FortressWalkthrough.md) on the overworld, in the Fortress, library trials, Temple, Veil Falls cave 4, lower Cloud Tops and the [Palace of Winds](PalaceEnemies.md) before the boss. Hold and steer the [Magical Boomerang](FusionRewards.md#north-hyrule-field) | U | RB + LT |
+| [Mole Mitts](FortressOfWinds.md) | N | RB + Y |
+| [Flame Lantern](TempleOfDroplets.md#controls-and-saves) | L | RB + L3 |
+| [Roc’s Cape](PalaceMotion.md) in the Palace and Dark Hyrule Castle | J | RB + B |
+| [Ocarina of Wind](FortMaps.md#rooftop-and-fast-travel) outdoors at full size | Equip on X, then press H | Equip on X, then press X |
+| Toggle sound | M | Sound settings in Inventory |
+
+Hold **Space** on the keyboard or **Y** on the controller or touchscreen until the second chime. Keep holding while you cross the split panels. A [faded copy](Sanctuary.md#clone-previews) marks each selected position. With the [Four Sword](DarkHyruleCastle.md), three faded copies appear before you reach the fourth panel. Release once the copies turn solid. See [castle formations](DarkPuzzles.md).
+
+To send a beam in each cardinal direction, release the charged Four Sword while lined up with a statue.
+
+Once Link has Roc’s Cape, **hold J** for wide gaps. You can jump first and then steer with **WASD** or the arrow keys. A tap gives a half-second jump in place at 1×. On a gamepad hold **RB + B** and steer with the left stick. On a touchscreen hold **Jump** and tap the landing. Inventory shows the current binding if you remap J. Use the sword in midair to attack. In a rising current, steer with the direction controls and use **E** or **Space** to land.
+
+When upgrading an earlier keyboard layout, the game keeps your existing bindings. If **H** is already assigned, check **Settings → Keyboard → X item** for the available key chosen in its place.
+
+After the White Sword absorbs both elements, hold the same sword control and cross two glowing tiles to create a double. The right stick also aims the Gust Jar while Link is stationary. For a Kinstone match use the interact button or D-pad left at the Hurdy-Gurdy Man.
+
+Menu navigation keeps the same gamepad buttons after remapping. **LB** and **RB** switch tabs. Use the left stick or D-pad to focus items, chapter entries and settings. Left and right change a focused volume slider. **A** selects, **B** goes back from the map or resumes play, and **Start** closes the menu. Hold a direction to repeat menu navigation.
+
+## Implementation and checks
+
+The [touch controls](../src/handheld.js) capture each pointer separately. Movement and button presses have independent owners. Canceling a touch drops its hold without firing a charged attack. Connecting a controller clears old touches while preserving physical keyboard input.
+
+Run `node src/handheld-review.cjs touch controller wide desktop` for the paired phone view (`proof/src/handheld-controller.png`), landscape controls and desktop feedback. Edge tests use simulated touch events and gamepad snapshots. They cover both release orders, repeated rolls, duplicate click suppression, sword and shield holds, Boots, lost capture, pausing, a second controller and the return to touch. The local regression log (`proof/src/multitouch-tests.log`) covers input, roll collisions, the Boots, Gust Jar, swimming, sword charging and Cape movement.
+
+Run `node src/quick-item-review.cjs` to check the picker and HUD in Edge. Set `PICORI_RELEASE` to the staging directory to check the packaged game. The staged run (`proof/src/browser-v24.log`) used simulated buttons and touch events. It verified that X and LB can share a guard, a saved Boots preference falls back to the shield for the Scrub encounter, and X reflects the nut and lets Zelda follow again. It also checked the Gust Jar drag direction, releases, remaps, reset and a browser reload. In the desktop (`proof/src/quick-item-staged-desktopHud.png`) and phone (`proof/src/quick-item-staged-phoneHud.png`) comparisons, version 23 is on the left and version 24 with Boots on X is on the right.
+
+Run `node src/handheld-review.cjs desktop` to check B during a sword swing, a shield hold and a roll. The test compares button appearance while rolling is blocked and checks the press and reset on touch, keyboard and gamepad. Use `node src/handheld-review.cjs sword roll` for the two South Hyrule Field views.
+
+The [menu renderer](../src/inventory.js) uses the inventory camera to draw the ocarina and control icons once. The control illustrations have separate storage from collected equipment. The [shared frame](../src/inventory.css) and [Settings layout](../src/controls.css) use the supplied reference (`proof/assets/References/settings.png`) for the ornaments, colors and selection corners. Rounded system fonts provide the lettering. The gameplay and review pages load the same menu markup and styles.
+
+Open the Settings comparison (`proof/src/test.html?reference#controls`) or the Inventory comparison (`proof/src/test.html?bag&reference#controls`) at 1600 × 450 to see two 800 × 450 views. Settings uses the supplied menu screenshot. Inventory uses the equipment grid and quest status references. The right side shows the local game. The keyboard and controller comparison (`proof/src/test.html#controls`) shows two equal-width previews. These use a test save and leave the browser’s saved game and control assignments alone.
+
+[Input handling](../src/controls.js) polls the browser Gamepad API, ignores small stick drift and scales movement with stick deflection. The D-pad takes priority for straight movement. In the Fortress, RB + Y digs only when the Mitts are available. Face the earth and use **Dig** on touchscreens.
+
+Disconnecting a pad cancels its held attacks and movement without releasing a keyboard key still held for the same action. Changing windows clears active input. Let the controls return to neutral after resuming.
+
+Run `node src/controls-test.cjs` to check key swaps, reset, invalid assignments, persistence, remapped sword charging, bomb placement, Bow and Mole Mitts input, analogue movement, D-pad, inventory pause, disconnect and simultaneous inputs. The browser comparison (`proof/src/test.html#controls`) exercises both menus using simulated controller snapshots. The local checks used simulated button and axis values. Physical hardware and nonstandard controller layouts remain unverified.

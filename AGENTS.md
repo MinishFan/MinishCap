@@ -1,0 +1,182 @@
+# MinishCap development instructions
+
+## Repository layout
+
+Edit the playable game in [src/](src/) and maintain player guides, implementation notes and verification results in the [wiki](wiki/README.md). Start with the [local launch instructions](README.md#run-locally) and the [development index](wiki/Development.md). GitHub Actions publishes `src/` on pushes to `main`. See [Publishing](wiki/README.md#publishing).
+
+Keep the local `proof/` folder out of Git. It contains original assets, review images, comparison HTML, test captures, tools, saves and release archives. Older instructions refer to `assets/`, `release/` and `sites/` under that folder. Historical test scripts and the original development sources live in `proof/src/`. A fresh clone includes the playable client and documentation.
+
+## Gameplay and asset requirements
+
+Dialog and story must be a perfect match from the previous game on Gameboy.
+The idea is to build a revamped version working on multiple platforms (browser based)
+
+First use our assets in LA-Assets for music and 3D models.
+If necessary you can build 3D models in Blender.
+- Units: metres. Origin at the base centre. Forward is -Y
+- Budget: [2,000] triangles per prop. Boss monsters may use up to 8,000 triangles and may be recreated when needed.
+- Max 3 materials, flat colours unless I say otherwise
+- Bevel hard edges, apply modifiers before export
+- After every change: render the same view as the reference, side by side with it
+- Max 3 fix rounds, then stop and show me
+- When I correct you, the correction goes into this file
+
+Use the actual extracted meshes and textures from LA-Assets before creating any substitutes, including scenery, props and NPCs. Do not silently replace available assets with procedural stand-ins.
+Maintain the Markdown wiki in ./wiki as implementation and verification progress.
+
+Use LA-Assets meshes and textures for 3D scenery. Keep the USA ROM grids, collisions and NPC coordinates authoritative. Use the GBA background images only as comparison references.
+
+Use each character's LA-Assets skeleton, skin weights and native animations for movement, combat and cutscenes when available. Keep script positions and gameplay collision independent of bone animation.
+
+Keep Link’s original mesh for early chapters and use a separate duplicate with its green cap removed when Ezlo joins. Animate Ezlo from the supplied Exelo clip on the ground, while worn and in the inventory. Give enemies visible attacks that can actually hit the player.
+
+Use terrain and deck heights for characters, shadows and interactions. Avoid plain cubes as scenery or props. Swords cut foliage. Link must lift and throw loose rocks to break them. Show visible destruction animations for foliage, enemies and rocks.
+
+Use the supplied Echoes of Wisdom princess model, textures, skeleton and animations for Zelda in every chapter and restored scene. Keep Ezlo's worn bonnet fitted close to Link's hair, with a slimmer body and neck.
+
+Use the supplied Echoes of Wisdom models, textures, rigs and native motions for King Daltus, Minister Potho and Hyrule’s guards. Keep these roles separate from festival visitors and preserve the cast when restoring a chapter.
+
+Use Echoes of Wisdom models and animations for the entire Picori Festival crowd. Preserve each USA ROM position and dialogue assignment, including the children who move after the raffle. The Picori Blade pierces the chest and breaks into two pieces. Award the exterior hilt as a separate inventory item at the assembly. Keep Link’s forward roll distinct from running.
+
+Model Vaati, the Forest Minish, Festari and Gentari after their USA GBA sprites. Adapt existing 3D assets first. New character geometry is allowed where the available art does not fit. Keep their movement and dialogue tied to the original scripts.
+
+For Hyrule Castle, start story events on approach and walk actors from their current positions. Stage arriving characters before the room fades in. Keep Zelda following Link after the reflected nut and across the garden entrance. Have Vaati walk from the south map entrance with the camera following him. Aim his first spell at the carried chest after it lands. Play Zelda's reaction once and let her listen during Vaati's lines. Place the Castle Maid in the guest room before Link wakes.
+
+Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
+
+Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.
+
+Use the supplied Echoes of Wisdom Deku Scrub model and motions for the Business Scrub. Keep its original North Hyrule Field position, shield interaction and USA dialogue, including on chapter reload. Keep the two Woods Octoroks separate.
+
+An ordinary heart restores one heart, capped at Link’s maximum. Only a Fairy, a Piece of Heart (Quarter Heart) or a boss Heart Container grants a full refill. Apply a Heart Container or a fourth piece to the maximum before healing.
+
+Small clay jars can be pushed, lifted and thrown. They shatter on landing or on sword contact. Keep large puzzle pots available for pushing and pulling, and keep loose rocks resistant to sword strikes.
+
+Keep changes local between releases. Only rebuild the release or update the ChatGPT Site when I request a new release.
+
+At the Deepwood Shrine entrance, use low carved stone borders on both sides of the steps. Close exposed pillar tops and remove overlapping faces so the interior never shows through.
+
+Carry the entrance’s carved stone style through Deepwood Shrine’s pillars, stairs and walls. Keep both USA tile layers, collisions, walking heights, stair exits and puzzle positions unchanged.
+
+Use the same carved stone style for the shrine’s flooring, gates and pushable blocks. Preserve the USA layout, collision, door conditions and puzzle logic.
+
+Keep runtime resources with the playable project under src/ and documentation under wiki/. Keep source assets and Blender files under proof/assets/, development tools under proof/src/ and local distribution builds under proof/release/. Copy required project files into this workspace. Do not rely on sibling Desktop folders.
+
+Show blocked terrain borders in the scenery. In Minish Woods, follow the USA collision edges with visible forest banks, including the west side of the southwest bridge approach. Keep the walking lanes, bridge corners, destructible obstacles and Minish passages open as defined by the game.
+
+Show the USA collision boundaries in Eastern Hills, South Hyrule Field, both Hyrule Town layouts, Trilby Highlands and Mt. Crenel. Match visible banks, fences, stonework and gates to the blocked portions of tiles. Preserve the ROM layout, collisions and walking heights. Keep crossings clear and update temporary barriers with their existing story state.
+
+Use properly aligned native stair meshes for outdoor steps and recessed stairwells. Let Link pass behind buildings and other objects wherever the USA grid allows. Opaque roofs and scenery hide him naturally without a camera cutaway. Keep the underlying walkable heights and collisions unchanged.
+
+Continue from the first Mt. Crenel vine through Melari’s Mines to the Cave of Flames entrance using the supplied retail USA ROM and tmc-master. Keep the two bean and bottle states separate. Preserve the NPC and player paths, the broken blade handoff, the west miner’s move and the entrance dialogue across saves. Use LA and EOW meshes and animations.
+
+After a Wind Crest explodes, leave its visible ground marking in place, including on reload. Show the first Kinstone fusion removing the thorns at the hollow tree in South Hyrule Field. Keep the opening visible and usable on later visits.
+
+Audit bombable walls, split blocks and cracked stones against the ROM. Keep every implemented passage open after the appropriate event, including the Central Path wall in Eastern Hills. Document unimplemented areas separately in the wiki.
+
+For every usable Minish stump or stone, show the top crack and side passage. Have Ezlo cast the shrinking spell, then show Link fall through the opening, bounce three times on mushrooms inside a stump or crystals inside a stone, and leave in the USA manager’s exit direction. Keep the return to normal size a separate animation.
+
+Keep bombed openings and cleared paths open on both sides through room changes, reloads and chapter replay. Restore the selected chapter’s equipment separately from permanent changes to the route.
+
+Keep both levels of the south Hyrule Town bridge. Link can walk under the deck from the field, use either side ramp to cross above and pass quest characters on a different level. Preserve the active layer on reload.
+
+In the Cave of Flames, keep the USA room and collision layers, cart records, platforms, enemies, puzzle flags, messages and cutscene cues tied to the supplied game data. Keep its keys and chart separate from Deepwood Shrine. Verify the Cane of Pacci, Gleerok, Fire Element sequence, full healing and exit warp.
+
+
+Keep defeated ordinary enemies gone across room changes, reloads and chapter selection until Link dies. Preserve completed encounters and boss progress. Keep scripted ambushes consistent when reloading in combat.
+
+Show cave and Minish entrances at the USA transfer coordinates. Reserve the approach and keep it visible through scenery, especially on Mt. Crenel. Preserve bomb seals and removable dust until the appropriate action reveals the opening.
+
+Round exposed borders and inside bends. Use continuous sandstone ledges on Mt. Crenel. Preserve the native proportions of individual LA rocks and place groups along actual ridges. Keep climbing holds and loose obstacles distinct from decoration.
+
+When the Gust Jar pulls a mushroom, keep the base fixed and extend the cap and stalk to the jar. Launch Link automatically on contact. An early release or a change of aim lets the mushroom spring back without launching him. Keep Link visible throughout the flight.
+
+In Rem’s shop, keep the counter and shelves solid while preserving the Minish pot landing and both ladder transfers. Match the shoe collisions to the active quest state. Keep the workbench surface beneath all three helpers free of flicker and overlapping faces.
+
+Keep the original landing coordinates at Melari’s Mines west exit and the summit rain passage. Check special mountain warps on whole pixels, excluding the west and north limits. Verify Link can idle, reload and walk away without returning, then deliberately re-enter by keyboard or tap.
+
+Verify every usable cave and Minish passage in both directions, including after loading its arrival save. Preserve USA coordinates, collision masks, story gates and intentional one-way drops. Keep clicks into the room from touching the return trigger behind Link.
+
+After growing or shrinking, use a walkable landing for the new size for both death and lava recovery. Recover older saves with grown Link stuck in the Cave of Flames map-room tunnel at the portal landing. Preserve valid Minish saves inside the tunnel.
+
+In the Cave of Flames, keep the west ledge drop clear of the Kinstone chest with the lid open or closed. Land on walkable floor within reach of the chest and leave the way to the switch open. Recover affected saves without duplicating the reward. A missed jump must return Link to dry ground without automatically jumping again.
+
+When a whirlwind lifts Link, inflate Ezlo’s bonnet like a balloon and show the remaining air. Refill the hat and reset the timer on entering another current. Hovering over one current must still consume air. When the timer runs out, deflate the hat and let Link fall.
+
+In the Cave of Flames, place fence posts on the blocked quarters of the USA tiles, including corners. Clearly show the west drop beside the B1 minecart. Let Link jump along the full opening, trigger the Spiny Chuchus and Ezlo’s hint on landing, and keep the chest pillar accessible from the cart side only.
+
+Check both layers in every Cave of Flames room for invisible walls and missing jumps. Mark usable one-way drops with the same double arrows as the B1 ledge. Keep the arrows clear of wall braces and support both walking and tapping. Show whirlwinds as rotating, flared funnels of air and preserve their original positions and refill timing.
+
+In the Cave of Flames, show switches raised red with O for off and pressed blue with I for on. Match the moving rails to their switch. Let Link fall into empty small holes and hop out with a key or a tap outside. Respect filled pits, seated pillars, ledges and updrafts. Animate floor fire and its glow until extinguished. The Cane flips small jars and breaks them on landing, releasing their usual contents once.
+
+Keep the fired Cane of Pacci projectile and its trail circling a charged hole until launch or expiry. Let Link turn as he sinks and winds up. Launch in the direction he faces at takeoff, including a quick Left press after entering from another direction. Support keyboard, gamepad and taps. Lock the direction once airborne.
+
+Check all 21 Cave of Flames holes against both USA layers. Verify the six upper landings, three whirlwind links and both lava-basin chest routes. Reject the blocked north parapet in room 16. Keep the last dry approach for failed flights and saves. Never bounce Link off a landing or relaunch him from a restored current without fresh input.
+
+Use the supplied USA drop tables for ordinary enemies, broken small jars and cut foliage. Preserve fixed contents, enemy overrides, area weights and inventory checks. Let Link collect loose hearts, Fairies, Rupees and Mysterious Shells. Pay each reward once. Do not reroll unavailable outcomes.
+
+Give Gleerok’s lava an uneven, rounded rim that follows the flood and drains cleanly. Keep the floor continuous under the north edge. When a sword strike damages the exposed core, flash Gleerok’s body, neck and head orange and red together, then restore their colors.
+
+Show Mt. Crenel’s Minish-only obstacles as low gravel ridges on the blocked quarters of the USA tiles. Keep the Wind Crest and west passage to Melari visible and leave the approach open to keyboard and tap movement.
+
+Use the chapter number shown in Inventory when referring to a checkpoint. Let checkpoint 47, Two Links, continue directly to the south switches after Ezlo’s explanation. Show the “THE END” artwork only at checkpoint 161, The End, after the credits and save choice. Continue exploring returns Link beside his bed at Smith’s workshop. Keep the internal save IDs intact.
+
+In the Castor Wilds Darknut ambush, respawn Link at the scripted fight position inside the closed gate. Recover older saves trapped in or behind the shutter, preserve valid combat positions and leave the original entrance and post-victory exit open.
+
+For every fight that closes a door or seals an arena, including bosses and minibosses, respawn Link on reachable floor inside the fight. Repair saves stranded beyond the barrier while retaining valid positions, opened exits and completed rewards. Verify keyboard and tap movement after death and reload.
+
+Show blocked tiles on the route through Lon Lon Ranch, Lake Hylia, Castor Wilds and Wind Ruins. Keep half-width lanes, Minish slots, cave mouths, both bridge layers and active room transfers open. Check the visible scenery against the USA movement masks.
+
+Assign named local music by area, encounter and scene. Preserve the supplied loop points and carry the same track across adjacent rooms without restarting it.
+
+Once the Pegasus Boots finish charging, a dash damages each vulnerable enemy once per pass and knocks it to the side. Check the path of the shove against walls and floor heights. Keep armor, shields and boss mechanics intact.
+
+Show Rem asleep at his workbench with his cheek over his hands, closed eyes and gently drifting sleep marks. Use the same seated motion in the shop and on the Minish workbench. Restore his face and remove the marks as soon as he wakes.
+
+Keep upper paths separate from lower paths. Only change levels at the intended stairs, ramps, vines, jumps and scripted transfers. Check walking, rolling, dashing, tap routes, saving, reloading, interactions, combat and pickups above and below each crossing.
+
+Check Hyrule Town’s houses and shops in both layouts against the USA collision masks. Keep NPCs, doorways, Minish passages and landing coordinates in place. Fit furniture and facades to blocked ground, and keep floor layers separate so the workbench under the Minish and other surfaces do not flicker.
+
+In Link’s bedroom and downstairs hall, keep the stairs in the north wall at (88,24) and land at (88,40) in both directions. Keep the corner crates solid. Use both USA collision layers and the room’s furniture records in the bedroom, hall and Smith’s workshop. Check held input, backtracking and reloading without repeating the wake-up or the sword delivery.
+
+For Hyrule Town interiors and Minish routes, use the supplied USA door, crack, ladder, room, collision and actor records. Keep active street and indoor rosters, story gates, upper paths, size and room changes consistent on reload. Use LA and EOW models and native text references. Verify the street, rooms and passages against the ROM and document any unimplemented branches in the wiki.
+
+Use a 47° gameplay camera angle above the ground with the existing zoom. Keep map edges, touch aiming and outdoor shrinking views aligned with that angle.
+
+Match the outdoor lighting in assets/References/outdoor-light.png. Use the supplied normal, occlusion and smoothness maps with the color textures. Keep the leafy highlights, lower-left shadows and softly focused edges, with Link and the play area sharp.
+
+Use assets/References/settings.png as the visual reference for Settings and the shared adventure menu. Keep the warm translucent backdrop, gold dividers, centered page title and corner selection marks. Reuse the supplied item models for control illustrations.
+
+Use assets/References/equipment-grid.png and assets/References/quest-status.png for Inventory. Keep bottles below the equipment grid, story items opposite, all four Elements together and the next Heart Container filled in quarters. Show the Small Key count, Big Key, Map and Compass in separate slots only on the active dungeon’s map.
+
+In Master Smith’s workshop, let Link open the chest at (88,40) from the south after the sword delivery. Show the interaction prompt, award 20 Rupees once and keep the chest open and solid through room changes and reloads.
+
+Show the current Roc’s Cape control in Inventory. Let Link jump in place for half a second of game time, steer after takeoff and carry his direction when jumping in motion. Holding the Cape control must still clear the wide Palace gaps.
+
+When Link’s sword is fully charged for duplication, show a faded copy on each selected panel until the formation is complete. Turn those copies solid on the last panel and remove unfinished previews if Link loses the charge.
+
+When Ezlo tells his story in North Hyrule Field after the Vaati encounter, show Link’s complete hair from every angle. Keep the crown attached to his animated head until Ezlo lands. Preserve the earlier green cap, the worn bonnet and the ending’s cap handoff.
+
+Animate the on-screen B button when Link rolls. Keep it visually steady when another action temporarily blocks rolling.
+
+When the Pegasus Boots finish charging, clear ground leaves and cuttable grass in Link’s path. Keep the leaf burst and award each plant’s normal drop only once.
+
+Keep the Gust Jar’s suction and Link’s grip animated for the entire hold in every usable room, including late dungeons. Stop the effect when he releases the jar or the action is cancelled.
+
+Let Link walk through small shallow ponds before he gets the Flippers. Entering deep water without them makes him fall in, lose a quarter heart and return to the last safe bank. Check walking, rolling, dashing, deliberate taps, saved positions, caves and both map layers. Keep real bridges, dry paths, ice and occupied lily pads usable.
+
+Clear leaves in the swamp during a charged Pegasus Boots dash. Keep the swamp terrain, sinking rules and normal drops intact.
+
+Stop Link’s roll and Roll Attack slide at a living enemy on his path. Let him roll away from contact and past defeated enemies or enemies on a separate floor. Preserve the existing attack, armor and boss mechanics.
+
+Let players remap keyboard and gamepad controls. Choosing a tool in Settings equips it on X. Keep the on-screen X item and the controller action in sync. With the shield equipped, holding X must guard and reflect the nut in the Scrub encounter, including when LB is also bound to the shield.
+
+Hide the on-screen D-pad, action buttons and tool buttons while the browser detects a joystick or gamepad. Restore them when the last controller disconnects. Keep status indicators, the Easy objective and Inventory available.
+
+Support simultaneous touches on mobile. Let one finger hold or steer a direction while another presses B to roll or uses an item. Releasing or canceling one touch must leave other held controls active.
+
+Keep dogs, other animals and residents solid on their own floor. Keep the USA actor and interaction coordinates intact. Fit scenery and shop counters around the posed characters. Preserve access to conversations, goods, quest routes and animal interactions.
+
+Let Link equip an empty bottle as a tool and visibly swing it to catch a Fairy. Leave filled bottles and their contents intact. After completing the game once, show the Triforce in the upper-right corner of the loading screen.
+
+In the Cave of Flames, keep the Easy arrow visible from the west ledge landing through the Spiny Chuchus fight. Point to the next arrival until a living enemy is visible, then follow the nearest visible survivor. Switch to the Cane chest after the last defeat. Verify at ×5.

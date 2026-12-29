@@ -1,0 +1,142 @@
+# Deepwood Shrine
+
+[Walkthrough audit and local fixes](DeepwoodWalkthrough.md) · Continuous new-game test (`proof/src/deepwood-walkthrough-test.cjs`) · Puzzle comparison (`proof/src/shrine-puzzle-comparison.png`)
+
+[Combat doors and retry positions](ArenaRetries.md#deepwood-shrine) · Death and reload checks (`proof/src/shrine-retry-test.cjs`)
+
+[Play](https://minishfan.github.io/MinishCap/) · [Wiki](README.md) · [Entrance from Minish Village](Village.md) · Room comparisons (`proof/src/shrine-comparison.png`) · Enemies (`proof/src/shrine-fight.png`) · Boss comparisons (`proof/src/shrine-fight-game-test.png`)
+
+The dungeon starts at the entrance statue. After the boss, the exit warp starts the [return to Minish Village](Village.md#return-to-minish-village) and Gentari’s second meeting. An existing entrance save works. In **Inventory → Chapters**, **Deepwood Shrine** starts at the approach. **Rolling barrel**, **The Gust Jar**, **Underground river**, **The Big Key**, **Big Green Chuchu**, **Earth Element** and **Gentari’s passage** unlock as you reach them.
+
+*Four original tile layers beside the playable scenes* (`proof/src/shrine-play.png`)
+
+## Carved stone
+
+Entrance hall, Mushroom Crossing, Compass chamber and sanctum (`proof/src/shrine-stone.png`) · Webbed stairs, west gallery, river gate and boss chamber (`proof/src/shrine-gallery.png`) · All 20 rooms beside the USA maps (`proof/src/shrine-comparison.png`)
+
+The pillar caps carry the same four-leaf carving as the [outdoor steps](Village.md#shrine-approach). A woven band runs along the inner edges of the walls, including the diagonal corners. Low borders follow each raised stairway. The waterfall stays open for the lily pad, and the barrel keeps its wooden interior.
+
+| Location | What to look for |
+| --- | --- |
+| Entrance hall, sanctum approach, east gallery and Compass chamber | A single pair of carved pillars frames each of the six stairs between floors. The entrance webs still cover their original openings. |
+| Rolling barrel, Mushroom Crossing, west gallery and river gate | Five climbs have eight separate stone treads each. The west gallery stair rises east. The river landing has a clear path to the water. |
+| Upper and lower passages | The stairs follow the original continuous walking slope. The deck, passage below it and collision masks on both layers are unchanged. |
+
+Open the local first comparison (`proof/src/shrine-comparison.html#stone`) or second comparison (`proof/src/shrine-comparison.html#stone2`) to render the current build alongside the saved views. The village overview (`proof/src/village-design.png`) now uses the same entrance hall and puzzle objects as the game.
+
+### Floors, doors and blocks
+
+Floor and block comparison (`proof/src/shrine-floor.png`) · Gate comparison (`proof/src/shrine-gates.png`) · Side doors against the USA maps (`proof/src/shrine-sides.png`)
+
+The 19 stone rooms use beveled flagstones and fine mortar lines. A woven gold border follows connected areas of carved flooring. Look for the leaf crest in the entrance and the worn markings in the boss room. The upper walkways use the same stone at their original heights. The rotating barrel keeps its wooden floor.
+
+| Marking | Meaning |
+| --- | --- |
+| Stone frame with brass edge | A shutter opens when its room condition is met. The trim moves with the gate. |
+| Small keyhole or boss seal | Spend a Small Key or the Big Key at the matching door. Side doors also show the lock from above. |
+| Gold-edged leaf | Push the block into an open cell. |
+| Paired arrows | Push along the marked axis. |
+| Dark diamond | The block is fixed. |
+
+The [art code](../src/shrine-art.js) uses the Link’s Awakening stone atlas and the supplied ObjClosedDoor, ObjLockDoor, ObjBossDoor and ObjSquareBlock meshes. The [puzzle code](../src/shrine-puzzles.js) still decides where each block can move, when to consume keys and which gates are solid. Render the floors (`proof/src/shrine-comparison.html#floor`), gates (`proof/src/shrine-comparison.html#gates`) or side doors (`proof/src/shrine-comparison.html#sides`) to compare the current game.
+
+## Controls
+
+| Action | How to play |
+| --- | --- |
+| Walk, run and roll | Use WASD or arrows, hold Shift to run and press X to roll. Click or tap the floor to walk. |
+| Use an object | Stand beside it and press E or Enter. The prompt shows what Link can do. Press E again for each tile of a push. |
+| Pull a statue or large pot | Stand where you want the object to go, with space behind Link. Hold Shift and press E, or tap Pull. A blocked push can also turn into a pull. |
+| Spring across water | Use E on a mushroom. In the west gallery, Shift + E or Long jump reaches the upper bank. |
+| Use the Gust Jar | Hold F and aim with movement keys. Release to fire. With a pointer, hold the Gust Jar button and drag to aim. The jar becomes available in the shrine when collected. |
+| Ride a lily pad | Pull it closer with the jar. Use E to board and to step ashore. Release a gust facing **away** from your destination. Short puffs help with turns. |
+| Read the map | Open Inventory with I, J or Escape and choose **Dungeon map**. Check the Small Key count, Big Key, Map and Compass below the floor buttons. Switch between 1F, B1 and B2. The Map reveals unexplored rooms. The Compass marks unopened treasure and the boss. |
+| Get advice | Press Q for the room hint. Defend with G and swing the sword with Space. |
+
+Inventory (`proof/src/menu-inventory.png`) · Three-floor map (`proof/src/menu-dungeon.png`)
+
+## Clay jars
+
+Compare the eight action frames (`proof/src/jars.png`) · Render the sequence (`proof/src/test.html#jars`)
+
+Stand beside either clay jar on the west side of the entrance hall. Face the direction you want to move it.
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Push one tile | Shift + E | Push |
+| Lift and carry | E | Tap the jar or Lift |
+| Throw in the direction Link faces | E or Space | Throw |
+| Break with the sword | Space with empty hands | Slash |
+
+A push needs a free tile on the same level. A wall stops a thrown jar’s forward motion. It falls and breaks when it lands. Sword strikes break jars at blade contact. A heart jar restores one heart when it breaks. The current room checkpoint keeps moved and broken jars. They reset on a fresh visit.
+
+The [fixture code](../src/shrine-puzzles.js) uses 54 distinct small jar positions from 57 records across 11 rooms. Seventeen positions contain a heart. The large pots used for pressure switches retain their push and pull controls. In tight spaces, E favors the puzzle object. Tapping the small jar selects it directly. Loose rocks still resist sword strikes.
+
+## Heart pickups
+
+Before and after the first piece (`proof/src/heart-refill.png`) · Run the comparison (`proof/src/test.html#heart-refill`)
+
+A heart from an enemy or pot restores **one heart**. A Fairy, a Piece of Heart or a boss Heart Container refills all hearts. The fourth piece and the boss Heart Container raise Link’s maximum before the refill, so the new heart is full immediately. Compare all four pickups (`proof/src/healing-comparison.png`)
+
+The route test (`proof/src/shrine-route-test.cjs`) collects the pieces at (200,68) in `d5` and (232,52) in `d1` with one heart remaining. The combat test (`proof/src/shrine-fight-test.cjs`) checks an enemy drop. The gameplay test (`proof/src/shrine-fight-game-test.cjs`) checks a pot and the boss reward. It also starts a checkpoint with three pieces to verify the fourth piece, the on-screen hearts and the pickup flag after a reload.
+
+## Route and puzzles
+
+1. **Entrance and torches.** Move the middle statue sideways. Go north, step on all four switches, open the chest between the torches and unlock the north door. Pull the lever at the northeast wall. Cross the new bridge and stand east of the island mushroom. Face west and use it to land on the west bank. Continue north.
+2. **Barrel.** Go up the east stairs and step on the switch. Enter the southeast hatch, cross to the northwest hatch and go up the west stairs. Move the statue left onto one plate and stand on the other to burn the second vine. Re-enter the barrel. Walk north or south along the middle to turn it. Move sideways toward the open hatch when it lines up. Leave through the southwest hatch and take the west exit.
+3. **Map and second key.** Make a long mushroom jump to the north bank, climb the steps, open the Dungeon Map chest and drop off the south end of the upper walkway. Make a short jump to the middle bank and go west. Push the large pot east onto the switch to extend a bridge. In the next room, push both statues inward. Once the chest appears, pull one statue back twice to reach it. Collect the key and backtrack across the mushroom gap.
+4. **East wing.** Enter the southwest hatch, roll the barrel and leave through the northeast hatch. Unlock the east door. Spring south to the islands, press the west switch, then spring south again and leave east. Pull the right statue east three squares, past the switch. Go around the divider and push the left statue east five squares onto the switch. Leave it there to hold the door open. Defeat all three Mulldozers. Wait for the Small Key to land, collect it and leave west.
+5. **Madderpillar and Gust Jar.** Climb the middle stairs, go north and drop from the raised path. Go west and press the southeast switch in the dusty room to open the south shortcut. Unlock the west door. Strike Madderpillar’s head, reach its exposed tail during the stun and attack. Avoid its rush and repeat. Open the large chest for the Gust Jar.
+6. **Optional treasure.** Vacuum the south web for a Piece of Heart. Clear the east web to return to the dust hall. Uncover the switches under the dust for two chests and a blue warp. The warp at the entrance leads to the second Piece of Heart. Two more shell chests are in the east gallery and northwest corner of the barrel hall. The four shell chests hold 50 shells in total.
+7. **Waterfall.** Return to the barrel through the south shortcut. Roll until the central web lines up, let go of movement, face it and hold F for two seconds. Drop through the opening. Pull the lily pad toward Link from the water’s edge. Board it, move west to line up with the falls, then south, east, north and east into the next room.
+8. **River gate and Compass.** Land at the stairs on the northwest island. Pull the large pot south, move above it and push south once more, then push east twice onto the switch. Ride north through the gate. At the next landing, push the right block north and the left one east for the Compass. Push the large pot west onto the switch. Board the lily again, steer to the southwest landing and open the Small Key chest from the south. Return south and west on the lily pad. Go around the upper river to the northwest bank and unlock the north door.
+9. **Big Key.** Spring north and aim the Gust Jar east across each gap. [Hold until the cap reaches the nozzle](Mushrooms.md) and Link launches. From the east side aim west to reach the middle island. Collect the Big Key and walk southeast to activate the red warp. Step into it to return to the entrance hall.
+10. **Sanctum.** Use the blue warp at the entrance for the fourth Piece of Heart and return through it. Vacuum the web over the left stairs. Push the movable block right and open the chest from the south for 20 Rupees. Go back upstairs, clear the right web and take the east stairs. Aim the Gust Jar west across the pool. After landing, walk around to the shallow south bank and pull the same mushroom from below. Open the boss door with the Big Key.
+11. **Big Green Chuchu.** After the outdoor and arena sequence, aim the jar at the base while avoiding jumps. When the slime topples, release F, move to its head and slash. Complete all three phases. Take the Earth Element and Heart Container, then use the exit warp. The container adds one heart and fully heals Link. After Ezlo speaks, walk south through the woods and abbey, then [report to Gentari](Village.md#return-to-minish-village).
+
+## Data and fidelity
+
+USA room atlas (`proof/src/shrine-reference.png`) · Live comparison (`proof/src/shrine-comparison.html`) · Extraction (`proof/src/shrine_rom.py`) · [Movement and transitions](../src/shrine.js) · [Puzzles](../src/shrine-puzzles.js) · [Combat](../src/shrine-fight.js) · [Floor map](../src/shrine-map.js)
+
+The USA ROM supplies the two map layers, tile types and collision grids, actor positions, item records, triggers, exits and floor-map pixels. The room export has 7,128 cells per layer across 21 decoded rooms. Twenty rooms are reachable. Room 19 is unused and slot 22 only has dimensions. The barrel interior has no independent floor-map grid and uses its parent room on the map.
+
+| Floor | Area and decimal room numbers |
+| --- | --- |
+| B1 | 0x48 rooms 0–10, 11 (entrance), 16 (torches), 32 (inside barrel) |
+| B2 | 0x48 rooms 17 (Big Key), 18 (Compass), 20 and 21 (river) |
+| 1F | 0x48 room 23 and 0x49 room 0 (boss) |
+
+The extraction contains 251 entity records, 33 tile entities including 12 chests, 13 explicit exits, 52 directed edge crossings, five portal objects and four angle-dependent hatch exits. The 42 enemy records include conditional spawns. The original arrays remain separate from moved props, bridges and other puzzle state.
+
+The USA translation (`proof/assets/GBA-assets/tmc-master/translations/USA.json`) supplies item messages in group 5, hints in group 11 and the exit conversation in group 28. The hint manager (`proof/assets/GBA-assets/tmc-master/src/manager/ezloHintManager.c`) supplies the hint regions and conditions. The barrel manager (`proof/assets/GBA-assets/tmc-master/src/manager/rollingBarrelManager.c`), bridge manager (`proof/assets/GBA-assets/tmc-master/src/manager/bridgeManager.c`), boss code (`proof/assets/GBA-assets/tmc-master/src/enemy/chuchuBoss.c`) and element sequence (`proof/assets/GBA-assets/tmc-master/src/object/fourElements.c`) guide the 3D events.
+
+The original messages retain GBA button references. The desktop controls use E, Shift + E and F. Link uses a point sample of the ROM collision masks with additional rules for objects, water, ramps and ledge jumps. Pull distances, launch targets, pressure-switch retention, barrel alignment assistance, enemy AI, damage, camera movement, particle effects and cutscene timing are Three.js adaptations. The comparison images place the original tile layers beside 3D scenes that also include objects. The playable scenes use 3D meshes. Frame-for-frame parity with the cartridge has not been established.
+
+## Rebuilding and tests
+
+Run the importers from the workspace root with the project's Python environment and local source files. The game loads their generated JavaScript directly over file URLs.
+
+```powershell
+python src/shrine_rom.py
+python src/shrine-art.py
+python src/shrine_items.py
+python src/shrine-fight.py
+node src/text.cjs
+```
+
+| Command | Coverage |
+| --- | --- |
+| `node src/deepwood-walkthrough-test.cjs` | New game through the Earth Element and green exit warp in Easy ×5, including both outdoor hearts, all 20 reachable shrine rooms and all 12 chests. |
+| `node src/shrine-key-test.cjs` | Falling Small Key, landing, re-entry and one-time award. |
+| `node src/shrine-door-test.cjs` | Check 19 stone floors, the wooden barrel, all 13 gate assemblies and 42 block markings, key consumption, allowed pushes, collisions and checkpoint restoration. |
+| `node src/earth-return-test.cjs` | Collect both rewards, warp, return through the woods and abbey, verify the villagers and second meeting, use the passage both ways and replay checkpoints 44 and 45. |
+| `node src/shrine-stone-test.cjs` | Match both tile layers, fixtures, exit data, collision and walking heights against the local build before the stonework change. Check each tread at three points and each stair exit at its centre. |
+| `node src/shrine-stairs-test.cjs` | Check the outside approach, seven walkable columns and doorway height. |
+| `node src/jar-test.cjs` | Push collision, throw arc, wall stop, landing, sword contact, ceramic shards, healing, room reload and touch controls. |
+| `node src/check.cjs` | Opening through shrine entry, exit, re-entry and replay. |
+| `node src/shrine-route-test.cjs` | Four-pixel routing on loaded grids, puzzles, optional treasure, both Pieces of Heart, portal travel, boss entry and chapter restore. Combat events and the intervening river leg are supplied separately. |
+| `node src/shrine-river-test.cjs` | Live keys, Gust Jar, boarding, falls, river gate, Compass, key, return and revival both ashore and aboard. |
+| `node src/shrine-fight-test.cjs` | Enemy rigs, attacks, capture, dust, defeat, Madderpillar and Chuchu phases. |
+| `node src/shrine-fight-game-test.cjs` | In-game movement and attacks, encounter triggers, revival, item pickups and the exit warp from individual room starts. |
+
+The walkthrough run (`proof/src/deepwood-walkthrough.log`) covers the whole chapter. The shorter tests isolate individual encounters, room transitions and reloads. Gameplay comparison (`proof/src/test.html#shrines`) · Inventory preview (`proof/src/test.html#shrinebag`) · Map preview (`proof/src/test.html#shrinemap`)

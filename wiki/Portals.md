@@ -1,0 +1,50 @@
+# Minish portals
+
+[Play locally](../src/index.html) · [Minish Woods](Village.md) · [Mt. Crenel](Ascent.md) · [Story and test log](Progress.md)
+
+Approach a cracked stump or stone and press **R** or tap **Shrink**. Link jumps onto the rim, Ezlo casts the spell and Link drops into the opening. The camera follows him inside. After three bounces he lands on the floor, walks to the opening and emerges at Minish size. Press **R** or tap **Grow** beside the portal to return to full size.
+
+The first visit to each interior plays in full. After that, press **R** or **B** during the shrinking sequence, or tap **Skip**. The first-visit flags are stored with the chapter archive. Older saves without these flags show each scene once. To see the first forest portal on an existing save, load **Through the hollow log**, grow beside the stump, then shrink again.
+
+## After the credits
+
+Select **Continue exploring** and leave Link’s bedroom. His final green cap lets him shrink and grow at active portals. This is a browser adaptation for the [clear save](Ending.md#the-clear-save). It keeps the spell, fall, bounces and exit direction. Ezlo stays in the Minish world and his advice remains unavailable. Earlier chapters still require the original lesson.
+
+To try it from home, walk south through the hall and follow the southern bank west. Cut the shrubs near (424,614), then head to (88,638) and dash north into the tree. Shrink at the exposed stump. With the Flippers, swim toward the small opening at (376,216) and enter for the Piece of Heart. Return through the same opening, swim back to the stump and grow before walking home.
+
+The clear-save regression (`proof/src/portal-clear-test.cjs`) starts in the bedroom, follows this round trip and reloads at both sizes. It also checks a Mt. Crenel stone and the pre-lesson restriction. The visual comparison (`proof/src/portal-clear-comparison.png`) shows the green cap on the Minish Woods stump and inside the shaft.
+
+Stump and stone exteriors (`proof/src/portal-sites.png`) · Ezlo and the mushrooms (`proof/src/portal-view-0.png`) · The crystal platforms (`proof/src/portal-view-1.png`) · West exit (`proof/src/portal-exit-0.png`) · South exit (`proof/src/portal-exit-1.png`)
+
+## Sites and exit positions
+
+Coordinates are room-local USA pixels. The portal manager (`proof/assets/GBA-assets/tmc-master/src/manager/minishPortalManager.c`) subtracts three pixels from the anchor’s vertical coordinate. The exit table (`proof/assets/GBA-assets/tmc-master/src/enterPortalSubtask.c`) adds 22 pixels in the recorded direction. The first forest exit is within the original Ezlo dialogue trigger around (896, 944). That trigger centre is distinct from the portal centre.
+
+| Area | Portal centre | Minish exit | Interior |
+| --- | --- | --- | --- |
+| Minish Woods, first lesson | 920, 944 | 898, 941 west | Mushrooms |
+| Minish Woods, near Belari | 296, 880 | 274, 877 west | Mushrooms |
+| Eastern Hills, Southern Path | 72, 128 | 72, 147 south | Mushrooms |
+| Trilby Highlands | 56, 160 | 56, 179 south | Mushrooms |
+| Mt. Crenel’s Base, mineral spring | 760, 216 | 760, 235 south | Crystals |
+| Mt. Crenel’s Base, under the dust | 280, 200 | 280, 219 south | Crystals |
+| Summit, west | 648, 40 | 648, 59 south | Crystals |
+| Summit, east | 904, 40 | 904, 59 south | Crystals |
+| Cave of Flames approach | 56, 264 | 56, 283 south | Crystals |
+| Mine passage | 312, 296 | 312, 315 south | Crystals |
+
+The dust script (`proof/assets/GBA-assets/tmc-master/src/projectile/removableDust.c`) creates the second base portal after clearing the dust with the Gust Jar. It remains visible on reload. Plant the bean before growing. The two trees in Hyrule Field that require a Pegasus Boots impact stay intact. The tree reveal (`proof/assets/GBA-assets/tmc-master/src/object/treeHidingPortal.c`) belongs to later progression.
+
+## Source and 3D adaptation
+
+- The [spell](../src/portal.js) uses the Ezlo cap (`proof/assets/GBA-assets/tmc-master/src/object/ezloCap.c`) and shrinking hieroglyphs (`proof/assets/GBA-assets/tmc-master/src/object/shrinkingHieroglyphs.c`) routines. The six sprite 136 glyphs enter at 11-frame intervals. Their spin accelerates for 257 frames. The worn Exelo model moves its neck, gaze and beak while the characters circle Link.
+- The USA importer (`proof/src/portal_rom.py`) reads the player (`proof/assets/GBA-assets/tmc-master/src/player.c`) shrink animation events and the two portal object lists. The transformation has 41 squash and stretch frames, eight held frames and 25 falling frames. The iris contracts over 54 frames before a 30-frame close-up.
+- The falling player (`proof/assets/GBA-assets/tmc-master/src/object/macroPlayer.c`) and platform scripts (`proof/assets/GBA-assets/tmc-master/src/object/macroMushroomStalk.c`) drive the [3D chamber](../src/portal-chamber.js). At 60 Hz the three contacts occur at frames 76, 125 and 166. The floor landing is at 215. The mushroom stems and caps rebound over 32 frames. The crystal facets stay rigid. After a 60-frame rest and 16-frame turn delay, Link follows the exit path.
+- [Exterior meshes](../src/portal-art.js) adapt the LA trunk, fence post, heavy rock and cave rock. Each includes a recessed central shaft and a separate opening on the side. The interior exporter (`proof/src/portal_props.py`) separates the LA mushroom cap and stem, adapts the main blue quartz shard into a bevelled green platform and exports tree bark, cave wall and native player motions. The game uses `h_jump`, `fall_batabata`, `h_land` and the normal landing and walking motions.
+- The browser combines mounting and casting into one input. The tilted camera, bounded close-up scale, physical height of each platform, lighting, spot pattern, sound effects and walk out of the side opening are 3D adaptations. Reference sheets use the decoded USA layers and platform sprites at rest. The playable scene loads no comparison pictures.
+
+## Verification
+
+Run `node src/portal-test.cjs` to check the ten locations, shaft depth, lip height, first viewing, repeat skip, six glyphs, both bounce sequences, exit coordinates, unchanged collision arrays, growth, locked sites and chapter changes during the spell, iris and fall. Audio checks count sound requests. The outdoor border test (`proof/src/outdoor-borders-test.cjs`) casts rays against the actual multi-cell tree and stump meshes.
+
+Use the project's asset conversion Python environment for `src/portal_rom.py` and `src/portal_props.py`. Run `node src/portal-glyphs.cjs` to refresh the hieroglyphs. Stump playback (`proof/src/test.html?portals=1&sheet=0#road`) and stone playback (`proof/src/test.html?portals=1&sheet=1#road`) render matching views from the real input sequence. Add `&exit` before the URL fragment for the other landing and the exit.

@@ -1,6 +1,6 @@
 # Version 35 route ledger
 
-[Completion guide](Completion35.md) · [Controls and saves](Controls.md) · [Wiki](README.md)
+[Completion guide](Completion35.md) · [Controls and saves](Controls.md) · [Wiki](README.md) · [Full completion report](Completion35Report.md) · [Route tests](TourTesting.md) · Verification (`proof/src/complete-v35.log`)
 
 This ledger follows one New Game. Each row starts at the preceding export. The first 14 rows lead through all 161 chapters, the credits and the return to bed. The remaining rows follow postgame travel. A tick is one simulation step at 60 Hz. Easy ×5 advances up to five ticks per 60 Hz display frame. Deaths include retries.
 

@@ -1,6 +1,6 @@
 # Controls and saves
 
-[Wiki](README.md) · [Completion guide](Completion35.md)
+[Wiki](README.md) · [Completion guide](Completion35.md) · [Detailed controls reference](ControlsReference.md)
 
 ## Default controls
 

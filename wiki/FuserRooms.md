@@ -1,0 +1,41 @@
+# Kinstone partners and side trips
+
+For Tingle, use the Cane at (952,392) and move north as the pit launches Link. The field comparison (`proof/src/tour-field-comparison.png`) shows the lower approach and the upper ledge. Speak to him, then fuse once with each brother. Open the [four trees in North Hyrule Field](FusionRewards.md#north-hyrule-field) and take the Magical Boomerang. Tingle and David Jr. then offer their second matches, 13 and 69. The regular Boomerang leaves these offers locked.
+
+## Routes
+
+| Place | What to do | Result |
+|---|---|---|
+| South Hyrule Field | Speak to Tingle at (952,280) after the takeover. | His three brothers appear when you visit their areas. Fusing alone does not set the conversation flag. |
+| Lon Lon Ranch, Trilby Highlands, Lake Hylia | Visit Ankle at (184,264), Knuckle at (184,120) and David Jr. at (328,264). | The four siblings alternate greetings and the number of fusions remaining. At 100, ask for a count to collect the Tingle Trophy once. |
+| Trilby Highlands | Enter the hollow tree at (64,904) and fuse with Percy. | Fusion 33 clears the forest wall in Western Wood. Percy leaves the treehouse and waits outside his house at (104,88). |
+| Western Wood | Enter at (144,72). Talk to the woman, obtain the Pegasus Boots and light the two lamps with the Flame Lantern. | Speak to the revealed Moblin Lady for 50 Rupees. Leave and re-enter to collect 100 Mysterious Shells from Percy, or 100 Rupees with all figurines. |
+| Lake Hylia | Enter Stockwell’s house at (288,56). Take the dog food from his shop to the dish at (152,88). | The empty bottle is awarded once. Flip the jar at (192,62) with the Cane of Pacci. Shrink to speak and fuse with the dog, then grow again before leaving. |
+| Minish Village and Minish Woods | Fuse with Gentari, then visit Belari. | Fusion 28 plays Belari’s invention scene. He trades normal bombs for Remote Bombs in either direction. Press the bomb button once to plant a Remote Bomb and again to detonate it. |
+| Syrup’s hut | After fusion 20, inspect the right-hand counter at (152,72). | For 150 Rupees, Syrup fills an empty bottle with Red Potion. Select that bottle in Inventory to restore up to five hearts and return the empty bottle. |
+| Wind Tribe tower and Smith’s workshop | Talk to the tower’s active residents or visit Smith after the ending. | These partners retain their story actors and offer additional matches. |
+
+## Verification
+
+`node src/fuser-rooms-rom-test.cjs` checks the supplied USA cartridge hash and independently reads both tile and collision layers for rooms 36/17, 34/8 and 34/20. It checks 930 cells, 34 entity records, six transfers, 24 forest wall tiles and all 36 sibling dialogue references. `src/fuser-rooms.py` imports the records and the USA message groups. The world wall follows `kinstone.c` function `sub_08018AB4`.
+
+`node src/syrup-red-test.cjs` starts with and without fusion 20. It checks the shop’s conditional display and interaction (0x0F9FA8 and 0x0F9FB8), the USA first and repeat offers, refusal, insufficient funds, a full bottle, two purchases into different bottles, persistence, five-heart recovery and reuse. The test sets the fusion flag and uses the Inventory drink handler directly. An earlier Edge check at 1280×720 and 390×844 selected two filled bottles in Inventory and verified the return to empty slots. The bottle uses the same extracted LA glass, UVs and reflections as the two water bottles.
+
+`node src/fuser-rooms-test.cjs` uses production scene loading, tap destinations, keyboard input, dialogue choices and save reloads. It confirms the debit and completion of each fixed match below using the Left key and a supplied matching half. It checks the second offers before and after reload, with the regular Boomerang and with the Magical Boomerang. The condition comes from `TingleSiblings_MakeInteractable` in the supplied `tingleSiblings.c`. The [earlier complete trip](Completion.md) predates that condition. The updated eastern route (`proof/src/tour-east.js`) visits the four switches and opens the central chest before returning to both brothers.
+
+| Partner | Completed fusion numbers |
+|---|---|
+| Smith | 22, 82 |
+| Wind Tribe partners 49–53 | 19, 97, 74, 92, 93, 73, 72 |
+| Tingle, Ankle, Knuckle and David Jr. | 89, 64, 77, 90, then 13 and 69 |
+| Percy, Gentari and the dog | 33, 28, 81 |
+
+The test starts at selected local positions with late equipment and story flags. It seeds the willingness of the dog and the 99/100 trophy counter. It does not collect every matching half along a continuous route. It picks up the dog food at Stockwell’s shop, delivers it at the house and checks that the bottle stays off the shelf. Percy’s random shared offer and his alternative payout after completing the figurine collection are outside this run. The dog’s initial approach is scripted. Subsequent random wandering is omitted.
+
+The test also walks the three round trips, reloads the lamp reveal and the flipped jar, shrinks and grows, checks both bomb trades and leaves one Remote Bomb armed for 310 frames before detonation. Repeated interactions and reloads check for duplicate bottles, shells, Rupees and trophies.
+
+## Comparison
+
+`node src/fuser-rooms-review.cjs` pairs the original USA backgrounds with the game camera. The backgrounds supply the left panels only. Percy and the disguised resident use the existing Echoes of Wisdom festival models. The supplied banks lack dedicated Tingle and dog actors, so the siblings use the weighted Link’s Awakening quadruplet rig and clothing tints. The trophy uses a gold-tinted version of that rig. Stockwell’s dog uses the existing refitted Fox. The exposed Moblin uses the Moblin Spear model.
+
+*Four houses and Tingle’s field position, USA backgrounds beside the rendered game* (`proof/src/fuser-rooms-comparison.png`)

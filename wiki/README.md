@@ -8,6 +8,20 @@
 * [Completion guide](Completion35.md) covers missable rewards, the postgame and the final Heart Container.
 * [Version 35 route ledger](Route35.md) lists the story and postgame trips, Kinstone IDs and all 50 heart rewards in collection order.
 
+## Development
+
+Read the [contributor instructions](../AGENTS.md) before editing. The [development index](Development.md) collects the detailed guides and work completed through version 35.
+
+| Topic | Guides |
+|---|---|
+| Controls and movement | [Input reference](ControlsReference.md) · [Heights and crossings](Heights.md) · [Entrances](Entrances.md) · [Arena retries](ArenaRetries.md) |
+| World and art | [Map coverage](Maps.md) · [Overworld](WorldDesign.md) · [Dungeons](DungeonDesign.md) · [Interiors](InteriorDesign.md) · [Assets](Assets.md) · [Character animation](CastMotion.md) |
+| Dungeon walkthroughs | [Deepwood Shrine](DeepwoodWalkthrough.md) · [Cave of Flames](CaveOfFlamesWalkthrough.md) · [Fortress of Winds](FortressWalkthrough.md) · [Temple of Droplets](DropletsWalkthrough.md) · [Palace of Winds](PalaceWalkthrough.md) · [Dark Hyrule Castle](DarkWalkthrough.md) |
+| Optional content | [Side quests](Optional.md) · [Heart pieces](HeartPieces.md) · [Fusion rewards](FusionRewards.md) · [Figurines](FigurineTour.md) · [Mirror Shield](MirrorTour.md) |
+| Verification | [Main playthrough](Playthrough.md) · [Version 35 completion report](Completion35Report.md) · [Route tests](TourTesting.md) · [Progress log](Progress.md) · [Release history](Release.md) |
+
+Historical reports describe the full development workspace. Paths beginning with `proof/` identify local files such as screenshots, comparison pages and test logs. These files are excluded from Git. Use the [current setup](../README.md#run-locally) to run the game from a fresh clone.
+
 ## Project layout
 
 | Location | Purpose |
