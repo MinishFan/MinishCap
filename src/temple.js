@@ -229,7 +229,7 @@ const temple=(()=>{
   if(id===80)s.map=true;
   if(id===81)s.compass=true;
   if(id===87||id===88)creditRupees((id===87?50:100));
-  if(id===92){townFusion.give(v);yield* townFusion.award(v)}
+  if(id===92)yield* townFusion.chestPiece(v);
   else if(id===63)yield* reward(id,v);
   else yield* item(id,model[id]);
   const chapter=({15:122,82:117})[id]||(id===83&&n===33?116:0);

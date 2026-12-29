@@ -190,7 +190,7 @@ const goronRooms=(()=>{
     delete o.userData.talk;(dungeon.road.caveChests??={})[key]=true;
     const id=e.paramB&255,amount=e.paramB>>8;
     if(!big)landTypes[index(x,z)]=116;
-    if(id===92){if(townFusion.give(amount))yield* townFusion.award(amount)}
+    if(id===92)yield* townFusion.chestPiece(amount);
     if(id===63)yield* reward(63,amount);
     if(id===89){creditRupees(200);yield* item(89,'ItemRupeeGold')}
     if(id===31){dungeon.road.goronBottle=true;yield* item(32,'ItemBottle')}

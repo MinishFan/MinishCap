@@ -395,7 +395,9 @@ const gameControls=(()=>{
   for(const k of ['shift','g','w','a','s','d',...arrows,'e','x','quick',' ','f','b','q','v','r','i']){
    if(!intent.includes(k))continue;
    if(inMenu)menu(k);
-   else press('pad:'+k,now.has('shift')?modified(k):k);
+   // The USA question handler accepts Start as well as A. Keep the
+   // mapped inventory action everywhere else, including number pickers.
+   else press('pad:'+k,k==='i'&&dialog?.id==='choice'?'enter':now.has('shift')?modified(k):k);
    if(editing||inMenu===$('shade').hidden)return
   }
   power=1;

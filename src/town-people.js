@@ -528,8 +528,7 @@ const townPeople=(()=>{
   if(id===s.innRoom&&s.innPrize)npc(o,function*(){
    const prize=s.innPrize[2];
    s.innPrize=null;o.userData.talk=null;o.display.rotation.x=-.14;
-   (dungeon.road.cavePieces??=[]).push(prize);
-   yield* item(92,'KinstoneBag');saveGame()
+   yield* townFusion.chestPiece(prize);saveGame()
   })
  }
  const stock={

@@ -135,7 +135,7 @@ const fusionRewards=(()=>{
    }else if(itemId===100){
     dungeon.road.ranchWallet=true;townFusion.claim(30);yield* item(100,'TownSack')
    }else if(itemId===63)yield* reward(63,amount);
-   else if(itemId===92&&townFusion.give(amount))yield* townFusion.award(amount);
+   else if(itemId===92)yield* townFusion.chestPiece(amount);
    journeyGoal()
   }))
  }

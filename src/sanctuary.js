@@ -218,6 +218,13 @@ const sanctuary=(()=>{
   if(room==='sanctuary'&&Y()>=R.triggers.doorY&&!state().door)state().closed=false;
   sanctuaryArt.populate();if(!skyGarden.populate())peopleAtCastle();
   if(room==='castleNorth')northField();
+  if(room==='castleGarden')for(const e of R.tileEntities[room]){
+   if(e.type!==2)continue;
+   bombCaves.chestTile(e);
+   const {obj}=bombCaves.spawnChest(e);
+   obj.userData.box=true;
+   journeyLocks.push(obj)
+  }
   if(room==='stainedGlass')darkStory.gallery();
   if(room!=='sanctuary')return;
   const s=state(),e=s.triple?darkROM.adjunct.sanctuary.entities.find(e=>e.script==='Npc4EThirdSanctuary'):s.infused?skyStory.actors.Npc4ESecondSanctuary:record('Npc4EPedestal');

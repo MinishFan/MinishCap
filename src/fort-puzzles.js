@@ -68,10 +68,7 @@ const fortPuzzles=(()=>{
   if(!big)landTypes[(e.paramC&63)+(e.paramC>>6)*W]=116;
   set(e.paramA);
   if(id===63)yield* reward(63,v);
-  if(id===92){
-   (dungeon.road.cavePieces??=[]).push(v);
-   yield* item(92,'KinstoneBag')
-  }
+  if(id===92)yield* townFusion.chestPiece(v);
   if(id===88){
    creditRupees(100);
    yield* item(id,'ItemRupeeSilver')

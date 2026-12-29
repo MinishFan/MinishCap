@@ -93,11 +93,40 @@ function journeySpawn(e,key,name,height=1.36){
 function* minishSpeech(actor,group,id){
  for(const page of textPages('Forest Minish',group,id))yield {...page,actor}
 }
+// script_ForestMinish10 and sub_08060354. Each new ingredient starts
+// a fresh counter. The next harvest is claimed on a return visit.
+function* picoResearch(o){
+ const say=id=>minishSpeech(o,33,id);
+ if(!metBrewer){
+  yield* say(61);metBrewer=true;saveGame();return
+ }
+ const state=dungeon.picoBloom??={harvests:0},i=state.harvests;
+ if(i===3)return yield* say(74);
+ if(state.started!==undefined){
+  if((archive.enemyTotal||0)-state.started<[5,10,15][i])return yield* say(64);
+  state.harvests++;delete state.started;
+  yield* say(65+4*i);saveGame();return
+ }
+ yield* say(62+4*i);
+ // Prefer an opened bottle of milk. All four slots can hold milk or
+ // potion, while the Mt. Crenel spring fills the original bottle.
+ const milk=n=>bootsQuest.bottles.find(id=>wildTown.milkCount(id)===n);
+ const slot=i===0?milk(1)||milk(2):i===1?dungeon.road.mineral&&'bottle':
+  bootsQuest.bottles.find(id=>bootsQuest.potion(id)===36);
+ if(!slot)return;
+ yield* say(75+i);
+ if(!(yield* roadChoice()))return yield* say(78);
+ if(i===0)wildTown.fillMilk(slot,0);
+ else if(i===1)dungeon.road.mineral=false;
+ else{
+  delete dungeon.road.brews?.[slot];delete dungeon.road.redPotions?.[slot]
+ }
+ state.started=archive.enemyTotal||0;
+ sound(3);hud();yield* say(63+4*i);saveGame()
+}
 function* forestChat(e,o){
  const n=e.type2&255;
- if(n===22&&jabberNut){
-  yield* minishSpeech(o,33,metBrewer?62:61);metBrewer=true;saveGame();return
- }
+ if(n===22&&jabberNut&&room==='barrel')return yield* picoResearch(o);
  const [group,num]=forestMessages[n][dungeon.earth?2:+jabberNut];
  yield* minishSpeech(o,group,num);
  yield wait(15)

@@ -373,14 +373,14 @@ const backpack=(()=>{
    24:'Reduces damage from enemy hits to one quarter.',
    25:'Increases your attack power and halves damage from enemy hits.'
   };
-  if(dungeon.wild?.milk)items.push({id:'bottle',owned:true,model:'ItemBottle',name:'Lon Lon Milk',
-   detail:(dungeon.wild.milk===2?'Two servings left. ':'One serving left. ')+'Select the bottle to drink and recover five hearts.'});
-  else if(r.mineral)items.push({id:'bottle',owned:true,model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',detail:'Stand beside the planted green bean and press E to water it.'});
+  if(r.mineral)items.push({id:'bottle',owned:true,model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',detail:'Stand beside the planted green bean and press E to water it.'});
   else if(r.boughtBottle)items.push({id:'bottle',owned:true,model:r.water?'WaterBottle':'ItemBottle',name:r.water?'Bottle of Water':'Empty Bottle',
    detail:r.water?'Pour water on the blue bean or stand by a fireplace in town and press E to put it out.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.'});
   for(const entry of items){
-   const type=bootsQuest.potion(entry.id),charm=townRent.bottled(entry.id);
+   const type=bootsQuest.potion(entry.id),charm=townRent.bottled(entry.id),milk=wildTown.milkCount(entry.id);
    if(type)Object.assign(entry,bootsQuest.brew(type));
+   else if(milk)Object.assign(entry,{model:'ItemBottle',name:'Lon Lon Milk',
+    detail:(milk===2?'Two servings left. ':'One serving left. ')+'Select the bottle to drink and recover five hearts.'});
    else if(charm)Object.assign(entry,{model:'ItemBottle',name:townRent.leases[charm]+'’s Charm',
     detail:charmInfo[charm]+' Select the bottle to drink it. Lasts one minute.'});
    else if(isBottle(entry.id)&&bootsQuest.empty(entry.id))
@@ -437,12 +437,12 @@ const backpack=(()=>{
     }else if(id==='bow')badge(slot,wind.arrows);
     else if(id==='bombs')badge(slot,r.bombs);
     else if(id==='shell')badge(slot,dungeon.shells);
-    else if(id==='bottle'&&w?.milk)badge(slot,w.milk);
+    else if(isBottle(id)&&wildTown.milkCount(id))badge(slot,wildTown.milkCount(id));
     slot.onfocus=()=>describe(item);
     slot.onclick=()=>{
      describe(item);
      if(host===$('invTools')||host===$('invBottles')&&bootsQuest.empty(id))return equip(id);
-     if(host===$('invBottles')&&(bootsQuest.drink(id)||townRent.drink(id)||id==='bottle'&&w?.milk&&wildTown.drink())){
+     if(host===$('invBottles')&&(bootsQuest.drink(id)||townRent.drink(id)||wildTown.drink(id))){
       showItems();$('invBottles').querySelector(':enabled')?.focus()
      }
     }

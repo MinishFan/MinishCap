@@ -209,10 +209,10 @@ const townDream=(()=>{
    delete o.userData.talk;face(hero,o);sound(3);
    yield {duration:.42,step(t){o.setOpen(t)}};
    if(prize.item===92){
-    if(townFusion.give(prize.amount))yield* townFusion.award(prize.amount)
+    yield* townFusion.chestPiece(prize.amount)
    }else if(prize.item>=87&&prize.item<=89){
     creditRupees([50,100,200][prize.item-87]);
-    yield* item(prize.item,'ItemRupeePurple')
+    yield* item(prize.item,['ItemRupeePurple','ItemRupeeSilver','ItemRupeeGold'][prize.item-87])
    }else{
     if(prize.item===99)dungeon.town.dreamHeart=true;
     yield* reward(prize.item,prize.amount)

@@ -177,7 +177,7 @@ const beanRooms=(()=>{
    const id=e.paramB&255,n=e.paramB>>>8;
    if(id===89){creditRupees(200);yield* item(89,'ItemRupeeGold')}
    if(id===63){dungeon.shells=Math.min(999,dungeon.shells+n);yield* item(63,'ItemSecretSeashell',n)}
-   if(id===92&&townFusion.give(n))yield* townFusion.award(n);
+   if(id===92)yield* townFusion.chestPiece(n);
    if(id===102){
     const w=dungeon.wind??={};w.quiver=Math.min(3,(w.quiver||0)+1);
     windCombat.addArrows(99);yield* item(102,'ItemArrow')

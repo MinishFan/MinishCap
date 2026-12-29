@@ -202,7 +202,8 @@ const flames=(()=>{
   if(n===82)data.big=true;
   if(n===83){data.keys++;data.firstKey=true}
   if(n===87||n===88)creditRupees((n===87?50:100));
-  if(n===92)(data.kinstones??=[]).push(e.paramB>>8);
+  // Both storage lists belong to the same 99-piece stack in the USA bag.
+  if(n===92&&townFusion.count(e.paramB>>8)<99)(data.kinstones??=[]).push(e.paramB>>8);
   const keys={18:'ItemMagicRod',80:'ItemDungeonMap',81:'ItemCompass',82:'ItemNightmareKey',83:'ItemSmallKey',87:'ItemRupeePurple',88:'ItemRupeeSilver'};
   if(n===92)yield* townFusion.award(e.paramB>>8);
   else yield* item(n,keys[n]);
@@ -472,8 +473,15 @@ const flames=(()=>{
     break;
    case 'f16':
     if(z>15)mark('Find the lava basin',41,21.5);
+    else if(data.carts[2].room!=='f16'){
+     // An older save or a ride followed by a warp can leave the cart
+     // downstairs. Only the outdoor entrance returns it to this room.
+     if(tiny)mark('Grow on the eastern portal • R',36.5,9.5);
+     else if(x<20)mark('Shrink on the western portal • R',4.5,4.5);
+     else mark('Return to the entrance and re-enter the cave',26.5,2.5);
+    }
     else if(tiny)mark('Follow the low tunnel west',4.5,4.5);
-    else if(x<20)mark('Flip the cart with the Cane',15.5,7.5);
+    else if(x<20)mark(data.carts[2].flipped?'Flip the cart with the Cane':flags(43)?'Ride the cart south':'Ride the cart east',15.5,7.5);
     else if(data.carts[2].x<320)mark('Shrink on the eastern portal • R',36.5,9.5);
     else if(!flags(43))mark('Switch the track south',35.5,6.5);
     else mark('Ride the cart south',36.5,4.5);

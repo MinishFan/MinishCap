@@ -1,6 +1,6 @@
 # Completion guide
 
-[Wiki](README.md) · [Controls and saves](Controls.md) · [Heart and Kinstone ledger](Route35.md) · [Full completion report](Completion35Report.md)
+[Wiki](README.md) · [Controls and saves](Controls.md) · [Heart and Kinstone ledger](Route35.md) · [Full completion report](Completion35Report.md) · [Optional chests and alternative answers](Completion36.md)
 
 ## Before entering the tower from Cloud Tops
 

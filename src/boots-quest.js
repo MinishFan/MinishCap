@@ -401,8 +401,8 @@ const bootsQuest=(()=>{
  const bottles=Object.freeze(['bottle','dogBottle','fusionBottle','goronBottle']);
  function empty(id='bottle'){
   const r=dungeon.road;
-  return bottles.includes(id)&&!potion(id)&&!townRent.bottled(id)&&
-   (id==='bottle'?r.boughtBottle&&!r.water&&!r.mineral&&!dungeon.wild?.milk:
+  return bottles.includes(id)&&!potion(id)&&!townRent.bottled(id)&&!wildTown.milkCount(id)&&
+   (id==='bottle'?r.boughtBottle&&!r.water&&!r.mineral:
     r[id]&&(id!=='dogBottle'||!dungeon.town?.dogFood))
  }
  const openBottle=()=>bottles.find(empty);
@@ -410,8 +410,9 @@ const bootsQuest=(()=>{
   if(type===40)return {name:'Fairy',model:'ItemBottleFairy',
    detail:'Select to recover four hearts. If you run out of life, the Fairy revives you automatically.'};
   const model=({36:'RedPotionBottle',37:'WaterBottle',41:'RedPotionBottle',
-   44:'MineralWaterBottle',46:'WhitePicolyteBottle'})[type];
-  const effect=({41:'hearts',44:'Mysterious Shells',46:'Kinstone pieces'})[type];
+   42:'OrangePicolyteBottle',43:'YellowPicolyteBottle',44:'MineralWaterBottle',
+   45:'BluePicolyteBottle',46:'WhitePicolyteBottle'})[type];
+  const effect=({41:'hearts',42:'Fairies',43:'Rupees',44:'Mysterious Shells',45:'items',46:'Kinstone pieces'})[type];
   return {...townGamesData.brews[type],model,detail:effect?
    'Drink to find more '+effect+' for 15 seconds.':
    'Drink to recover up to '+(type===37?'ten':'five')+' hearts.'}

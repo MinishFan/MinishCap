@@ -739,7 +739,7 @@ const townRoute=(()=>{
  // Tile entities use a 64-wide metatile address for small chests. The
  // large ones store the actual X and Y in separate halfwords instead.
  function addTreasures(){
-  if(room==='h35_5'?!state().phonographOpen:room!=='h17_2'&&![12,15,46,50,65,98].includes(terrain.area))return;
+  if(room==='h35_5'?!state().phonographOpen:room!=='returnTown'&&room!=='h17_2'&&![12,15,46,50,65,98].includes(terrain.area))return;
   for(const record of R.tileEntities[room]||[]){
    const {addr,type,paramB,paramC,paramD}=record;
    if(type!==2&&type!==3)continue;
@@ -748,6 +748,12 @@ const townRoute=(()=>{
    if((id===69||id===70)&&!dropletsCaves.cleared())continue;
    if(room==='h65_0'&&record.paramA===10&&!townUnderground.delivered())continue;
    if(journeyLocks.some(o=>o.userData.rom===addr))continue;
+   // Both outdoor boxes sit on the upper tile over a blank lower tile.
+   // Keep the 15 mask here so the open lid is just as solid as the closed one.
+   if(room==='returnTown'&&type===2&&(paramD&1)){
+    const i=index(x,z);
+    if(landTypes[i]===784)groundCodes[i]=upper[i]
+   }
    const o=shrineProp('chest',x,z);
    o.userData.rom=addr;
    if(type===3)o.scale.multiplyScalar(1.38);
@@ -755,6 +761,7 @@ const townRoute=(()=>{
    const taken=!!dungeon.road.caveChests?.[addr];
    o.setOpen(Number(taken));
    if(taken)continue;
+   if(room==='returnTown')o.userData.approach=()=>!tiny;
    o.userData.name='Open chest';
    people.push(npc(o,function*(){
     if(dungeon.road.caveChests?.[addr])return;
@@ -766,7 +773,7 @@ const townRoute=(()=>{
      state()[id===69?'bracelets':'flippers']=true;
      yield* item(id,id===69?'ItemPowerBraceletLv1':'ItemFlippers')
     }else if(id===92){
-     if(townFusion.give(amount))yield* townFusion.award(amount)
+     yield* townFusion.chestPiece(amount)
     }else if(id===63)yield* reward(id,amount);
     else{
      creditRupees([50,100,200][id-87]);

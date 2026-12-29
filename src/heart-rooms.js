@@ -209,7 +209,7 @@ heartRooms.register((()=>{
     (dungeon.road.caveChests??={})[e.addr]=true;
     const amount=e.paramB>>8;
     if((e.paramB&255)===63)yield* reward(63,amount);
-    else if(townFusion.give(amount))yield* townFusion.award(amount);
+    else yield* townFusion.chestPiece(amount);
     journeyGoal()
    }))
   }

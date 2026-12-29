@@ -28,6 +28,11 @@ const saveFiles=(()=>{
   if(s.dungeon===undefined)return;
   const d=s.dungeon;
   check(record(d));
+  if(d.picoBloom!==undefined){
+   const bloom=d.picoBloom;
+   check(record(bloom)&&count(bloom.harvests)&&bloom.harvests<=3);
+   if(bloom.started!==undefined)check(count(bloom.started)&&bloom.harvests<3)
+  }
   if(d.town?.librariHeart!==undefined)check(typeof d.town.librariHeart==='boolean');
   for(const key of ['flags','cleared','visited','objects','road','flame','sanctuary','wild','wind','fort','town','temple','sky'])
    if(key in d)check(record(d[key]));
@@ -104,6 +109,7 @@ const saveFiles=(()=>{
   }
   if('blasts' in a)check(record(a.blasts)&&record(a.blasts.broken)&&record(a.blasts.walls));
   if('portalSeen' in a)check(count(a.portalSeen));
+  if('enemyTotal' in a)check(count(a.enemyTotal));
   if('defeats' in a){
    check(record(a.defeats));
    for(const [room,ids] of Object.entries(a.defeats))

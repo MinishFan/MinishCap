@@ -967,7 +967,8 @@ const townArt=(()=>{
    const placed=new Set();
    function nearPortal(x,z){return portal.some(p=>abs(p.x/16-x)<.9&&abs(p.y/16-z)<.9)}
    function chest(x,z){
-    if([15,46,50,65,98].includes(a)||id==='h35_5')return; // Interactive actor owns the lid.
+    // The room or fusion actor owns the lid, including on the Minish paths.
+    if([12,15,17,46,50,65,98].includes(a)||id==='h35_5')return;
     const key=x+','+z;if(placed.has(key))return;
     placed.add(key);put('ObjTreasureBox',x,z,.94,.77,.89)
    }

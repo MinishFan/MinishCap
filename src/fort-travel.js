@@ -28,7 +28,7 @@ const fortTravel=(()=>{
    const e=list[index];if(!e)return null;
    // Keep the ROM question and choices together, including the USA No path.
    const line=source.groups[7][4].replace(/\{[^}]*\}/g,'').trim().split('\n');
-   yield {speaker:name(e),id:'7:4',html:line[0]};
+   yield {speaker:name(e),id:'7:4',html:line[0],question:true};
    if(yield* roadChoice(...line[1].trim().split(/\s+/)))return e
   }
  }

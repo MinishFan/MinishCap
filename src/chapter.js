@@ -55,13 +55,20 @@ function* textPages(name,group,number,amount,amount2){
  if(amount2!==undefined)raw=raw.replaceAll('{Var:2}',String(amount2));
  if(group===6)raw=raw.replace(/\{Symbol:(07|08|09|0A)\}/g,(_,s)=>({'07':'↑','08':'↓','09':'←','0A':'→'}[s]));
  let links=Array.from(raw.matchAll(/\{07:([\dA-F]{2}):([\dA-F]{2})\}/gi));
- if(onCrenelRoad()&&raw.includes('{Choice:'))raw=raw.split('{Choice:')[0].trimEnd();
+ // The USA answer controls live in the current string or a linked
+ // labels-only string. They are buttons, never another page of prose.
+ const enquiry=raw.includes('{Choice:')||links.some(([,g,n])=>
+  source.groups[parseInt(g,16)]?.[parseInt(n,16)]?.trimStart().startsWith('{Choice:'));
+ if(raw.includes('{Choice:'))raw=raw.split('{Choice:')[0].trimEnd();
  let clean=raw.replaceAll('{Player}','Link').replace(/\{Key:(\w+)\}/g,(_,s)=>({Left:'◀',Right:'▶',A:'A',B:'B',DDown:'↓',Dpad:'✚'}[s]||s)).replace(/\{(?!Color:)[^}]+\}/g,'').trim();
  let color='White',rows=clean.split('\n').map(s=>s.split(/(\{Color:\w+\})/).map(piece=>{
  if(piece.startsWith('{Color:')){color=piece.slice(7,-1);return ''}
  return '<span class="ink'+color+'">'+piece.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</span>'
  }).join(''));
- while(rows.length)yield {speaker:name,html:rows.splice(0,2).join('<br>'),id:group+':'+number};
+ if(clean||!enquiry)while(rows.length){
+  const html=rows.splice(0,2).join('<br>');
+  yield {speaker:name,html,id:group+':'+number,question:enquiry&&!rows.length}
+ }
  for(let link of links)if(!(group===16&&number===4))yield* textPages(name,parseInt(link[1],16),parseInt(link[2],16),amount,amount2)
 }
 function* speak(who,...ids){for(let id of ids)yield* textPages(who,16,id)}
@@ -105,6 +112,7 @@ function begin(gen){
 function pump(dt){
  if(!sequence)return;
  if(action?.key&&action.serial===inputSerial)return;
+ const previous=dialog;
  if(dialog){if(!ack)return;ack=false;dialog=null;$('dialog').hidden=true;sound(0)}
  if(action){
  action.elapsed+=dt;action.step?.(Math.min(1,action.elapsed/action.duration),dt);
@@ -114,6 +122,9 @@ function pump(dt){
  let result=sequence.next();
  if(result.done){sequence=null;dest=result.value?.walkTo??null;keys={};return}
  let a=result.value;
+ if(previous?.question&&a.id==='choice'){
+  a.prompt=previous.html;a.select(0)
+ }
  if(a.speaker){dialog=a;$('speaker').textContent=a.speaker;$('speech').innerHTML=a.html;$('dialog').hidden=false}
  else{action=a;action.elapsed=0;if(a.key){action.serial=inputSerial;note('Press any key or tap to wake up')}}
 }
@@ -173,6 +184,30 @@ function* opening(){
 // HouseInteriors2 rooms 21 and 16 use the same north stair in both
 // directions. The hall and workshop instead share an east/west seam.
 function visitingHome(){return stage===187||!!dungeon.elderReported}
+// HouseInteriors2 21 loads the one-shot bed script at 0x08009dec only
+// while Link has Ezlo. CheckPlayerInRegion excludes the low pixel edges.
+function bedroomRest(x,z){
+ if(room!=='bed'||!cap||things.askedToRest||tiny||rolling||slash||roadItems.holding)return;
+ const u=Math.floor(x*16),v=Math.floor(z*16);
+ if(u>112&&u<=208&&v>32&&v<=80)begin(restWithEzlo())
+}
+function* restWithEzlo(){
+ things.askedToRest=true;
+ yield wait(8);
+ yield* textPages(E,50,7);
+ if(!(yield* roadChoice()))return yield* textPages(E,50,8);
+ // PlayerWakeAfterRest is separate from the prologue. Preserve the active
+ // quest, use the sleep rig and restore the worn bonnet on waking.
+ yield {duration:.42,step(t){$('curtain').style.opacity=t}};
+ placeAt(hero,144,56,.13);
+ hero.rotation.y=pi/2;original.scale.z=-original.scale.x;
+ companion.visible=false;cue(hero,'ev_sleep_lp',null,0,0);
+ hp=maxHearts();hud();yield wait(30);
+ yield {duration:.42,step(t){$('curtain').style.opacity=1-t}};
+ yield* wakeUp([93,72]);hero.rotation.y=0;companion.visible=true;
+ yield wait(30);yield* textPages(E,50,9);
+ saveGame()
+}
 function homeTask(n){
  if(room==='bed')return ['Take the stairs',88,24];
  if(room==='smith')return [visitingHome()?'Return to the hall':'Follow Zelda out',4,88];

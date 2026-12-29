@@ -6,7 +6,13 @@
 
 ## Current status
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download version 35 (`proof/release/The-Minish-Road.zip`) · Completed save (`proof/release/The-Minish-Road-v35-complete.json`) · Open the staged build (`proof/release/staging/index.html`)
+[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [Version 36 completion guide](Completion36.md)
+
+## Version 36 · 29 December 2026
+
+This release restores the Castle Garden and Hyrule Town chest interactions and the Cave of Flames minecart on re-entry. It also corrects Kinstone and Shell limits, keeps questions visible during selection, restores missing replies and lets Link complete the three Pico Bloom requests.
+
+The local offline package is `proof/release/The-Minish-Road-v36.zip`. Extract the ZIP and open `index.html`. The [completed save](Completion36.md#completed-save) is a separate file. Existing saves remain compatible.
 
 ## Version 35 · 29 December 2026
 

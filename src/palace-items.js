@@ -15,15 +15,17 @@ function createSkyTreasures(R,route){
  }
  function* award(id,v){
   const s=route().state(),model={20:'PalaceCape',80:'ItemDungeonMap',81:'ItemCompass',82:'ItemNightmareKey',
-   83:'ItemSmallKey',89:'ItemRupeeGold',92:'KinstoneBag'};
+   83:'ItemSmallKey',89:'ItemRupeeGold'};
   if(id===20)s.cape=true;
   if(id===80)s.map=s.chart=true;
   if(id===81)s.compass=true;
   if(id===82)s.bigKey=true;
   if(id===83)s.keys++;
   if(id===89)creditRupees(200);
-  if(id===92)(dungeon.road.cavePieces??=[]).push(v);
-  if(id===99)yield* reward(99);else yield* item(id,model[id]);
+  // The USA item sequence still runs when AddKinstoneToBag caps a stack.
+  if(id===92)yield* townFusion.chestPiece(v);
+  else if(id===99)yield* reward(99);
+  else yield* item(id,model[id]);
   if(id===20)route().milestone(153);
   if(id===82)route().milestone(castle?178:161);
   route().save()

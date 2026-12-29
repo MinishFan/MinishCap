@@ -47,6 +47,12 @@ const townFusion=(()=>{
   half.center.set(.38,.24);
   yield* item(92,'KinstoneBag',undefined,half)
  }
+ // USA AddKinstoneToBag caps stock at 99. A chest still opens and
+ // presents its assigned half, even when the count cannot increase.
+ function* chestPiece(piece){
+  give(piece);
+  yield* award(piece)
+ }
  function identify(e){return R.actors[e.addr]??fuserData.actors[e.addr]}
  function claimed(id){
   if(id===58)return !!dungeon.road?.caveChests?.[1016808];
@@ -284,7 +290,7 @@ const townFusion=(()=>{
    face(hero,o);sound(3);yield {duration:.42,step(t){o.setOpen(t)}};
    delete o.userData.talk;claim(id);
    const i=(e.y>>4)*W+(e.x>>4);groundCodes[i]=R.chestMasks[1];landTypes[i]=116;
-   if(e.item===92){if(give(e.amount))yield* award(e.amount)}
+   if(e.item===92)yield* chestPiece(e.amount);
    else if(e.item===63)yield* reward(63,e.amount);
    else if(e.item===101||e.item===30)yield* fusionRewards.chest(id,e);
    else{creditRupees(200);yield* item(e.item,'ItemRupeeGold')}
@@ -320,5 +326,5 @@ const townFusion=(()=>{
   townGolden.populate();townLilies.populate();townButterfly.populate()
  }
 
- return {identify,offer,match,count,give,award,done,total,claimed,claim,populate,tiles,tick,fuse}
+ return {identify,offer,match,count,give,award,chestPiece,done,total,claimed,claim,populate,tiles,tick,fuse}
 })();

@@ -1,6 +1,6 @@
 # Minish Village and the Earth Element
 
-[Play](https://minishfan.github.io/MinishCap/) · [Controls](README.md) · [Maps](Maps.md) · [Assets](Assets.md) · [Verification](Progress.md)
+[Play](https://minishfan.github.io/MinishCap/) · [Controls](Controls.md) · [Maps](Maps.md) · [Assets](Assets.md) · [Verification](Progress.md) · [Pico Bloom research](Completion36.md#pico-bloom-research)
 
 This route starts at the shrinking lesson. Learn the Minish language, speak to Gentari and follow Festari’s path to [Deepwood Shrine](Deepwood.md). Once Link recovers the Earth Element, [return to the village](#return-to-minish-village) for Gentari’s second meeting and the west passage.
 

@@ -112,12 +112,19 @@ function* roadChoice(yes='Yes',no='No'){return (yield* roadOptions([yes,no]))===
 function* roadOptions(labels){
  let result=0;
  choiceOpen=true;
- const choice={speaker:$('speaker').textContent,html:'',id:'choice',select(v){
-  result=typeof v==='number'?v:Math.max(0,Math.min(labels.length-1,result+(v?-1:1)));
-  choice.html=labels.map((s,i)=>'<button data-answer="'+i+'" aria-pressed="'+(result===i)+'">'+s+'</button>').join('');
+ const choice={speaker:$('speaker').textContent,html:'',id:'choice',prompt:'',select(v){
+  // TextDispEnquiry wraps at either end, including three-way answers.
+  if(typeof v==='number'){
+   if(!Number.isInteger(v)||v<0||v>=labels.length)return;
+   result=v
+  }else result=(result+(v?-1:1)+labels.length)%labels.length;
+  choice.html=(choice.prompt?choice.prompt+'<br>':'')+labels.map((s,i)=>
+   '<button type="button" data-answer="'+i+'" aria-pressed="'+(result===i)+'">'+s+'</button>').join('');
   $('speech').innerHTML=choice.html
  }};
- choice.select(0);yield choice;choiceOpen=false;return result
+ choice.select(0);
+ try{yield choice}finally{choiceOpen=false}
+ return result
 }
 function roadActor(name,key,e,height,talk){
  const o=actor(name,key,e.x,e.y,height);o.userData.rom=e.addr;

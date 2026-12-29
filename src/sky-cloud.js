@@ -189,12 +189,13 @@ const skyCloud=(()=>{
   if(overlay)o.renderOrder=42;
   parent.add(o);return o
  }
- function* piece(n){
+ function* piece(n,fromChest=false){
   if(n<=105){
    (state().pieces??=[]).push(n);
    yield* item(92,'KinstoneBag',undefined,sprite(n-100,'gift',hero,1.58,true));
    if(stage<146)sky.milestone(146)
-  }else if(townFusion.give(n))yield* townFusion.award(n)
+  }else if(fromChest)yield* townFusion.chestPiece(n);
+  else if(townFusion.give(n))yield* townFusion.award(n)
  }
  function chest(e){
   const x=(e.paramC&63)+.5,z=(e.paramC>>6)+.5;
@@ -206,7 +207,7 @@ const skyCloud=(()=>{
    a.visible=false;face(hero,o);sound(3);
    yield {duration:.42,step(t){o.setOpen(t)}};
    set(key);const n=e.paramB&255,amount=e.paramB>>>8;
-   if(n===92)yield* piece(amount);
+   if(n===92)yield* piece(amount,true);
    else yield* reward(n,amount);
    save()
   });

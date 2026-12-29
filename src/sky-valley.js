@@ -433,7 +433,7 @@ const skyValley=(()=>{
    face(hero,o);sound(3);
    yield {duration:.43,step(t){o.setOpen(t)}};
    delete o.userData.talk;(s.chests??={})[flag]=true;
-   if(id===92){if(townFusion.give(n))yield* townFusion.award(n)}
+   if(id===92)yield* townFusion.chestPiece(n);
    else yield* reward(id,n);
    journeyGoal()
   })

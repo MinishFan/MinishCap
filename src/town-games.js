@@ -1,6 +1,9 @@
 'use strict';
 // Hyrule Town's treasure game, figure shop, collector and Goron stall.
 // Keep transient actor handles out of dungeon.town, which is serialized.
+// Use the same extracted bottle, with just the liquid tinted in asset().
+for(const name of ['YellowPicolyteBottle','BluePicolyteBottle','OrangePicolyteBottle'])
+ library[name]=library.WhitePicolyteBottle;
 const townGames=(()=>{
  const db=townGamesData;
  const state=()=>dungeon.town??={};
@@ -397,9 +400,9 @@ const townGames=(()=>{
    let point=p,type=null;
    if(i){
     const id=db.products[i];
-    // script_Beedle leaves slots 1, 4 and 5 empty before the later
-    // Pico Bloom research (DRUG_2, DRUG_3 and DRUG_1 respectively).
-    if(i===2||i===3||i===6)type={...bootsQuest.brew(id),id};
+    // Beedle's rack unlocks yellow, blue, then orange in harvest order.
+    const needed=({5:1,1:2,4:3})[i]||0;
+    if((dungeon.picoBloom?.harvests||0)>=needed)type={...bootsQuest.brew(id),id};
     point=roadPoint(type?.name||'Empty Bottle',e.x+dx,e.y+dy,null);
     point.userData.rom=db.rack.addr;
     asset(type?.model||'ItemBottle',point,0,0,.79,0)

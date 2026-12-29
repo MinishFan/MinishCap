@@ -2,6 +2,10 @@
 
 > These notes cover the original development workspace. Test tools, builds and visual references under `proof/` are local only. See the [current setup](../README.md#run-locally) and [wiki](README.md) for a fresh clone.
 
+## Version 36 · 29 December 2026
+
+The [optional chest and dialogue audit](Completion36.md) continued the previous save through all 111 outstanding permanent chests. It also checked 213 dialogue answers in separate branches. The fixes cover inaccessible boxes, the return minecart, Kinstone displays, inventory limits, missing replies, the bedroom rest and three Pico Bloom handoffs.
+
 ## Version 35 · 29 December 2026
 
 The [Easy ×5 run](Completion35Report.md) started at New Game and reached every chapter before continuing through 21 postgame trips. The [ledger](Route35.md) records all 44 pieces, six full Heart Containers, 100 fusions and 136 figurines. Link returned to bed at (94,70) with 20/20 health, the Mirror Shield, Tingle Trophy and Carlov Medal. The completed save (`proof/release/The-Minish-Road-v35-complete.json`) passed read-back (`proof/src/save-readback-v35.log`) and Chrome import (`proof/src/v35-browser-import.log`).

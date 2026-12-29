@@ -29,6 +29,10 @@
 | Ocarina of Wind | Equip on X, then press H | Equip on X, then press X |
 | Sound | M | Settings |
 
+## Choosing an answer
+
+Move left or right to cycle through the answers. Going past either end wraps to the opposite end. Confirm with the interact key, Enter, gamepad A or Start. On a touchscreen, tap the answer itself. The question stays visible as you move between options.
+
 ## Equipment and remapping
 
 Choose a tool in **Inventory** or **Settings → X item** and confirm with Enter or gamepad A. The X button on the screen shows the equipped item. Keyboard **H** uses that item. Keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.

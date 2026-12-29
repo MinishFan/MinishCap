@@ -212,8 +212,11 @@ const ascent=(()=>{
    yield* textPages(name,5,128);
    const answer=yield* roadOptions(['Golden Bomb','Silver Bomb','Neither']);
    yield* textPages(name,5,answer===2?130:129);
-   if(answer===2){r.bigBag=true;r.bombs=bombCapacity(r);yield* item(99,'BombBag')}
-   else{r.bombs=0;yield wait(180)}
+   // GreatFairyBombs shares script_0800B698 with both other springs.
+   if(answer===2){
+    r.bigBag=true;r.bombs=bombCapacity(r);yield* item(99,'BombBag');
+    yield wait(30);yield* textPages(name,5,127)
+   }else{r.bombs=0;sound('crack');flash=.35;hud();yield wait(180)}
   }else{
    yield* textPages(name,5,144);cue(giant,'heel_st','heel_lp');flash=.35;hp=maxHearts();yield wait(60);
    yield* textPages(name,5,127)
@@ -602,6 +605,10 @@ const ascent=(()=>{
   if((room==='pm2'||room==='pm3')&&(px()<10||px()>790))yield motion(hero,[px()<10?16:784,py()],1);
   if(room==='summit'||/^pm[0123]$/.test(room))roadStart=[px(),py()];
   if(room==='flames'){
+   // The mountain entrance changes the location index. The USA entry
+   // routine (sub_0805329C) restores the three original minecart slots.
+   // Interior stairs, warps and save restores never run this entrance.
+   flames.state().carts=structuredClone(flameROM.minecarts);
    yield motion(hero,[136,152],1);R().enteredFlames=true;roadStart=[136,152];
    if(!R().hints?.[0xb13])yield* hint(list().find(e=>e.subtype===10))
   }

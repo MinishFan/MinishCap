@@ -272,6 +272,9 @@ const enemyLife=(()=>{
   if(hp<=0||record.addr==null||defeated(record))return;
   const rooms=archive.defeats??={};
   (rooms[room]??=[]).push(record.addr);
+  // Pico Bloom research counts defeats since a handoff, even across a
+  // death. Never count a second hit on the same defeated placement.
+  archive.enemyTotal=(archive.enemyTotal||0)+1;
   // Keep the checkpoint where it is. A kill may occur mid-air or during
   // a scripted attack, before the next safe position is available.
   persist('minishArchive',archive)
@@ -680,6 +683,7 @@ function update(dt){
  if(homeMasks){
   const to=homeExit(p.x,p.z);
   if(to)begin(homePassage(to));
+  else bedroomRest(p.x,p.z);
   return
  }
  if(stage>=28)return journeyUpdate(dt);

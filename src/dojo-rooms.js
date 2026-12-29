@@ -357,7 +357,8 @@ const dojoRooms=(()=>{
   if(owned(i))return yield* townSpeech(master,...m.again);
   if(!eligible(i))return yield* townSpeech(master,...m.locked);
   yield* townSpeech(master,...m.intro);yield* townSpeech(master,...m.offer);
-  if(!(yield* roadChoice('Please','No, thanks'))){
+  const answers=source.groups[m.offer[0]][m.offer[1]].split(/\{Choice:[^}]+\}/).slice(1).map(s=>s.trim());
+  if(!(yield* roadChoice(...answers))){
    yield* townSpeech(master,70,95);master.rotation.y=0;return
   }
   yield motion(hero,moves('PlayerAtBladeBrothers')[0]);hero.rotation.y=pi;face(master,hero);

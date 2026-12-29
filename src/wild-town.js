@@ -76,22 +76,31 @@ const wildTown=(()=>{
  function speak(p,entry){
   face(p,hero);return townResident(p,entry)
  }
+ // Retain the original first-bottle field when reading and writing old saves.
+ const milkCount=(slot='bottle')=>slot==='bottle'?dungeon.wild?.milk:dungeon.wild?.milkBottles?.[slot];
+ function fillMilk(slot,count=2){
+  const w=dungeon.wild??={};
+  if(slot==='bottle')w.milk=count;
+  else (w.milkBottles??={})[slot]=count
+ }
  function* milk(p){
-  const w=dungeon.wild;
   face(p,hero);yield* townSpeech(p,59,11,100);
-  if(yield* roadChoice()){
-   if(dungeon.rupees<100)yield* townSpeech(p,59,14);
-   else if(!bootsQuest.empty())yield* townSpeech(p,59,15);
+  if(!(yield* roadChoice('Buy',"Don't buy")))yield* townSpeech(p,59,13);
+  else if(dungeon.rupees<100)yield* townSpeech(p,59,14);
+  else{
+   const slot=bootsQuest.openBottle();
+   if(!slot)yield* townSpeech(p,59,15);
    else{
-    dungeon.rupees-=100;w.milk=2;hud();saveGame();
+    dungeon.rupees-=100;fillMilk(slot);hud();saveGame();
     yield* item(34,'ItemBottle');yield* townSpeech(p,59,17)
    }
   }
   p.rotation.y=0
  }
- function drink(){
-  if(!dungeon.wild?.milk||hp>=maxHearts()||sequence)return false;
-  dungeon.wild.milk--;
+ function drink(slot='bottle'){
+  const count=milkCount(slot);
+  if(!count||hp>=maxHearts()||sequence)return false;
+  fillMilk(slot,count-1);
   recoverHearts(5);sound(2);hud();saveGame();
   return true
  }
@@ -297,6 +306,6 @@ const wildTown=(()=>{
   }
   return true
  }
- return {roster,extra,update,drink,animal,trackAnimal,blocksAnimal,touchesLink,canMoveAnimal,
+ return {roster,extra,update,milkCount,fillMilk,drink,animal,trackAnimal,blocksAnimal,touchesLink,canMoveAnimal,
   street,streetTiles,dogBlocks,resetCats,watchCats,yieldForBirds}
 })();

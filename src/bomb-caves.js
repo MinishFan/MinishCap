@@ -128,14 +128,11 @@ const bombCaves=(()=>{
   landTypes[(e.paramC>>6)*W+(e.paramC&63)]=116;
   const id=e.paramB&255,amount=e.paramB>>8;
   if(id===63)yield* reward(id,amount);
-  if(id===87){
-   creditRupees(50);
-   yield* item(87,'ItemRupeePurple')
+  if(id>=87&&id<=89){
+   creditRupees([50,100,200][id-87]);
+   yield* item(id,['ItemRupeePurple','ItemRupeeSilver','ItemRupeeGold'][id-87])
   }
-  if(id===92){
-   (dungeon.road.cavePieces??=[]).push(amount);
-   yield* townFusion.award(amount)
-  }
+  if(id===92)yield* townFusion.chestPiece(amount);
   journeyGoal()
  }
  function spawnChest(e){

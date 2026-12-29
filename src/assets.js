@@ -23,6 +23,10 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
   ?new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
   :new T.MeshStandardMaterial({map:albedoMap(maps[id]),alphaTest:.36,side:T.DoubleSide,roughness:.72});
  if(typeof daylight!=='undefined')daylight.prop(materials[id],key,id)
+ if(id==='liquid'){
+  const tint={YellowPicolyteBottle:0xffdc27,BluePicolyteBottle:0x398dff,OrangePicolyteBottle:0xff7822}[key];
+  if(tint)materials[id].color.setHex(tint)
+ }
  }
  let o=new T.Mesh(geo,materials[id]);o.name=name;o.userData.albedo=id;o.castShadow=o.receiveShadow=true;root.add(o);
  // The glass shares a texture with the opaque cork and bottom. Keep the

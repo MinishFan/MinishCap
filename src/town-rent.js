@@ -284,7 +284,7 @@ const townRent=(()=>{
   }
   if(s.charmBottle===id||Object.values(s.charms||{}).includes(id))return yield* townSpeech(p,49,first+1);
   yield* townSpeech(p,49,first+2);
-  if(!(yield* roadChoice('Please','No, thanks')))return;
+  if(!(yield* roadChoice('Please','No, thanks')))return yield* townSpeech(p,49,first+4);
   const slot=bootsQuest.openBottle();
   if(!slot)return yield* townSpeech(p,49,first+5);
   yield* townSpeech(p,49,first+3);

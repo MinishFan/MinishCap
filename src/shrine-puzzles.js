@@ -259,7 +259,7 @@ function* reward(n,amount){
  if(n===81)dungeon.compass=true;
  if(n===80)dungeon.map=true;
  if(n===17)dungeon.jar=true;
- if(n===63)dungeon.shells+=amount;
+ if(n===63)dungeon.shells=Math.min(999,(dungeon.shells||0)+(amount||1));
  if(n===86)creditRupees(20);
  const id=n===99?24+(dungeon.pieces++%4):n;
  // Count the new piece first so a completed set also fills the extra heart.
