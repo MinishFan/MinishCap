@@ -1,0 +1,78 @@
+MinishCap Fan Project License
+Version 1.0
+
+Copyright in original contributions belongs to their respective authors.
+All rights not expressly granted are reserved.
+
+1. Scope
+
+The project is The Minish Road, maintained at
+https://github.com/MinishFan/MinishCap (the project repository).
+
+This license covers only original code, documentation, models, artwork
+and other work that the relevant rights holders have made available under
+these terms. Each rights holder grants permission only for rights they
+control. The term "covered work" refers to those original portions.
+
+Nintendo and other rights holders retain their rights in the original
+game, story, characters, dialogue, maps, models, textures, animations,
+music, sound effects, trademarks and other third-party material. This
+license grants no rights to those materials, including when embedded in
+code or data files. Separately licensed components keep their own terms.
+For Three.js, see src/vendor/THREE-LICENSE.txt.
+
+2. Personal use and collaboration
+
+Subject to these terms, each rights holder grants everyone a worldwide,
+nonexclusive, royalty-free license to do the following for noncommercial
+purposes only.
+
+* Download, copy, run and study the covered work for personal use.
+* Make and test private modifications to the covered work.
+* Use GitHub forks, branches, issues and pull requests to prepare, submit,
+  discuss, test and review changes for the project repository.
+
+Keep this license and applicable copyright and attribution notices with
+copies of the covered work. You may share links to the project repository
+and its project website.
+
+3. Restrictions
+
+You may not use the covered work for commercial advantage or monetary
+compensation. This includes selling copies, charging for access,
+monetizing a hosted version or bundling the work with a paid product.
+
+Except for the collaboration and project publication allowed here, you
+may not give others copies of the covered work, in whole or in part,
+whether modified or unchanged. This restriction applies even if no money
+changes hands. It includes mirrors, public downloads, repackaged builds,
+standalone asset packs and independently hosted playable versions.
+
+Nothing here limits rights granted independently by applicable law,
+separate licenses or GitHub's Terms of Service, including the permissions
+to view and fork public repositories on GitHub.
+https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+
+4. Contributions and project publication
+
+By intentionally submitting a contribution for inclusion in this project,
+you confirm that you have the right to submit it under these terms. You
+retain ownership of your original work and offer it to others under this
+license. You remain free to use your own original work elsewhere.
+
+You also grant the project maintainers a worldwide, perpetual,
+nonexclusive, royalty-free license to copy, modify, integrate, test,
+display, perform and distribute your contribution as part of this
+noncommercial project through the project repository and its GitHub
+Pages website at https://minishfan.github.io/MinishCap/. This grant
+includes the right to allow the hosting and build services to perform
+these tasks on the project's behalf. It does not extend to third-party
+material you have no authority to license.
+
+5. Warranty and liability
+
+To the extent permitted by law, the covered work is provided "as is",
+without warranties of any kind, including merchantability, fitness for a
+particular purpose and noninfringement. To the extent permitted by law,
+the authors and maintainers are not liable for claims or damages arising
+from use of the covered work.

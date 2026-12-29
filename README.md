@@ -1,10 +1,38 @@
 # MinishCap
 
-The Minish Road is a browser-based fan remake of *The Legend of Zelda: The Minish Cap*. It supports keyboard, gamepad and multitouch controls.
+**The Minish Road** is an unofficial, noncommercial fan rewrite of *The Legend of Zelda: The Minish Cap*. Explore Hyrule in 3D from a browser using a keyboard, gamepad or touchscreen.
 
 **[Play on GitHub Pages](https://minishfan.github.io/MinishCap/)** · [Controls and saves](wiki/Controls.md) · [Completion guide](wiki/Completion35.md) · [Project wiki](wiki/README.md)
 
-For development, read the [project instructions](AGENTS.md) and [implementation and test notes](wiki/Development.md).
+<p align="center">
+  <a href="wiki/images/picori-festival.webp"><img src="wiki/images/picori-festival.webp" width="49%" alt="Link and Zelda among the stalls at the Picori Festival in Hyrule Town"></a>
+  <a href="wiki/images/minish-woods.webp"><img src="wiki/images/minish-woods.webp" width="49%" alt="Link and Ezlo beside a hollow stump in Minish Woods"></a><br>
+  <a href="wiki/images/cave-of-flames.webp"><img src="wiki/images/cave-of-flames.webp" width="49%" alt="Link faces Gleerok across a pool of lava in the Cave of Flames"></a>
+  <a href="wiki/images/temple-of-droplets.webp"><img src="wiki/images/temple-of-droplets.webp" width="49%" alt="Link and Ezlo between two torches in the icy Temple of Droplets"></a>
+</p>
+
+## Getting started
+
+In **Settings**, choose Easy mode for a quest message and direction arrow, change the game speed, or remap your controls. On a keyboard, move with **WASD** or the **arrow keys**, interact with **E**, and roll with **X**.
+
+**Moving to another browser, site or device?** Export your save from Settings first. When you open the game again, choose **Settings → Import save** and check the chapter before replacing your progress.
+
+## Contribute
+
+Everyone is welcome to contribute, even if you've never written code.
+
+* **Report a bug.** [Open an issue](https://github.com/MinishFan/MinishCap/issues/new) with the room or chapter, what you tried, what you expected and what happened. Include your browser, device, controls, difficulty and game speed.
+* **Improve the 3D models.** Help with geometry, textures, rigging or animation. Check the [model guidelines](AGENTS.md) first. Compare the same camera view before and after the change, and check that movement and collisions still work.
+* **Fix a bug or improve the wiki.** The [development index](wiki/Development.md) links to implementation notes and past tests. A good first fix starts with a problem you can reproduce locally.
+* **Contribute AI coding tokens.** Use your own credits to investigate a bug and submit a tested fix. If your provider supports gifting credits, you can also [open an issue](https://github.com/MinishFan/MinishCap/issues/new) to coordinate with the maintainers. Never post API keys, access tokens or redemption codes.
+
+### Submit a change
+
+1. Read the [project instructions](AGENTS.md) and [license](LICENSE). Fork the repository on GitHub and make a branch for your change.
+2. Edit the game in [src/](src/) or the documentation in [wiki/](wiki/). For game changes, [run locally](#run-locally), test the affected scene and record any new verification steps in the wiki.
+3. [Open a pull request](https://github.com/MinishFan/MinishCap/compare) describing the change, how you tested it and any remaining issues. Keep local comparisons, saves and builds in the ignored `proof/` folder.
+
+Submit only work you have the right to contribute. Leave out ROMs, extracted game assets and other material you lack permission to share. You keep ownership of your original contributions and license them under the [project terms](LICENSE).
 
 ## Run locally
 
@@ -16,10 +44,14 @@ python -m http.server 8000 --bind 127.0.0.1 --directory src
 
 Visit [localhost:8000](http://127.0.0.1:8000/). The playable files are self-contained. No dependency installation or separate asset extraction is required.
 
-**Moving from another site or device?** Export your save from Settings there first. On the new site, choose **Settings → Import save** and check the chapter before replacing your progress.
-
 ## Deployment
 
-The [Pages workflow](.github/workflows/pages.yml) validates the game and publishes only `src/` on pushes to `main`. See [the publishing instructions](wiki/README.md#publishing) for first-time setup and manual deployments.
+The [Pages workflow](.github/workflows/pages.yml) validates the game and publishes only `src/` on pushes to `main` in the project repository. Maintainers can find [publishing instructions](wiki/README.md#publishing) in the wiki. Keep playable builds of contributor forks local.
 
-This unofficial project is unaffiliated with Nintendo. The original game, characters, artwork and audio belong to their respective rights holders. See the [Three.js license](src/vendor/THREE-LICENSE.txt).
+## License and Nintendo rights
+
+**Personal play and contributions are welcome. No commercial use or independent redistribution.** The [MinishCap Fan Project License](LICENSE) makes the project's original work available for personal use, local modifications and contributions here. Share a link to this repository instead of uploading copies, distributing builds or hosting another playable site. GitHub's [public repository and fork permissions](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content) remain in effect.
+
+This fan project is unaffiliated with Nintendo and has no Nintendo sponsorship or endorsement. The [original game](https://www.nintendo.com/en-gb/Games/Game-Boy-Advance/The-Legend-of-Zelda-The-Minish-Cap-267486.html) is © Nintendo. Rights to the original story, characters, dialogue, artwork, models, music and other game assets remain with Nintendo and the other rights holders. This project grants no rights to those materials.
+
+Three.js retains its [MIT license](src/vendor/THREE-LICENSE.txt).

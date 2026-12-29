@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/LICENSE
 !/AGENTS.md
 !/.github/
 !/src/
@@ -30,6 +31,12 @@
 !/src/audio/music/*.mp3
 /wiki/*
 !/wiki/*.md
+!/wiki/images/
+/wiki/images/*
+!/wiki/images/picori-festival.webp
+!/wiki/images/minish-woods.webp
+!/wiki/images/cave-of-flames.webp
+!/wiki/images/temple-of-droplets.webp
 *.local.js
 *-review.js
 *-test.js
