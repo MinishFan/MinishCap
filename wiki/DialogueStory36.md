@@ -1,6 +1,6 @@
 # Version 36 · Story choices and the library ice chest
 
-[Wiki](README.md) · [Link’s home](Home.md) · [Great Fairies](Bombs.md) · [Ending](Ending.md) · [Version 35 run](Completion35Report.md)
+[Wiki](README.md) · [Link’s home](Home.md) · [Great Fairies](Bombs.md) · [Ending](Ending.md)
 
 ## Returning home with Ezlo
 
@@ -12,7 +12,7 @@ The new interaction uses the USA bedroom script at `0x08009DEC`. Its approach co
 
 ## Branches checked
 
-The [previous completion run](Completion35Report.md) took the first fusion and training, bought the required items, earned all three Great Fairy upgrades and saved the clear file. These checks replayed the other answers in separate sessions. A rejected purchase, failed quiz or declined save cannot overwrite the completion run.
+The version 35 run took the first fusion and training, bought the required items, earned all three Great Fairy upgrades and saved the clear file. These checks replayed the other answers in separate sessions. A rejected purchase, failed quiz or declined save cannot overwrite the completion run.
 
 | Encounter | USA message IDs | Result |
 |---|---|---|

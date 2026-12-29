@@ -1,4 +1,4 @@
-name: Deploy game to Pages
+name: Deploy game
 
 on:
   push:
@@ -32,7 +32,10 @@ jobs:
           source, site = Path("src"), Path("_site")
           html = (source / "index.html").read_text(encoding="utf-8")
           required = {"index.html", "vendor/THREE-LICENSE.txt"}
-          required.update(re.findall(r'(?:src|href)="([^"]+)"', html))
+          base = "https://minishfan.github.io/MinishCap/"
+          refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+          refs += re.findall(r'(?:property="og:image"|name="twitter:image") content="([^"]+)"', html)
+          required.update(url.removeprefix(base) or "index.html" for url in refs)
           if "game.js" not in required:
               raise SystemExit("Missing game script")
           for name in sorted(required):
@@ -59,7 +62,7 @@ jobs:
               target = site / name
               target.parent.mkdir(parents=True, exist_ok=True)
               shutil.copyfile(f, target)
-          print(f"Built {len(required)} files for GitHub Pages")
+          print(f"Verified {len(required)} files")
           PY
 
       - name: Upload the website

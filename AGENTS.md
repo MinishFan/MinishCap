@@ -2,7 +2,7 @@
 
 ## Repository layout
 
-Edit the playable game in [src/](src/) and maintain player guides, implementation notes and verification results in the [wiki](wiki/README.md). Start with the [local launch instructions](README.md#run-locally) and the [development index](wiki/Development.md). GitHub Actions publishes `src/` on pushes to `main`. See [Publishing](wiki/README.md#publishing).
+Edit the playable game in [src/](src/) and maintain player guides, implementation notes and verification results in the [wiki](wiki/README.md). Start with the [local launch instructions](README.md#run-locally) and the [development index](wiki/Development.md).
 
 Keep the local `proof/` folder out of Git. It contains original assets, review images, comparison HTML, test captures, tools, saves and release archives. Older instructions refer to `assets/`, `release/` and `sites/` under that folder. Historical test scripts and the original development sources live in `proof/src/`. A fresh clone includes the playable client and documentation.
 

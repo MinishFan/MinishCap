@@ -1,4 +1,4 @@
-# Publish the playable client, documentation and Pages setup only.
+# Track the playable client, documentation and project configuration.
 /*
 !/.gitignore
 !/.gitattributes
@@ -17,6 +17,7 @@
 !/.github/workflows/pages.yml
 /src/*
 !/src/index.html
+!/src/social-preview.jpg
 !/src/*.js
 !/src/*.css
 !/src/vendor/

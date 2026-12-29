@@ -1,6 +1,6 @@
 # Optional chest routes in the first three dungeons
 
-[Wiki](README.md) · [Version 35 run](Completion35Report.md) · [Deepwood Shrine](DeepwoodWalkthrough.md) · [Cave of Flames](CaveOfFlamesWalkthrough.md) · [Fortress of Winds](FortPuzzles.md)
+[Wiki](README.md) · [Deepwood Shrine](DeepwoodWalkthrough.md) · [Cave of Flames](CaveOfFlamesWalkthrough.md) · [Fortress of Winds](FortPuzzles.md)
 
 The version 35 completion save had **23 of 39** chests open in these dungeons. The 16 remaining rewards include the Fortress Compass, 13 Kinstone pieces, 80 Mysterious Shells and 50 Rupees. A chest counts once, even when two room tables describe it. A full wallet or bag can limit what Link keeps.
 

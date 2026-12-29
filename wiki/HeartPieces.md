@@ -1,6 +1,6 @@
 # Pieces of Heart
 
-The [Easy ×5 playthrough](Completion.md) collected **all 44 Pieces of Heart** on the same adventure. The ledger (`proof/src/run-v20/verification.log`) checks all 41 ground pickups and three event prizes against their saved flags. The game reopened in the bedroom with **19 of 19 hearts**. The earlier combined pickup test (`proof/src/heart-all-test.cjs`) remains available for checking individual approaches.
+The [Easy ×5 playthrough](Playthrough.md) collected **all 44 Pieces of Heart** on the same adventure. The ledger (`proof/src/run-v20/verification.log`) checks all 41 ground pickups and three event prizes against their saved flags. The game reopened in the bedroom with **19 of 19 hearts**. The earlier combined pickup test (`proof/src/heart-all-test.cjs`) remains available for checking individual approaches.
 
 Visit [Librari’s house](Librari.md) after the castle transforms to earn the twentieth heart on that save. His full Heart Container is separate from the 44 pieces.
 

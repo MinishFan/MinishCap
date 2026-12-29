@@ -1,10 +1,10 @@
 # Development index through version 35
 
-[Wiki](README.md) · [Contributor instructions](../AGENTS.md) · [Current setup](../README.md#run-locally) · [Publishing](README.md#publishing)
+[Wiki](README.md) · [Contributor instructions](../AGENTS.md) · [Current setup](../README.md#run-locally)
 
 > These records describe earlier builds of The Minish Road. In historical commands, use the local `proof/` directory as the working directory for archived tools. The public repository includes the playable client and documentation. Screenshots, comparison pages, development tools and saved games remain local.
 
-**[Version 35](Release.md#version-35--29-december-2026)** · [Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download (`proof/release/The-Minish-Road.zip`) · Completed save (`proof/release/The-Minish-Road-v35-complete.json`) · [Easy ×5 completion](Completion35Report.md) · [Route ledger](Route35.md) · Verification (`proof/src/complete-v35.log`)
+**[Version 35](Release.md#version-35--29-december-2026)** · [Play](https://minishfan.github.io/MinishCap/) · Download (`proof/release/The-Minish-Road.zip`) · Completed save (`proof/release/The-Minish-Road-v35-complete.json`) · [Route ledger](Route35.md) · Verification (`proof/src/complete-v35.log`)
 
 [Characters, enemies and bosses](CastMotion.md) · Watch the motion clips (`proof/src/cast-motion-comparison.html#clip-4`) · Browse 131 paired views (`proof/src/cast-motion-comparison.html`) · USA map check (`proof/src/cast-design-rom.log`) · Easy ×5 replay (`proof/src/verified-v35-release.log`)
 
@@ -12,7 +12,7 @@
 
 **[Version 33](Release.md#version-33--29-december-2026)** · Download (`proof/release/The-Minish-Road-v33.zip`) · [Dungeon and cave design](DungeonDesign.md) · Browse 72 paired views (`proof/src/dungeon-design-comparison.html`) · [Castor Wilds retries](DungeonDesign.md#returning-after-a-fall-in-battle) · Easy ×5 replay (`proof/src/verified-v33.log`)
 
-**[Version 32](Release.md#version-32--29-december-2026)** · [Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [World design](WorldDesign.md) · Trilby stairwell (`proof/src/trilby-well-comparison.png`) · [Town signs](TownDesign.md) · [Planting](NatureDesign.md) · [Shorelines](ShoreDesign.md) · [Mt. Crenel](CrenelDesign.md)
+**[Version 32](Release.md#version-32--29-december-2026)** · [Play](https://minishfan.github.io/MinishCap/) · [World design](WorldDesign.md) · Trilby stairwell (`proof/src/trilby-well-comparison.png`) · [Town signs](TownDesign.md) · [Planting](NatureDesign.md) · [Shorelines](ShoreDesign.md) · [Mt. Crenel](CrenelDesign.md)
 
 **[Version 31](Release.md#version-31--29-december-2026)** · [Easy arrow during the Spiny Chuchus fight](FlameEnemies.md#spiny-chuchus-in-easy-mode) · Frame comparison (`proof/src/chuchu-guide-comparison.png`) · Easy ×5 replay (`proof/src/verified-v31.log`)
 
@@ -32,9 +32,9 @@
 
 [Play](https://minishfan.github.io/MinishCap/) · [Hyrule Castle](Castle.md) · [Minish Village](Village.md) · [Deepwood Shrine](Deepwood.md) · [Hyrule Town](Town.md) · [Mt. Crenel](MountCrenel.md) · [Melari’s Mines and the Cave of Flames](Ascent.md) · [Bomb audit](Bombs.md) · [Story and test log](Progress.md) · [Map sources](Maps.md) · [Asset assignments](Assets.md) · [Character animation](Animations.md)
 
-**Game guide** · [Water access](Flippers.md#water-access) · [Handheld controls](ControlsReference.md#on-screen-controls) · [Full Easy ×5 route](Completion.md) · Finished save (`proof/release/The-Minish-Road-44-100.json`) · [Optional routes and rewards](Optional.md) · [44 Pieces of Heart](HeartPieces.md) · [100 Kinstone IDs](OptionalFusions.md) · [Town games and the underground](OptionalTown.md) · [Easy guidance and game speed](ControlsReference.md#mode-and-speed)
+**Game guide** · [Water access](Flippers.md#water-access) · [Handheld controls](ControlsReference.md#on-screen-controls) · Finished save (`proof/release/The-Minish-Road-44-100.json`) · [Optional routes and rewards](Optional.md) · [44 Pieces of Heart](HeartPieces.md) · [100 Kinstone IDs](OptionalFusions.md) · [Town games and the underground](OptionalTown.md) · [Easy guidance and game speed](ControlsReference.md#mode-and-speed)
 
-Download version 28 (`proof/release/The-Minish-Road.zip`) · [Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [Version 28 notes](Release.md#version-28--29-december-2026) · [Full playthrough and save checks](Playthrough.md) · [Jar controls and comparison](Deepwood.md#clay-jars)
+Download version 28 (`proof/release/The-Minish-Road.zip`) · [Play](https://minishfan.github.io/MinishCap/) · [Version 28 notes](Release.md#version-28--29-december-2026) · [Full playthrough and save checks](Playthrough.md) · [Jar controls and comparison](Deepwood.md#clay-jars)
 
 [Blade Brothers](DojoRooms.md) · [Beanstalks](Beanstalks.md) · [Goron Cave and Biggoron](GoronCave.md) · [Partner quests and Tingle Trophy](FuserRooms.md) · [Fusion treasures](FusionRewards.md) · [Shrinking after the credits](Portals.md#after-the-credits)
 

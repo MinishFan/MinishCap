@@ -1,6 +1,6 @@
 # Controls and saves
 
-[Wiki](README.md) · [Completion guide](Completion35.md) · [Detailed controls reference](ControlsReference.md)
+[Wiki](README.md) · [Walkthrough](https://minishfan.github.io/walkthrough/) · [Detailed controls reference](ControlsReference.md)
 
 ## Default controls
 

@@ -2,7 +2,7 @@
 
 [Town partners](TownFusions.md) · [Rental houses](TownInteriors.md) · [Mysterious Wall](LibraryBooks.md#optional-mysterious-wall-in-lake-woods-cave) · [Castor Wilds statues](WindFusion.md) · [Cloud Tops](CloudTops.md)
 
-The [Easy ×5 route](Completion.md) earned **100 distinct USA fusion IDs** from New Game. It reached 10 by the credits and matched the other 90 after returning to the bedroom. Number 23 in the Wind Ruins crack was the last match. The trophy stop (`proof/src/run-v20/trophy.json`) records the return to Tingle. Revealed destinations and collected rewards have separate flags. The individual tests below check specific conditions.
+The [Easy ×5 route](Playthrough.md) earned **100 distinct USA fusion IDs** from New Game. It reached 10 by the credits and matched the other 90 after returning to the bedroom. Number 23 in the Wind Ruins crack was the last match. The trophy stop (`proof/src/run-v20/trophy.json`) records the return to Tingle. Revealed destinations and collected rewards have separate flags. The individual tests below check specific conditions.
 
 The independent census (`proof/src/town-fusion-census-test.cjs`) counted 52 matching IDs in versions 17 and 18. The new partner scripts add 43 ordinary IDs and five further Goron matches. The census compares the 119 partner rows with the supplied USA image, including shared offers and the nine separate gold IDs. Version 17 (`proof/release/The-Minish-Road-v17.zip`) lacked the destination for **25** and used a horizontal offset of 0 for **93**. The current offsets and destination match the USA records.
 

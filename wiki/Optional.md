@@ -8,7 +8,7 @@ Check the Piece of Heart and Kinstone Bag in Inventory for the two totals. All 4
 
 ## Where to go
 
-The [version 35 playthrough](Completion35Report.md) connects these routes from New Game. See the [town errands](SideQuestTour.md), [field quests](FieldQuestTour.md), [Mirror Shield](MirrorTour.md) and [figurine collection](FigurineTour.md) for the order of the side quests.
+The [version 35 route ledger](Route35.md) lists the trips in order from New Game. For individual steps, see [town errands](SideQuestTour.md), [field quests](FieldQuestTour.md), [Mirror Shield](MirrorTour.md) and [figurine collection](FigurineTour.md).
 
 | Route | What to look for |
 | --- | --- |
@@ -41,7 +41,7 @@ Compare both blocks with the USA rooms (`proof/src/heart-routes.png`) · Replay 
 | Pieces of Heart | 44 of 44 | The route ledger (`proof/src/run-v20/verification.log`) includes 41 ground pickups and three event prizes. The restored save showed 19 full hearts. |
 | Kinstone fusions | 100 of 100 matching IDs | The [USA census](OptionalFusions.md) covers 119 partner records. The checks include shared offers, repeat visits, the Goron chain and nine gold matches. |
 
-The [full playthrough](Completion.md) earned all 44 pickups and 100 matches without chapter selection or prepared saves. The separate tests below isolate rooms and interactions using fixtures. A successful match can reveal a destination before the reward itself is collected.
+The [full playthrough](Playthrough.md) earned all 44 pickups and 100 matches without chapter selection or prepared saves. The separate tests below isolate rooms and interactions using fixtures. A successful match can reveal a destination before the reward itself is collected.
 
 ## Evidence
 

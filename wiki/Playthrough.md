@@ -2,17 +2,17 @@
 
 > These notes cover the original development workspace. Test tools, builds and visual references under `proof/` are local only. See the [current setup](../README.md#run-locally) and [wiki](README.md) for a fresh clone.
 
-[Wiki](README.md) · [Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [Release history](Release.md) · Test runner (`proof/src/playthrough.cjs`) · Save checks (`proof/src/verify-playthrough.cjs`)
+[Wiki](README.md) · [Play](https://minishfan.github.io/MinishCap/) · [Release history](Release.md) · Test runner (`proof/src/playthrough.cjs`) · Save checks (`proof/src/verify-playthrough.cjs`)
 
 ## All 44 pieces and 100 matches · Version 20
 
-[Follow the complete route](Completion.md) · Check the ledger (`proof/src/run-v20/verification.log`) · Download the finished adventure (`proof/release/The-Minish-Road-44-100.json`)
+Check the ledger (`proof/src/run-v20/verification.log`) · Download the finished adventure (`proof/release/The-Minish-Road-44-100.json`)
 
 The New Game run used Easy at 5× and reached chapters 1 through 161 in order. The story (`proof/src/run-v20/story-verification.log`) ends with four pieces and ten matches. The 22 postgame legs add 40 pieces and 90 matches. The last two rewards were the Carlov Medal and music-house Piece of Heart. Link returned to his bedroom with 19 full hearts. The game’s own import code checked the export (`proof/src/run-v20/import.log`) in the packaged game.
 
 The packaged story check (`proof/src/run-v20-release/verification.log`) also began with New Game. Its controls needed two corrections. On Mt. Crenel the runner now walks back to the mushroom before repeating an interrupted pull. In the Fortress it approaches the lock again after a death. Each retry loaded the previous leg of that run. See the opening log (`proof/src/run-v20-release.log`), mountain retry (`proof/src/run-v20-release-mountain.log`) and Fortress through credits (`proof/src/run-v20-release-fort.log`).
 
-The packaged postgame (`proof/src/run-v20-release/tour-check.log`) finished at 1,394,988 ticks with 35 total deaths. The second import (`proof/src/run-v20-release/tour-import.log`) confirmed the same 44 pieces, 100 matches, 136 figurines and both awards. Both runs logged 126 samples without an Easy target. See the [limitations](Completion.md#what-the-checks-prove).
+The packaged postgame (`proof/src/run-v20-release/tour-check.log`) finished at 1,394,988 ticks with 35 total deaths. The second import (`proof/src/run-v20-release/tour-import.log`) confirmed the same 44 pieces, 100 matches, 136 figurines and both awards. Both runs logged 126 samples without an Easy target. The runner chose its own movements, so these checks could not verify every Easy arrow.
 
 ## Hearts and fusions at Easy 5× · Version 19
 

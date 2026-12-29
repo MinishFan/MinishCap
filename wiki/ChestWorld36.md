@@ -1,6 +1,6 @@
 # Version 36 · Optional chests in the towns, fields and caves
 
-[Wiki](README.md) · [Completion report](Completion36.md) · [Previous run](Completion35Report.md) · [Fusion rewards](FusionRewards.md) · [Treasure games and dialogue](DialogueSide36.md)
+[Wiki](README.md) · [Completion report](Completion36.md) · [Fusion rewards](FusionRewards.md) · [Treasure games and dialogue](DialogueSide36.md)
 
 The previous completed save had **32 of 112** permanent world chests open. The follow-up trip collected the other **80 across 52 rooms**. Their contents add up to 46 Kinstone halves, 2,130 Mysterious Shells and 2,120 Rupees before inventory limits. Nineteen of those chests appeared after a fusion. Finishing the fusion left its prize available to collect.
 

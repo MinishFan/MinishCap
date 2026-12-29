@@ -1,6 +1,6 @@
 # Version 36 chest audit from Lake Hylia to Dark Hyrule Castle
 
-[Wiki](README.md) · [Version 35 run](Completion35Report.md) · [Veil Falls](VeilFalls.md) · [Cloud Tops](CloudTops.md)
+[Wiki](README.md) · [Veil Falls](VeilFalls.md) · [Cloud Tops](CloudTops.md)
 
 The version 35 completed save had opened **46 of 61 playable chests** in the areas below. A postgame replay collected all 15 remaining rewards in Easy mode at ×5. It started at Link’s bed with the completed run and used movement, tools, the Ocarina and the usual interaction prompts. The extra chests yielded 800 Mysterious Shells, 150 Rupees and two red Kinstone halves.
 

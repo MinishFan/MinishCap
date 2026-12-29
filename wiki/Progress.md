@@ -8,7 +8,7 @@ The [optional chest and dialogue audit](Completion36.md) continued the previous 
 
 ## Version 35 · 29 December 2026
 
-The [Easy ×5 run](Completion35Report.md) started at New Game and reached every chapter before continuing through 21 postgame trips. The [ledger](Route35.md) records all 44 pieces, six full Heart Containers, 100 fusions and 136 figurines. Link returned to bed at (94,70) with 20/20 health, the Mirror Shield, Tingle Trophy and Carlov Medal. The completed save (`proof/release/The-Minish-Road-v35-complete.json`) passed read-back (`proof/src/save-readback-v35.log`) and Chrome import (`proof/src/v35-browser-import.log`).
+The Easy ×5 run started at New Game and reached every chapter before continuing through 21 postgame trips. The [ledger](Route35.md) records all 44 pieces, six full Heart Containers, 100 fusions and 136 figurines. Link returned to bed at (94,70) with 20/20 health, the Mirror Shield, Tingle Trophy and Carlov Medal. The completed save (`proof/release/The-Minish-Road-v35-complete.json`) passed read-back (`proof/src/save-readback-v35.log`) and Chrome import (`proof/src/v35-browser-import.log`).
 
 Fixed the missing Easy targets on Gregal’s route, a repeated path search beside the school teacher and the scroll check that blocked newsletter delivery. The school comparison (`proof/src/side-quest-school.png`) and post office comparison (`proof/src/side-quest-news.png`) show the same views in both builds. The [field quests](FieldQuestTour.md), [town quests](SideQuestTour.md), [Mirror Shield](MirrorTour.md) and [figurine ledger](FigurineTour.md) give the route and results.
 
@@ -120,7 +120,7 @@ All five packaged browser layouts (`proof/src/handheld-v21.log`) and nine regres
 
 ## Version 20 · 28 December 2026
 
-[Complete run and save](Completion.md) · Packaged game checks (`proof/src/staged-v20.log`)
+Packaged game checks (`proof/src/staged-v20.log`)
 
 From New Game, the Easy ×5 run reached all 161 chapters, collected 44 Pieces of Heart and made all 100 matches. The verification ledger (`proof/src/run-v20/verification.log`) links 14 story exports to 22 postgame exports. The team used separate branches to investigate problems. No flags, money, equipment or rewards were copied between them.
 
@@ -319,7 +319,7 @@ The lake cabin route also uses the tree’s Pegasus Boots trigger. After the das
 
 ## Version 7 published · 26 December 2026
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download version 7 (`proof/release/The-Minish-Road-v7.zip`) · [Verification and hashes](Release.md)
+[Play](https://minishfan.github.io/MinishCap/) · Download version 7 (`proof/release/The-Minish-Road-v7.zip`) · [Verification and hashes](Release.md)
 
 The combined release went live at 22:08 UTC. All 22 targeted checks passed after the home changes. The earlier town build passed 103 checks and was saved as version 6 without publishing it separately. The preview, ZIP and deployment archive matched on all 239 game files.
 
@@ -345,7 +345,7 @@ Separated the pattern sheet, trim and stitches from the base mat. The regression
 
 ## Version 5 published · 26 December 2026
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download version 5 (`proof/release/The-Minish-Road-v5.zip`) · [Verification and hashes](Release.md)
+[Play](https://minishfan.github.io/MinishCap/) · Download version 5 (`proof/release/The-Minish-Road-v5.zip`) · [Verification and hashes](Release.md)
 
 Version 5 went live at 21:07 UTC. The ZIP, preview and Site archive agree on all 239 game files. All 98 automated checks passed across the staging runs. The version 4 ZIP is preserved separately (`proof/release/The-Minish-Road-v4.zip`). Use **Continue exploring** after the first split to reach the new chapters through the Ocarina of Wind.
 
@@ -403,7 +403,7 @@ The independent ROM check verified 24,580 collision cells across the twelve new 
 
 ## Version 4 published · 26 December 2026
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download version 4 (`proof/release/The-Minish-Road-v4.zip`) · [Release details](Release.md)
+[Play](https://minishfan.github.io/MinishCap/) · Download version 4 (`proof/release/The-Minish-Road-v4.zip`) · [Release details](Release.md)
 
 The public Site and the ZIP include the changes below through the west ledge fix. The ending follows the first duplication lesson at checkpoint 47. The gate puzzle remains playable afterward. All 62 automated checks passed with the release staging directory selected. The USA drop data matched all 122 rooms in the audit.
 
@@ -463,7 +463,7 @@ Fixed the [landing at the Kinstone chest](CaveOfFlames.md#west-ledge-and-kinston
 
 ## Version 3 published · 26 December 2026
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download version 3 (`proof/release/The-Minish-Road-v3.zip`) · [Release details](Release.md)
+[Play](https://minishfan.github.io/MinishCap/) · Download version 3 (`proof/release/The-Minish-Road-v3.zip`) · [Release details](Release.md)
 
 The Site and ZIP now include the journey to the White Sword and Elemental Sanctuary. The new release includes the passage and revival corrections below.
 
@@ -530,7 +530,7 @@ These changes are local. Version 2 remains the public release.
 
 ## Version 2 published · 25 December 2026
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download the version 2 ZIP (`proof/release/The-Minish-Road-v2.zip`) · [Release details](Release.md)
+[Play](https://minishfan.github.io/MinishCap/) · Download the version 2 ZIP (`proof/release/The-Minish-Road-v2.zip`) · [Release details](Release.md)
 
 Version 2 reached the first vine at Mt. Crenel and included the outdoor borders. All 18 checks passed against the packaged game. The Site archive and offline ZIP contain the same 127 game files. The address and audience are unchanged.
 
@@ -609,7 +609,7 @@ Run the stair test (`proof/src/shrine-stairs-test.cjs`) with `node src/shrine-st
 
 ## Clay jars and standalone release
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [Release and tests](Release.md) · Jar comparison (`proof/src/jars.png`)
+[Play](https://minishfan.github.io/MinishCap/) · [Release and tests](Release.md) · Jar comparison (`proof/src/jars.png`)
 
 All 54 small clay jars in Deepwood Shrine can be pushed, carried, thrown or cut with the sword. Throwing keeps the jar intact until landing. The six fragments share the original jar texture. Large push pots stay intact. The interaction priority at the river gate keeps the large pot accessible when a small jar is beside it.
 

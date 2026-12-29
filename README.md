@@ -2,7 +2,7 @@
 
 **The Minish Road** is an unofficial, noncommercial fan rewrite of *The Legend of Zelda: The Minish Cap*. Explore Hyrule in 3D from a browser using a keyboard, gamepad or touchscreen.
 
-**[Play on GitHub Pages](https://minishfan.github.io/MinishCap/)** · [Controls and saves](wiki/Controls.md) · [Completion guide](wiki/Completion35.md) · [Project wiki](wiki/README.md)
+**[Play](https://minishfan.github.io/MinishCap/)** · [Controls and saves](wiki/Controls.md) · [Walkthrough](https://minishfan.github.io/walkthrough/) · [Project wiki](wiki/README.md)
 
 <p align="center">
   <a href="wiki/images/picori-festival.webp"><img src="wiki/images/picori-festival.webp" width="49%" alt="Link and Zelda among the stalls at the Picori Festival in Hyrule Town"></a>
@@ -44,9 +44,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory src
 
 Visit [localhost:8000](http://127.0.0.1:8000/). The playable files are self-contained. No dependency installation or separate asset extraction is required.
 
-## Deployment
-
-The [Pages workflow](.github/workflows/pages.yml) validates the game and publishes only `src/` on pushes to `main` in the project repository. Maintainers can find [publishing instructions](wiki/README.md#publishing) in the wiki. Keep playable builds of contributor forks local.
+Keep playable builds of contributor forks local.
 
 ## License and Nintendo rights
 

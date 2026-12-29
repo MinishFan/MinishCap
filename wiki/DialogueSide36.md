@@ -1,6 +1,6 @@
 # Optional dialogue choices in version 36
 
-[Wiki](README.md) · [Version 35 completion report](Completion35Report.md) · [Town games](TownGames.md) · [Dojo rooms](DojoRooms.md) · [Town fusions](TownFusions.md)
+[Wiki](README.md) · [Town games](TownGames.md) · [Dojo rooms](DojoRooms.md) · [Town fusions](TownFusions.md)
 
 ## What changed
 

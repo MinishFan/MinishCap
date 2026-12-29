@@ -2,7 +2,7 @@
 
 [Dark Hyrule Castle audit](DarkWalkthrough.md) · [Kinstone passages](FusionTunnels.md) · [Pieces of Heart](HeartPieces.md) · USA and 3D views (`proof/src/librari-heart-comparison.png`)
 
-Librari gives a **full Heart Container** in his Lake Hylia home after the castle transforms. The earlier [completion run](Completion.md) had all 44 pieces and 100 matches but ended with 19 hearts. That save can still earn the twentieth by visiting him. No additional Piece of Heart or Kinstone match is awarded.
+Librari gives a **full Heart Container** in his Lake Hylia home after the castle transforms. If you have all 44 pieces and 100 matches but only 19 hearts, visit Librari to collect the twentieth. No additional Piece of Heart or Kinstone match is awarded.
 
 ## Route
 

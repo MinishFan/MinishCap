@@ -2,7 +2,7 @@
 
 > These notes cover the original development workspace. Test tools, builds and visual references under `proof/` are local only. See the [current setup](../README.md#run-locally) and [wiki](README.md) for a fresh clone.
 
-[Version 35 run](Completion35Report.md) · Runner (`proof/src/tour-all.cjs`) · Collection verifier (`proof/src/verify-tour.cjs`) · Ending and import checks (`proof/src/verify-complete.cjs`)
+[Version 35 route ledger](Route35.md) · Runner (`proof/src/tour-all.cjs`) · Collection verifier (`proof/src/verify-tour.cjs`) · Ending and import checks (`proof/src/verify-complete.cjs`)
 
 ## Reproduce the run
 

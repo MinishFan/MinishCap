@@ -6,7 +6,7 @@
 
 ## Current status
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [Version 36 completion guide](Completion36.md)
+[Play](https://minishfan.github.io/MinishCap/) · [Version 36 completion guide](Completion36.md)
 
 ## Version 36 · 29 December 2026
 
@@ -22,7 +22,7 @@ This build includes the [cast and combat animations](CastMotion.md), Easy guidan
 
 ### Version 35 verification
 
-* The [Easy ×5 tour](Completion35Report.md) started in the bedroom and played 161 chapters in order. The [21 postgame trips](Route35.md) finished at home with all 20 hearts, 44 pieces, 100 fusions, 136 figurines and the Mirror Shield. The full verifier (`proof/src/complete-v35.log`) checked 160 earned chapter starts, 121 postgame pickups and matches, 480 distinct rooms and the ending.
+* The Easy ×5 tour started in the bedroom and played 161 chapters in order. The [21 postgame trips](Route35.md) finished at home with all 20 hearts, 44 pieces, 100 fusions, 136 figurines and the Mirror Shield. The full verifier (`proof/src/complete-v35.log`) checked 160 earned chapter starts, 121 postgame pickups and matches, 480 distinct rooms and the ending.
 * An independent story replay (`proof/src/verified-v35-release.log`) found a guidance target in 418,380 samples. A final decoration change cleared the newsletters. The finished package passed save read-back (`proof/src/save-readback-v35.log`) and Settings import (`proof/src/v35-browser-import.log`) in an isolated Chrome profile. View the inventory (`proof/src/v35-save-import.png`).
 * The package check (`proof/src/package-v35.log`) matched 404 game files across staging, the ZIP, the checkout and the deployment archive, plus the Site manifest in the archive. The live check (`proof/src/live-v35.log`) confirmed all 33 changed scripts byte for byte and verified the order of 256 scripts and seven stylesheets. Early responses for animation.js (`proof/src/live-v35-initial.log`) and mazaal.js (`proof/src/live-v35-second.log`) differed during rollout. Both matched at their usual URLs on the final pass.
 
@@ -320,7 +320,7 @@ The ZIP contains 389 files, 132,311,620 bytes compressed and 174,516,440 bytes e
 
 Published at 15:10:05 UTC. The first public check still received the older page during rollout. The repeat check (`proof/src/live-v21.log`) matched the four changed game scripts and the new stylesheet byte for byte. It confirmed the updated controls, Easy hint and all 241 external scripts in the packaged order. The hosting service adds an inline script to the page. Reload existing tabs to use the new controls.
 
-[Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · Download the ZIP (`proof/release/The-Minish-Road-v21.zip`) · [Control guide](ControlsReference.md#on-screen-controls) · Previous ZIP (`proof/release/The-Minish-Road-v20.zip`)
+[Play](https://minishfan.github.io/MinishCap/) · Download the ZIP (`proof/release/The-Minish-Road-v21.zip`) · [Control guide](ControlsReference.md#on-screen-controls) · Previous ZIP (`proof/release/The-Minish-Road-v20.zip`)
 
 ### Handheld controls
 
@@ -345,7 +345,7 @@ The ZIP contains 389 files. It is 132,307,303 bytes compressed and 174,505,184 b
 
 Version 20 went live on 28 December 2026 at 14:33:17 UTC. Reload an open game tab to pick up the changes. Early public responses still served older copies of two scripts. The final public check (`proof/src/live-v20.log`) matched the SHA-256 values of all 18 changed scripts and confirmed all 240 game scripts in the same order. Hosting adds an inline script to the page.
 
-[Complete run](Completion.md) · Verification ledger (`proof/src/run-v20/verification.log`) · Save with all 44 pieces and 100 matches (`proof/release/The-Minish-Road-44-100.json`) · Previous ZIP (`proof/release/The-Minish-Road-v19.zip`)
+Verification ledger (`proof/src/run-v20/verification.log`) · Save with all 44 pieces and 100 matches (`proof/release/The-Minish-Road-44-100.json`) · Previous ZIP (`proof/release/The-Minish-Road-v19.zip`)
 
 The [Easy ×5 playthrough](Playthrough.md) earned every Piece of Heart and Kinstone match from the opening, including all ten Cucco rounds, the simulation, all 136 figurines and the music house. To continue from your own credits save, leave the bedroom and travel back to the remaining locations. To try the completed export, back up your own adventure first. Extract the ZIP and open `index.html` for offline play.
 

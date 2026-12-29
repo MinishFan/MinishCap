@@ -1,6 +1,6 @@
 # Palace of Winds
 
-[Wiki](README.md) · [Play on GitHub Pages](https://minishfan.github.io/MinishCap/) · [Local game](../src/index.html) · [Approach from the Temple of Droplets](PalaceApproach.md) · [USA maps](PalaceMaps.md) · [32 comparison views](PalaceArt.md) · [Walkthrough audit](PalaceWalkthrough.md)
+[Wiki](README.md) · [Play](https://minishfan.github.io/MinishCap/) · [Local game](../src/index.html) · [Approach from the Temple of Droplets](PalaceApproach.md) · [USA maps](PalaceMaps.md) · [32 comparison views](PalaceArt.md) · [Walkthrough audit](PalaceWalkthrough.md)
 
 Start at **125 · Palace of Winds** in Inventory → Chapters if you have reached the entrance. Otherwise, ride the current from the Wind Tribe roof. The opening at (616,88) goes back to the roof. Head west to enter the dungeon. Room numbers below use USA area 112, with pixel coordinates measured from the top left. Chapters use the names and numbers in Inventory. Unlocks depend on the rooms and rewards you reach.
 

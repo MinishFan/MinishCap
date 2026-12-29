@@ -1,8 +1,8 @@
 # Version 36 · Optional chests and dialogue
 
-[Play](https://minishfan.github.io/MinishCap/) · [Wiki](README.md) · [Controls and saves](Controls.md) · [Previous completion run](Completion35Report.md)
+[Play](https://minishfan.github.io/MinishCap/) · [Wiki](README.md) · [Controls and saves](Controls.md)
 
-The previous run earned every heart, fusion and figurine with **101 of 212 permanent chests** open. Continuing from that save, Link collected the remaining **111** in 36 postgame trips. Several boxes only appear after a fusion or a puzzle. Completing the event and opening its chest are separate steps.
+The version 35 run earned every heart, fusion and figurine with **101 of 212 permanent chests** open. Continuing from that save, Link collected the remaining **111** in 36 postgame trips. Several boxes only appear after a fusion or a puzzle. Completing the event and opening its chest are separate steps.
 
 ## Chest routes
 
