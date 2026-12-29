@@ -1,0 +1,20 @@
+#controls #roll:disabled{cursor:default}
+@media(max-width:1130px){
+ #controls{gap:9px}
+ #controls>span{display:none}
+ #quest{max-width:43vw}
+}
+@media(max-width:920px){
+ #controls{font-size:14px;gap:6px}
+ #quest{font-size:16px}
+ #controls kbd{padding:5px 6px;font-size:12px}
+}
+@media(max-width:760px),(max-height:530px){
+ #controls button{min-height:42px}
+}
+@media(max-width:610px){
+ footer{align-items:flex-end;flex-direction:column;gap:8px}
+ #quest{align-self:flex-start;max-width:100%;padding:8px 13px}
+ #controls{font-size:13px}
+ #controls button{min-width:50px}
+}

@@ -1,0 +1,590 @@
+'use strict';
+// The rendered model consumes the same local tile coordinates as sky.js.
+// Static props are batched by packScenery. Actors and moving props keep their
+// own roots, skeletons and clocks, independent of the two collision grids.
+const skyArt=(()=>{
+ const motions=[],ghostPaint=new WeakMap();
+ const height=(x,z)=>sky.ground(x,z);
+ const contains=(x,z)=>x>=0&&z>=0&&x<W&&z<H;
+ const type=(x,z)=>contains(x,z)?landTypes[(z|0)*W+(x|0)]:0;
+ const hole=t=>t>=803&&t<=811;
+ const wet=t=>t>=56&&t<=60||t===1068||t===1073||t===1075||skyVeil.deep(t);
+ const shades={violet:0xaa96de,dark:0x515889,gold:0xffd185,pale:0xffedcc,sea:0x89e2e8};
+ const directions=[[-1,0],[0,-1],[1,0],[0,1]];
+ const cardinal=(x,z,test)=>directions.some(([dx,dz])=>test(type(x+dx,z+dz)));
+ function reset(){motions.length=0}
+ function animate(dt){for(const action of motions)action(dt)}
+ function put(key,x,z,w,h,d,y=height(x,z),turn=0,tint=0,glow=0){
+  const o=shrineModel(key,active,x,z,w,h,d,y,turn,tint,glow);
+  o.userData.bridge=true;return o
+ }
+ function gustaf(x,z,y=0){
+  const king=asset('CastleKing',active,x,z,1.96,y);
+  // Keep the eye and mouth texture variants on this rig only. The King's
+  // material cache is shared with the earlier castle assembly.
+  function spirit(mat){
+   if(!ghostPaint.has(mat)){
+    const m=mat.clone();
+    m.transparent=true;m.opacity=.77;m.depthWrite=false;
+    m.color.setHex(0x99deff);m.emissive.setHex(0x235594);
+    ghostPaint.set(mat,m)
+   }
+   return ghostPaint.get(mat)
+  }
+  king.traverse(m=>{if(m.isMesh){m.material=spirit(m.material);m.castShadow=false}});
+  for(const slot of king.animation.faces)slot.variants=slot.variants.map(spirit);
+  king.userData.name='King Gustaf';
+  return king
+ }
+ function funnel(x,z,y=0,size=1){
+  const g=group(active,x,y,z);g.scale.setScalar(size);
+  flameProps.whirlwind(g);return g
+ }
+ function cloud(x,z,y=0,size=1){
+  // A single draw per diggable cell, still individually removable.
+  return shrineModel('SkyCloud',active,x,z,1.195*size,.77*size,.82*size,y,0,0xdfedff,0x829dd0)
+ }
+ // Keep all four colors on the original feather UVs and one shared material.
+ const vaneShapes=new Map();
+ function pinwheel(x,z,y=0,fixed=false){
+  const g=group(active,x,y,z),hub=group(g,0,.86,.06);
+  g.userData.bridge=true;
+  shrineModel('WoodFenceSingle',g,0,0,.067,.88,.067,0,0,0xe59654);
+  const colors=[0xff5d7e,0x55ccfb,0xffcb45,0xa08aff];
+  const c=Math.floor(x*43+z*13)%4;
+  for(let i=0;i<4;i++){
+   const vane=group(hub);vane.rotation.z=i*pi/2;
+   const f=shrineModel('SkyFeather',vane,.205,.05,.43,.23,.053,0,0,0xffffff,0x261506);
+   const mesh=f.children[0],hex=colors[(i+c)&3];
+   if(!vaneShapes.has(hex)){
+    const shape=mesh.geometry.clone(),color=new T.Color(hex);
+    const rgb=new Float32Array(shape.attributes.position.count*3);
+    for(let j=0;j<rgb.length;j+=3)color.toArray(rgb,j);
+    shape.setAttribute('color',new T.BufferAttribute(rgb,3));
+    vaneShapes.set(hex,shape)
+   }
+   mesh.geometry=vaneShapes.get(hex);mesh.material.vertexColors=true;
+   f.rotation.x=-.57
+  }
+  shrineModel('ObjBlueQuartz',hub,0,.088,.117,.127,.116,-.053,0,0xffea85,0x774108);
+  hub.rotation.z=x-z;
+  if(!fixed)motions.push(dt=>{hub.rotation.z-=dt*2.7});
+  return g
+ }
+ function cap(x,z,w,h,y,tint=shades.pale){
+  put('StonePillar',x,z,w,h,w,y-.03,0,tint);
+  put('ObjPedestal',x,z,w*1.04,.135,w*1.04,y+h-.103,0,tint)
+ }
+ function lamp(x,z,y){
+  put('ObjDungeonStandLamp',x,z,.71,.88,.71,y);
+  const f=shrineFire(active,x,y+.76,z,.81);
+  f.userData.bridge=true
+ }
+ function arch(x,z,y,scale=1,tint=shades.gold){
+  put('ObjCaveRock',x,z-.32*scale,1.57*scale,1.43*scale,.45*scale,y-.09,0,0x171121);
+  for(const side of [-1,1])cap(x+side*.91*scale,z,.39*scale,1.26*scale,y,tint);
+  put('StoneWall',x,z,2.38*scale,.38*scale,.77*scale,y+1.23*scale,0,tint);
+  put('ObjPedestal',x,z+.37*scale,.41*scale,.17*scale,.42*scale,y+1.4*scale,0,tint).rotation.x=pi/2
+ }
+ // Restrict each wall course to a continuous run of occupied cells.
+ function courses(cells,draw){
+  for(const i of cells){
+   const x=i%W,z=i/W|0;
+   let a=1,b=1;
+   while(a<5&&x+a<W&&cells.has(i+a))a++;
+   while(b<5&&cells.has(i+b*W))b++;
+   const side=b>a,length=Math.max(a,b),turn=side?pi/2:0;
+   for(let j=0;j<length;j++)cells.delete(i+j*(side?W:1));
+   draw(x+(side?.5:length*.5),z+(side?length*.5:.5),length,turn,i)
+  }
+ }
+ function rail(x,z,w,turn,y,tint){
+  const form=(sx,sy,sz,offset)=>put('WoodFenceSingle',x,z,sx,sy,sz,y+offset,turn,tint);
+  form(w,.113,.109,.42);form(w,.08,.08,.157);
+  const count=Math.ceil(w*1.45);
+  for(let j=0;j<count;j++){
+   const d=(j+.5)*w/count-w*.5;
+   put('WoodFenceSingle',x+d*cos(turn),z+d*sin(turn),.131,.701,.131,y-.037,turn,tint)
+  }
+ }
+ function steps(x,z,t){
+  const y=height(x+.5,z+.5);
+  if(t===145||t===146||t===143||t===144){
+   const down=t===146||t===144;
+   if(t===144&&type(x-1,z)===t)return;
+   const w=type(x+1,z)===t?2:1;
+   if(down){
+    for(const side of [-1,1])put('StoneWall',x+w*.5+side*(w*.5+.086),z+.5,.199,.86,1.21,y-.68,0,shades.pale);
+    put('StoneWall',x+w*.5,z-.054,w+.31,.88,.18,y-.69,0,shades.pale);
+   }
+   put(down?'PanelDownstairs':'PanelUpstairs',x+w*.5,z+.5,w+.015,.72,1.09,
+     y-(down?.61:.075),0,0xffddb4,down?0x582e12:0);
+  }else if(t===135||t===963){
+   if(type(x,z-1)===t||type(x-1,z)===t)return;
+   let d=1,w=1;
+   while(type(x,z+d)===t)d++;
+   while(type(x+w,z)===t)w++;
+   const hi=height(x+.5,z+.005),lo=height(x+.5,z+d-.005);
+   put('PanelUpstairs',x+w*.5,z+d*.5,w+.015,Math.max(.29,hi-lo+.04),d,lo-.019,0,shades.pale,0x331e11)
+  }
+ }
+ function rug(top,x,z,w,d,color,y=.012){
+  if(color===0xe42163||color===0xc3295b||color===0xfa9945){
+   top('rug',x,z,x+w,z+d,y,0xffddbe,1,[0,0,1,1],[1.3,1.3,1.3,1.3]);return
+  }
+  top('paving',x,z,x+w,z+d,y,shades.gold,2);
+  top('carpet',x+.075,z+.075,x+w-.075,z+d-.075,y+.009,color,3,null,[2,2,2,2])
+ }
+ function house(id,{top}){
+  const hut=id==='h34_18',n=terrain.no;
+  // The four floors share a stair layout. The weaving and wind vanes
+  // identify the floor at both ends of the passage to the north rooms.
+  const dye=[new T.Color(.74,2.73,2.1),new T.Color(5.3,.8,1.14),
+   new T.Color(.38,3.54,.64),new T.Color(1.2,.89,2.83)][n];
+  function runner(x,z,w,d){
+   top('paving',x,z,x+w,z+d,.012,new T.Color(2.4,1.67,.68),2);
+   top('carpet',x+.08,z+.08,x+w-.08,z+d-.08,.021,dye,3,null,[.86,1.92,1.92,.86]);
+   const span=Math.ceil(w/2);
+   for(const v of [z+.17,z+d-.3])for(let i=0;i<span;i++){
+    const u=x+.16+(w-.32)*i/span;
+    top('shrinePaving',u,v,u+(w-.32)/span,v+.13,.029,0xffdb90,1,[6/768,482/768,176/768,514/768],[1.44,1,1,1.44])
+   }
+  }
+  function beacon(x,z,y){
+   put('FlameLantern',x,z,.56,.81,.56,y);
+   shrineFire(active,x,y+.39,z,.54,!hut)
+  }
+  const bed=(x,z)=>put('ObjBed',x,z,1.91,1.44,2.83,.014);
+  const chair=(x,z)=>put('HomeSeat',x,z,.866,.56,.866);
+  const table=(x,z,w,d)=>put('HomeTable',x,z,w,1.03,d,.023);
+  const fire=x=>{
+   put('Hearth',x,2.13,2.91,1.89,1.55);
+   shrineFire(active,x,.14,2.84,.93)
+  };
+  for(const e of skyROM.entities[id])if(e.kind==='object'&&e.subtype===77){
+   const x=e.x/16,z=e.y/16;
+   if(e.type===1)put('HomeSeat',x,z,.88,.57,.88);
+   else put('HomeShelf',x,z,e.width/16-.013,.83,e.height/16-.03)
+  }
+  if(hut){
+   rug(top,4,2,4,3,0xfa9945);bed(3,3);table(6,3,2,1.9);chair(7.5,3);
+   fire(10.5);chair(11,4.52);lamp(12.5,4.5,0);
+   put('Drawer',11.52,5.63,2.96,1.02,1.03);put('TownBook',12.22,5.65,.7,.14,.56,1.049);
+   beacon(11.45,5.63,1.032);
+   put('ShrineBoard',6.26,2,2.42,.13,.5,1.22);
+   put('TownPlant',5.49,2,.48,.73,.45,1.34);
+   put('WorkshopTools',6.64,2,1.09,.78,.4,1.34);
+   return
+  }
+  // The bottom of each vane stays within the wall cap. The stair tile
+  // between the beacons remains clear at both arrival heights.
+  for(const x of [1.5,13.5])pinwheel(x,5.6,1.99);
+  for(const j of [7,9])if(type(j,14)===427)beacon(j+.5,14.5,1.99);
+  runner(6.6,15.28,5.79,1.95);
+  for(const z of [3.44,6.18,14.5])for(const x of [1.5,13.5])
+   if(type(x,z)===427)put('ShrineIvy',x,z,.98,.44,.95,1.9,x+z,0x93d9aa);
+  if(n===0){
+   fire(11.5);runner(5,3.54,5,4);table(7.5,5.51,2.96,2.91);
+   chair(5.5,5.5);chair(9.5,5.5)
+  }else if(n===1){
+   for(const x of [3,10]){
+    runner(x-1,2,4,3);bed(x,3.47)
+   }
+   table(7,3,1.96,1.93);chair(7,4.5)
+  }else if(n===2){
+   runner(2,2,11,3);
+   for(const x of [3,6,9,12])bed(x,3.47);
+   table(9.5,7,2.97,1.91);chair(7.5,7);chair(11.5,7)
+  }else{
+   runner(5,2,5,3);runner(2,6.45,3,1.47);runner(2,13,3,1.47);
+   for(const x of [5.77,9.23])put('SanctuaryBanner',x,2.04,1.28,1.73,.19,.28);
+   for(const x of [4.5,10.5])lamp(x,2.5,0)
+  }
+  for(const x of [1.71,13.29])put('WallSconce',x,5.36,.71,.85,.66,.68,x<3?pi/2:-pi/2);
+ }
+ // Each shared corner receives the same amount of shelter from stone.
+ // Measure the ROM wall faces, leaving room connectors and seals alone.
+ function cornerShade(x,z,solid){
+  const shade=(u,v)=>1-.165*(+solid(u-1,v-1)+solid(u,v-1)+solid(u-1,v)+solid(u,v));
+  return [shade(x,z),shade(x,z+1),shade(x+1,z+1),shade(x+1,z)]
+ }
+ function graveFloor(id,{top,skirt,quad}){
+  const n=terrain.no,m=terrain.area,crypt=m===104,houseRoom=m===34||m===48;
+  const turquoise=m===41||m===52||crypt&&n<3,cave=m===50||m===51||m===52;
+  const masonry=houseRoom?shades.gold:turquoise?0x90dafa:m===67?0xa9aac8:0xbdb1ec;
+  const paint=new T.Color(...(turquoise?[.3,.73,2.52]:m===67?[.55,.61,1.78]:[.5,.51,1.82]));
+  const brass=new T.Color(1.95,1.71,1.12);
+  const walls=new Set(),railings=new Set(),trim=new Set();
+  const flames=[];
+  if(crypt)for(let i=0;i<landTypes.length;i++)if(landTypes[i]===118)flames.push([i%W,i/W|0]);
+  let glaze=paint;
+  const pave=(k,a,b,c,d,uv,col,shade)=>quad(k,a,b,c,d,uv,new T.Color(col).multiply(glaze),shade);
+  top('rock',0,0,W,H,-2.36,0x181329);
+  function hidden(x,z){
+   return id==='h51_1'&&x>=14&&z===5||id==='h51_2'&&x<2&&z===5||
+    id==='h51_4'&&x===9&&z<2||id==='h51_5'&&x===9&&z>H-3
+  }
+  const wall=(x,z)=>{
+   const k=type(x,z);
+   return !hidden(x,z)&&(k===427||k>=916&&k<=956&&groundCodes[z*W+x]===15)
+  };
+  // Follow each exposed side of a pit with the woven brass band of the
+  // Field 11M stone atlas. Place it inside the flagstone, clear of the pit.
+  function lip(x,z,dx,dz,y){
+   const side=(a,b)=>[x+dx*a+dz*b,y+.005,z+dz*a-dx*b];
+   quad('shrinePaving',side(.477,-.48),side(.477,.48),side(.37,.37),side(.37,-.37),
+    [6,482,176,482,176,514,6,514].map(q=>q/768),brass,[1.34,1.34,.83,.83])
+  }
+  for(let i=0;i<W*H;i++){
+   const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
+   const deck=id==='h104_0'&&x>=12&&x<23&&z>=1&&z<7;
+   if(hole(t)||!t||t===784&&!deck)continue;
+   if(wet(t)){
+    top('shallows',x,z,x+1,z+1,y-.043,sky.depth(u,v)===1?0x9ffff1:0x3e84e2,3,null,cornerShade(x,z,wall));
+    top('caustic',x,z,x+1,z+1,y-.031,0x82e0ff);continue
+   }
+   const c=groundCodes[i],edge=t===427||t>=916&&t<=956&&c===15;
+   if(wall(x,z)){
+    if(cardinal(x,z,k=>k!==427&&k!==784&&k>0&&(k<916||k>956)))walls.add(i);
+    else if(houseRoom)continue
+   }
+   const h=t===146||t===144?y-.54:t===963?-.01:y;
+   if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,[1.34,1.34,1.34,1.34]);
+   else if(cave){
+    const col=m===50?0xb2dea6:m===52?0x96e8e2:0xe9bc93;
+    const glow=1.77+.22*sin(.79*u+.34*v)+.14*cos(.48*u-.82*v);
+    top(m===50?'forest':'earth',x,z,x+1,z+1,h,col,4,null,cornerShade(x,z,wall).map(a=>a*glow));
+   }else{
+    const shade=deck?1.88:edge?.58:t===786?1.26:1.05;
+    // The amber edge catches the light from fixed flame bowls, distinct
+    // from the four unlit puzzle torches and the clone pads.
+    let warmth=0;
+    for(const [a,b] of flames)warmth=Math.max(warmth,1-((x-a)**2+(z-b)**2)/7);
+    glaze=deck?new T.Color(.48,.82,2.25):paint;
+    if(warmth>0)glaze=glaze.clone().lerp(new T.Color(1.12,.73,1.6),warmth*warmth);
+    shrinePaving(pave,x,z,h,t===786?330:0,deck,cornerShade(x,z,wall).map(a=>a*shade),type);
+    if(deck){
+     const k=sky.type(u,v,2);
+     if(k===112){
+      cap(u,v,.91,.51,h,shades.sea);
+      put('ObjPedestal',u,v,.79,.087,.79,h+.528,0,shades.gold,0x563515)
+     }else if(k===916&&z===1){
+      put('StoneWall',u,v,1.012,.72,1.01,h-.05,0,shades.sea);
+      if(x===17)put('SanctuaryEagle',u,v,1.31,1.07,.72,h+.615,0,shades.gold,0x74431b)
+     }
+     else if(k===938||k===939)put('StoneWall',u,v,.88,.34,1.018,h-.05,0,shades.sea)
+    }
+   }
+   if(crypt){
+    for(const [dx,dz] of directions)if(hole(type(x+dx,z+dz))){
+     const a=u+dx*.5,b=v+dz*.5;
+     skirt('shrineStone',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,-2.37,y,0x746aa3);
+     if(!edge)lip(u,v,dx,dz,h)
+    }
+    if(t>=897&&t<=915)trim.add(i);
+    if(t>=966&&t<=977)railings.add(i)
+   }
+   if(t===112){
+    const high=crypt?1.21:.85;
+    cap(u,v,.89,high,y,masonry);
+    if(crypt||m===41)put('ObjPedestal',u,v,.82,.096,.82,y+high+.016,0,shades.gold,0x583415)
+   }
+   if(m===67&&t===8)put('ObjCaveRock',u,v,.51,0,0,-.21,i,0x7488b6);
+   steps(x,z,t)
+  }
+  courses(walls,(x,z,w,turn,i)=>{
+   const t=landTypes[i],h=t===949||id==='h104_4'&&z>=22?.27:houseRoom&&!turn&&type(x,z-1)===11?.59:
+    id==='h104_0'&&z>=7&&z<9&&x>10&&x<25?.87:houseRoom?1.94:cave?1.15:1.42;
+   const y=height(x,z);
+   if(cave){
+    const damp=m===50||m===52;
+    put('StoneWall',x,z,w+.012,h,1,y-.095,turn,damp?0x648f94:0x816467);
+    for(let j=0;j<w;j++){
+     const d=j+.5-w*.5,u=x+cos(turn)*d,v=z+sin(turn)*d;
+     const k=i+j*(turn?W:1),vein=sin(u*1.15+v*.45)+cos(v*.92-u*.6);
+     const ridge=y+.29+.12*sin(2.31*k);
+     put('ObjCaveRock',u,v,.993,0,0,ridge,k,damp?0x91c3cd:vein>.32?0xdbb17b:0xc49177);
+     if(groundCodes[k]!==15||h<1||skyROM.exits[id].some(e=>abs(u-e.x/16)<1.55&&abs(v-e.y/16)<1.55))continue;
+     // Keep every tuft on a fixed wall cap. Do not mark the hidden
+     // tunnels or scatter stones in the push-block lanes.
+     if(vein>1.17)put('ObjBlueQuartz',u,v,.61,.41+.19*sin(k),.5,ridge+.61,k,0x88dbef,0x095b95);
+     else if(vein<-.65)put('ShrineIvy',u,v,.66,.33,.62,ridge+.57,k,damp?0x8cdf99:0x9ecfaf)
+    }
+   }else{
+    put(houseRoom?'HomeWall':'StoneWall',x,z,w+.01,h,1,y-.08,turn,masonry);
+    put('StoneWall',x,z,w+.018,.16,1.02,y+h-.095,turn,masonry);
+    if(!houseRoom&&w>2){
+     put('ObjPedestal',x,z,.62,.11,.62,y+h+.036,turn,shades.gold,0x61431c);
+     if(h>1&&groundCodes[(z|0)*W+(x|0)]===15)
+      put('ObjDungeonFaceLamp',x,z,.62,.52,.62,y+h+.117,turn,0xffdc9e,0x57351a)
+    }
+   }
+  });
+  courses(trim,(x,z,w,turn)=>put('StoneWall',x,z,w+.015,.48,.65,0,turn,0xffd48c,0x50300c));
+  courses(railings,(x,z,w,turn)=>put('StoneWall',x,z,w+.005,.19,.28,0,turn,0xc0ebe1));
+  if(houseRoom)house(id,{top});
+  if(crypt&&[0,1,4].includes(n)){
+   // The existing red carpets set the processional axis. Use the same
+   // brass border as the pit lip and leave every attachment point clear.
+   const [x,z,w,d]=n===0?[15,9,5,6]:n===1?[7,5,3,6]:[17,12,3,9];
+   for(const a of [x-.12,x+w])top('altarFloor',a,z,a+.12,z+d,.017,new T.Color(4.5,2.93,1.67),1.25)
+  }
+  if(id==='h104_0'){
+   rug(top,15,9,5,6,0xe42163);
+   skirt('shrineStone',12,7,23,7,-.02,shrineStep,shades.sea);
+   put('StoneWall',17.5,6.98,10.96,.89,.24,-.01,0,shades.sea);
+   for(const side of [-1,1]){
+    put('StoneWall',17.5+side*3.04,7.44,4.87,.99,.95,-.085,0,shades.sea);
+    put('StoneWall',17.5+side*.96,8.35,.76,.58,1.21,-.062,0,shades.sea)
+   }
+  }
+  if(id==='h104_1')rug(top,7,5,3,6,0xe42163);
+  if(id==='h104_4')rug(top,17,12,3,9,0xc3295b);
+  if(id==='h41_0'){
+   top('altarSeal',4.5,8,10.5,14,.03,0x74e1ff,1,[0,0,1,1]);
+   for(const side of [-1,1])cap(7.5+side*4,2.81,.92,1.83,0,shades.sea)
+  }
+ }
+ // The crown of each dead tree sits on blocked ground. Small clustered
+ // roots fill the slivers between trunks without fencing off the maze exits.
+ const perches=[[64,336],[64,608],[208,512],[416,496],[384,352]];
+ function valley(id,{top,skirt,quad}){
+  const maze=id==='h9_1',trees=new Set(),hedges=new Set();
+  const pave=(k,a,b,c,d,uv,col,shade)=>quad(k,a,b,c,d,uv,
+   new T.Color(col).multiply(new T.Color(.73,.38,1.61)),shade);
+  for(let i=0;i<W*H;i++){
+   const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
+   const woods=maze||z>=40&&x<17||z>42,trail=t===10;
+   if(t===57){top('shallows',x,z,x+1,z+1,y,0x5778da);continue}
+   if(woods){
+    top(trail?'dirt':'forest',x,z,x+1,z+1,y,trail?0xa35d83:0x9f87cf,5,null,[1.15,1.2,1.45,1.27]);
+   }else{
+    shrinePaving(pave,x,z,t===144?y-.67:t===135?-.04:y,0,false,[1.04,1.09,1.13,1.02],type);
+    if(y>.01&&t!==135)for(const [dx,dz] of directions)if(height(u+dx,v+dz)<y-.06){
+     const a=u+dx*.5,b=v+dz*.5;
+     skirt('shrineStone',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,-.05,y,shades.violet)
+    }
+    if(t===9)put('LAGrassSingle',u,v,.47,.19,.42,y-.032,i,0x936a97)
+   }
+   if(t===427){
+    if(woods)trees.add(i);
+    else if(!(x>=23&&z>=21&&z<=25)&&!(x>=12&&x<18&&z>=5&&z<=6))hedges.add(i)
+   }else if(t===112){
+    if(z<10||z===23){
+     cap(u,v,.83,.44,y,shades.violet);lamp(u,v,y+.41)
+    }else{
+     for(const off of [-.24,.24])put('StonePillar',u+off,v,.35,.56,.37,y-.032,0,shades.violet)
+    }
+   }else if(t===999)rail(u,z+.25,1,0,y,shades.dark);
+   else if(t>=428&&t<=431)put('ObjCaveRock',u,v,1.11,0,0,y-.22,i,shades.violet);
+   else if(t>=994&&t<=997){
+    const dx=t===994||t===996?.17:-.17,dz=t<996?.17:-.17;
+    put('ObjCaveRock',u+dx,v+dz,.66,0,0,y-.063,i,shades.violet)
+   }
+   if(t===135||t===144)steps(x,z,t)
+  }
+  courses(hedges,(x,z,w,turn)=>rail(x,z,w,turn,height(x,z),0x554569));
+  const dead=(x,z,h)=>put('ObjTabahlTree',x,z,h*1.1,h,h*.91,height(x,z)-.06,x*.13,0xcfbdf8,0x130b21);
+  if(!maze)for(const [x,z] of perches)dead(x/16,z/16,3.83);
+  for(const i of trees){
+   const x=i%W,z=i/W|0;
+   let w=1;
+   for(const size of [2,3]){
+    let full=x+size<=W;
+    for(let dz=0;dz<size;dz++)for(let dx=0;dx<size;dx++)if(!trees.has(i+dx+dz*W))full=false;
+    if(full)w=size
+   }
+   for(let dx=0;dx<w;dx++)for(let dz=0;dz<w;dz++)trees.delete(i+dx+dz*W);
+   const u=x+w/2,v=z+w/2;
+   if(w>1)dead(u,v,w*.97+.11*sin(i));
+   else if(maze&&i%2===0)dead(u,v,1.33);
+   else put('ObjCaveRock',u,v,1.11,0,0,-.17,i,shades.dark);
+   if(w>1||i%3===1)put('ShrineIvy',u,v+w*.31,w*.84,.51,w*.44,.027,i,0x8770b4)
+  }
+  if(!maze){
+   for(const x of [13,17])put('StoneWall',x,6,2,.82,1.96,0,0,shades.violet);
+   for(const x of [13.5,16.5])cap(x,6.42,.51,1.01,0,shades.violet)
+  }
+ }
+ function falls(id,{top,skirt,quad}){
+  const dig=id==='h22_0',cliffs=new Uint8Array(W*H);
+  const level=(x,z)=>height(Math.min(x,W-.001),Math.min(z,H-.001));
+  const paths=skyROM.exits[id].filter(e=>e.rx&&e.x>0&&(e.x!==56||e.y!==40||townFusion.done(19)));
+  const nearDoor=(u,v)=>paths.some(e=>abs(u-e.x/16)<1.17&&abs(v-e.y/16)<1.37);
+  for(let i=0;i<W*H;i++){
+   const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],c=groundCodes[i],y=height(u,v);
+   if(!t||dig&&t===427&&!cardinal(x,z,k=>k>0&&k!==427))continue;
+   if(wet(t)){
+    if(t!==60){
+     top('shallows',x,z,x+1,z+1,y,sky.depth(u,v)===1?0xb7ffff:0x4b92da,4);
+     top('caustic',x,z,x+1,z+1,y+.012,0x95deff);
+     // North lip of each cascade. Preserve the water in the open
+     // quarters of the USA mask and mark the solid quarters with rocks.
+     if(t===1073||t===1075)for(let q=0;q<4;q++)if(c&(8>>q))
+      put('ObjCaveRock',x+.25+.5*(q%2),z+.25+.5*(q>>1),.47,.38,.48,y-.04,i+q,0xdbc996)
+    }else if(type(x-1,z)!==t){
+     let w=1;while(type(x+w,z)===t)w++;
+     // Keep the falls on the same grade as both rock faces. Reuse the
+     // full LA cascade width per row and carry the moving light over it.
+     const a=height(u,z+.0001),b=height(u,z+.9999),angle=Math.atan2(a-b,1);
+     const water=put('ObjAnglersWaterfall',x+w*.5,v,w,.086,hypot(a-b,1)+.003,(a+b)*.5-.068,0,0x55b7fc,0x136cb3);
+     water.rotation.x=angle;
+     water.traverse(m=>{if(m.isMesh)m.castShadow=false});
+     quad('caustic',[x,a+.031,z],[x,b+.031,z+1],[x+w,b+.031,z+1],[x+w,a+.031,z],
+       [0,z/4,0,(z+1)/4,1.7,(z+1)/4,1.7,z/4],0xe9ffff);
+     if(z+1<H&&type(x,z+1)!==t)for(let j=0;j<w*3;j++)
+      put('SkyBillow',x+j/3+.18,z+1,.54,.24+.12*sin(j*6.92),.51,b,j,0xcefdff,0x529cb6)
+    }
+    continue
+   }
+   const slope=c===43||c===23;
+   if(slope){
+    const a=height(u,z+.0001),b=height(u,z+.9999);
+    quad('rock',[x,a,z],[x,b,z+1],[x+1,b,z+1],[x+1,a,z],
+     [x/4,z/4,x/4,(z+1)/4,(x+1)/4,(z+1)/4,(x+1)/4,z/4],0xe9aa76,[.71,.56,.56,.71]);
+    if(c===43)crenelScenery.hold(u,v);
+    else if(groundCodes[i-W]!==23){
+     let d=1;while(groundCodes[i+d*W]===23)d++;
+     const high=level(u,z),low=level(u,z+d),len=hypot(d,high-low);
+     // TownLadder's bottom rung is at local y=0. Tilt it from the
+     // valley side so every rung lies above the grade of the rock face.
+     const ladder=put('TownLadder',u,z+d,1.53,len,.23,low+.125,0,0xffdd9d,0x7d450e);
+     ladder.rotation.x=-Math.atan2(d,high-low);
+     for(const side of [-1,1])put('ShrineIvy',u+.79*side,z+.26,.56,.47,.86,high-.12,0,0xb7dc4e)
+    }
+    continue
+   }
+   if(!nearDoor(u,v)&&(t===112||t===427||t>=428&&t<=431||t>=916&&t<=956&&c===15||id==='h26_0'&&t===161)){
+    cliffs[i]=1;continue
+   }
+   if(dig){
+    const cliff=(a,b)=>{const k=type(a,b);return k===427||k>=428&&k<=431};
+    top('earth',x,z,x+1,z+1,y,0xffc991,4,null,cornerShade(x,z,cliff).map(s=>s*1.86))
+   }
+   else{
+    const row=[[x,level(x,z),z],[x,level(x,z+1),z+1],
+     [x+1,level(x+1,z+1),z+1],[x+1,level(x+1,z),z]];
+    crenelScenery.sand(quad,row);
+    if(t===9)put('LAGrassSingle',u,v,.44,.17,.46,y-.046,i,0xdcbd57)
+   }
+   if(nearDoor(u,v))continue;
+   if(t===976||t===977)put('StoneWall',t===976?u+.22:u-.22,v,.32,.41,1.01,y,0,shades.pale);
+   if(t>=135&&t<=138)steps(x,z,t)
+  }
+  // Share the rounded LA sandstone profile across both areas. Isolated
+  // outcrops only interrupt the rim away from climb holds and transfers.
+  const underground=(key,a,b,c,d,uv,color,light,alpha)=>quad(key,a,b,c,d,uv,
+   key==='crenelOchre'?0xd1a9b5:color,light,alpha);
+  crenelScenery.banks(dig?underground:quad,level,cliffs,dig?0xd4c4e7:0xffdcaf);
+  for(let i=0;i<cliffs.length;i++)if(cliffs[i]&&landTypes[i]===112&&i%7===1){
+   const x=i%W+.5,z=(i/W|0)+.5;
+   if([1,-1,W,-W].some(j=>groundCodes[i+j]===23||groundCodes[i+j]===43))continue;
+   crenelScenery.stone('Lively_rock_03',x,z,.54,.33,i,0xffedb5,0x713915)
+  }
+  for(const e of paths){
+   const x=e.x/16,z=e.y/16;
+   if(e.x===200&&e.y===116)put('PanelDownstairs',x,z,1.47,.49,1.25,height(x,z)-.19);
+   else arch(x,z,height(x,z),.94)
+  }
+ }
+ // Crop the unpatterned cotton from the same LA pillow as the drifting
+ // billows. The centre of a cloud remains flush with the walking plane.
+ function clouds(id,{top,skirt}){
+  groundBitmaps.cloudCotton??=library.SkyBillow[1].MI_Bed_01_alb;
+  const region=terrain.area,islands=region===8,roof=region===49,tower=id==='h8_0';
+  const slots=new Set(skyROM.holes[id].filter(r=>r.w===1&&r.h===1).map(r=>r.x+r.y*W));
+  const shaft=(x,z)=>hole(type(x,z))||type(x,z)===1147||slots.has(x+W*z);
+  const air=(x,z)=>{const t=type(x,z);return !t||t===1061||shaft(x,z)};
+  const edge=new Set();
+  top('cloudCotton',-20,-20,W+20,H+20,-6,new T.Color(.12,.43,1.47),1,[.082,.04,.45,.27],[.78,1.95,1.95,.78]);
+  // Background masses stay well below the platform silhouettes.
+  for(let i=0;i<Math.floor(W*H/42)+8;i++){
+   const u=(i*17.23)%W,v=(i*11.37)%H,d=2.28+sin(i);
+   for(let j=0;j<3;j++){
+    const o=put('SkyBillow',u+(j-1)*d,v+.41*cos(j+i),d*2.15,d*(.86-.21*abs(j-1)),d*1.55,
+      -5.69+.22*sin(i+j),i*.31,0xb4cdf5,0x2d6694);
+    for(const p of o.children)p.castShadow=p.receiveShadow=false
+   }
+  }
+  for(let i=0;i<W*H;i++){
+   const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
+   if(air(x,z)){
+    if(islands&&shaft(x,z))top('cloudCotton',x,z,x+1,z+1,-.38,0x284888,1,[.082,.04,.45,.27]);
+    continue
+   }
+   if(islands){
+    const door=tower&&x>=22&&x<39&&z>=9&&z<=22;
+    const dark=t===427&&!door,outer=t>=436&&t<=447;
+    const color=dark?new T.Color(.37,.49,1.78):outer?new T.Color(.77,1.18,2.47):new T.Color(1.21,1.74,2.64);
+    top('cloudCotton',x,z,x+1,z+1,y,color,1,[.082,.04,.45,.27]);
+    if(!door&&(outer||dark&&cardinal(x,z,k=>k!==427&&k!==1061&&k!==0))){
+     const h=(dark?.69:.36)+.11*sin(i*1.19);
+     put('SkyBillow',u,v,1.36+.2*cos(i),h+.23,1.26,y-.23,i,0xbadfff,dark?0x2343a8:0x548cda)
+    }
+    if(tower&&t===112)pinwheel(u,v,y,true)
+   }else{
+    const h=t===146?y-.67:t===135?-.02:y;
+    top('paving',x,z,x+1,z+1,h,new T.Color(2.27,2.55,3.54),3);
+    if(roof){
+     if(x>=6&&x<9&&z>=4&&z<10)for(const [dx,dz] of directions)if(height(u+dx,v+dz)<y-.06){
+      const a=u+dx*.5,b=v+dz*.5;
+      skirt('paving',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,-.05,y,shades.gold)
+     }
+     if(t===427&&cardinal(x,z,k=>k>0&&k!==427))edge.add(i);
+     steps(x,z,t)
+    }else if(t===112){
+     cap(u,v,.74,1.07,y,shades.gold);
+     put('ObjPedestal',u,v,.78,.26,.78,1.044,0,0xffca4e,0x9b580b)
+    }
+   }
+   for(const [dx,dz] of directions)if(air(x+dx,z+dz)){
+    const a=u+dx*.5,b=v+dz*.5;
+    skirt('shrineStone',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,y-.73,y,0x89bfff);
+    if(islands&&!shaft(x+dx,z+dz)&&(dx===0||!(i%2)))
+     put('SkyBillow',a,b,1.43,.88,1.37,y-.8,i,0xc4ddfa,0x335dab)
+   }
+  }
+  if(tower){
+   // The tower uses the full width of the blocked facade on room 8:0.
+   for(const x of [25.87,35.13]){
+    put('StoneWall',x,21.13,5.83,2.4,.69,-.19,0,0xffddb4,0x704219);
+    put('StoneWall',x,21.27,5.98,.32,.76,-.029,0,shades.pale,0x705020)
+   }
+   put('PanelUpstairs',30.5,22.17,2.89,.23,1.36,-.061,0,shades.pale,0x462d17);
+   // Keep the castle's two masonry sections. Repeating the entire model
+   // would put a separate flattened turret halfway up each storey.
+   library.SkyTowerWall??=[library.CastleWall[0].filter(([,id])=>id==='MI_f_Kanaletto_01_alb'),library.CastleWall[1]];
+   for(let row=0;row<4;row++){
+    const y=row*2.24,z=17.08-row*.18;
+    put('SkyTowerWall',30.5,z,14.74,2.62,8.76,y-.31,0,0xffdb9e,0x674318);
+    put('StoneWall',30.5,z+4.23,14.93,.34,.86,y+2.07,0,shades.pale,0x72511f);
+    for(const x of [26,30.5,35])arch(x,z+4.74,y,row===0&&x===30.5?1.42:.85);
+    for(const x of [23.38,28.28,32.72,37.62])put('StonePillar',x,z+4.32,.56,2.37,.54,y-.13,0,shades.pale,0x6a4318)
+   }
+   for(const x of [28.58,32.42]){
+    cap(x,22.28,.72,2.29,0,shades.gold);
+    put('ObjBlueQuartz',x,22.28,.72,.69,.72,2.28,0,0x85e2ff,0x2e93e1)
+   }
+  }
+  if(roof){
+   courses(edge,(x,z,w,turn)=>put('StoneWall',x,z,w+.02,.78,.985,height(x,z)-.05,turn,shades.gold,0x61401a));
+   top('altarSeal',6,10,9,13,.02,0xe8c384,1,[0,0,1,1]);
+   for(const x of [2.5,12.5])for(const z of [7.5,22.5]){
+    cap(x,z,2.77,.67,0,shades.gold);
+    put('ShrineIvy',x,z+.27,2.65,.83,2.17,.48,x,0x98c557)
+   }
+  }
+  if(region===112){
+   rug(top,21,0,5,8,0x375ade);rug(top,26,3,10,5,0x375ade);
+   top('carpet',25.91,3.08,26.09,7.92,.025,0x375ade,3,null,[2,2,2,2])
+  }
+ }
+ function floor(id,api){
+  const a=terrain.area;
+  if(a===9)valley(id,api);
+  else if(a===10||a===22||a===26)falls(id,api);
+  else if(a===8||a===49||a===112)clouds(id,api);
+  else graveFloor(id,api)
+ }
+ return {floor,reset,animate,gustaf,cloud,pinwheel,funnel}
+})();

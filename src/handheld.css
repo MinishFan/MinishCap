@@ -1,0 +1,187 @@
+/* Match the bag's warm brass trim, green enamel and ivory lettering. */
+:root{
+ --pad:clamp(144px,min(40vw,25dvh),204px);
+ --edge:clamp(11px,2.4vmin,26px);
+ --slot:clamp(46px,6.65vmin,56px);
+ --brass:linear-gradient(155deg,#fff6c1 4%,#eac07a 35%,#9f6533 69%,#ffe8a3);
+}
+#playfield footer{
+ inset:auto max(var(--edge),env(safe-area-inset-right)) max(var(--edge),env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+ display:block;pointer-events:none
+}
+footer #controls,footer #controls:has(button:not([hidden])){
+ display:grid;grid-template-columns:var(--pad) minmax(0,1fr) var(--pad);
+ gap:clamp(6px,1.8vw,22px);align-items:end;justify-items:center;
+ color:#fff9de;font:700 14px/1.1 Arial,sans-serif;
+ -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none
+}
+#controls #padWalk,#controls #facePad{
+ position:relative;width:100%;aspect-ratio:1;touch-action:none
+}
+#controls :is(#padWalk,#facePad,#padTools) button{
+ padding:0;min-width:0;min-height:0;margin:0;
+ color:inherit;touch-action:none;user-select:none;transition:filter .12s,transform .09s
+}
+#controls button:focus-visible{outline:3px solid #fff9bb;outline-offset:3px}
+#controls #padWalk{
+ width:91%;justify-self:start;margin-bottom:1%;pointer-events:auto;
+ filter:drop-shadow(0 3px 0 #092622d4) drop-shadow(0 4px 6px #091c225e)
+}
+.padBase{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#controls #padWalk button{
+ position:absolute;display:grid;place-items:center;
+ width:34%;height:39%;background:transparent;box-shadow:none;border:0;
+ border-radius:25%;transform:rotate(var(--turn))
+}
+#padWalk [data-dir=w]{--turn:0deg;left:33%;top:0}
+#padWalk [data-dir=a]{--turn:-90deg;left:2.5%;top:30.5%}
+#padWalk [data-dir=d]{--turn:90deg;right:2.5%;top:30.5%}
+#padWalk [data-dir=s]{--turn:180deg;left:33%;bottom:0}
+#padWalk button::before{
+ content:"";width:47%;height:34%;margin-top:-9%;
+ background:linear-gradient(#fffdd1,#f3cf86);
+ clip-path:polygon(50% 0,100% 82%,95% 100%,50% 74%,5% 100%,0 82%)
+}
+#padWalk button::after{
+ content:"";position:absolute;top:69%;width:43%;height:4%;
+ border-radius:4px;background:#082a27b3;box-shadow:0 1px #ffffff38
+}
+#controls #padWalk button:is(.pressed,:active){
+ background:radial-gradient(closest-side,#eeb0438c,#ffcc5e29 74%,transparent)
+}
+#padWalk button:is(.pressed,:active)::before{background:#fff;translate:0 2px}
+#facePad .face{
+ position:absolute;isolation:isolate;width:39.5%;aspect-ratio:1;
+ border-radius:50%;background:linear-gradient(145deg,#13362eda,#081f1c99);
+ box-shadow:0 3px 6px #04181254,inset 0 0 0 2px #f4de9766,inset 0 2px 6px 2px #081c1ac9
+}
+.face[data-letter=X]{top:0;left:30.25%;--light:#63a6cc;--mid:#2f6992;--deep:#143754}
+.face[data-letter=Y]{top:30.25%;left:0;--light:#64b0a1;--mid:#24665c;--deep:#0f3834}
+.face[data-letter=A]{top:30.25%;right:0;--light:#f18067;--mid:#ac4236;--deep:#62252a}
+.face[data-letter=B]{bottom:0;left:30.25%;--light:#f6cb64;--mid:#b67b2f;--deep:#64411f}
+#controls #facePad button{
+ position:absolute;inset:0;width:100%;height:100%;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ border:3px solid transparent;border-radius:50%;
+ background:radial-gradient(ellipse at 42% 0,var(--light),var(--mid) 55%,var(--deep) 100%) padding-box,var(--brass) border-box;
+ box-shadow:0 3px 0 #152c29,0 5px 7px #08232180,inset 0 0 0 2px #102221b0,inset 0 4px 2px #fff5c665,inset 0 -5px 6px #0e17184d;
+ font-size:clamp(11px,calc(var(--pad)*.069),14px);
+ font-weight:700;letter-spacing:-.02em;text-shadow:0 1px 2px #081c20,0 0 4px #081c2080
+}
+#facePad kbd{display:none}
+#facePad .face::after{
+ content:attr(data-letter);position:absolute;pointer-events:none;
+ left:-2%;top:-2%;width:36%;aspect-ratio:1;
+ display:grid;place-items:center;border-radius:50%;color:#ffebaf;
+ font:900 calc(var(--pad)*.09)/1 Arial,sans-serif;
+ background:#102f2e;box-shadow:inset 0 0 0 1.6px #f7d28d,0 1px 3px #041817a8
+}
+#facePad .face:has(button[hidden])::after{
+ inset:0;width:100%;background:none;box-shadow:none;color:#f8edc5a6;font-size:calc(var(--pad)*.137)
+}
+#facePad button:is(.hasItem,#talk,#roll)::before{
+ content:"";display:block;width:60%;height:54%;margin-top:-3%;
+ background:var(--item) center/contain no-repeat;pointer-events:none;
+ filter:drop-shadow(0 1px 1.1px #0a1a1b99)
+}
+#facePad #swing.hasItem::before{height:61%;width:68%;margin-top:-7%}
+#facePad #talk{--item:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23fff7dc' stroke='%2374392e' stroke-width='1.7' stroke-linejoin='round' d='M13 18V6a2.6 2.6 0 0 1 5.2 0v7c0-3.8 5-3.8 5 0v1.5c0-3.5 5-3.5 5 0v2c0-3 4.7-3 4.7.2V22c0 3-2.6 6.3-3.6 7.3v3H14v-3L5.2 20.5c-2.8-3.1.8-6.1 3.8-4.1l4 3Z'/%3E%3Cpath d='M7 6 4 5m4 6-4 1m6-10L9 1' fill='none' stroke='%23ffe698' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+#facePad #roll{--item:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 36'%3E%3Cpath fill='none' stroke='%23fff8da' stroke-width='4' stroke-linecap='round' d='M28 11a13 13 0 1 0 3 12'/%3E%3Cpath fill='%23fff8da' d='M34 4 33 18 19 14Z'/%3E%3Cpath d='M22 14a6 6 0 1 0 1 8' fill='none' stroke='%23fff8da' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+#controls #facePad button:is(:enabled:active,.pressed),#controls #padTools button:active{
+ transform:translateY(3px) scale(.96);filter:brightness(1.23);
+ box-shadow:inset 0 0 0 2px #352a1e88,inset 0 4px 9px #0d211d73
+}
+@media(hover:hover){
+ #controls button:hover{filter:brightness(1.17)}
+}
+#padCenter{display:flex;flex-flow:column;align-items:center;justify-content:end;gap:12px;width:100%}
+#controls #quest,#cuccoScore{
+ margin:0;padding:10px 19px;align-self:center;gap:10px;border-radius:22px;
+ width:fit-content;max-width:min(100%,560px);background:#0d302de6;
+ font:600 clamp(14px,2vmin,18px)/1.22 Georgia,serif;text-shadow:0 1px 2px #0d2421;
+ box-shadow:0 3px 7px #0b1c244a,inset 0 0 0 3px #122f29,inset 0 0 0 4px #c7975354;
+ border:1.5px solid #f4d18c
+}
+#controls #quest small{display:block;color:#ffdd91;letter-spacing:.15em;font:700 10px/1.4 Arial,sans-serif}
+#controls #quest svg{flex:none;width:32px}
+#padTools{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:100%}
+#padTools:not(:has(button:not([hidden],.equipped))),#controls #padTools button.equipped{display:none}
+#facePad #guard:disabled{filter:saturate(.38);opacity:.67}
+#controls #padTools button{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ height:var(--slot);min-width:var(--slot);padding:4px 8px;
+ border:1.5px solid #e8ca85;border-radius:32%;
+ box-shadow:0 3px #132824bf,0 4px 6px #1025244d,inset 0 0 0 2px #18342d,inset 0 0 0 3px #b5996075;
+ background:linear-gradient(#3c6356f2,#0e302deb);font:700 12px/1.05 Arial,sans-serif
+}
+#controls #padTools button.hasItem{
+ padding:2px 6px 4px;font-size:clamp(9px,calc(var(--slot)*.21),12px);white-space:nowrap;letter-spacing:-.02em
+}
+#padTools .hasItem::before{
+ content:"";width:calc(var(--slot)*.62);flex:1;
+ background:var(--item) center/contain no-repeat;filter:drop-shadow(0 1px 1px #0a1a1bac)
+}
+#controls #padTools kbd{
+ display:block;position:absolute;z-index:1;top:-5px;left:-4px;line-height:1;
+ background:#153b34;color:#fff0b4;font:bold 10px Arial,sans-serif;
+ border:1px solid #cfb67e;border-radius:6px;box-shadow:0 1px 2px #082a28a0;padding:1px 4px
+}
+#controls #padTools #pull kbd{position:static;margin-bottom:3px}
+#padTools #fuseTown{animation:padPulse 1.4s ease-in-out infinite alternate}
+@keyframes padPulse{to{filter:brightness(1.38)}}
+#heldKeys{display:inline-flex;margin-left:6px;padding:4px 9px;border-radius:18px;border:1.5px solid #e5bf74;background:#102f2de8;color:#ffe8a4;font:bold 18px Georgia}
+#playfield #wallet{display:inline-flex}
+#hearts{
+ --heart:clamp(16px,2.7vw,37px);--space:clamp(1px,.24vw,4px);
+ flex-wrap:wrap;gap:2px var(--space);max-width:calc(10 * var(--heart) + 9 * var(--space))
+}
+#hearts>svg{width:var(--heart)}
+#invFoot #resume{margin-left:auto}
+#playfield:has(#windGauge:not([hidden])) #controls{visibility:visible}
+#playfield:has(#windGauge:not([hidden])) :is(#facePad,#padCenter){visibility:hidden}
+#playfield:has(#shade:not([hidden]),#sky[data-portal="playing"]) footer{visibility:hidden}
+#playfield:has(#quest:not([hidden])) #splitMeter{bottom:calc(var(--edge) + var(--slot) + 99px)}
+@media(max-width:920px){
+ #padCenter{gap:9px}
+ #controls #quest{padding:8px 14px}
+ #controls #quest svg{width:24px}
+ #padTools{gap:6px}
+}
+@media(max-width:615px){
+ :root{--pad:clamp(130px,40vw,171px);--slot:44px}
+ #hearts{--heart:clamp(14px,4.5vw,22px)}
+ #location{top:32px;max-width:55vw;white-space:normal}
+ header:has(#hearts>svg:nth-child(11))~#location{top:54px}
+ #location h1{font-size:clamp(16px,4.8vw,20px)}
+ #heldKeys{position:absolute;display:flex;left:0;top:100%;margin:4px 0 0;font-size:14px}
+ footer #controls,footer #controls:has(button:not([hidden])){
+  grid-template-columns:1fr 1fr;grid-template-areas:"middle middle" "left right";gap:12px 0
+ }
+ #controls #padWalk{grid-area:left;width:calc(var(--pad)*.95)}
+ #controls #facePad{grid-area:right;width:var(--pad);justify-self:end}
+ #padCenter{grid-area:middle;align-self:end}
+ #controls #quest{font-size:14px;max-width:100%;padding:8px 15px}
+ #controls #quest small{font-size:9px}
+ #controls #quest.raised{
+  position:fixed;top:93px;left:50%;transform:translateX(-50%);width:max-content;
+  max-width:calc(100vw - 32px);font-size:14px;line-height:1.15
+ }
+ #controls #quest.raised small{display:none}
+ header:has(#hearts>svg:nth-child(11))~footer #controls #quest.raised{top:116px}
+ #controls #padTools kbd{display:none}
+ #playfield #splitMeter,#playfield:has(#quest:not([hidden])) #splitMeter{bottom:calc(var(--edge) + 3px);width:23vw}
+}
+@media(max-height:500px) and (min-width:616px){
+ :root{--pad:clamp(136px,31vh,155px);--edge:9px;--slot:44px}
+ #controls #quest{font-size:13px;padding:6px 12px}
+ #controls #quest small{font-size:8px}
+ #controls #padTools kbd{display:none}
+ #padTools{gap:5px}
+}
+@media(hover:none){#controls #padTools kbd{display:none}}
+@media(prefers-reduced-motion:reduce){#padTools #fuseTown{animation:none}}
+
+/* Preserve the Easy quest and Cucco timer in the center of the footer. */
+#playfield #controls.padConnected{grid-template-columns:minmax(0,1fr);grid-template-areas:"middle";gap:0}
+#controls.padConnected :is(#padWalk,#facePad,#padTools){display:none}
+

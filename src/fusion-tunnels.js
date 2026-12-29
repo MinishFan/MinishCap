@@ -1,0 +1,146 @@
+'use strict';
+// SpecialWarpManager loads extra records for KINSTONE_12 and KINSTONE_4E.
+// The eastern Lake mouth belongs to the unconditional manager list.
+heartRooms.register((()=>{
+ const R=tunnelROM,cave='h53_8',crack='h39_8',house='h32_35',chest=R.tileEntities[crack][0];
+ const large=id=>!!R.rooms[id],rollers=[];
+ const ladder=R.entities[crack][0],door=R.exits.lake.find(e=>e.to===house);
+ const elder=R.entities[house].find(e=>e.script==='LibrariLater');
+ const hasHeart=()=>!!dungeon.town?.librariHeart;
+ // sub_StateChange_MinishHouseInteriors_Librari loads 0xDB238 only
+ // after Vaati has revealed the transformed castle (global progress 9).
+ const visiting=()=>townRoute.progress()>8&&!hasHeart();
+ function* visitElder(p){
+  face(p,hero);
+  if(hasHeart()){
+   // sub_0806B2B4 cycles three room flags, clearing all after reply 4.
+   const reply=p.userData.reply||0;
+   yield* townSpeech(p,13,0xae+reply);p.userData.reply=(reply+1)%4
+  }else{
+   yield* townSpeech(p,13,0xad);
+   // KHOUSE23_TALK1ST (0xb3) and the USA completion marker (0xd0)
+   // are set by the same scene. One durable flag covers both reads.
+   dungeon.town.librariHeart=true;
+   yield* reward(98,0);journeyGoal()
+  }
+  p.rotation.y=0
+ }
+ function prepare(id){
+  if(id===crack)bombCaves.chestTile(chest)
+ }
+ function transfer(x,y){
+  if(!tiny||!dungeon.road)return;
+  for(const e of R.exits[room]||[]){
+   if(e.fusion&&!townFusion.done(e.fusion))continue;
+   if(room===crack){
+    // Ladder object 77 climbs to the room's north-border transfer.
+    if(abs(x-ladder.x)<7&&y<=ladder.y+3)return e
+   }else if(roadContact(e,x,y))return e
+  }
+ }
+ function blocked(x,z){
+  if(room!==cave)return;
+  return groundCodes[(x|0)+W*(z|0)]===33
+ }
+ function floor(id,tools){
+  if(id===house){townArt.build(id,tools,R.rooms[id]);return true}
+  const {top,skirt}=tools,shade=townArt.caveLight();
+  const woods=id===crack;
+  top('rock',0,0,W,H,-.43,0x23182d);
+  for(let i=0;i<groundCodes.length;i++){
+   const x=i%W,z=i/W|0,t=landTypes[i],water=t>=56&&t<=58;
+   if(groundCodes[i]===33)continue;
+   const color=water?t===57?0x55b3fe:0xb9f9ff:woods?0xeac391:new T.Color(.35,.87,2.06);
+   top(water?'shallows':t===55?'wood':'dirt',x,z,x+1,z+1,water?-.05:0,t===55?0xf9cd89:color,3,null,shade(x,z));
+   if(water)top('caustic',x,z,x+1,z+1,-.044,0xb1eeff,3);
+   // Expose the rock thickness at each edge of the rolling spike pits.
+   if(groundCodes[i+W]===33)skirt('rock',x,z+1,x+1,z+1,-.43,0,0x729ba2);
+   if(groundCodes[i-W]===33)skirt('rock',x,z,x+1,z,-.43,0,0x729ba2);
+   if(x&&groundCodes[i-1]===33)skirt('rock',x,z,x,z+1,-.43,0,0x729ba2);
+   if(x<W-1&&groundCodes[i+1]===33)skirt('rock',x+1,z,x+1,z+1,-.43,0,0x729ba2)
+  }
+  return true
+ }
+ function art(id){
+  if(id===house)return;
+  if(!large(id)){
+   for(const e of R.exits[id]){
+    if(e.fusion&&!townFusion.done(e.fusion))continue;
+    const x=e.x/16,z=e.y/16;
+    if(e===door){
+     const y=groundHeight(x,z);
+     roadModel('BdUlrira',x,z-.43,1.35,1.18,1.03,y+.016).userData.rom=e.addr;
+     roadModel('PanelUpstairs',x,z+.25,.61,.058,.33,y+.014)
+    }else{
+     const y=groundHeight(x,z);
+     asset('RanchFieldHole',active,x,z,-.84,y+.043).userData.rom=e.manager;
+     if(id==='lake')shrineModel('RanchFieldHole',active,x,z,.56,0,.56,y+.06,0,0x331915)
+    }
+   }
+   return
+  }
+  for(let i=0;i<groundCodes.length;i++){
+   const x=i%W,z=i/W|0;
+   if(landTypes[i]===113)asset('RanchFieldHole',active,x+.5,z+.5,-.88,.022);
+   if(groundCodes[i]!==15||landTypes[i]===115||landTypes[i]===116)continue;
+   if(![i-1,i+1,i-W,i+W].some(j=>j>=0&&j<groundCodes.length&&groundCodes[j]!==15))continue;
+   const h=z>6?.5:1.04+.18*cos(i);
+   roadModel('ObjCaveRock',x+.5,z+.5,1.14,h,1.13,-.1,i*.93,id===crack?0xf6c288:0x78bfc1);
+   if(landTypes[i]===916&&x%4===0&&groundCodes[i+W]===0)
+    townArt.caveCrest(x+.5,z+.5,h-.17,id===crack?'ivy':'blue')
+  }
+  for(const e of R.entities[id]){
+   if(e.kind!=='object'||e.subtype!==77)continue;
+   const x=e.x/16,z=e.y/16;
+   const o=roadModel('TownLadder',x,z-(id===cave?1.4:.24),1.05,id===cave?2.54:1.52,.47);
+   o.userData.rom=e.addr
+  }
+ }
+ function populate(){
+  rollers.length=0;
+  if(room===house&&townRoute.progress()>8){
+   const p=actor('Librari','Gentari',elder.x,elder.y,1.45);
+   Object.assign(p.userData,{script:elder.script,rom:elder.addr});
+   npc(p,()=>visitElder(p));journeyLocks.push(p);
+   return
+  }
+  if(room===crack){
+   journeyLocks.push(bombCaves.spawnChest(chest).obj);
+   return
+  }
+  if(room!==cave)return;
+  roadEnemies.spawn(R.entities[cave]);
+  // SpikedRollers_Init shifts the pivot by 56px for a type 6 roller.
+  for(const e of R.entities[cave].filter(e=>e.kind==='projectile')){
+   const half=(e.type+1)/2,x=e.x/16,z=e.y/16+half;
+   const o=asset('ObjRollingSpike',active,x,z,-half*2,.44);
+   o.userData.rom=e.addr;o.scale.y=o.scale.z=.95;o.rotation.order='YXZ';o.rotation.y=pi/2;
+   const dx=(e.pointer<<16>>16)/16;
+   rollers.push({o,x,z,half,dx,speed:(e.pointer>>>16)/4096,age:0})
+  }
+ }
+ function update(dt){
+  if(room!==cave||sequence)return;
+  const h=hero.position;
+  for(const r of rollers){
+   const extent=abs(r.dx)+r.speed;
+   r.age=(r.age+dt*60*r.speed)%(2*extent);
+   const d=Math.min(abs(r.dx),r.age,2*extent-r.age)*Math.sign(r.dx);
+   r.o.position.x=r.x+d;r.o.rotation.x=-d*2.35;
+   if(abs(r.o.position.x-h.x)<.61&&abs(r.z-h.z)<r.half+.18&&!flippers.diving&&palaceMotion.height()<.74)roadHurt()
+  }
+ }
+ function objective(save){
+  const taken=dungeon.road.caveChests?.[chest.addr];
+  const e=R.exits[cave][visiting()?1:hasHeart()?0:hero.position.x>W/2?1:0];
+  const [x,y,label]=room===house?(visiting()?[elder.x,elder.y,'Speak to Librari']:[120,H*16-4,'Return to Lake Hylia']):
+   room===crack?(taken?[ladder.x,ladder.y,'Return to Minish Woods']:
+    [(chest.paramC%64)*16+8,(chest.paramC>>6)*16+8,'Open the Kinstone chest']):
+   [e.x,e.y,visiting()?'Cross the cave and climb the east ladder':'Return to Lake Hylia'];
+  goal={label,x:x/16,z:y/16,r:0,auto:false};hud();if(save)saveGame()
+ }
+ return {rooms:R.rooms,entities:R.entities,tileEntities:R.tileEntities,hosts:['lake','woods'],
+  labels:{h53_8:['Minish Cave','LAKE HYLIA',6],h39_8:['Minish Crack','MINISH WOODS',6],
+   h32_35:['Librari’s House','LAKE HYLIA',7]},
+  large,prepare,transfer,blocked,floor,art,populate,update,objective}
+})());

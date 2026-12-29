@@ -1,0 +1,56 @@
+# Controls and saves
+
+[Wiki](README.md) · [Completion guide](Completion35.md)
+
+## Default controls
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Walk or aim | WASD or arrow keys | Left stick or D-pad |
+| Run or use Pegasus Boots | Hold Shift while moving | Hold RB while moving |
+| Roll | X | B |
+| Talk, continue, lift or throw | E or Enter | A |
+| Push, pull or make a long jump | Shift + E | RB + A |
+| Use the equipped X item | H | X |
+| Slash or charge the sword | Tap or hold Space | Tap or hold Y |
+| Raise the shield | Hold G | Hold LB |
+| Gust Jar | Hold F to aim, release to blow | Hold LT to aim, release to blow |
+| Carry or throw a bomb | B | RT |
+| Set a bomb down | Shift + B | RB + RT |
+| Cane of Pacci | C | RB + X |
+| Change size at a portal | R | R3 |
+| Ask Ezlo | Q | View |
+| Open the adventure menu | I or Esc | Start |
+| Bow | V | L3 |
+| Boomerang | U | RB + LT |
+| Mole Mitts | N | RB + Y |
+| Flame Lantern | L | RB + L3 |
+| Roc’s Cape | J | RB + B |
+| Ocarina of Wind | Equip on X, then press H | Equip on X, then press X |
+| Sound | M | Settings |
+
+## Equipment and remapping
+
+Choose a tool in **Inventory** or **Settings → X item** and confirm with Enter or gamepad A. The X button on the screen shows the equipped item. Keyboard **H** uses that item. Keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.
+
+Under **Settings**, choose **Keyboard** or **Gamepad**, select the action, then press the desired control. Reusing an assigned control exchanges the two bindings.
+
+Hold the Cape button to cross wider gaps and steer while airborne. For duplication, hold the sword button until charged and step on the glowing panels. The faded copies turn solid on the last panel.
+
+## Touch and gamepads
+
+Hold a direction with one finger and use another to roll or activate an item. Release one touch to finish that action while the other stays active. The touch controls hide while a gamepad is connected and return when the last one disconnects.
+
+## Mode and speed
+
+Easy mode shows the quest message and a gold arrow. Normal hides both. The same puzzles, combat and interaction prompts apply in either mode.
+
+Choose 1×, 2× or 5× in Settings. Movement, timers and encounters speed up together. Dialogue still waits for input. Sound and menu navigation retain their regular speed.
+
+## Import and export saves
+
+1. Reach a checkpoint, then open **Settings** or **Chapters**. Choose **Export save** to download the current adventure as JSON. During a cutscene, the last autosave is exported.
+2. On the destination site, back up any current adventure first. Choose **Import save**, select the file and verify the current and furthest chapters.
+3. **Replace save** replaces the entire adventure and its saved chapters, then reloads the game. **Cancel** leaves your progress untouched.
+
+The file includes inventory, chapter starts, quest progress, open passages and defeated enemies for the current life. Difficulty, speed, volume, bindings and preferred X item stay in the browser. Different websites, profiles and local copies have separate storage.
