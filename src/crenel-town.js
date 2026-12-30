@@ -103,7 +103,7 @@ function populateCrenelTown(){
   }
   if(e.kind==='npc'&&(e.subtype===0x54||e.subtype===0x55)){
    const chick=e.subtype===0x55,name=chick?'Cucco Chick':'Cucco';
-   const p=townPerson({...e,script:name},chick?'NpcBirdOrange':'NpcCucco',name,chick?.46:.87);
+   const p=townPerson({...e,script:name},'NpcCucco',name,chick?.46:.87);
    wildTown.trackAnimal(p,chick?'Chick':'Cucco',e.layer);
    // cucco.c and cuccoChick.c reserve interaction for Minish Link.
    if(!chick&&e.layer===2){
@@ -495,10 +495,10 @@ function* firstTownFusion(p,interact){
  dungeon.road.fused=true;
  journeyGoal()
 }
-function populateCrenelTree(f=crenelROM.fusionTree,open=dungeon.road.fused){
+function hollowTree(f,name){
  const x=f.x/16,z=f.y/16;
  const arch=group(active,x,groundHeight(x,z),z);
- arch.name='South Hyrule Field hollow tree';
+ arch.name=name;
  // RiverTree_01 has uninterrupted roots across the passage. Retain the
  // native foliage mesh and mount it over two separate tree root clusters.
  if(!library.HollowCrown){
@@ -514,6 +514,10 @@ function populateCrenelTree(f=crenelROM.fusionTree,open=dungeon.road.fused){
  // from the regular game camera even with Link elsewhere in the room.
  const shadow=shrineModel('WoodFenceSingle',arch,0,-.24,2.11,.26,2.14,.42,0,0x190f21);
  shadow.rotation.x=1.02;
+ return arch
+}
+function populateCrenelTree(f=crenelROM.fusionTree,open=dungeon.road.fused){
+ const arch=hollowTree(f,'South Hyrule Field hollow tree');
  const lid=group(arch,0,.76,.34);
  if(f===crenelROM.fusionTree)townVisit.seal=lid;
  lid.name='TreeThorns';lid.userData.rom=f.actorAddr??f.addr;

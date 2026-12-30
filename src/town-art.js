@@ -163,6 +163,68 @@ const townArt=(()=>{
   }
   const planks=(x,z,r,b,y=0,col=0xffe3bf)=>top('wood',x,z,r,b,y,col,4);
   const plate=(x,z,r,b,y,color)=>top('paving',x,z,r,b,y,color,2);
+  // Draw the inlay in the colour pass so it cannot change the heights
+  // used to position a walking character, a book or a stair landing.
+  function weave(x,z,w,d,color){
+   function strip(k,l,t,r,b,y,c,uv){
+    quad(k,[l,y,t],[l,y,b],[r,y,b],[r,y,t],uv,c)
+   }
+   const r=x+w,b=z+d,uv=[x/3,z/3,x/3,b/3,r/3,b/3,r/3,z/3];
+   strip('carpet',x,z,r,b,.006,new T.Color(...color),uv);
+   const hem=(l,t,r,b)=>strip('paving',l,t,r,b,.011,new T.Color(2.8,2.1,.78),[0,0,0,1,1,1,1,0]);
+   hem(x+.1,z+.1,r-.1,z+.16);hem(x+.1,b-.16,r-.1,b-.1);
+   hem(x+.1,z+.16,x+.16,b-.16);hem(r-.16,z+.16,r-.1,b-.16)
+  }
+  const teal=[.81,2.81,1.21];
+  function carlovRunner(x,z,rows){
+   weave(x-1.39,z,2.78,.28+rows*.6,teal);
+   for(const u of [x-1,x+1])for(let i=0;i<rows;i++){
+    const v=z+.43+i*.6;
+    quad('paving',[u,.014,v-.14],[u-.1,.014,v],[u,.014,v+.14],[u+.1,.014,v],
+     [0,0,0,1,1,1,1,0],new T.Color(2.8,2.1,.78))
+   }
+  }
+  function carlovStairs(x,z){
+   // Extend the boards beneath the log ring, leaving just the stair
+   // opening and the original southern doorway clear of the walls.
+   const l=x-.9,r=x+.9,back=z-1,lip=z+.5;
+   function boards(a,b,c,d){
+    const pts=[a,b,c,d];
+    quad('wood',...pts,pts.flatMap(([u,,v])=>[u/4,v/4]),0xffe3bf,[.62,1,1,.62])
+   }
+   boards([4.95,0,1.4],[2.4,0,back],[12.6,0,back],[10.05,0,1.4]);
+   planks(2.4,back,l,lip);planks(r,back,12.6,lip);
+   planks(2.4,lip,12.6,6.5);
+   boards([10.05,0,8.6],[12.6,0,6.5],[2.4,0,6.5],[4.95,0,8.6]);
+   planks(x-.66,8.6,x+.66,10);
+   carlovRunner(x,lip+.06,5);
+   // Keep the 0.65-radius logs outside the open halves of the edge tiles.
+   post(x,1.34,1.3,1.56,-.05);
+   for(const side of [-1,1]){
+    for(const [offset,v] of [[1.2,1.34],[2.4,1.34],[3.36,1.91],[4.15,2.7],[4.91,3.45],[5.16,4.48]]){
+     const u=x+side*offset;
+     for(const w of [v,10-v]){
+      const h=w<3.35?1.56:w>6.5?.56:1.16;
+      post(u,w,1.3,h,-.05);
+      if(offset===4.91||w>8&&offset===2.4)put('ShrineIvy',u,w,1.03,.47,.79,h-.29,side*.67)
+     }
+    }
+   }
+   // The front two thirds of PanelDownstairs carry the treads. Set the
+   // south lip flush with the runner, with the recessed end under the deck.
+   const depth=(lip-back)*1.5;
+   put('PanelDownstairs',x,lip-depth/2,r-l+.03,.73,depth,-.718);
+   skirt('wood',l,back,r,back,-.8,0,0x643a28);
+   for(const side of [-1,1]){
+    const edge=x+side*.9,u=x+side*.8;
+    skirt('wood',edge,back,edge,lip,-.8,0,0x985e36);
+    for(const v of [back+.21,lip+.15]){
+     post(u,v,.34,.65);
+     put('ObjPedestal',u,v,.38,.11,.38,.62,0,0xffd485)
+    }
+    post(u,back+.21,.18,lip-back-.06,.52).rotation.x=pi/2
+   }
+  }
   function treads(x,z,down,span=1){
    // Remove the underlying floor entirely for a down flight. The top
    // of the native mesh then meets the walkway at the south lip.
@@ -196,13 +258,19 @@ const townArt=(()=>{
    return 0
   }
   floorAt=buildHeight;
+  if(id==='h36_16'){
+   const stairs=exits.find(e=>e.to==='h35_7');
+   carlovStairs(stairs.x/16,stairs.y/16);
+   decorate();
+   return
+  }
   const floorHoles=new Set();
   for(let i=0;i<types.length;i++)if(step(i)){
    const x=i%W,z=i/W|0;
    if(types[i]===144||types[i]===143){
     for(let u=x-1;u<=x+1;u++)for(let v=z-1;v<=z+1;v++)floorHoles.add(ix(u,v));
     const s=x+.5,b=z+.5;
-    const c=a===36?0xd4aa6a:0xb89c67;
+    const c=0xb89c67;
     planks(x-1,z-1,x+2,b-.945,0,c);planks(x-1,b+.945,x+2,z+2,0,c);
     planks(x-1,b-.945,s-.945,b+.945,0,c);planks(s+.945,b-.945,x+2,b+.945,0,c)
    }else floorHoles.add(i);
@@ -313,19 +381,6 @@ const townArt=(()=>{
       top('masonry',u,z,u+1,z+1,0,new T.Color(...glaze).multiplyScalar(shade),1,[.151,.005,.845,.117])
      }
     }
-   }
-   // A woven inlay on the floor, below the feet and the actual rugs.
-   // Draw it as part of the colour pass so it cannot change the heights
-   // used to position a walking character, a book or a stair landing.
-   function weave(x,z,w,d,color){
-    function strip(k,l,t,r,b,y,c,uv){
-     quad(k,[l,y,t],[l,y,b],[r,y,b],[r,y,t],uv,c)
-    }
-    const r=x+w,b=z+d,uv=[x/3,z/3,x/3,b/3,r/3,b/3,r/3,z/3];
-    strip('carpet',x,z,r,b,.006,new T.Color(...color),uv);
-    const hem=(l,t,r,b)=>strip('paving',l,t,r,b,.011,new T.Color(2.8,2.1,.78),[0,0,0,1,1,1,1,0]);
-    hem(x+.1,z+.1,r-.1,z+.16);hem(x+.1,b-.16,r-.1,b-.1);
-    hem(x+.1,z+.16,x+.16,b-.16);hem(r-.16,z+.16,r-.1,b-.16)
    }
    function readingLamp(x,z,y){
     put('FlameLantern',x,z,.44,.69,.44,y,0,0xffdba8,0x552412);
@@ -607,15 +662,9 @@ const townArt=(()=>{
     case 'h35_7':{
      // The three original rugs carry walking heights. The runner is
      // woven directly onto the boards, south of the interaction row.
-     const velvet=[.82,3.54,1.25],teal=[.81,2.81,1.21];
+     const velvet=[.82,3.54,1.25];
      for(const x of [2,10])rug(x,2,3,4,teal);
-     rug(5,5,5,1,teal);weave(6.11,5.92,2.78,2.08,teal);
-     // Antique gold diamonds on the runner. These textile details
-     // don't contribute to the surface used for footsteps.
-     for(const x of [6.5,8.5])for(const z of [6.35,6.95,7.55]){
-      quad('paving',[x,.014,z-.14],[x-.1,.014,z],[x,.014,z+.14],[x+.1,.014,z],
-       [0,0,0,1,1,1,1,0],new T.Color(2.8,2.1,.78))
-     }
+     rug(5,5,5,1,teal);carlovRunner(7.5,5.92,3);
      const plinth=(x,z,y,d,h=.15)=>{
       put('ObjPedestal',x,z,d,h,d,y,0,0xffdab2);
       put('ShrinePlate',x,z,d*.74,.05,d*.74,y+h-.01);
@@ -890,7 +939,7 @@ const townArt=(()=>{
      top('caustic',x,z,x+1,z+1,-.107,0xabfeff,3.3,null,light);
      if(t===55)put('ShrineBoard',x+.5,z+.5,.971,.17,.994,-.156,pi/2,0xdfbfd0)
     }else if(id==='h17_4')top('wood',x,z,x+1,z+1,0,0xffe3bf,4,null,light);
-    else if(digging||a===17||a===36)top('dirt',x,z,x+1,z+1,0,digging?0xffc48d:0xf9cd89,5,null,light);
+    else if(digging||a===17)top('dirt',x,z,x+1,z+1,0,digging?0xffc48d:0xf9cd89,5,null,light);
     else if(t===786||!natural||high||t===784)
      top('altarStone',x,z,x+1,z+1,y,high?new T.Color(1.12,1.83,2.97):new T.Color(.61,1.31,2.15),3.12,null,light);
     else top('dirt',x,z,x+1,z+1,y,frost?new T.Color(.18,.75,3.54):new T.Color(.29,.82,.97),4,null,light);
@@ -923,14 +972,7 @@ const townArt=(()=>{
      put('ObjCaveRock',x+.25+.5*(q&1),z+.25+.5*(q>>1),.47,.42,.49,-.05,0,0x9bb184)
     }
    }
-   if(a===36){
-    for(let j=0;j<29;j++){
-     const angle=2*pi*j/29,x=7.5+6*cos(angle),z=5+4.06*sin(angle);
-     if(z>7&&abs(x-7.5)<1.09)continue;
-     post(x,z,1.28,z>7?.52:1.16,-.05);
-     if(j%4===0)put('ShrineIvy',x,z,1.03,.47,.71,.85,angle)
-    }
-   }else if(id==='h65_1'){
+   if(id==='h65_1'){
     // Recessed circular well. Keep the two ladder mouths clear.
     // Continue the wading surface out to the stone lining. Use the same
     // water and caustic planes as the square cells, shaded under the rim.

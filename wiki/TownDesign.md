@@ -14,7 +14,7 @@ The post office has a sealed letter over the door. Look for an open book on pale
 | Figurine House | Seashell |
 | Borlov’s game | Treasure chest |
 
-During the Picori Festival seven of the same signs are visible. A sign identifies the building even when a story event keeps its door closed. The Figurine House is separate from the [stairs to Carlov](TownDoorways.md).
+During the Picori Festival seven of the same signs are visible. A sign identifies the building even when a story event keeps its door closed. The Figurine House is separate from the [stairs to Carlov](TownInteriors.md#finding-a-way-in). After the festival, look for a second seashell sign low on the left root of the hollow tree in the southwest. A lantern marks the opposite side of the opening.
 
 ## Walkthrough references
 

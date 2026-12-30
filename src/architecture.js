@@ -41,15 +41,18 @@ function fitTownDoorway(house,front,corner=false){
 // doors partly towards the camera so the mark reads from the street.
 // The mount uses the building's ground sample, independent of walk height.
 function townSign(house,item,dx,y,dz,turn=0,size=1){
- // The first shop in either town already loaded this board. Share its
- // geometry and native surface maps with every other sign in the batch.
- const original=cache.BdShop.root.children.find(m=>m.name.startsWith('signboard_flower__'));
- const stock=house.getObjectByName(original.name);
- if(stock)stock.visible=false;
  const mount=group(active,house.position.x,y,house.position.z);
  mount.name=item;
  mount.userData.townSign=house.name;
- const sign=group(mount,dx,0,dz);
+ const board=townPlaque(mount,item,dx,0,dz,turn,size);
+ const stock=house.getObjectByName(board.name);
+ if(stock)stock.visible=false
+}
+function townPlaque(parent,item,dx,y,dz,turn,size){
+ // The first shop in either town already loaded this board. Share its
+ // geometry and native surface maps with every other sign in the batch.
+ const original=cache.BdShop.root.children.find(m=>m.name.startsWith('signboard_flower__'));
+ const sign=group(parent,dx,y,dz);
  sign.rotation.y=turn;
  sign.scale.setScalar(size);
  const board=original.clone();
@@ -85,7 +88,8 @@ function townSign(house,item,dx,y,dz,turn=0,size=1){
    townReliefs.set(m.material,paint)
   }
   m.material=townReliefs.get(m.material)
- })
+ });
+ return board
 }
 function buildArchitecture(id){
  if(!['town','returnTown','field','east','south','woods','north','trilby'].includes(id))return;

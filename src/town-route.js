@@ -4,6 +4,7 @@
 // streets (festival and later) intentionally do not share these exits.
 const townRoute=(()=>{
  const R=townRoomsData;
+ const carlovDoor=R.exits.returnTown.find(e=>e.to==='h36_16');
  const labels={
   h12_0:'Lake Woods Cave',h32_39:'Lake Minish House',h15_0:'Digging Cave',h17_2:'Schoolyard Path',h32_37:'Town Minish House',
   h33_0:'Mayor’s House',h33_2:'Library · 2F',h33_3:'Library · 1F',h33_4:'Inn · 1F',
@@ -365,7 +366,9 @@ const townRoute=(()=>{
   if(temple.here())return temple.objective(save);
   if(room==='h68_0')return townDream.objective(save);
   const out=crossings.find(e=>e.to==='returnTown'&&available(e));
-  const label=out?'Return to Hyrule Town':rooms[room][2];
+  // This landing also leads downstairs. Keep its name visible in Easy
+  // mode instead of sending visitors straight back through the tree.
+  const label=out&&room!=='h36_16'?'Return to Hyrule Town':rooms[room][2];
   goal={label,auto:false,complete:true};hud();if(save)saveGame()
  }
  function arrivalLayer(e){
@@ -587,7 +590,16 @@ const townRoute=(()=>{
    if(e.to==='h32_37')place('RanchFieldHole',x,z+.36,.79,0,.74,.01);
    else if(e.to==='h50_11'){
     if(townFusion.done(66))entrances.stone(active,x,0,z,.88,'falls')
-   }else if(e.to==='h65_0'||e.to==='h36_16'){
+   }else if(e===carlovDoor){
+    // The two roots span the solid halves of the entrance. Leave the
+    // centre open and mark the figurine shop with its shell currency.
+    const tree=hollowTree(e,'Carlov’s hollow tree');
+    townPlaque(tree,'ItemSecretSeashell',-1.21,.38,.57,.17,.65);
+    shrineModel('WoodFenceSingle',tree,1.22,.39,.62,.56,.62,-.04);
+    shrineModel('FlameLantern',tree,1.22,.39,.45,.69,.45,.52);
+    shrineFire(active,x+1.22,tree.position.y+.9,z+.39,.45);
+    place('PanelUpstairs',x,z+.49,1.74,.085,.68,tree.position.y-.032)
+   }else if(e.to==='h65_0'){
     place('RanchFieldHole',x,z+.21,1.48,0,.89,.012);
    }else{
     // One timber sill across the foot of the facade. Even a side door
@@ -976,7 +988,7 @@ const townRoute=(()=>{
   }
  }
  return {here,macro,splitRoom,bookshelf,active:inArea,layer,objects,portals,progress,prepare,mask,blocked,open,dryCrossing,cabinRide,obstacles:()=>solid,
-  height,beamHeight,streetArt,populate,pass,contact,objective,nav,update,portal,hitJar,installJar,updatePots,resized,ladder,prompt,arrivalLayer,
+  height,beamHeight,carlovDoor,streetArt,populate,pass,contact,objective,nav,update,portal,hitJar,installJar,updatePots,resized,ladder,prompt,arrivalLayer,
   dig,tunnel,available,locked,settle,access,tap}
 })();
 

@@ -16,6 +16,7 @@ const outdoorBorders=(()=>{
   if(!areas.has(id))return;
   const town=inTown(id),tree=portalArt.treeRecord(id),banks=new Uint8Array(types.length);
   const ledges=new Uint8Array(4*types.length),pitch=W*2;
+  const carlov=id==='returnTown'&&townRoute.active()&&townRoute.carlovDoor;
   const waterfall=id==='returnTown'&&townFusion.done(66)?
    townRoomsData.exits.returnTown.find(e=>e.to==='h50_11'):null;
   for(let i=0;i<types.length;i++){
@@ -41,6 +42,8 @@ const outdoorBorders=(()=>{
    if(c===15&&(bluff||t===427&&m<180||!town&&cliff(t))){
     banks[i]=1;continue
    }
+   // The hollow trees model the blocked roots on either side of the door.
+   if(carlov&&z===(carlov.y>>4)&&Math.abs(x+.5-carlov.x/16)<1)continue;
    if(id==='field'&&z===34&&(x===57||x===58))continue;
    if(!town&&c<15){
     // Already modelled rails. Some isolated 968/969 cells are bank

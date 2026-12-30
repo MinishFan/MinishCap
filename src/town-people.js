@@ -831,7 +831,7 @@ const townPeople=(()=>{
   pen=id==='h34_12'?{frames:0,chicks:[],trigger:entries.find(e=>e.kind==='manager'&&e.subtype===30)}:null;
   for(const entry of entries){
    if(pen&&entry.kind==='enemy'&&entry.subtype===12){
-    const p=townPerson(entry,'NpcBirdOrange','Cucco Chick',.46);
+    const p=townPerson(entry,'NpcCucco','Cucco Chick',.46);
     wildTown.trackAnimal(p,'Chick',entry.layer);
     pen.chicks.push({p,phase:'idle',wait:8+(gameRandom()*16|0),z:0});continue
    }

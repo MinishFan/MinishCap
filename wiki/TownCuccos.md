@@ -43,7 +43,7 @@ After visiting King Gustaf, complete [Spookter’s second match](RoyalValley.md)
 4. The chimney lands you on the roof at (948,796). Walk right to the Cucco at (960,796). Talk or use **Fuse**. The bird draws from the remaining [shared Kinstone matches](OptionalFusions.md), so the shape may vary. A completed match changes the bird’s reply and survives reloading.
 5. Return left to (938,796), then use the wall opening at (32,96). Re-enter Romio’s at (720,760) and use the jar to grow.
 
-Compare the jar, opening, chicks and roof (`proof/src/town-palace-comparison.png`). The game uses the existing LA bird and Cucco rigs, with the well rim and timber from the town scenery for the chimney and roof. The chick routine (`proof/assets/GBA-assets/tmc-master/src/enemy/cuccoChickAggr.c`) and the rooftop conversation (`proof/assets/GBA-assets/tmc-master/src/npc/cucco.c`) use separate character records. The simulation adapts the hops to the 3D models. The route test (`proof/src/palace-extras-test.cjs`) checks the blocked approach, front door, damage, both Minish exits and a green match from a fixed random draw.
+The ten chicks inside Anju’s house and the chick on the street at (284,868) use the supplied LA `NpcCucco` model at chick size. The rooftop Cucco remains full size. The chick routine (`proof/assets/GBA-assets/tmc-master/src/enemy/cuccoChickAggr.c`) and the rooftop conversation (`proof/assets/GBA-assets/tmc-master/src/npc/cucco.c`) use separate character records. The route test (`proof/src/palace-extras-test.cjs`) checks the blocked approach, front door, damage, both Minish exits and a green match from a fixed random draw.
 
 ## USA data and presentation
 
@@ -52,6 +52,8 @@ Compare the jar, opening, chicks and roof (`proof/src/town-palace-comparison.png
 - Anju uses the existing EOW town actor. The supplied LA `NpcCucco` mesh, skin and textures use native movement, pickup, flight and landing clips. Only the golden variant’s feather material is tinted. The web game uses the existing hand socket, 3D terrain and its own saved random stream for wandering. Wild bird movement and animation timing can differ from a handheld playthrough.
 
 ## Verification
+
+The local chick check (`proof/src/anju-cucco-test.cjs`) verified all ten indoor USA spawn positions, movement and pecking, collision, saves, Minish damage and the street chick. The same-camera comparisons are in `proof/src/anju-cucco-h34_12-comparison.png` and `proof/src/anju-cucco-returnTown-comparison.png`.
 
 The swarm is a gameplay addition using the LA Cucco’s looping `fly_attack` animation. The local check (`proof/src/town-swarm-test.cjs`) verified the third strike, attacks from all four quadrants, damage immunity, reloads, house entry and death at ×1 and ×5. It also checked the rooftop, travel to South Hyrule Field, cave and shop visits, and the return of Anju’s original fence and exits. The test starts from saved positions. See `proof/src/town-swarm-compare.png` for the same street before and during the attack.
 

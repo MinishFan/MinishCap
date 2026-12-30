@@ -52,7 +52,10 @@ const passageArt=(()=>{
      else if(index===3||woods&&index===1){
       roadModel('ShrineIvy',x,z,1.04,.49,.93,top-.29,side*.6);
       roadModel('FieldFlower1',x,z+.06,.84,.64,.69,top-.17,-side*.39,lake?0x8db6ff:0xffdd97)
-     }else if(carlov&&index===0&&side<0)roadModel('ShopCraft',x,z,.64,.78,.62,top-.004,.34)
+     }else if(carlov&&index===0){
+      if(side<0)roadModel('ShopCraft',x,z,.64,.78,.62,top-.004,.34);
+      else roadModel('ItemSecretSeashell',x,z,.61,.72,.56,top,-.92,0xffefd0).rotation.x=.32
+     }
     }
    }
   }

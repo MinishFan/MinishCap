@@ -50,8 +50,11 @@ This covers the furnished rooms in the current game, including alternate layouts
 
 * **Carpenter’s House (`proof/src/interior-design-comparison.html#98`)** — A book, lamp and carved bird sit along the back of the workbench. The little door, ladder, tools and sword stay in view. At Smith’s workshop the old tool rack crossed 56 open pixels. It now fits the blocked part of the bench.
 * **Blade Brothers (`proof/src/interior-design-comparison.html#99`)** — Banners frame the shields and pick up the training mats’ colours. The approaches have pools of light around their existing flames. Grimblade has only his two playable torches.
-* **Carlov’s stairway (`proof/src/interior-design-comparison.html#111`)** — A carved bird above the steps reappears in the figurine rooms. Elsewhere lamps follow the individual log rings. Each of the five fusion stairways has a different rug with a gold diamond border. The centre stays clear for stairs or a Heart Piece.
+* **Carlov’s stairway** — The floorboards extend under the log walls. A teal runner with the shop’s gold diamonds leads between the handrails to the recessed steps. A carved bird and a Mysterious Shell sit between two lanterns. Easy mode identifies the landing as **Stairs to Carlov**.
+* **Fusion trees** — Lamps follow the individual log rings. Each of the five fusion stairways has a different rug with a gold diamond border. The centre stays clear for stairs or a Heart Piece.
 * **Business Scrub and Minish homes (`proof/src/interior-design-comparison.html#122`)** — The Scrub’s stock rests on the back rocks, beyond the cuttable grass. Table lamps and small plants occupy the bare side of the three Minish tables. The mesh includes a tea service, so the bare boards are only 56% of its full height.
+
+The local Carlov route check (`proof/src/carlov-tree-route.cjs`) compared 77,312 pixel positions at the tree entrance, on the landing and in the shop against the USA masks and furniture records. Easy mode at ×5 covered 17 transfers and 21 save restores, including walking, tapping and using Interact in both directions. The same-camera comparisons are in `proof/src/carlov-entry-comparison.png` and `proof/src/carlov-entry-near-comparison.png`.
 
 ## Walkthrough references
 

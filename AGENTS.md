@@ -228,3 +228,5 @@ In Minish Woods, keep the water, reflections and swimming effects at (54, 12) an
 Use the Trilby Highlands stone arch for outdoor caves. Fit the opening to the USA transfer and local slope. Keep cracked rock and digging soil separate from the arch so clearing a seal leaves a visible tunnel. Check side and rear openings at the 47° camera angle and keep stairs, logs and special gates distinct.
 
 In Percy’s Treehouse and other single-floor interiors, match solid furniture to the USA upper-layer masks and room object records. Keep partial tiles, doorways and paths under raised floors passable where intended. Check walking, rolling, dashing, taps and recovery of saves inside newly solid furniture.
+
+Keep the doorway to Carlov visible between the tree roots in Hyrule Town. Fit the stair room floor to the log walls and centre the descending steps on the USA transfer. Use the animated Cucco model at chick size for all ten chicks in Anju’s house and the chick in town.

@@ -38,6 +38,7 @@ function buildNature(id){
  const words=s=>new Uint16Array(raw64(s));
  const b=words(terrain.bottom.tiles),top=words(terrain.top.tiles),types=typeof landTypes==='undefined'?words(terrain.bottom.types):landTypes;
  const bases=[];
+ const carlov=id==='returnTown'&&townRoute.active()&&townRoute.carlovDoor;
  const flowers=new Set([265,280,281,282,313,314,315]);
  const planters=new Set([1694,1709,1710,1940,1941,1956,1957,1972,1973,1988,1989,708,709,710,724,725,726]);
  const rails=new Set([132,148,149,150]);
@@ -82,6 +83,8 @@ function buildNature(id){
  // their 4 by 4 canopy. Cropped trees share neighboring corner tiles.
  function tree(x,z,seed){
   if(id==='wilds')return; // This bank uses 145 and 161 for the high walkways.
+  // The canopy anchor sits one row behind the hollow tree entrance.
+  if(carlov&&x===carlov.x/16&&Math.floor(z)+1===(carlov.y>>4))return;
   // The Kinstone landmark gets its split trunk from populateCrenelTree.
   if(typeof fusionRewards!=='undefined'&&fusionRewards.tree(room,x,z))return;
   if(id==='field'&&typeof onCrenelRoad==='function'&&onCrenelRoad(id)&&
