@@ -19,7 +19,7 @@ const townCucco=(()=>{
    yield* townSpeech(p,48,2,round.seconds,round.goal);
    const birds=round.birds.filter(([type])=>type).map(([type,x,y])=>({type,x,y,time:0,dx:0,dy:0}));
    const s=town();
-   s.cuccoRound={frames:round.seconds*60,seed:Math.floor(Math.random()*0x100000000),birds};
+   s.cuccoRound={frames:round.seconds*60,seed:Math.floor(gameRandom()*0x100000000),birds};
    restore();showGoal();saveGame()
   }else yield* townSpeech(p,48,3);
   p.rotation.y=-pi/2
@@ -134,7 +134,7 @@ const townCucco=(()=>{
    if(run){
     delete s.cuccoRound;reset();soundtrack.cue(soundtrack.track(room));journeyGoal(false)
    }
-   heading=Math.random()*2*pi;
+   heading=gameRandom()*2*pi;
    note('Cucco swarm! Take shelter in a house!')
   }
   saveGame();
@@ -153,13 +153,13 @@ const townCucco=(()=>{
   // Start just past a different edge of the projected view each time.
   // Compensate for the bird's altitude in the tilted camera.
   heading+=3*pi/4;
-  const dx=sin(heading),dz=cos(heading),high=3.6+Math.random();
+  const dx=sin(heading),dz=cos(heading),high=3.6+gameRandom();
   const span=1/Math.max(abs(dx)/(camera.right/camera.zoom+1),abs(dz)/(viewHalfDepth()+1));
   const q=bird.p.position;
   q.set(focus.x+dx*span,focus.y+high,focus.z+dz*span+high*viewAxis.z/viewAxis.y);
-  bird.p.visible=true;bird.p.animation.frame=Math.random()*bird.p.animation.clip.frames;
+  bird.p.visible=true;bird.p.animation.frame=gameRandom()*bird.p.animation.clip.frames;
   bird.start=q.y;bird.age=0;bird.hit=bird.called=false;
-  bird.duration=Math.max(.85,distance(q)/(9+Math.random()*2))
+  bird.duration=Math.max(.85,distance(q)/(9+gameRandom()*2))
  }
  function retaliate(dt){
   // Link blinks during damage immunity. The flock keeps moving throughout.
@@ -168,7 +168,7 @@ const townCucco=(()=>{
   if(delay<=0){
    const free=attackers.find(b=>!b.p.visible);
    if(free||attackers.length<10)dive(free||sendBird());
-   delay=.27+Math.random()*.11
+   delay=.27+gameRandom()*.11
   }
   const h=hero.position;
   for(const b of attackers){

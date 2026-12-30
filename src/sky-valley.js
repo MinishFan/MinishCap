@@ -384,7 +384,7 @@ const skyValley=(()=>{
     o.removeFromParent();thief=null;
     if(key){
      key.removeFromParent();
-     perch(path[20+slot*2+(Math.random()<.5?0:1)])
+     perch(path[20+slot*2+(gameRandom()<.5?0:1)])
     }
    }
    return

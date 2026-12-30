@@ -28,6 +28,7 @@ Open **Inventory → Settings**. Both choices take effect when you resume. Tap a
 | **Easy** | The current quest appears during play and in the adventure menu. A gold arrow points to the objective. It appears over nearby targets and turns toward distant targets at the edge of the screen. Combat difficulty and puzzle rules stay the same. |
 | **1×** | Standard game speed. This is the default. |
 | **2×** and **5×** | Movement, enemies, timed puzzles, countdowns and story animations run faster. Dialogue waits for your input. Music, menu controls and sound effects keep their normal playback speed. |
+| **Speedrun timer** | Display active play time to hundredths of a second. Changing game speed leaves the clock running at real speed. [Replay ×5 in Chapters](Controls.md#replay-and-speedrun-timer) shows the original time through your last autosave. |
 
 The arrow follows the next action. For a sword formation it marks the next panel or the turn needed to avoid another panel. In fights it can follow a moving enemy or an exposed weak point. When the quest calls for an Ocarina flight, [equip the Ocarina on X](#equip-an-item-on-x), resume play and use it to reach the named crest.
 

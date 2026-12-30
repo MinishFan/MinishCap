@@ -155,9 +155,9 @@ const wildTown=(()=>{
     if(budget<=0)continue
    }
    if(!a.frames){
-    const next=Math.floor(Math.random()*4);
+    const next=Math.floor(gameRandom()*4);
     a.dir=next===(a.dir+2)%4?(a.dir+1)%4:next;
-    a.frames=32+Math.floor(Math.random()*64);
+    a.frames=32+Math.floor(gameRandom()*64);
     p.rotation.y=pi-a.dir*pi/2
    }
    const moved=Math.min(budget,a.frames),[u,v]=step[a.dir];

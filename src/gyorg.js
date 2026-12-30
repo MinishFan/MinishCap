@@ -4,7 +4,7 @@
 const gyorg=(()=>{
  const R=gyorgROM,area='h113_0',landing='h112_0',here=(id=room)=>id===area;
  const state=()=>palace.state(),X=()=>hero.position.x*16,Y=()=>hero.position.z*16;
- const range=(x,y)=>hypot(X()-x,Y()-y),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const range=(x,y)=>hypot(X()-x,Y()-y),pick=a=>a[Math.floor(gameRandom()*a.length)];
  const spin=pi/128,life=[8,12,24,12,24,12,12],clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
  const frames=(n,step)=>({duration:n/60,step:t=>step(t*n,t)});
  const airborne=()=>!!palaceMotion.airborne?.(),high=()=>(palaceMotion.height?.()||0)>.55;
@@ -364,7 +364,7 @@ const gyorg=(()=>{
  function wave(blue,n){
   const [x,y]=R.origin[n],rows=pick(R.waves);
   for(const [a,c,v] of rows){
-   const r=Math.floor(Math.random()*11),[count,turn]=R.spread[r];
+   const r=Math.floor(gameRandom()*11),[count,turn]=R.spread[r];
    s.brood.push({x,y,a,c,v:v/256,n,wait:blue?1:0,leaving:!blue,count,turn,d:(n*8+r-5)*8})
   }
  }
@@ -449,7 +449,7 @@ const gyorg=(()=>{
  function moveMale(m){
   const x=m.x,y=m.y,aboard=m.rideable&&!airborne()&&range(x,y)<=32;
   function expose(){
-   m.eye=1<<Math.floor(Math.random()*4);
+   m.eye=1<<Math.floor(gameRandom()*4);
    m.heading=(m.d>>5)&7;sound(3)
   }
   ++m.ticks;
@@ -485,7 +485,7 @@ const gyorg=(()=>{
    }
    if(t>=60&&(t-60)%(s.phase===1?180:360)===0)m.whip=146;
    if(m.whip>0)--m.whip;
-   if(s.phase===3&&t>=180&&(t-180)%360===0)wave(true,Math.floor(Math.random()*4))
+   if(s.phase===3&&t>=180&&(t-180)%360===0)wave(true,Math.floor(gameRandom()*4))
   }else if(m.mode==='return'){
    const target=s.phase===1?[s.orientation===1?448:576,592]:s.phase===3?[x>512?400:624,416]:[512,528];
    m.goal=m.ticks===1?target:m.goal;
@@ -525,7 +525,7 @@ const gyorg=(()=>{
   }
   if(!--m.fire){
    s.shots.push({x:m.x,y:m.y,charge:60,d:m.d});
-   m.fire=120+(s.phase===2?(Math.floor(Math.random()*64)&56):0)
+   m.fire=120+(s.phase===2?(Math.floor(gameRandom()*64)&56):0)
   }
  }
  function frame(){
@@ -582,7 +582,7 @@ const gyorg=(()=>{
    const t=Math.floor(k);
    if(last<120&&t>=120||last<240&&t>=240){sound('octoDead');flash=.35}
    if(t>240&&Math.floor((t-240)/32)>Math.floor((last-240)/32)){
-    const x=512+16*Math.floor(Math.random()*16)-120,y=528+16*Math.floor(Math.random()*8)-56;
+    const x=512+16*Math.floor(gameRandom()*16)-120,y=528+16*Math.floor(gameRandom()*8)-56;
     burst('enemy',x/16,.24,y/16,1.63);sound('block')
    }
    const jitter=t>240?.19:t>120?.065:0;

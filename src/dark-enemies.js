@@ -447,7 +447,7 @@ const darkEnemies=(()=>{
  }
  function moldorm(a,d,dt){
   if(a.timer<=0){
-   turn(a);a.timer=.32+Math.random()*.54
+   turn(a);a.timer=.32+gameRandom()*.54
   }
   if(!move(a,dt*a.stats.speed*60/4096)){
    const tmp=a.dx;a.dx=a.dz;a.dz=-tmp
@@ -537,7 +537,7 @@ const darkEnemies=(()=>{
    if(a.timer>0)return;
    // Enemy50_Action2 uses three consecutive decoys, then assigns
    // the fourth coordinate to the real ghost.
-   const points=D.ghosts[room],first=Math.floor(Math.random()*4);
+   const points=D.ghosts[room],first=Math.floor(gameRandom()*4);
    for(let i=0;i<4;i++){
     const [x,y]=points[(first+i)&3];
     const b=i===3?a:B.spawn({...a.e,type:1,x,y});

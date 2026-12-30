@@ -6,7 +6,7 @@ const vaatiBoss=(()=>{
  const PLAZA='h137_0',FIRST=R.drop.to,SECOND='h140_0',LAST='h139_0';
  const D=()=>darkCastle.state(),X=()=>hero.position.x*16,Y=()=>hero.position.z*16;
  const inside=id=>id==='h138_0'||id==='h138_1';
- const near=(x,y)=>hypot(X()-x,Y()-y),pick=a=>a[Math.floor(Math.random()*a.length)];
+ const near=(x,y)=>hypot(X()-x,Y()-y),pick=a=>a[Math.floor(gameRandom()*a.length)];
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  const entity=(script,id=room)=>darkROM.entities[id].find(e=>e.script===script);
  const frames=(n,fn)=>({duration:n/60,step:t=>fn(t*n,t)});
@@ -191,7 +191,7 @@ const vaatiBoss=(()=>{
   sanctuary.dispel();m.shots=[];m.exploding=true;aim=b.body;
   soundtrack.cue(null);
   yield frames(n,(f,t)=>{
-   if(!(Math.floor(f)%8)){effect(m.x+Math.random()*48-24,m.y+Math.random()*32-16);sound('octoDead')}
+   if(!(Math.floor(f)%8)){effect(m.x+gameRandom()*48-24,m.y+gameRandom()*32-16);sound('octoDead')}
    b.body.scale.setScalar(1-.8*t*t)
   });
   b.body.visible=false;effect(m.x,m.y,1.45);flash=.52;aim=null
@@ -620,7 +620,7 @@ const vaatiBoss=(()=>{
  }
  function held(p){
   p.x=X();p.y=Y();
-  if(b.pressed){p.effort+=1+Math.floor(Math.random()*2);b.pressed=false}
+  if(b.pressed){p.effort+=1+Math.floor(gameRandom()*2);b.pressed=false}
   if(++p.elapsed>=60&&p.elapsed%30===0)roadHurt(1,8/60);
   if(--p.life>0&&p.effort<49&&hp>0)return;
   p.life=0;p.bound=false;b.binding=null;
@@ -706,7 +706,7 @@ const vaatiBoss=(()=>{
     if(m.phase>0)fire(m,m.x,m.y,'fire',(2-v)*.15+.15)
    }
    if(t===190&&m.phase>0){
-    const life=64+Math.floor(Math.random()*64);
+    const life=64+Math.floor(gameRandom()*64);
     for(const e of m.guards)m.shots.push({x:e.x,y:e.y+4,type:'laser',lane:true,life,i:e.i});
     sound('portalSpell')
    }
@@ -744,12 +744,12 @@ const vaatiBoss=(()=>{
   if(!m.barrage)return;
   if(!--m.barrage)return;
   if(!(m.barrage&7)){
-   const roll=Math.floor(Math.random()*256);
+   const roll=Math.floor(gameRandom()*256);
    if(m.rocks){
     const x=8+P.offsets[(roll>>4)&1]+((roll&P.xMask)>>1),y=8+16*(roll&P.yMask);
     m.shots.push({type:'rock',x,y,life:1,velocity:P.velocity,alt:P.height})
    }else{
-    const a=pi*(Math.floor(Math.random()*32))/16;
+    const a=pi*(Math.floor(gameRandom()*32))/16;
     m.shots.push({type:'pool',x:m.x,y:m.y,life:(roll&P.flight[0])+P.flight[1],
      vx:P.speed[0]*sin(a),vy:-P.speed[0]*cos(a)})
    }
@@ -760,7 +760,7 @@ const vaatiBoss=(()=>{
  // attack slots. The last phase appends the pools to a rock barrage.
  function chooseAttack(m){
   if(m.attackSlot==null){m.attackSlot=0;return 1}
-  if((Math.floor(Math.random()*64)&0x3e)>=0x2f)return 0;
+  if((Math.floor(gameRandom()*64)&0x3e)>=0x2f)return 0;
   m.attackSlot=(m.attackSlot+1)%5;
   const variation=pick(V2.attacks);
   if(m.attackSlot===1)return variation?3:1;
@@ -794,7 +794,7 @@ const vaatiBoss=(()=>{
    m.destination=pick((m.seq%2?V2.far:V2.near).filter(([x,y])=>x!==m.x||y!==m.y));
    const variation=chooseAttack(m);
    if(variation===1){
-    m.rocks=m.phase===2||(m.attackSlot===4?Math.random()<.5:!!(m.attackSlot&1));
+    m.rocks=m.phase===2||(m.attackSlot===4?gameRandom()<.5:!!(m.attackSlot&1));
     m.barrage=128;sound('crack')
    }
    else if(variation===2)fire(m,m.x,m.y,'electric',0,V2.projectile.speed[2]);
@@ -828,8 +828,8 @@ const vaatiBoss=(()=>{
   if(inner.won)return;
   for(const [i,p] of inner.eyes.entries()){
    if(p.t<=0){
-    p.dir=Math.floor(Math.random()*4);
-    p.t=(1+Math.floor(Math.random()*4))*16;
+    p.dir=Math.floor(gameRandom()*4);
+    p.t=(1+Math.floor(gameRandom()*4))*16;
     p.speed=pick(V3.speed)/256
    }
    const speed=Math.min(p.t,p.speed),x=p.x+[0,1,0,-1][p.dir]*speed,y=p.y+[-1,0,1,0][p.dir]*speed;

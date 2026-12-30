@@ -223,8 +223,8 @@ const bootsQuest=(()=>{
   const n='TalonLostKey',p=talon.position,frames=dt*60;
   if(patrol.pause>0){patrol.pause-=frames;return}
   if(patrol.turns){
-   patrol.turns--;patrol.pause=[10,20,30,18,28,38,12,24][Math.random()*8|0];
-   talon.rotation.y=(Math.random()*4|0)*pi/2;return
+   patrol.turns--;patrol.pause=[10,20,30,18,28,38,12,24][gameRandom()*8|0];
+   talon.rotation.y=(gameRandom()*4|0)*pi/2;return
   }
   const [x,y]=moves(n)[patrol.target],dx=x/16-p.x;
   p.x+=Math.sign(dx)*Math.min(abs(dx),frames*speed(n)/16);
@@ -274,7 +274,7 @@ const bootsQuest=(()=>{
    mesh(face,soft,ink,s*.123,-.1,.69,.041,.046,.026)
   }
   mesh(face,soft,ink,-.105,.298,.352,.166,.074,.12).rotation.x=.74;
-  let dir=e.type2&3,phase=0,frames=60+(Math.random()*64|0),t=0;
+  let dir=e.type2&3,phase=0,frames=60+(gameRandom()*64|0),t=0;
   root.rotation.y=pi-dir*pi/2;
   // Cow_ShowDialogue in cow.c indexes the five DIALOG_MINISH rows by type.
   people.push(npc(root,function*(){
@@ -285,9 +285,9 @@ const bootsQuest=(()=>{
   herd.push(dt=>{
    frames-=dt*60;t+=dt;
    if(frames<=0){
-    phase=(phase+1)%3;frames=60+(Math.random()*64|0);
+    phase=(phase+1)%3;frames=60+(gameRandom()*64|0);
     if(phase===1){
-     dir=(dir+(Math.random()<.5?1:3))&3;root.rotation.y=pi-dir*pi/2
+     dir=(dir+(gameRandom()<.5?1:3))&3;root.rotation.y=pi-dir*pi/2
     }
    }
    const walk=phase===1&&!(e.type2>>8);

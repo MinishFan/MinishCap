@@ -237,7 +237,7 @@ const portalFilm=(()=>{
   if(temple)s.end=32+323+portalROM.shrink.length+7;
   const length=temple?s.end:shrinking?s.end+27:s.travel+30+112;
   $('sky').dataset.portal='playing';$('portalSkip').hidden=!s.canSkip;
-  $('portalSkip').onclick=skip;
+  $('portalSkip').onclick=()=>{runReplay.record('skip');skip()};
   flash=hurt=slash=0;hero.visible=true;
   if(shrinking){
    hero.rotation.y=Math.atan2(x-s.start.x,z-s.start.z);

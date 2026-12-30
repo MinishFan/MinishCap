@@ -216,3 +216,5 @@ Keep the school and inn arches above the open door tiles in Hyrule Town. Leave t
 On the third hit against outdoor Cuccos, send a swarm diving at Link from every direction. Keep it pursuing him across outdoor transfers and reloads until he takes shelter in a house or dies. Count each attack once and keep the escape doors usable.
 
 Round the borders around Wind Crest spirals and the outer rims of teleport pads. Fit the markings to the ground and keep the original transfer points, walking heights and collision masks.
+
+Keep Replay ×5 in Chapters. Play the recorded run from the opening to the last safe checkpoint without changing the live adventure. Include new gameplay commands in replay capture and use gameRandom() for simulation randomness. Keep the optional speedrun clock in real play time across speed changes and reloads.

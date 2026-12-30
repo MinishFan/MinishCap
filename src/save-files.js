@@ -90,6 +90,7 @@ const saveFiles=(()=>{
   let file;
   try{
    file=JSON.parse(text,(key,value)=>{
+    if(key==='replay')return undefined;
     // The game merges nested room and puzzle records into existing objects.
     check(key!=='__proto__'&&key!=='constructor'&&key!=='prototype');
     if(typeof value==='number')check(number(value));
@@ -119,7 +120,8 @@ const saveFiles=(()=>{
  }
  function encode(){
   if(!archive.furthest)throw Error('Reach the first checkpoint before exporting a save.');
-  return JSON.stringify({format,version,checkpoint:lastCheckpoint,archive})
+  // Replay histories stay in this browser's IndexedDB.
+  return JSON.stringify({format,version,checkpoint:lastCheckpoint,archive},(key,value)=>key==='replay'?undefined:value)
  }
  function chapter(snapshot){
   const i=chapters.findLastIndex(([id])=>id<=(snapshot?.stage??0));

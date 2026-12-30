@@ -215,7 +215,7 @@ const shrineFight=(()=>{
  }
  const bareCap=new T.Color(0x986c3b);
  function wander(e,speed,dt){
-  if(e.turn<=0){e.dir=Math.random()*2*pi;e.turn=.65+1.3*Math.random()}
+  if(e.turn<=0){e.dir=gameRandom()*2*pi;e.turn=.65+1.3*gameRandom()}
   if(!move(e,speed*dt)){e.turn=.22;e.dir+=pi*.53}
  }
  function aimAt(e,range=gust.range,width=.64){
@@ -362,7 +362,7 @@ const shrineFight=(()=>{
    if(turn===2&&options.length)break;
    const dir=e.dir+turn*pi/2,x=p.x+Math.round(sin(dir)),z=p.z+Math.round(cos(dir));
    if(!valid(x,z)||x<4||x>14||z<4||z>11)continue;
-   const priority=Math.random()*2+(e.state==='rage'?distance({x,z}):0);
+   const priority=gameRandom()*2+(e.state==='rage'?distance({x,z}):0);
    options.push({x,z,dir,priority})
   }
   const next=options.sort((a,b)=>a.priority-b.priority)[0];
@@ -654,8 +654,8 @@ const shrineFight=(()=>{
   let end=0;
   const drops=gaps.map(gap=>{
    const start=end;end+=gap+1;
-   const x=p.x+(Math.floor(Math.random()*64)/16)*(Math.random()<.5?1:-1);
-   const z=p.z+(Math.floor(Math.random()*32)/16)*(Math.random()<.5?1:-1);
+   const x=p.x+(Math.floor(gameRandom()*64)/16)*(gameRandom()<.5?1:-1);
+   const z=p.z+(Math.floor(gameRandom()*32)/16)*(gameRandom()<.5?1:-1);
    return {x,z,start}
   });
   const duration=(end+121)/60;

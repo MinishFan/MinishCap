@@ -73,7 +73,7 @@ const townFusion=(()=>{
   return !!(f&&dungeon.road?.fused&&dungeon.road.kinstone&&townRoute.progress()>=f.level)
  }
  function shared(){
-  const start=Math.floor(Math.random()*R.shared.length);
+  const start=Math.floor(gameRandom()*R.shared.length);
   for(let n=0;n<R.shared.length;n++){
    const id=R.shared[(start+n)%R.shared.length];
    if(!done(id))return id
@@ -106,7 +106,7 @@ const townFusion=(()=>{
   if(id===11||id===27)return;
   // Din, Nayru and Farore all suppress later offers until progress 7.
   if(n>=66&&n<=68&&i&&townRoute.progress()<7)return;
-  p.userData.willing??=Math.random()*100<f.stability;
+  p.userData.willing??=gameRandom()*100<f.stability;
   if(!p.userData.willing)return;
   return id
  }

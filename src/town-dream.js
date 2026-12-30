@@ -55,7 +55,7 @@ const townDream=(()=>{
   if(dungeon.rupees<10){yield wait(60);return yield* speak(p,61,5)}
   dungeon.rupees-=10;hud();yield wait(30);
   yield* speak(p,61,6);
-  dungeon.town.dream=roll(Math.floor(Math.random()*65536));
+  dungeon.town.dream=roll(Math.floor(gameRandom()*65536));
   yield wait(60);
   const {x,y,direction}=R.enter;
   yield* fadeTo(id,x,y,()=>{
@@ -93,7 +93,7 @@ const townDream=(()=>{
   const {x,y}=R.enter;
   roadStart=[x,y];
   if(!townRoute.open(hero.position.x,hero.position.z))placeAt(hero,x,y);
-  const run=dungeon.town.dream??=roll(Math.floor(Math.random()*65536));
+  const run=dungeon.town.dream??=roll(Math.floor(gameRandom()*65536));
   if(run.chest){soundtrack.cue(null);placeChest(run);return}
   spawnWave(run)
  }
@@ -169,7 +169,7 @@ const townDream=(()=>{
    a.rotation.z=0;a.rotation.y=hero.rotation.y+pi
   }
   if(e.state==='idle'&&e.timer<=0){
-   e.state='chase';e.timer=(30+Math.floor(Math.random()*64))/60;cue(a,'walk')
+   e.state='chase';e.timer=(30+Math.floor(gameRandom()*64))/60;cue(a,'walk')
   }
   if(e.state==='chase'||e.state==='jump'){
    const jump=e.state==='jump';
@@ -179,7 +179,7 @@ const townDream=(()=>{
    if(canMove(p.x,p.z+dz))p.z+=dz;
    e.air=jump?Math.max(0,.64*sin(pi*e.timer/.43)):0;
    if(e.timer<=0){
-    e.state='idle';e.timer=jump?1:(30+Math.floor(Math.random()*32))/60;e.air=0;release(a)
+    e.state='idle';e.timer=jump?1:(30+Math.floor(gameRandom()*32))/60;e.air=0;release(a)
    }else if(!jump&&hypot(h.x-p.x,h.z-p.z)<.56&&!rolling&&!roadItems.spinning&&!hurt&&!guardIncoming(-dx,-dz)){
     e.state='latched';e.timer=3;e.shade.visible=false;return
    }

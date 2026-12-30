@@ -63,7 +63,7 @@ const fuserMinish=(()=>{
   if(!(yield* roadChoice('Sure','No, thanks')))yield* townSpeech(p,41,5);
   else if(dungeon.rupees<s.price)yield* townSpeech(p,41,3);
   else{
-   const piece=R.stock[Math.floor(Math.random()*8)];
+   const piece=R.stock[Math.floor(gameRandom()*8)];
    if(!townFusion.give(piece))yield* townSpeech(p,41,4);
    else{
     dungeon.rupees-=s.price;hud();yield* townFusion.award(piece);

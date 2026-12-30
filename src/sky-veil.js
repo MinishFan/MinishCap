@@ -483,7 +483,7 @@ const skyVeil=(()=>{
    if((biggoron.voice-=dt*60)<=0){
     // The four original VO_GORON cues have no LA counterpart.
     // Use the supplied low vocal effects with the same timer table.
-    const r=Math.floor(Math.random()*8);
+    const r=Math.floor(gameRandom()*8);
     const file=['0011_SE_ENV_TARIN_SNORE','0194_SE_ENV_TARIN_SNORE2',
      '0195_SE_ENV_TARIN_SNORE3','0035_SE_ENV_WALRUS_SNORE'][r%4];
     effects.veilGoron='SE_ENVIROMENT/009_'+file;

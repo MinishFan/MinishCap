@@ -1,0 +1,90 @@
+/* Chapters and Settings */
+#replayRow{
+ display:flex;align-items:center;gap:.9em;padding:.6em .8em;margin-bottom:.75em;
+ background:linear-gradient(100deg,#bd864946,#5b391c30);border-block:1px solid var(--line)
+}
+#book #replayWatch{
+ flex:none;white-space:nowrap;min-height:2.45em;padding:.45em 1em;
+ color:var(--ink);font:700 1.05em var(--soft-font);text-shadow:0 1px #fff3cc;
+ background:linear-gradient(#fff0b6,#edc275);border:1px solid #fff4bf;border-radius:2em;
+ box-shadow:0 2px 3px #30190880,inset 0 -2px #c78446
+}
+#book #replayWatch:hover:enabled{filter:brightness(1.09)}
+#book #replayWatch:disabled{background:#40291680;color:var(--dim);border-color:var(--line);box-shadow:none;text-shadow:none}
+#replayHint{font:italic 1em/1.25 var(--soft-font);color:var(--dim);font-variant-numeric:tabular-nums}
+#book #timerToggle{
+ grid-column:1/-1;justify-content:space-between;font:inherit;padding:.18em 0;min-height:2em
+}
+#timerToggle span{
+ display:flex;align-items:center;flex:none;width:2.95em;padding:.16em;
+ border:1px solid var(--line);border-radius:1em;background:#372516b0
+}
+#timerToggle span::before{
+ content:"";width:1.04em;height:1.04em;background:var(--dim);border-radius:50%;box-shadow:0 1px 3px #2916088c
+}
+#timerToggle[aria-pressed=true] span{justify-content:flex-end;background:#f7d67e;border-color:#fff5be}
+#timerToggle[aria-pressed=true] span::before{background:#59371e}
+@media(max-width:520px){
+ #replayRow{padding:.5em;gap:.6em}
+ #book #replayWatch{padding-inline:.65em;min-height:40px}
+ #book #timerToggle{min-height:2.35em}
+}
+
+/* The live timer sits beside the journal, clear of the air gauge and touch controls. */
+#runTimer,#replayTime{font:700 16px/1.2 Consolas,"Courier New",monospace;color:#ffefb5;white-space:nowrap}
+#runTimer{
+ position:fixed;top:32px;right:calc(3% + 58px);padding:.45em .8em;
+ background:#102f2de6;border:1px solid #f8d48ba8;border-radius:2em;
+ box-shadow:0 2px 5px #23190945;pointer-events:none
+}
+body:has(#sky[data-portal="playing"]) #runTimer{visibility:hidden}
+@media(max-width:760px),(max-height:530px){
+ #runTimer{top:16px;right:calc(3% + 43px);font-size:clamp(10px,2.7vw,13px);padding:.4em .6em}
+}
+@media(min-width:471px) and (max-width:600px){
+ #windGauge:not([hidden])~#runTimer{top:64px;right:3%}
+}
+
+/* The bar occupies its own row so it never covers gameplay or dialogue. */
+#replayView{
+ position:fixed;inset:0;z-index:10001;display:grid;grid-template-rows:auto 4px minmax(0,1fr);
+ color:#fff6d8;background:#0b2523;font:700 clamp(14px,1.3vw,19px) "Trebuchet MS","Segoe UI",sans-serif
+}
+#replayBar{
+ display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,auto);align-items:center;gap:.75em;
+ padding:max(.46em,env(safe-area-inset-top)) max(2%,env(safe-area-inset-right)) .46em max(2%,env(safe-area-inset-left));
+ background:linear-gradient(#214b42,#11322f);text-shadow:0 1px 2px #001c1d
+}
+#replayBar strong{display:flex;align-items:center;gap:.5em;font:700 1.18em Georgia,serif}
+#replaySpeed{font:700 .8em "Trebuchet MS",sans-serif;color:#ffe08b;letter-spacing:.03em}
+#replayStatus{font-size:.92em;font-weight:400;color:#d0e7dc;overflow-wrap:anywhere}
+#replayTime{font-size:1.1em}
+#replayBar button{
+ min-height:40px;padding:.42em .9em;touch-action:manipulation;
+ color:#fff4d0;background:#16332f;border:1px solid #e8c67b;box-shadow:none
+}
+#replayBar #replayPause{min-width:6em;color:#30220d;background:linear-gradient(#fff1bb,#edc275)}
+#replayBar button:hover:enabled{filter:brightness(1.18)}
+#replayBar button:focus-visible{outline:2px solid #fff985;outline-offset:2px}
+#replayBar button:disabled{opacity:.55;cursor:default}
+#replayProgress{
+ display:block;appearance:none;width:100%;height:100%;border:none;background:#385750;color:#ffd776;accent-color:#ffd776
+}
+#replayProgress::-webkit-progress-bar{background:#385750}
+#replayProgress::-webkit-progress-value{background:#ffd776}
+#replayProgress::-moz-progress-bar{background:#ffd776}
+#replayStage{position:relative;overflow:hidden}
+.replaying #controls,.replaying nav,.replaying #runTimer{display:none!important}
+#replayStage iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
+@media(max-width:650px){
+ #replayBar{grid-template-columns:auto 1fr auto auto;gap:.35em .5em}
+ #replayStatus{grid-column:1/-1;grid-row:2;text-align:center}
+ #replayTime{text-align:center;font-size:1em}
+ #replayBar button{padding-inline:.7em}
+}
+@media(max-width:400px){
+ #replayBar{font-size:13px;column-gap:.35em}
+ #replayBar strong{font-size:1.02em;gap:.25em}
+ #replayBar #replayPause{min-width:5.25em}
+ #replayBar button{padding-inline:.45em}
+}

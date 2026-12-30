@@ -449,6 +449,7 @@ const darkEnding=(()=>{
    return homeSnapshot(end)
  }
  function finishGame(chosen){
+  runReplay.finish();
   // Chapter replays use historic gear. A rematch reached from the castle
   // uses the live inventory, including changes made during the battle.
   const saved=archive.furthest,replay=gameSnapshot();
@@ -461,7 +462,7 @@ const darkEnding=(()=>{
   // the previous slot intact until the player chooses Continue exploring.
   archive.starts[187]??=replay;
   if(chosen)saveGame();
-  else if(archive.furthest?.dungeon?.dark?.ended)writeCheckpoint(archive.furthest);
+  else if(archive.furthest?.dungeon?.dark?.ended)writeCheckpoint(archive.furthest,false);
   demoScreen.finish(chosen?null:saveGame)
  }
  function* credits(){

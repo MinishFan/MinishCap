@@ -6,7 +6,7 @@ for(const name of Object.keys(bottleTints))library[name]=library.WhitePicolyteBo
 const townGames=(()=>{
  const db=townGamesData;
  const state=()=>dungeon.town??={};
- const random=n=>Math.floor(Math.random()*n);
+ const random=n=>Math.floor(gameRandom()*n);
  function* speak(p,g,n,...args){
   // Some messages link to a page made up entirely of choice labels.
   for(const page of townSpeech(p,g,n,...args))if(page.html.replace(/<[^>]*>/g,'').trim())yield page

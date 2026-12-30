@@ -3,6 +3,8 @@
 // already rendered, so playback does not depend on the gameplay scene.
 const demoScreen=(()=>{
  const el=id=>document.getElementById(id),panel=el('loading');
+ const playback=location.hash==='#run-replay'&&window.parent!==window;
+ if(playback)panel.hidden=true;
  // The review pages start with this panel hidden and never use player storage.
  const opening=!panel.hidden,clearKey='minishCompleted';
  function rememberClear(){
@@ -123,6 +125,7 @@ const demoScreen=(()=>{
    gameControls.pause();keys={};holding=false
   };
   if(ending){
+   runReplay.record('continue');
    onContinue?.();onContinue=null;
    return hide()
   }
@@ -138,7 +141,7 @@ const demoScreen=(()=>{
   ending=true;panel.dataset.state='end';
   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
   panel.setAttribute('aria-labelledby','endTitle');
-  panel.hidden=false;button.focus?.({preventScroll:true})
+  panel.hidden=false;if(!playback)button.focus?.({preventScroll:true})
  }
  button.onclick=close;
  panel.onpointerdown=()=>{if(!ending)close()};

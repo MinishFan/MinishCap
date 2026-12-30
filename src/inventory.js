@@ -158,7 +158,12 @@ const backpack=(()=>{
  function equip(id){
   if(!available(id))return;
   preferred=id;persist('minishQuickItem',id);markQuickItem();
+  replayInput.equip(id);
   handheld.invalidate()
+ }
+ // Playback keeps the recorded X item local to its copy of the game.
+ function replayEquip(id){
+  if(typeof id==='string'&&(!id||available(id)))preferred=id
  }
 
  function drawIcons(models,save=(id,canvas)=>portraits.set(id,canvas)){
@@ -670,7 +675,7 @@ const backpack=(()=>{
   if(next<0||next>=controls.length)next=pos+Math.sign(step);
   controls[(next+controls.length)%controls.length].focus()
  }
- return {render,settings,key,hudIcon,swordModel,quickItem,quickAction,isBottle,bottleKind,bottleInfo,
+ return {render,settings,key,hudIcon,swordModel,quickItem,quickAction,replayEquip,isBottle,bottleKind,bottleInfo,
   quickLabel:id=>tools[id].label}
 })();
 

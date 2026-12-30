@@ -196,7 +196,7 @@ function nextMailStop(m){
   if(op===-1){m.hop=.001;continue}
   if(op===-2||op===-3){m.layer=op===-2?1:2;continue}
   if(op===-4){p.visible=false;m.wait=30;break}
-  const choices=path[m.cursor],first=Math.floor(Math.random()*choices.length);
+  const choices=path[m.cursor],first=Math.floor(gameRandom()*choices.length);
   m.cursor=0;
   for(let i=0;i<choices.length;i++){
    m.route=choices[(first+i)%choices.length];
@@ -245,8 +245,8 @@ function movePostman(m,dt){
 function moveTownBird(b,dt){
  if(b.wait>0){b.wait-=dt*60;return}
  if(!b.hops){
-  b.p.rotation.y=Math.random()<.5?pi/2:-pi/2;
-  b.hops=1+Math.floor(Math.random()*(b.chick?4:2))
+  b.p.rotation.y=gameRandom()<.5?pi/2:-pi/2;
+  b.hops=1+Math.floor(gameRandom()*(b.chick?4:2))
  }
  b.frame+=dt*60;
  const speed=b.chick?1:1.5,gravity=(b.chick?48:40)/256;
@@ -254,7 +254,7 @@ function moveTownBird(b,dt){
  b.p.position.y=b.height+h/16;
  if(h===0){
   b.frame=0;
-  if(!--b.hops)b.wait=(b.chick?30:60)+Math.floor(Math.random()*32)
+  if(!--b.hops)b.wait=(b.chick?30:60)+Math.floor(gameRandom()*32)
  }
 }
 
@@ -559,9 +559,9 @@ function updateCrenelTown(dt=1/60){
  }
  for(const child of v.pupils){
   if((child.time-=dt)<=0||child.t>=1){
-   child.time=(64+Math.floor(Math.random()*32))/60;
-   const point=child.targets[Math.floor(Math.random()*child.targets.length)];
-   child.move=motion(child.p,point,(192+Math.floor(Math.random()*64))/256);
+   child.time=(64+Math.floor(gameRandom()*32))/60;
+   const point=child.targets[Math.floor(gameRandom()*child.targets.length)];
+   child.move=motion(child.p,point,(192+Math.floor(gameRandom()*64))/256);
    child.t=0
   }
   const pos=child.p.position,t=Math.min(1,child.t+dt/child.move.duration);

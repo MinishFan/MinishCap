@@ -4,7 +4,7 @@
 const gleerok=(()=>{
  const r=gleerokROM,unit=Math.PI/16,clip=t=>Math.max(0,Math.min(1,t));
  const angleDiff=(a,b)=>((b-a+48)%32)-16;
- const random=n=>Math.floor(Math.random()*n);
+ const random=n=>Math.floor(gameRandom()*n);
  const paletteTime=r.crust.filter((_,i)=>!(i%2)).reduce((a,v)=>a+v,0);
  const sweepFrames=r.intro.reduce((n,v,i)=>n+(i%2?0:v+1),0);
  let b=null,thought;

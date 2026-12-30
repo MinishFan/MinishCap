@@ -3,7 +3,7 @@
 // USA pixel coordinates at 60 ticks/s. Only the rendered actors use tiles.
 const templeBoss=(()=>{
  const D=octoData,[spawn,element,,warp,heart]=D.extra,arena='h96_14',gallery='h96_8';
- const unit=Math.PI/128,rand=n=>Math.floor(Math.random()*n);
+ const unit=Math.PI/128,rand=n=>Math.floor(gameRandom()*n);
  const frost=0x074784;
  const X=()=>hero.position.x*16,Z=()=>hero.position.z*16;
  const state=()=>temple.state(),chased=()=>temple.flag(0x9b)||state().boss;
@@ -168,7 +168,7 @@ const templeBoss=(()=>{
    block.scale.y*=204/(204+32*a);block.scale.z*=204/(204+16*a);
    if((n|0)>>5!==b.smoke){
     b.smoke=(n|0)>>5;
-    burst('chip',gem.position.x-.94+Math.random()*1.88,y+.66,gem.position.z,.68)
+    burst('chip',gem.position.x-.94+gameRandom()*1.88,y+.66,gem.position.z,.68)
    }
   });
   block.removeFromParent();patch.clear();
@@ -184,7 +184,7 @@ const templeBoss=(()=>{
   yield step(120,n=>{
    if(((n|0)>>4)!==b.smoke){
     b.smoke=(n|0)>>4;
-    burst('chip',16.5+Math.random()*4-2,1.3,22.5+Math.random()*2,1)
+    burst('chip',16.5+gameRandom()*4-2,1.3,22.5+gameRandom()*2,1)
    }
   });
   palette(false);cue(body,'attack_st','wait');sound('spit');
@@ -474,7 +474,7 @@ const templeBoss=(()=>{
     b.damage=n%7;draw();
     if((n|0)>>4!==b.smoke){
      b.smoke=(n|0)>>4;
-     burst('chip',b.x/16+Math.random()*3-1.5,1.5,b.z/16+Math.random()*3-1.5,.9)
+     burst('chip',b.x/16+gameRandom()*3-1.5,1.5,b.z/16+gameRandom()*3-1.5,.9)
     }
    })
   }

@@ -217,7 +217,7 @@ function fight(dt){
   if(m.animation.cue){
    if(m.animation.name==='attack_st'&&m.animation.frame>=m.animation.clip.frames){
     a.flight=spit(m,a.rock);
-    a.delay=(24+(Math.floor(Math.random()*8)<<3))/60
+    a.delay=(24+(Math.floor(gameRandom()*8)<<3))/60
    }
    continue
   }

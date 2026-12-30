@@ -507,7 +507,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   }
   if(e.state!=='approach'){
    if(e.timer>0)return;
-   enter(e,'approach',(12+(Math.random()*4|0))/60)
+   enter(e,'approach',(12+(gameRandom()*4|0))/60)
   }
   if(d>0x48/16){
    a.visible=e.shade.visible=false;enter(e,'buried',0);return
@@ -553,7 +553,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   }
  }
  function scatter(e){
-  const dirs=bandDirections[Math.random()*4|0];
+  const dirs=bandDirections[gameRandom()*4|0];
   for(const m of e.band){
    if(m.dead)continue;
    const a=m.actor,angle=dirs[m.record.type2]*pi/16;
@@ -574,7 +574,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   if(e.state==='buried'){
    if(quiet||e.timer>0||distance(e.origin)>8)return;
    // Type0Action1 chooses a free tile within two tiles of the room record.
-   const r=Math.random()*65536|0,x=e.origin.x+r%5-2,z=e.origin.z+(r>>4)%5-2;
+   const r=gameRandom()*65536|0,x=e.origin.x+r%5-2,z=e.origin.z+(r>>4)%5-2;
    if(!valid(x,z,1)||groundCodes[(z|0)*W+(x|0)])return;
    p.set(x,floorAt(x,z),z);
    for(const m of live){m.air=0;m.actor.position.copy(p);m.contact=false;release(m.actor)}
@@ -589,7 +589,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     enter(e,'rise',43/60+1);burst('chip',p.x,p.y+.02,p.z,.58);
     for(const member of live)cue(member.actor,'run')
    }else if(e.timer<=0){
-    a.visible=m.shade.visible=false;enter(e,'buried',[60,60,90,120,120,120,120,150][Math.random()*8|0]/60)
+    a.visible=m.shade.visible=false;enter(e,'buried',[60,60,90,120,120,120,120,150][gameRandom()*8|0]/60)
    }
    return
   }
@@ -835,8 +835,8 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function patrol(e,dt){
   // Rope's normal movement uses cardinal directions at 0x80 Q8.8.
   if(!e.roam||e.roam<=0){
-   e.roam=(60+16*(Math.random()*4|0))/60;
-   e.actor.rotation.y=(Math.random()*4|0)*pi/2;
+   e.roam=(60+16*(gameRandom()*4|0))/60;
+   e.actor.rotation.y=(gameRandom()*4|0)*pi/2;
    cue(e.actor,'walk')
   }
   const p=e.position,d=dt*1.875*(landTypes[(p.z|0)*W+(p.x|0)]===62?.5:1);

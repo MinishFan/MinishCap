@@ -90,7 +90,7 @@ const skyGarden=(()=>{
     });
     continue
    }
-   const g={p,x:e.x,y:e.y,path:G.paths[e.type].words,pc:0,loop:0,phase:Math.floor(Math.random()*256)};
+   const g={p,x:e.x,y:e.y,path:G.paths[e.type].words,pc:0,loop:0,phase:Math.floor(gameRandom()*256)};
    next(g);patrols.push(g)
   }
   grace=60;

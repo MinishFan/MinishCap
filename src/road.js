@@ -143,7 +143,7 @@ function* belariTalk(p){
   r.bag=true;r.bombs=10;yield* item(7,'BombBag')
  }else{
   // sub_080602BC checks the Spin Attack first, then the bag's capacity.
-  const id=r.spin?(Math.random()<.5?9:8):r.bombs<(bombCapacity(r))?3:2;
+  const id=r.spin?(gameRandom()<.5?9:8):r.bombs<(bombCapacity(r))?3:2;
   yield* textPages('Belari',31,id);
   if(id===3){yield wait(8);sound(2);r.bombs=bombCapacity(r);yield wait(8)}
  }

@@ -300,5 +300,5 @@ const itemDrops=(()=>{
    if(collect)take(d)
   }
  }
- return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,useBottle,random:()=>Math.floor(Math.random()*0x80000000)}
+ return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,useBottle,random:()=>Math.floor(gameRandom()*0x80000000)}
 })();

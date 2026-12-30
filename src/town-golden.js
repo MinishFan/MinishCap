@@ -89,7 +89,7 @@ const townGolden=(()=>{
   if(e.timer>0)return;
   e.timer+=10/60;
   if(e.dir===e.heading){
-   let side=Math.random()<.5?1:-1;
+   let side=gameRandom()<.5?1:-1;
    if(e.last===side&&e.before===side)side=-side;
    e.before=e.last;e.last=side;turn(e,(e.heading+side+4)%4)
   }else turn(e,e.heading)
@@ -115,7 +115,7 @@ const townGolden=(()=>{
    }
    if(e.timer<=0){
     facePlayer(e);e.timer=8/60;
-    if(e.id===60&&!clearLine(p,e.dx,e.dz,.8))turn(e,Math.floor(Math.random()*4))
+    if(e.id===60&&!clearLine(p,e.dx,e.dz,.8))turn(e,Math.floor(gameRandom()*4))
    }
    const step=dt*60/16*(e.id===60?96/256:1);
    if(!stepToward(e,e.dx*step,e.dz*step))e.timer=0

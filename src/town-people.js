@@ -523,7 +523,7 @@ const townPeople=(()=>{
   if(dungeon.rupees<price)return yield* speak(p,69,7);
   dungeon.rupees-=price;hud();yield* speak(p,69,8);
   const to='h33_'+(8-c),loot=db.inn[to];
-  s.innRoom=to;s.innPrize=loot[Math.floor(Math.random()*loot.length)];
+  s.innRoom=to;s.innPrize=loot[Math.floor(gameRandom()*loot.length)];
   recoverHearts(5);hud();
   yield* townRoute.pass({to,tx:c===1?96:80,ty:56,direction:4,layer:1});
   cue(hero,'ev_sleep_lp');yield wait(60);yield {key:true};release(hero)
@@ -582,10 +582,10 @@ const townPeople=(()=>{
   yield* item(award,stock[i][1],30);
   if(bake){
    recoverHearts(2);
-   const prize=!s.bakery||(Math.random()*256|0)<=[32,64,96,128][i-104];
+   const prize=!s.bakery||(gameRandom()*256|0)<=[32,64,96,128][i-104];
    s.bakery=true;
    if(prize){
-    const roll=Math.random()*256|0;
+    const roll=gameRandom()*256|0;
     (r.cavePieces??=[]).push(110+[16,32,48,80,112,160,208,256].findIndex(x=>roll<x))
    }
    yield* textPages('Link',60,prize?5:6)
@@ -777,8 +777,8 @@ const townPeople=(()=>{
   const o=c.p,p=o.position,h=hero.position;
   if(c.wait>0&&--c.wait>0)return;
   if(c.phase==='idle'){
-   c.phase='wander';c.left=1+(Math.random()*4|0);
-   o.rotation.y=(Math.random()*32|0)*pi/16;c.v=1
+   c.phase='wander';c.left=1+(gameRandom()*4|0);
+   o.rotation.y=(gameRandom()*32|0)*pi/16;c.v=1
   }
   if(c.phase==='wander'&&!c.z&&tiny&&abs(h.x-p.x)<=36/16&&abs(h.z-p.z)<=36/16){
    c.phase='alert';c.left=3;chickJump(c,.75)
@@ -801,7 +801,7 @@ const townPeople=(()=>{
   }else if(c.phase==='alert'){
    c.phase='chase';c.left=6;c.wait=8;chickJump(c,.75)
   }else{
-   c.phase='idle';c.wait=8+(Math.random()*16|0)
+   c.phase='idle';c.wait=8+(gameRandom()*16|0)
   }
  }
  function henhouse(dt){
@@ -833,7 +833,7 @@ const townPeople=(()=>{
    if(pen&&entry.kind==='enemy'&&entry.subtype===12){
     const p=townPerson(entry,'NpcBirdOrange','Cucco Chick',.46);
     wildTown.trackAnimal(p,'Chick',entry.layer);
-    pen.chicks.push({p,phase:'idle',wait:8+(Math.random()*16|0),z:0});continue
+    pen.chicks.push({p,phase:'idle',wait:8+(gameRandom()*16|0),z:0});continue
    }
    if(entry.kind!=='npc'||!enabled(entry))continue;
    let e=entry;
@@ -937,9 +937,9 @@ const townPeople=(()=>{
   for(const child of children){
    const p=child.p;
    if((child.time-=60*dt)<=0){
-    child.speed=(192+(Math.random()*64|0))/256;
-    child.time=64+(Math.random()*32|0);
-    const index=Math.random()*4|0;
+    child.speed=(192+(gameRandom()*64|0))/256;
+    child.time=64+(gameRandom()*32|0);
+    const index=gameRandom()*4|0;
     child.x=index&1?88:56;child.y=index&2?200:152
    }
    const x=p.position.x*16,z=p.position.z*16,dx=child.x-x,dz=child.y-z;

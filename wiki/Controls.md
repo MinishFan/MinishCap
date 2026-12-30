@@ -61,6 +61,22 @@ Easy mode shows the quest message and a gold arrow. Normal hides both. The same 
 
 Choose 1×, 2× or 5× in Settings. Movement, timers and encounters speed up together. Dialogue still waits for input. Sound and menu navigation retain their regular speed.
 
+## Replay and speedrun timer
+
+After the first autosave, open **Inventory → Chapters → Replay ×5**. Watch your run from the opening through the last checkpoint. Any play since that checkpoint stays outside the replay. **Exit** returns to Chapters with your adventure still paused.
+
+| Action | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Pause or resume | Space or P | A or Start | Pause or Resume |
+| Watch again at the end | Space or P | A or Start | Again |
+| Return to Chapters | Esc | B or View | Exit |
+
+The replay clock shows your original time. Turn on **Settings → Speedrun timer** to see it during play too. Timing starts with the opening scene even if the clock is hidden. It counts real time in gameplay, conversations and cutscenes at every speed. Loading the game, opening the adventure menu, watching a replay or hiding the tab pauses the clock. The final save choice after the credits stops it.
+
+Reloading or selecting a recorded chapter restores the clock at that checkpoint. Choosing **01 · Link’s home** starts a fresh run at zero. **Start over** also clears saved chapters and recordings.
+
+Recordings stay in the browser profile where you played. Older saves and imported JSON files offer a **checkpoint tour** of available scenes. Their original moves and times are unavailable. After you play to another checkpoint, Replay shows the portion recorded since loading that save.
+
 ## Import and export saves
 
 1. Reach a checkpoint, then open **Settings** or **Chapters**. Choose **Export save** to download the current adventure as JSON. During a cutscene, the last autosave is exported.

@@ -208,6 +208,22 @@ The opening camera follows Zelda. Wait for the first dialogue box, then advance 
 
 ## Inventory and replay
 
+[Replay ×5 and the speedrun timer](Controls.md#replay-and-speedrun-timer) share a clock that measures active wall time. The game simulates 60 steps per game second. `src/replay-input.js` records resolved commands so remapping controls does not change an existing recording. Use `gameRandom()` for simulation randomness. Each session has a seed independent of renderer allocations.
+
+`src/replay.js` appends inputs and clock samples to the browser’s `minishReplays` database at each safe save. A small reference on the checkpoint links sessions across reloads and chapter selection. JSON export omits the local references. If storage is unavailable, the open page retains its own recording in memory.
+
+The muted playback frame has separate game state and no save writes. It checks room, stage and safe coordinates at checkpoints and stops on a mismatch. A legacy tour displays the available chapter snapshots in order and ends at the active save.
+
+| Local check | Result |
+|---|---|
+| Chrome over HTTP and directly from `index.html` | Pause, resume, completion and exit preserved the live save, chapter archive, position and clock. |
+| Opening through Smith’s handoff | Touch movement, rolling and keyboard stairs matched all 2,245 simulation steps. The analog stick run matched all 2,247 steps. |
+| Speed change and reloads | The run changed from 5× to 1× and reached the hall at (88, 40) with 6.12 seconds on the clock. Playback reached the same checkpoint and time. |
+| Older and imported files | Both completed saves matched all 160 available snapshot positions in the CPU tour test. An imported file recorded a new 1.05-second segment back to the bedroom. |
+| Chapter 160, The Wish, through The End | A separate 5× run skipped the staff roll. Its 14.50-second clock stayed frozen after Continue, reload and replay. |
+
+These are separate recordings. A continuous recorded playthrough from the opening through the ending remains unverified.
+
 Choose **Dungeon map** under Link to check Small Keys, the Big Key, Map and Compass. Each dungeon keeps its own set. The Cave of Flames chart (`proof/src/menu-dungeon-cave.png`) has four floors. Seven chapter saves cover the compass through the Fire Element. Open routes stay open during chapter replay.
 
 Inventory preview (`proof/src/menu-inventory.png`) · Phone layout (`proof/src/menu-inventory-phone.png`) · [Controls](ControlsReference.md)

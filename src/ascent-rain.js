@@ -94,7 +94,7 @@ const ascentRain=(()=>{
   body.visible=shade.visible=spray.visible=false;
   return {body,shade,spray,live:false}
  }
- function populate(seed=Math.floor(Math.random()*4294967295)+1){
+ function populate(seed=Math.floor(gameRandom()*4294967295)+1){
   if(room!=='pm2')return;
   const list=ascentROM.entities.pm2;
   const record=list.find(r=>r.kind==='manager'&&r.subtype===28);

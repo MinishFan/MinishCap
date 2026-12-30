@@ -46,7 +46,7 @@ const townButterfly=(()=>{
    // ObjectA8_Action3 samples one direction and speed every 32 frames.
    // Outside the 144x96 pixel box it directs the next flight back home.
    if((b.turn-=dt)<=0){
-    const r=Math.floor(Math.random()*512);
+    const r=Math.floor(gameRandom()*512);
     b.turn+=32/60;b.speed=butterflyData.speeds[r>>8]/256*60/16;
     b.angle=abs(p.x-b.x)<=72/16&&abs(p.z-b.z)<=48/16?
      (r&31)*pi/16:Math.atan2(b.x-p.x,b.z-p.z);

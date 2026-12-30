@@ -78,7 +78,8 @@ const handheld=(()=>{
  // These two context actions have their own handlers. Emulating a left
  // direction or holding Shift here would interfere with ongoing movement.
  for(const id of ['pull','fuseTown']){
-  const el=$(id),use=el.onclick;
+  const el=$(id),action=el.onclick;
+  const use=e=>{runReplay.record(id);action(e)};
   capture(el,use);
   el.onclick=e=>{if(activate(e)&&enabled(el))use(e)}
  }

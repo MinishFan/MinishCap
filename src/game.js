@@ -2,7 +2,7 @@
 
 
 let hp=3,near,focus=new V(),dest=null,keys={},last=null,hurt=0,slash=0,timeout,holding=false,blocking=0,reflected=false,time=0;
-const testing=location.pathname.endsWith('/test.html');
+const testing=location.pathname.endsWith('/test.html')||runReplay.child;
 let musicVolume=1,effectsVolume=1,easyMode=false,gameSpeed=1;
 let speedRemainder=0;
 const validSpeed=n=>n===2||n===5?n:1;
@@ -11,6 +11,7 @@ function saveSettings(){
 }
 function setGameOptions(easy,speed){
  easyMode=easy===true;gameSpeed=validSpeed(speed);speedRemainder=0;
+ runReplay.record('options',easyMode,gameSpeed);
  updateQuestVisibility();
  if(!easyMode)$('guideArrow').hidden=true;
  saveSettings()
@@ -273,9 +274,9 @@ const archive=stored('minishArchive')||{starts:{},furthest:null};
 // Keep the last safe checkpoint available for export even if the browser
 // has no persistent storage. Never capture live combat or a partial scene.
 let lastCheckpoint=stored('minishChapter3');
-function writeCheckpoint(snapshot){
- lastCheckpoint=snapshot;
- persist('minishChapter3',snapshot)
+function writeCheckpoint(snapshot,record=true){
+ lastCheckpoint=record?runReplay.checkpoint(snapshot):snapshot;
+ persist('minishChapter3',lastCheckpoint)
 }
 if(typeof bombCaves!=='undefined')bombCaves.migrate();
 // Ordinary enemies follow the current life, even when a chapter restores
@@ -506,6 +507,11 @@ function loadChapter(id){
  if(id!==0&&!s)return;
  portalFilm.clear();townRent.preview(false);
  if(!$('shade').hidden)journal();
+ const entry=id===0?null:structuredClone(s);
+ runReplay.start(entry,true);
+ startChapter(entry)
+}
+function startChapter(s){
  stopRoll();
  for(const gift of [...hero.children])if(gift.userData.award)gift.removeFromParent();
  // Replay can interrupt the rescue, even halfway through the final hop.
@@ -519,7 +525,7 @@ function loadChapter(id){
  hero.scale.setScalar(1);original.scale.z=original.scale.x;feet.scale.set(1.84,1.4168,1);
  $('dialog').hidden=true;$('curtain').style.opacity=0;
  clearTimeout(timeout);$('toast').textContent='';
- if(id===0){
+ if(!s){
   dungeon=newDungeon();stage=maidVisits=0;shield=blade=cap=tiny=false;setJourneyFlags({});
   writeCheckpoint(null);begin(opening());equip();hud()
  }else{
@@ -867,6 +873,11 @@ function interact(){
 }
 function tick(dt){
  if(demoScreen.active||!$('shade').hidden)return;
+ if(!runReplay.recording)return simulate(dt);
+ runReplay.step();
+ try{simulate(dt)}finally{runReplay.endStep()}
+}
+function simulate(dt){
  if(typeof goronRooms!=='undefined')goronRooms.clock?.(dt);
  if(!sequence&&typeof townRent!=='undefined')townRent.tick(dt);
  if(!sequence)townCucco.tick(dt);
@@ -908,37 +919,41 @@ function tick(dt){
 }
 // Sample controls once per display frame. Run accelerated play in whole
 // simulation steps so a fast frame still tests each trigger and collision.
-function advanceGame(dt){
- if(document.hidden||demoScreen.active||!$('shade').hidden){speedRemainder=0;return}
- if(gameSpeed===1){tick(dt);return}
+function advanceGame(dt,wall=dt){
+ if(document.hidden||demoScreen.active||!$('shade').hidden||runReplay.watching){speedRemainder=0;return}
+ if(gameSpeed===1&&!runReplay.recording){tick(dt);return}
  speedRemainder+=dt*60*gameSpeed;
  const count=Math.floor(speedRemainder+1e-8);
  speedRemainder=Math.max(0,speedRemainder-count);
- for(let i=0;i<count;i++)tick(1/60)
+ runReplay.timeFrame(wall,count);
+ for(let i=0;i<count;i++)tick(1/60);
+ runReplay.showTime()
 }
 window.addEventListener('visibilitychange',()=>{last=null;speedRemainder=0});
 function frame(ms){
  if(testing&&['#controls','#road','#return','#jars','#heart-refill','#castle-road','#rooms','#outside','#actions','#cast','#shrines','#shrinebag','#shrinemap'].includes(location.hash))return;
- const dt=last===null?0:Math.min(.066,Math.max(0,(ms-last)/1000));last=ms;
+ if(runReplay.watching){runReplay.poll();requestAnimationFrame(frame);return}
+ const wall=last===null?0:Math.max(0,(ms-last)/1000);last=ms;
  gameControls.poll(ms);
- if(dt)advanceGame(dt);
+ if(wall&&last!==null)advanceGame(Math.min(.066,wall),wall);
  daylight.render();requestAnimationFrame(frame)
 }
 function journal(){
- if(demoScreen.active)return;
+ if(demoScreen.active||runReplay.watching)return;
  if($('savePrompt').open){$('savePrompt').close();return}
+ runReplay.record('pause');
  gameControls.pause();
  speedRemainder=0;last=null;
  roadItems.cancel();cancelGust();
  $('shade').hidden=!$('shade').hidden;keys={};dest=null;holding=false;
  $('journal').setAttribute('aria-expanded',String(!$('shade').hidden));
  if(!$('shade').hidden){
-  $('restart').textContent='Start over';renderInventory()
+  $('restart').textContent='Start over';renderInventory();runReplay.refresh()
  }else document.activeElement?.blur()
 }
 $('journal').onclick=$('resume').onclick=journal;$('restart').onclick=()=>{
  if($('restart').textContent==='Start over'){$('restart').textContent='Confirm restart';return}
- if(!testing)try{localStorage.removeItem('minishChapter3');localStorage.removeItem('minishArchive')}catch{}location.reload()
+ if(!testing)try{localStorage.removeItem('minishChapter3');localStorage.removeItem('minishArchive');runReplay.clear()}catch{}location.reload()
 };
 $('audio').onclick=mute;$('talk').onclick=interact;$('swing').onpointerdown=()=>{
  if(sky.busy()&&(!(palace.here()||darkCastle.here())||palaceMotion.gliding()))return (palace.here()||darkCastle.here())?palaceMotion.land():skyCloud.land();
@@ -963,6 +978,7 @@ $('lantern').onclick=()=>temple.toggle();
  $('cape').onpointerup=$('cape').onpointercancel=$('cape').onlostpointercapture=()=>{keys.j=false};
 $('bomb').onclick=e=>gameControls.modifier(e)?roadItems.drop():roadItems.bomb();
  $('dialog').onclick=e=>{
+  runReplay.record('dialog',e.target?.dataset?.answer??null);
   if(dialog?.select&&e.target?.dataset?.answer!==undefined)dialog.select(Number(e.target.dataset.answer));
   interact()
  };
@@ -988,6 +1004,7 @@ function gameKeyDown(e){
  if(e.repeat&&$('shade').hidden)return;
  unlock();
  if(demoScreen.active)return demoScreen.key(k);
+ if($('shade').hidden)replayInput.down(k,e.shiftKey);
  if(dialog?.cancel&&['x','i','escape'].includes(k))return dialog.cancel();
  if(['escape','i','start'].includes(k)||k==='j'&&(!dungeon.palace?.cape||!$('shade').hidden)){e.preventDefault();if(!e.repeat)journal();return}
  if(k==='m'){if(!e.repeat)mute();return}
@@ -1033,6 +1050,7 @@ function gameKeyDown(e){
  keys[k]=true
 }
 function gameKeyUp(k){
+ if($('shade').hidden)replayInput.up(k);
  if(k==='u')fortEnemies.releaseBoomerang();
  if(k==='f')releaseGust();
  keys[k]=false;
@@ -1040,9 +1058,10 @@ function gameKeyUp(k){
 }
 window.onkeydown=gameControls.down;
 window.onkeyup=gameControls.up;
-window.onblur=gameControls.blur;
+if(!runReplay.child)window.onblur=gameControls.blur;
 renderer.domElement.onpointerdown=e=>{
  if(demoScreen.active||!$('shade').hidden||rolling)return;
+ if(!runReplay.child)replayInput.tap(e);
  if(flames.inPit)return flames.pitTap(pickFloor(e));
  if(sequence)return interact();
  if(palaceMotion.fieldJump())return palaceMotion.tap(pickFloor(e));
@@ -1069,7 +1088,7 @@ renderer.domElement.onpointerdown=e=>{
    if(d<best){chosen=o;best=d}
   }
   if(chosen){
-   if(reachableJar(chosen))useJar(chosen,gameControls.modifier(e));
+   if(reachableJar(chosen))useJar(chosen,e.recordedModifier??gameControls.modifier(e));
    else dest=chosen.position.clone();
    return
   }
@@ -1103,10 +1122,13 @@ if(prefs){
  if(prefs.musicVolume>=0&&prefs.musicVolume<=1)musicVolume=prefs.musicVolume;
  if(prefs.effectsVolume>=0&&prefs.effectsVolume<=1)effectsVolume=prefs.effectsVolume
 }
-if(lastCheckpoint?.goal&&rooms[lastCheckpoint.room]){
+if(runReplay.child)muted=true;
+else if(lastCheckpoint?.goal&&rooms[lastCheckpoint.room]){
  const home=darkEnding.legacyHome(lastCheckpoint);
+ runReplay.start(home||lastCheckpoint);
  restore(home||lastCheckpoint);
  if(home||!archive.furthest)saveGame()
-}else begin(opening());
-gameControls.init();hud();requestAnimationFrame(frame)
+}else{runReplay.start(null);begin(opening())}
+gameControls.init();runReplay.init();
+if(!runReplay.child){hud();requestAnimationFrame(frame)}
 

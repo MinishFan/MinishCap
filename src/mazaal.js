@@ -401,8 +401,8 @@ const mazaal=(()=>{
  function beetle(h){
   if(b.bugs.filter(o=>o.hp&&o.hand===h).length>=3)return;
   // sub_0803B724 chooses one of eight columns and eight rows on each side.
-  const x=(h.dir===1?56:200)+Math.floor(Math.random()*8)*16;
-  const z=92+Math.floor(Math.random()*8)*10;
+  const x=(h.dir===1?56:200)+Math.floor(gameRandom()*8)*16;
+  const z=92+Math.floor(gameRandom()*8)*10;
   const actor=asset('ShrineBeetle',active,x/16,z/16,.53,4);
   cue(actor,'walk');b.bugs.push({actor,hp:1,hand:h,age:0})
  }
@@ -428,7 +428,7 @@ const mazaal=(()=>{
   const s=status(),row=R.patterns[phase()];
   const hands=b.hands.filter(h=>h.state==='guard');
   if(!hands.length)return;
-  const move=row[b.anim++%8],hand=hands[Math.floor(Math.random()*hands.length)];
+  const move=row[b.anim++%8],hand=hands[Math.floor(gameRandom()*hands.length)];
   b.chosen=hand;b.pattern=move;
   if(move==='guard'){plan('ready',45);return}
   if(move==='ray'){
@@ -614,7 +614,7 @@ const mazaal=(()=>{
  function choosePillar(){
   const s=status(),previous=s.pillar;
   const order=R.pillars.map((_,k)=>k).filter(i=>i!==previous);
-  s.pillar=order[Math.floor(Math.random()*order.length)];
+  s.pillar=order[Math.floor(gameRandom()*order.length)];
   s.floor=phase()===0?60:phase()===1?30:0
  }
  function* enter(){
@@ -730,7 +730,7 @@ const mazaal=(()=>{
   let ticks=0;
   const shake=()=>{
    if(++ticks%16===0){
-    burst('stone',3+Math.random()*(W-6),.61,4+Math.random()*(H-8),1.25);
+    burst('stone',3+gameRandom()*(W-6),.61,4+gameRandom()*(H-8),1.25);
     sound('roadLand')
    }
   };

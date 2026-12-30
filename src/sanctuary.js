@@ -129,7 +129,7 @@ const sanctuary=(()=>{
   const level=w?.boots?7:w?.mushroom?6:w?.remMinish?5:w?.dashHint?4:s.cloned?3:s.intro?2:dungeon.road.whiteSword?1:0;
   function shuffle(rows){
    for(let i=rows.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]]
+    const j=Math.floor(gameRandom()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]]
    }
    return rows
   }

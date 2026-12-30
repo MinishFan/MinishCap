@@ -220,7 +220,9 @@ const gameControls=(()=>{
   if(!action||held.has(source))return;
   const active=stillHeld(action);
   held.set(source,{command,action});
-  if(active)return;
+  if(!active)dispatch(action,extra)
+ }
+ function dispatch(action,extra){
   const event=synthetic(action,extra);
   const running=keys.shift&&!event.shiftKey&&stillHeld('shift'),before=keys;
   gameKeyDown(event);
@@ -250,7 +252,10 @@ const gameControls=(()=>{
   const command=reverse.get(k)??reverse.get(number)??(arrows.includes(k)?k:Object.hasOwn(aliases,k)?aliases[k]:null);
   if(!command){
    // Wake-up and the small-hole hop also accept an unbound key.
-   if(!demoScreen.active&&!e.repeat&&$('shade').hidden){unlock();inputSerial++;if(flames.inPit)flames.pitKey(k)}
+   if(!demoScreen.active&&!e.repeat&&$('shade').hidden){
+    unlock();inputSerial++;
+    if(flames.inPit){runReplay.record('hop');flames.pitKey(k)}
+   }
    return
   }
   if(command!=='tab')e.preventDefault?.();
@@ -276,13 +281,30 @@ const gameControls=(()=>{
  // Keep the stick direction in 'previous' until it crosses neutral. Its
  // continuous strength must not reassert a consumed arrival input.
  function releaseStick(key){release('pad:'+key)}
+ // Rebuild logical holds without applying the viewer's button bindings.
+ // Stick directions must still be consumed on the original room transfers.
+ function replayPress(key,shiftKey,stick){
+  held.set((stick?'pad:':'replay:')+key,{command:key,action:key});
+  dispatch(key,{shiftKey})
+ }
+ function replayRelease(key,canceled){
+  held.delete('replay:'+key);held.delete('pad:'+key);
+  if(canceled)cancelAction(key);else gameKeyUp(key)
+ }
  function up(e){release(e.code||e.key.toLowerCase())}
  function pause(){
   held.clear();previous.clear();neutral=true;repeatKey='';power=1;cancel()
   if(typeof handheld!=='undefined')handheld.cancel()
  }
  function blur(){
+  runReplay.record('pause');
   focused=false;pause();roadItems.cancel();cancelGust();keys={};dest=null;holding=false
+ }
+ function cancelAction(k){
+  if(k===' '){holding=false;roadItems.cancel()}
+  if(k==='f')cancelGust();
+  if(k==='u')fortEnemies.releaseBoomerang();
+  keys[k]=false
  }
  function dropHolds(prefix){
   // Avoid firing a charged sword or launching a mushroom when a device
@@ -293,10 +315,7 @@ const gameControls=(()=>{
   }
   if(lost.has('f')&&prefix.startsWith('touch:'))gust.pointerAim=null;
   for(const k of lost)if(!stillHeld(k)){
-   if(k===' '){holding=false;roadItems.cancel()}
-   if(k==='f')cancelGust();
-   if(k==='u')fortEnemies.releaseBoomerang();
-   keys[k]=false
+   replayInput.cancel(k);cancelAction(k)
   }
  }
  function readPad(skip=null){
@@ -310,6 +329,8 @@ const gameControls=(()=>{
   return Array.from(pads).find(live)
  }
  function selectPad(pad){
+  // Hardware changes in the viewer must not cancel recorded stick holds.
+  if(typeof runReplay!=='undefined'&&runReplay.child)return;
   const index=pad?.index??null;
   if(index===connected)return;
   if(connected!==null){
@@ -408,7 +429,9 @@ const gameControls=(()=>{
   if(strength){
    power=.35+.65*strength;
    for(const [k,value] of [['a',-x],['d',x],['w',-z],['s',z]]){
-    if(value>0&&held.has('pad:'+k))keys[k]=value
+    if(value>0&&held.has('pad:'+k)&&keys[k]!==value){
+     runReplay.record('axis',k,value);keys[k]=value
+    }
    }
   }
   if((rx||rz)&&(gust.active||inLily()))gust.stickAim=hero.rotation.y=Math.atan2(rx,rz)
@@ -417,5 +440,6 @@ const gameControls=(()=>{
  window.addEventListener('gamepadconnected',e=>{if(connected===null)selectPad(e.gamepad)});
  window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===connected)selectPad(readPad(connected))});
  return {init,down,up,blur,poll,pause,cancel,refresh,hint,keyName,padName,tag,stillHeld,releaseStick,modifier,touch,cancelTouch,panel,settings:()=>panel(padMode),
+  readPad,replayPress,replayRelease,stickHeld:key=>held.has('pad:'+key),replayPower:value=>{power=value},
   get speed(){return power},get usingPad(){return padMode},get connected(){return connected!==null}}
 })();

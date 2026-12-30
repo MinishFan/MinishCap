@@ -336,12 +336,12 @@ const townRent=(()=>{
   }
   if(a.turn>0){
    a.turn-=60*dt;p.rotation.y=(a.turn>120||a.turn<=90&&a.turn>60?1:-1)*pi/2;
-   if(a.turn<=0)a.index=path.next[a.index*2+Math.floor(Math.random()*2)];
+   if(a.turn<=0)a.index=path.next[a.index*2+Math.floor(gameRandom()*2)];
    return
   }
   if(a.remaining<=0){
-   a.index=path.start[a.index*2+Math.floor(Math.random()*2)];
-   a.remaining=60+Math.floor(Math.random()*32)
+   a.index=path.start[a.index*2+Math.floor(gameRandom()*2)];
+   a.remaining=60+Math.floor(gameRandom()*32)
   }
   const [x,y]=path.points[a.index];
   const dx=Math.max(x/16,a.limit)-pos.x,dz=y/16-pos.z,d=hypot(dx,dz),step=Math.min(d,dt*15/16);

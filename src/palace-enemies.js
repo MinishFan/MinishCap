@@ -421,7 +421,7 @@ function createDungeonCombat(R,route,options={}){
     break;
    case 'hide':
     if(a.timer<=0){
-     a.o.visible=a.shade.visible=false;change(a,'gone',(32+Math.floor(Math.random()*64))/60)
+     a.o.visible=a.shade.visible=false;change(a,'gone',(32+Math.floor(gameRandom()*64))/60)
     }
     break;
    case 'gone':
@@ -430,8 +430,8 @@ function createDungeonCombat(R,route,options={}){
      // paramB/paramC. Never teleport into the player or a sealed gate.
      for(let i=0;i<16;i++){
       const {pointer:b,type2:r}=a.e;
-      const x=Math.floor((b&65535)/16+Math.random()*(r>>>16&255)/2)+.5;
-      const z=Math.floor((b>>>16)/16+Math.random()*(r>>>24)/2)+.5;
+      const x=Math.floor((b&65535)/16+gameRandom()*(r>>>16&255)/2)+.5;
+      const z=Math.floor((b>>>16)/16+gameRandom()*(r>>>24)/2)+.5;
       if(!clear(x,z)||distance({x,z})<1.38||actors.some(q=>q!==a&&q.hp&&hypot(q.p.x-x,q.p.z-z)<.96))continue;
       a.p.x=x;a.p.z=z;break
      }
@@ -651,7 +651,7 @@ function createDungeonCombat(R,route,options={}){
     const o=group(active,x,y+.05,z);o.userData.rom=e.addr;
     shrineFire(o,0,0,0,1.04-i*.1);return o
    });
-   traps.push({e,x,z,parts,history:[],dir:Math.floor(Math.random()*4),t:0})
+   traps.push({e,x,z,parts,history:[],dir:Math.floor(gameRandom()*4),t:0})
   }
  }
  function trapsStep(dt){
@@ -670,7 +670,7 @@ function createDungeonCombat(R,route,options={}){
     while(a.t>=1){
      a.t--;
      const theta=a.dir*pi/2,x=a.x+sin(theta)*1.25/16,z=a.z-cos(theta)*1.25/16;
-     if(!clear(x,z))a.dir=(a.dir+(Math.random()<.5?1:3))%4;
+     if(!clear(x,z))a.dir=(a.dir+(gameRandom()<.5?1:3))%4;
      else{a.x=x;a.z=z}
      a.history.unshift([a.x,a.z]);
      if(a.history.length>33)a.history.pop()

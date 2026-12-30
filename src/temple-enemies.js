@@ -303,7 +303,7 @@ const templeEnemies=(()=>{
  function winder(r){
   const x=r.x/16,z=r.y/16,o=group(active,x,ground(x,z)+.33,z);
   shrineFire(o,0,0,0,.72);
-  const t=trap(r,'winder',o);t.dir=Math.floor(Math.random()*4);
+  const t=trap(r,'winder',o);t.dir=Math.floor(gameRandom()*4);
   t.history=Array.from({length:32},()=>t.p.clone());
   t.segments=Array.from({length:4},(_,i)=>{
    const a=group(active,x,t.p.y,z);shrineFire(a,0,0,0,.65-i*.048);return a
@@ -352,7 +352,7 @@ const templeEnemies=(()=>{
   const t=trap(r,'torch',o);t.timer=fireDelay();t.speed=((r.pointer&0xf000)>>>5)/4096;
   t.dir=r.y>>12
  }
- const fireDelay=()=>[60,60,90,90,90,120,120,150][Math.floor(Math.random()*8)];
+ const fireDelay=()=>[60,60,90,90,90,120,120,150][Math.floor(gameRandom()*8)];
  function fireTorch(t){
   const p=t.p,o=group(active,p.x,p.y,p.z);
   shrineFire(o,0,0,0,.82);
@@ -393,7 +393,7 @@ const templeEnemies=(()=>{
     const dx=[0,1,0,-1][t.dir],dz=[-1,0,1,0][t.dir];
     const x=p.x+dx*.44,z=p.z+dz*.44;
     if(!valid(x,z)||[112,115].includes(landTypes[Math.floor(x)+Math.floor(z)*W]))
-     t.dir=(t.dir+(Math.random()<.5?1:3))%4;
+     t.dir=(t.dir+(gameRandom()<.5?1:3))%4;
     else{
      p.x+=dx*320/4096;p.z+=dz*320/4096;p.y=ground(p.x,p.z)+.33
     }
@@ -437,7 +437,7 @@ const templeEnemies=(()=>{
    const d=(e.dir+delta)%4,x=p.x+[0,1,0,-1][d],z=p.z+[-1,0,1,0][d];
    if(x<1||z<1||x>=W-1||z>=H-1||!valid(x,z)||abs(ground(x,z)-ground(p.x,p.z))>.55)continue;
    const bias=e.mode==='rage'?distance({x,z}):0;
-   options.push({d,x,z,score:Math.random()*1.8+bias})
+   options.push({d,x,z,score:gameRandom()*1.8+bias})
   }
   e.next=options.sort((a,b)=>a.score-b.score)[0];
   if(e.next)e.dir=e.next.d
@@ -557,7 +557,7 @@ const templeEnemies=(()=>{
   let frame=0;
   const drops=data.rain.map(delay=>{
    const f=frame;frame+=delay+1;
-   return {f,x:p.x+(Math.random()-.5)*7.9,z:p.z+(Math.random()-.5)*3.9}
+   return {f,x:p.x+(gameRandom()-.5)*7.9,z:p.z+(gameRandom()-.5)*3.9}
   });
   const end=frame+121;
   yield {duration:end/60,step(t){
@@ -643,7 +643,7 @@ const templeEnemies=(()=>{
   if(inMotion){
    if(e.charge>0){
     e.charge=Math.max(0,e.charge-dt*60);
-    if(!e.charge)e.charge=-(Math.random()<.5?420:300)
+    if(!e.charge)e.charge=-(gameRandom()<.5?420:300)
    }else if((e.charge+=dt*60)>=0)e.charge=600
   }else e.charge=0;
   if(m==='move'||m==='crouch'){

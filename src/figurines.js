@@ -156,6 +156,10 @@ const figurineGallery=(()=>{
     else if(!toggle.hidden)chooseArt(!art)
    };
    root.onclick=e=>e.stopPropagation();
+   root.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(b)replayInput.figure(b.id||Number(b.dataset.index))
+   },true);
    root.onkeydown=e=>{
     if(e.key==='Tab'){
      const items=[...root.querySelectorAll('button:not([tabindex="-1"]),#figDescription')].filter(b=>b.offsetWidth&&(b!==$('figDescription')||b.scrollHeight>b.clientHeight));
