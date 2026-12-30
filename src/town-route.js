@@ -528,6 +528,27 @@ const townRoute=(()=>{
  }
  function streetArt(){
   const place=(name,x,z,w,h,d,y=0,yaw=0,tint=0)=>shrineModel(name,active,x,z,w,h,d,y,yaw,tint);
+  // The upper strips end north of the roof ridges. Seat each opening on
+  // a timber landing and run its braces down the back slope into the roof.
+  // These are scenery only. Both walking levels keep their original masks.
+  function roofLanding(x,z,lowRoof){
+   const y=beamHeight,oak=0xd29b60;
+   place('ShrineBoard',x,z,.99,.21,.91,y-.28,0,oak);
+   const run=1.24,drop=lowRoof?1.12:.9;
+   const length=hypot(run,drop),pitch=Math.atan2(drop,run);
+   for(const side of [-1,1]){
+    const u=x+side*.36;
+    place('WoodFenceSingle',u,z-.32,.17,.98,.17,y-.26,0,oak).rotation.x=pi/2;
+    place('WoodFenceSingle',u,z+.18,.18,length,.18,y-.25,0,oak).rotation.x=pi/2+pitch
+   }
+   for(const offset of [-.16,.16]){
+    place('ShrineBoard',x+offset,z+.18+run/2,.32,.11,length,y-.23-drop/2,0,0xffcb89).rotation.x=pitch
+   }
+   // Match the Cucco roof's stone rim. Keep the centre below Link's
+   // feet and the chimney smoke, at the exact upper transfer pixel.
+   place('TownWell',x,z,.84,.59,.84,y-.53);
+   place('RanchFieldHole',x,z,.53,0,.53,y+.005,0,0x38251f)
+  }
   // Upper collision strips 66 and 67 are the two laundry lines and
   // the Cucco roof. They do not occupy street level.
   for(const i of rails){
@@ -550,6 +571,10 @@ const townRoute=(()=>{
      for(const edge of [x+.24,x+1.66])
       place('WoodFenceSingle',edge,z-.25,.12,2.38,.13,y-.24).rotation.x=pi/2;
      place('TownWell',x,z,.64,.87,.63,y-.75);
+     continue
+    }
+    if(high){
+     roofLanding(x,z,e.to==='h46_0'||e.to==='h34_6');
      continue
     }
     place('RanchFieldHole',x-.18*dx,z-.18*dz,.56,0,.48,y,-dir*pi/4);

@@ -36,6 +36,7 @@ A separate postgame branch ran the whole town circuit in one Easy ×5 session. T
 Use the **Cane of Pacci** on an overturned portal pot. A standing pot has leaves and a glint. Use **Shrink** or **Grow** nearby. Each pot remembers its own orientation. A room can contain both a ground path and an elevated route.
 
 * **Café and Stockwell’s shop.** Climb from the café to its north beam, follow it west, and enter the wall opening at (72,40). The rafters lead east onto a line above the street. Cross to the shop’s rafters and descend into Stockwell’s. The street below is a separate route.
+* **Romio and Julietta.** Equip a bottle of water on X and use it at Romio’s right fireplace. Shrink, climb the chimney and follow the line east into Julietta’s house for [A Hyrulean Bestiary](LibraryBooks.md). The stone rims mark the openings. The sloped timbers below them anchor the line to the roofs.
 * **Bakery, mayor, carpenter and western houses.** Climb the rungs to reach the openings above floor level. The bakery has two separate rafter openings. The mayor, carpenter, café, Dr. Left and the completed west Oracle house have smaller Minish rooms.
 * **Power Bracelets.** The small opening at (372,402) leads underground. Use the east passage and fire the Cane into the socket at (136,104). Enter facing north to reach the upper ledge. Continue north to the large chest. Returning through the south passage lets Link drop back to the lower floor.
 * **Lake cabin.** The Lake Minish house is at (200,408), north of the stump at (184,496). On the southeast path, dash into the tree at (680,720) with the Pegasus Boots. Its hidden stump stays exposed. Shrink and walk south to (680,798) to reach the cabin through the Minish path. Grown Link can use the south door at (672,888).
@@ -58,6 +59,7 @@ The asset importer (`proof/src/town_art.py`) adds 17 LA components, including th
 | Small passages (`proof/src/town-inside-4.png`) | Schoolyard and lake paths, wall rooms, library stacks and rafters |
 | Underground (`proof/src/town-inside-5.png`) | Soil, well, waterfall and both Minish cave groups |
 | Street connections (`proof/src/town-inside-6.png`) | Roof lines, chimneys, well and entrances |
+| Rooftop comparison (`proof/src/town-roof-compare.png`) | Both crossings, Stockwell’s landing at Minish size and a side view of Romio’s chimneys |
 | Lake Hylia (`proof/src/town-inside-7.png`) | Minish house, hidden stump before and after the dash, cabin |
 
 ## Verification
@@ -69,6 +71,7 @@ Run the following from the workspace root with Node. The comparison pages use `s
 | `node src/town-rooms-test.cjs` and `node src/town-doorways-test.cjs` | Re-read the ROM, compare records and verify the coordinate tables |
 | `node src/town-landings-test.cjs` | Check every decoded transfer destination for a valid standing position, a way to move and no instant return. Check all 24 directed seams. This groups arrivals by destination and size, independently of quest progression. |
 | `node src/town-travel-test.cjs` | Walk and tap through selected doors in both directions. Reload at the stairs, on the line, after using the Cane, at the well and after moving the shelf. Dash into the lake tree, reload, shrink and enter the cabin path from the bank. |
+| `node proof/src/town-roof-transfers.cjs` and `node proof/src/town-roof-seats.cjs` | Check both laundry lines in both directions with keyboard and tap input, reload on the lines and walk beneath them at both sizes. Verify that all ten braces meet the four roofs and that the chimney smoke and entrance follow the fireplace state. |
 | `node src/town-people-test.cjs` | Check NPC records and opening messages, counter transactions, inn, games, shelf access, dual-Link path and ladder changes |
 | `node src/town-street-test.cjs` and `node src/town-rent-test.cjs` | Check town rosters, gate conditions, fusion scenes, the six tenant pairs, bottled charms and reloads |
 | `node src/town-art-test.cjs` and `node src/town-ice-test.cjs` | Build the 66 town records and Simon’s arena, check mesh transforms, stairs, ladders, soil and both one-way block pushes |

@@ -206,3 +206,5 @@ Keep decorative wildflowers sparse on open ground and along banks. Use stable pl
 Put liquids and charms in the first empty bottle the player owns, from left to right. Keep each bottle’s contents and filled icon through new awards, menu visits and reloads. When all bottles are full at the hot spring, ask before replacing ordinary water.
 
 Keep Ezlo’s farewell and the green cap gift in the ending. When the player chooses Continue exploring, save the completed quests and inventory and return Link to his bed with Ezlo back on his head. Let him return through the castle’s final door to fight Vaati again and see the ending. Preserve the completed collection and chapter replays.
+
+Anchor both Hyrule Town laundry lines to the rooftops at their original Minish openings. Check the café and Stockwell’s shop, Romio’s two chimneys and Julietta’s house. Keep the street below open and preserve the fireplace conditions, both walking layers and the crossing heights.
