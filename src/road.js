@@ -33,6 +33,7 @@ function roadGoal(save=true){
  if(room==='dojo'&&dungeon.road?.spin&&dungeon.fort?.ocarina)return dojoRooms.objective(save);
  if(sky.here())return sky.objective(save);
  if(temple.here())return temple.objective(save);
+ if(room==='h15_0')return townRoute.objective(save);
  if(dropletsQuest.objective(save))return;
  if(townRoute.here())return townRoute.objective(save);
  if(flames.here())return flames.objective(save);

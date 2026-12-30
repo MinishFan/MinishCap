@@ -76,9 +76,13 @@ After the credits the phonograph has 52 tracks. Carlov adds **131** Zelda & Link
 
 ## Underground
 
-Face north at (728,408) and use the Mole Mitts on the alley wall. Dig east for the chest at (824,664) and northwest for the one at (600,456). At the narrow gap near (680,516), **face south and dig**. This clears the half-tile rim above the removed earth, including when restoring an older save. Follow the tunnel west to the third chest at (376,488). All three give different red Kinstone halves.
+Face north at (728,408) and use the **Mole Mitts** once on the alley wall. Link arrives facing into the Digging Cave at (728,643). **Walk north** to the first row of soft earth. Face a dirt block or tap it, then use **Dig** (default keyboard **N**, or **X** with the Mitts equipped).
 
-Take the ladder at (392,536) to the underground. Go east for 100 Rupees at (168,248). From (296,232) push the rock right three times to fill the first hole. Return by the same ladder and dig south at the exit to reach the street. The USA digging routine (`proof/assets/GBA-assets/tmc-master/src/playerUtils.c`) uses the same rim change in both this cave and Lake Woods Cave.
+Dig east for the chest at (824,664) and northwest for the one at (600,456). At the narrow gap near (680,516), **face south and dig**. This clears the half-tile rim above the removed earth, including when restoring an older save. Follow the tunnel west to the third chest at (376,488). All three give different red Kinstone halves.
+
+Take the ladder at (392,536) to the underground. Go east for 100 Rupees at (168,248). From (296,232) push the rock right three times to fill the first hole. Return by the same ladder.
+
+**To leave**, retrace the tunnel and walk south over the two arrows at (728,664) or tap them. Facing south and using Dig at the entrance also works. The arch stays open for the next visit. If an older save left Link beyond the exit, loading it returns him to the entrance with his dug paths and collected rewards intact.
 
 The town well drops into a small chamber. Its upper ladder returns to the street and its east passage leads into the larger underground room. Use the Flippers in the southern pool. Bomb the cracked blocks in the northern maze. Their locations are saved alongside the other split stones.
 
@@ -90,7 +94,7 @@ The remaining underground chests contain 100 Rupees each at (360,88), (168,248) 
 
 Run each listed script with Node from the workspace root. The room tests use the game scripts with CPU rendering stubs. The comparison image uses the production renderer and static USA backgrounds side by side.
 
-| Script under `src/` | What was exercised |
+| Local script under `proof/src/` | What was exercised |
 | --- | --- |
 | `town-bell-test.cjs` | Postgame starting positions, Easy ×5 setting, keyboard tap, held jump, edge rejection, steering, interrupted jump, pickup, full heal and reload. |
 | `town-cucco-test.cjs` | Ten USA goal and spawn tables, one full tap-controlled round, then a ten-round sequence with keyboard lifts, throws, natural flight, saved levels and reward checks. The latter positions Link near each bird and the pen and advances the remaining timer. Separate scoring fixtures check repeats and completed collections. |
@@ -99,6 +103,7 @@ Run each listed script with Node from the workspace root. The room tests use the
 | `proof/src/carlov-route-test.cjs` | Compare all 136 unlock rows to the USA ROM and check all 16 fusion alternatives. Enter the hermit’s cave without speaking. At Easy ×5, ring the bell, buy all 130 pre-clear figurines, show Herb, open all three chests for 600 Rupees and take the heart. Check reloads and a return visit. Change to a cleared story, buy the last six and verify the Medal. The test supplies prerequisites and shells and fixes the draw rolls. |
 | `proof/src/carlov-inventory-test.cjs` | In a temporary Edge profile, start with 135 figurines, pull the lever, reload the award save and select the Medal in the original shell slot. Check the actual rendered icon against the reference (`proof/assets/References/quest-status.png`). |
 | `town-optional-review.cjs --castle` | Compare the hermit’s cave, town dojo, Carlov and Herb (`proof/src/town-castle-comparison.png`) with the matching USA map views. |
+| `dig-stuck-route.cjs` | Test the sealed wall, keyboard and touch entry, digging north, rolling, walking out and re-entering at ×1 and ×5. Check the USA trigger boundaries and landing offsets, six old save positions and three valid chamber saves with partially collected chests. Compare the desktop and phone views in `dig-stuck-enter-comparison.png` and `dig-stuck-phone-comparison.png`. |
 | `town-underground-test.cjs` | Walk from the inn’s crack to the pickup. Use bomb hit fixtures on all 25 cracked blocks. Check Keese and Beetle persistence. Start at the different corridor approaches and operate the rocks, statue and chest through interactions. Check all five underground chests. In a separate continuous trip, dig from the street to all three halves, descend to the 100 Rupees, seat the west rock and return to the street. Reload after digging the rim and collecting rewards. |
 | `town-street-test.cjs`, `town-rent-test.cjs`, `town-bottles-test.cjs` | Test both housing stages, all tenant pairings, declining or repeating a charm request, four bottle slots, saved effects, occupied bottles, upgrade prices and Candy’s blue match. |
 | `town-optional-review.cjs --droplets` | Earlier comparison of the digging fix, the first filled socket and Din’s house. See [bottle checks](BottleCatch.md#checks-and-comparisons) for the current X controls. |
