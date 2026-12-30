@@ -27,13 +27,15 @@ After Rem gives you the boots, hold **Shift** and a direction, or hold the **Das
 
 An enemy slides sideways up to 19 pixels over 0.21 seconds. The game checks the terrain one pixel at a time and tries the other side when a wall blocks the shove. A lethal hit carries the defeat animation with the enemy. Armor, shields, different floor heights and boss weak points still apply. The dash does not trigger nearby jars, bombs or switches.
 
-This version gives the boots contact damage immediately. The GBA item code (`proof/assets/GBA-assets/tmc-master/src/item/itemPegasusBoots.c`) treats the Dash Sword as a separate learned move. The charge timing and mud crossing still use the original movement rules.
+The boots deal contact damage as soon as you earn them. Learning [Dash Attack](DojoRooms.md) extends your reach. Link keeps his equipped sword in hand throughout the dash, with no second blade floating ahead. The charge timing and mud crossing still use the original movement rules.
+
+The GBA item code (`proof/assets/GBA-assets/tmc-master/src/item/itemPegasusBoots.c`) treats the Dash Sword as a separate learned move. In the Castor Wilds comparison (`proof/src/boots-dash-sword-comparison.png`), the Peahat dropped from 2 HP to 1 on tick 33 in both runs and stayed at 1 HP for the rest of the pass.
 
 Input and combat checks (`proof/src/boots-impact-test.cjs`) · Matched views of two dash impacts (`proof/src/wild-borders.png`) · [Ranch and swamp boundaries](WildBorders.md)
 
 ### Clearing leaves with the boots
 
-When the dash starts, full-size Link clears the low grass and leafy shrubs he runs through. Hold **Dash** before tapping a destination to take a direct path through shrubs. Releasing during the charge leaves them intact. You can do this as soon as Rem gives you the boots. Learning Dash Attack still adds a wider sword sweep.
+When the dash starts, full-size Link clears the low grass and leafy shrubs he runs through. Hold **Dash** before tapping a destination to take a direct path through shrubs. Releasing during the charge leaves them intact. You can do this as soon as Rem gives you the boots. Learning Dash Attack lets you clear a wider strip.
 
 Each plant scatters leaves and uses its [usual drop table](ItemDrops.md) once. A return pass through the same gap produces no extra drops. Nearby plants remain intact. Loose rocks, wooden posts and tree trunks still block the boots. Use the Gust Jar for Deepwood dust.
 

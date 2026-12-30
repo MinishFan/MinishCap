@@ -2,7 +2,7 @@
 // Runtime only. Completion and the current lesson are saved by dojoRooms.
 const swordSkills=(()=>{
  const has=i=>dojoRooms.learned(i);
- let beam=null,slide=null,dashBlade=null,mirrorLock=0;
+ let beam=null,slide=null,mirrorLock=0;
  const reflections=[];
  function clearBeam(){
   beam?.o.removeFromParent();beam=null
@@ -10,8 +10,7 @@ const swordSkills=(()=>{
  function reset(){
   clearBeam();slide=null;
   for(const b of reflections)b.o.removeFromParent();
-  reflections.length=mirrorLock=0;
-  dashBlade?.removeFromParent();dashBlade=null
+  reflections.length=mirrorLock=0
  }
  function roll(){
   if(!rolling||!blade||tiny||hurt||sequence||darkEnemies.cursed()||!has(4))return;
@@ -38,11 +37,7 @@ const swordSkills=(()=>{
  }
  function dash(){
   if(!blade||tiny||!has(2))return;
-  if(!dashBlade){
-   dojoRooms.performed(2);
-   dashBlade=asset('ItemSwordLv2',hero,.19,.61,1.44,.72);
-   dashBlade.rotation.x=pi/2
-  }
+  dojoRooms.performed(2);
   cutNearby()
  }
  // Use each encounter's existing armored-enemy contact checks. Projectiles
@@ -136,9 +131,6 @@ const swordSkills=(()=>{
   for(let i=reflections.length-1;i>=0;i--){
    const b=reflections[i];b.o.rotation.z+=dt*13;
    if(!advanceBeam(b,dt,4)){b.o.removeFromParent();reflections.splice(i,1)}
-  }
-  if(dashBlade&&(!wildRoute.dashing||sequence)){
-   dashBlade.removeFromParent();dashBlade=null
   }
  }
  return {reset,roll,dash,landing,fire,beamArt,reflect,update,get projectile(){return beam}}
