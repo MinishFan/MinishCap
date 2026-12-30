@@ -17,8 +17,6 @@ const outdoorBorders=(()=>{
   const town=inTown(id),tree=portalArt.treeRecord(id),banks=new Uint8Array(types.length);
   const ledges=new Uint8Array(4*types.length),pitch=W*2;
   const carlov=id==='returnTown'&&townRoute.active()&&townRoute.carlovDoor;
-  const waterfall=id==='returnTown'&&townFusion.done(66)?
-   townRoomsData.exits.returnTown.find(e=>e.to==='h50_11'):null;
   for(let i=0;i<types.length;i++){
    const x=i%W,z=Math.floor(i/W),t=types[i],m=tiles[i],c=groundCodes[i];
    if(!c)continue;
@@ -28,11 +26,10 @@ const outdoorBorders=(()=>{
    // The Goron workers open a path through the original blocked tile.
    // Leave the scripted collision override in charge of the threshold.
    if(id==='ranch'&&t===175&&x===8&&z===53&&townFusion.done(41))continue;
-   // The fitted soil panel replaces the bank face on a digging door.
-   // Keep the side cells solid and leave the waterfall sill clear once
-   // the fusion opens both halves of the Town entrance.
+   // The fitted soil panel and the continuous waterfall surface already
+   // show their boundaries. Keep the banks either side of the water.
    if(t===618&&(['trilby','lake','east'].includes(id)||id==='returnTown'&&townRoute.active()))continue;
-   if(waterfall&&t===60&&z===(waterfall.y>>4)&&Math.abs(x+.5-waterfall.x/16)<1)continue;
+   if(t===60)continue;
    // Canopy soil and bluffs have a curved, shared crest. Foundations,
    // parapets and clipped corners instead use exact half-tile footprints.
    // The marsh diagonals are the foot of the raised walks. The layer
@@ -54,7 +51,6 @@ const outdoorBorders=(()=>{
    }
    let level=0;
    if(c<15)level=town?.26:t>=412&&t<=417?.12:.3;
-   else if(c===36&&t===60)level=.18;
    else if(t===427&&rampart(m))level=1.28;
    else if(town&&t===427&&m>=793&&m<=911)level=.63;
    else if(t===427||t===160||t===1105)level=.28;

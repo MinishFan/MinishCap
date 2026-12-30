@@ -82,7 +82,8 @@ const entrances=(()=>{
   if(variants.has(variant))return variants.get(variant).clone();
   const source=asset(key,new T.Group()).children[0],src=source.geometry;
   const {position:p,uv}=src.attributes,sz=cache[key].size;
-  const pos=[],coords=[],colors=[],wood=key==='WoodFenceSingle',framed=profile==='stone';
+  const flooded=profile==='flooded';
+  const pos=[],coords=[],colors=[],wood=key==='WoodFenceSingle',framed=flooded||profile==='stone';
   // Side passages have a lower crown and a shorter reveal, so the
   // forward jamb does not hide the tunnel from the fixed game camera.
   const rise=profile==='rear'?.49:profile==='side'?.58:.72;
@@ -147,7 +148,8 @@ const entrances=(()=>{
   for(const [z,r,y,l] of rows){
    const row=Array.from({length:9},(_,i)=>{
     const s=i/4-1;
-    return [s*r,y,z-Math.max(0,z-.62)*.49*s*s,.51+s*.22,.44+z*.23,l,l*.59,l*.48]
+    const tint=flooded?[l*.042,l*.28,l*.59]:[l,l*.59,l*.48];
+    return [s*r,y,z-Math.max(0,z-.62)*.49*s*s,.51+s*.22,.44+z*.23,...tint]
    });
    if(prev)for(let i=1;i<row.length;i++){
     tri(prev[i-1],row[i-1],row[i]);tri(prev[i-1],row[i],prev[i])
@@ -177,7 +179,7 @@ const entrances=(()=>{
  const stonePaint=new Map(),palettes={
   field:[0xffdfa8,0x392716],mountain:[0xffb266,0x612408],
   marsh:[0xc3ca92,0x262b17],ruins:[0xffddab,0x3c2c19],
-  falls:[0xc4e2eb,0x1e2a38],valley:[0xd6bddf,0x362741]
+  falls:[0xc4e2eb,0x1e2a38],valley:[0xd6bddf,0x362741],flooded:[0x95c6d9,0x122435]
  };
  function stone(parent,x,y,z,size=1,style='field',angle=0){
   const frame=group(parent,x,y,z),[tint,glow]=palettes[style];
@@ -185,9 +187,9 @@ const entrances=(()=>{
   // Keep the walkable strip in view at 47 degrees. A rear-facing tunnel
   // needs its floor to extend beyond the silhouette of the lowered roof.
   const forward=Math.cos(angle),rear=forward<-.5;
-  const inset=rear?.26:forward<.5?.18:0;
+  const inset=rear?.26:forward<.5?.18:style==='flooded'?.15:0;
   frame.scale.y*=rear?.32:forward<.5?.51:1;
-  const m=tunnel('ObjCaveRock','stone');
+  const m=tunnel('ObjCaveRock',style==='flooded'?'flooded':'stone');
   frame.add(m);m.scale.y=.94;m.position.z=rear?.05:-.07-inset;
   shrineTint(m,tint,0x100b10);
   // Use the exposed face of the native rock at a different angle on

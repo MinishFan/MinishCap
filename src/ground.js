@@ -382,7 +382,10 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   const cells=Array.from(types,(tp,i)=>{
    const tile=tiles[i],x=i%W,z=Math.floor(i/W);
    if(windRoute.outdoor(id))return tp===11?{k:'paving',col:0xdbc294,y:0}:{k:'grass',col:0xcddd76,y:0};
-   if(id==='wilds'&&tp===60||id==='lake'&&tp===112&&[115,973,974,989,990].includes(tile))
+   // The town canal feeds the crest from the upper terrace. Keep its
+   // last row at pool height so it cannot rise through the open tunnel.
+   if(tp===60)return {k:'shallows',col:0x7dc7fc,y:town&&types[i+W]===60?base(x+.5,z+.5)-.08:-.23};
+   if(id==='lake'&&tp===112&&[115,973,974,989,990].includes(tile))
     return {k:'shallows',col:0x7dc7fc,y:-.18};
    if(id==='wilds'&&tp===62)return {k:'shallows',col:0x61bb62,y:-.09};
    if(id==='wilds'&&tp===9)return {k:'grass',col:0xbcda81,y:0};
@@ -421,11 +424,10 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    // The bridge deck is a separate LA mesh. Continue water or ravine underneath.
    if(spans.some(s=>x>=s.x&&x<s.r&&z>=s.z&&z<s.b))
     return {k:'shallows',col:id==='east'?0x302b38:dark?0x63586b:0x7dc7fc,y:dark?-.23:-.39,ravine:dark};
-   if(town&&tp===60)return {k:'shallows',col:0x9fe5ff,y:base(x+.5,z+.5)-.08};
    // The pale green pools and shallow river margins can be crossed on foot.
    if(tp===56||tp===58)return {k:'shallows',col:0x9fffe4,y:shallowWaterY(id,types,i)};
-   if(tp===57||tp===60||tp>=1068&&tp<=1076&&!town||tp===803)
-    return {k:'shallows',col:tp===803?0x63586b:tp===60?0xbffffb:0x7dc7fc,y:-.23};
+   if(tp===57||tp>=1068&&tp<=1076&&!town||tp===803)
+    return {k:'shallows',col:tp===803?0x63586b:0x7dc7fc,y:-.23};
    if(tp===10)return {k:'dirt',col:0xfff3cf,y:0};
    if(tp===11||tp===1081||tp===59||tp===1067||tp===983||town&&(tp===784||tp===365&&z>=52)){
     const road=tp===1081;
@@ -684,7 +686,9 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
        colors[t++]=l*(deep.b+(wading.b-deep.b)*amount)
       }
      }else patch(k,surface,0,marsh?0xc9ae6a:col,5.4,marsh?1.24:1);
-     if(tp!==803&&!cells[i].ravine&&id!=='east'){
+     // The fall has its own moving highlights. An additive reflection
+     // from the canal underneath would show the edge of each tile.
+     if(tp!==60&&tp!==803&&!cells[i].ravine&&id!=='east'){
       patch('caustic',surface,.008,marsh?0xf9df7e:0xc2ffff,3.8,marsh?.32:1);
       const weights=batches.get('caustic').shore??=[];
       for(const v of p)weights.push(v[5])
@@ -807,6 +811,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   },
   disposeGround(){for(const o of meshes){o.removeFromParent();o.geometry.dispose();o.material.dispose()}meshes.length=0;water=magma=null;base=flat;heights=overlays=null},
   updateGround(dt){
+   waterfalls.advance(dt);
    if(water){water.offset.x+=dt*.034;water.offset.y+=dt*.053}
    if(magma){magma.offset.x-=dt*.045;magma.offset.y+=dt*.022}
   }

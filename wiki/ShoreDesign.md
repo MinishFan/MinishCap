@@ -14,6 +14,26 @@ The Flippers change which routes can be crossed in [L’Abîme du Poisson](https
 
 At a shallow and deep boundary, the adjoining tiles share a colour at the edge. Centres keep their original depth classification, even in a one-tile lane. This applies to the shared outdoor renderer's wading types 56 and 58. Castor type 62 gets a muted reflection. The ravines in Minish Woods and Eastern Hills remain unlit by this effect. Independent indoor and dungeon surfaces keep their existing materials.
 
+## Waterfalls
+
+The [five hidden entrances](Entrances.md#waterfall-entrances) appear as a single flow before their Kinstone matches. Once a passage opens, two smaller streams fall beside the stone arch. A recessed floor and a break in the foam leave the swimming lane visible at the 47° camera angle.
+
+The [waterfall renderer](../src/waterfalls.js) groups 215 type 60 cells into 17 connected surfaces across 15 maps, counting both visits to North Hyrule Field. It reads the original lower layer because a fusion can replace the last tile of a fall. It uses the active fusion and exit records to place the opening. The upper tiles in Deepwood Shrine and the Temple of Droplets share the same water surface as the lower tiles.
+
+The top face of LA’s `ObjAnglersWaterfall` follows the channel from crest to pool. The [Field wave, foam and normal maps](../src/waterfall-data.js) move down the slope. The foot spreads into ripples, with small arcs of spray from the same quartz mesh used for rain. The town canal feeds the falls from the raised terrace. The long Veil Falls cascade follows the cliff grade, while the dungeon currents follow the water level beneath Link and the lily pad.
+
+### Waterfall checks
+
+These are targeted checks against the supplied USA image and the playable build at `a06abb6`. The scripts and comparison images live under `proof/src/`.
+
+| Local check | What it covers |
+|---|---|
+| `waterfalls-travel.cjs` | Both USA layers, 38,560 cells and 12 directed transfers. Keyboard and tap at ×5 covered the five gated caves and the Veil Falls approach in both directions, with 24 reloads. |
+| `waterfalls-terrain.cjs` | 7,648 quarter-tile checks around the 17 falls and their banks. Walking heights, depth and movement matched the previous build. The largest surface has 1,840 triangles. |
+| `waterfalls-arches.cjs`, `waterfalls-dojos.cjs` | Camera visibility with all five entrances sealed and open, plus all three Blade Brother upgrades |
+| `waterfalls-review.cjs --motion` | 24 paired views at 47°. The motion check advances just the waterfall for 13 frames. Compare the gate states in `waterfalls-entrances.png` and the old and new artwork in `waterfalls-open-sheet-after.png`. |
+| `waterfalls-extended.cjs dojo`, `waterfalls-extended.cjs arches` | Both older suites passed with updated test setups. The Grimblade route follows the lane at x = 104 around the lamps. The open eastern Trilby entrance requires fusion 34. The original assertions are unchanged. |
+
 ## Minish Woods ford
 
 The northeast ford is walkable before Link gets the Flippers. Two tiles at **(54, 12) and (55, 12)** used to look like a raised rectangle with a dark line along its south edge. These are room tile coordinates. Their centres are (872, 200) and (888, 200) in USA pixels.

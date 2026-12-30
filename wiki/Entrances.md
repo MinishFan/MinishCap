@@ -16,6 +16,20 @@ The renderer reads exit coordinates, direction and target from the USA room reco
 | Castor Wilds and Wind Ruins | Full-size and Minish cave mouths, including the small opening by the pond |
 | Royal Valley, Veil Falls and Hyrule Town | Royal Valley’s Fairy Fountain, sloping caves, digging entrances and hidden waterfall routes |
 
+## Waterfall entrances
+
+Look for a dark stone arch between two streams. With the Flippers, swim north through the middle. If water still covers the entire opening, complete the corresponding Kinstone fusion. Each opening stays visible on return and after loading a save.
+
+| Waterfall | Fusion partner | USA entrance in pixels | Destination |
+|---|---|---|---|
+| Hyrule Town | Gina, 66 | (240,392) | [Waterfall Cave](ChestWorld36.md) and 200 Mysterious Shells |
+| Castor Wilds | Grayblade, 12 | (920,56) | [Scarblade](DojoRooms.md#waterfall-upgrades) |
+| North Hyrule Field | Waveblade, 21 | (200,488) | [Greatblade](DojoRooms.md#waterfall-upgrades) |
+| Veil Falls, upper pool | Gale, 19 | (56,40) | [Piece of Heart](VeilFalls.md) |
+| Veil Falls, lower pool | Grimblade, 29 | (248,840) | [Splitblade](DojoRooms.md#waterfall-upgrades) |
+
+The long waterfall between the two pools at Veil Falls marks the cliff. For the upper pool, use the nearby cave at (168,194). See [waterfall artwork and checks](ShoreDesign.md#waterfalls).
+
 ## Trilby Highlands
 
 The two bombable walls and the two digging sites share a stone arch. A cracked boulder calls for a bomb. Use the Mole Mitts on the flatter soil panel. Clearing either type exposes a dark path between the stones. The two digging entrances track their own state, including when Link opens one from inside.

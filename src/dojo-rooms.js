@@ -25,7 +25,7 @@ const dojoRooms=(()=>{
  const learned=i=>owned(i)||!!road()?.practice&&entered()===i;
  const skill=id=>id==='dojo'?(!owned(1)?1:!owned(2)?2:3):R.assignment[brother(id).type];
  const pots=[],torches=[],boxes=[];
- let visitor,passed=false,fallsMaterial;
+ let visitor,passed=false;
  function eligible(i){
   switch(i){
    case 1:return !!dungeon.sanctuary?.infused;
@@ -132,38 +132,6 @@ const dojoRooms=(()=>{
  }
  function art(id){
   if(id==='castleGarden'&&road()?.grimStairs)stair(R.ladder);
-  const f=waterfall(id);
-  if(f){
-   const x=f.x/16,z=f.y/16,y=groundHeight(x,z),open=townFusion.done(f.fusion);
-   if(open)entrances.stone(active,x,0,z,.83,'falls');
-   for(const dx of open?[-1,1]:[0]){
-    const waterfall=roadModel('ObjAnglersWaterfall',x+dx,z-.18,open?.58:2.57,.086,2.1,y+.86);
-    waterfall.rotation.x=1.38;
-    waterfall.traverse(o=>{
-     if(!o.isMesh)return;
-     // LA's Angler mesh has a solid base tint. Use the field caustics
-     // on its native UVs for moving streaks, separately from the river.
-     if(!fallsMaterial){
-      fallsMaterial=o.material.clone();
-      fallsMaterial.color.setHex(0x489cca);
-      fallsMaterial.roughness=.38;
-      fallsMaterial.emissive.setHex(0xa6f4ff);
-      fallsMaterial.emissiveMap=albedoMap(groundBitmaps.caustic);
-      fallsMaterial.emissiveMap.repeat.set(3.76,.86);
-      fallsMaterial.transparent=true;
-      fallsMaterial.depthWrite=false;
-      fallsMaterial.alphaTest=0;
-      fallsMaterial.side=T.FrontSide;
-      // Fade the four edges into the channel beneath the original mesh.
-      fallsMaterial.onBeforeCompile=shader=>{
-       shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',
-        'vec2 rim = min(vMapUv,1.0-vMapUv); diffuseColor.a *= .82*smoothstep(0.0,.13,min(rim.x,rim.y));')
-      }
-     }
-     o.material=fallsMaterial;o.castShadow=false
-    })
-   }
-  }
   if(id==='cc16'){
    for(let i=0;i<landTypes.length;i++)if(landTypes[i]===789){
     const x=i%W+.5,z=Math.floor(i/W)+.5;
@@ -310,7 +278,6 @@ const dojoRooms=(()=>{
   }
  }
  function update(dt){
-  if(fallsMaterial&&waterfall(room))fallsMaterial.emissiveMap.offset.y=(fallsMaterial.emissiveMap.offset.y+1-dt*.72)%1;
   if(room==='dojo10'&&goal?.label==='Go around the ladder')objective(false);
   if(room==='castleGarden'&&!road().grimStairs&&groundCodes[stone(R.ladder)]!==29){
    road().grimStairs=true;for(const t of R.stairs)removeCuttable(t.y*W+t.x);

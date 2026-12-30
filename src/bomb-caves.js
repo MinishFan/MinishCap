@@ -295,13 +295,6 @@ const bombCaves=(()=>{
     const depth=[pool(x,z),pool(x,z+1),pool(x+1,z+1),pool(x+1,z)];
     top('shallows',x,z,x+1,z+1,-.027,0x68ecff,3,null,glow(x,z).map((a,k)=>a*depth[k]));
     top('caustic',x,z,x+1,z+1,-.012,0xcdfff8,3.8,null,[1.35,1.35,1.35,1.35]);
-    if(t===60&&z===1){
-     for(const key of ['shallows','caustic']){
-      const v=key==='caustic'?2.21:2.19;
-      quad(key,[x,1.68,1.74],[x,0,v],[x+1,0,v],[x+1,1.68,1.74],
-       [0,0,0,1,1,1,1,0],0xeeffff,[2.3,1.66,1.66,2.3])
-     }
-    }
     const edge=(x,z,r,b)=>top('shrinePaving',x,z,r,b,0,0xbcfff0,2,null,[1.36,1.7,1.77,1.3]);
     if(!water(landTypes[i-1]))edge(x,z,x+.25,z+1);
     if(!water(landTypes[i+1]))edge(x+.75,z,x+1,z+1);

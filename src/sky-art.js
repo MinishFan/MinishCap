@@ -460,29 +460,20 @@ const skyArt=(()=>{
     else cliffs[i]=1;
     continue
    }
-   if(wet(t)){
-    if(t!==60){
+   if(wet(t)||t===141){
+    if(t===60){
+     // Keep a dark channel beneath the moving surface, including the
+     // shallow grade between the pools. The water is continuous over it.
+     const a=level(u,z)-.024,b=level(u,z+1)-.024;
+     quad('shallows',[x,a,z],[x,b,z+1],[x+1,b,z+1],[x+1,a,z],
+      [x/4,z/4,x/4,(z+1)/4,(x+1)/4,(z+1)/4,(x+1)/4,z/4],0x4098db)
+    }else{
      top('shallows',x,z,x+1,z+1,y,sky.depth(u,v)===1?0xb7ffff:0x4b92da,4);
      top('caustic',x,z,x+1,z+1,y+.012,0x95deff);
      // North lip of each cascade. Preserve the water in the open
      // quarters of the USA mask and mark the solid quarters with rocks.
      if(t===1073||t===1075)for(let q=0;q<4;q++)if(c&(8>>q))
       put('ObjCaveRock',x+.25+.5*(q%2),z+.25+.5*(q>>1),.47,.38,.48,y-.04,i+q,0xdbc996)
-    }else if(type(x-1,z)!==t){
-     let w=1;while(type(x+w,z)===t)w++;
-     // Keep the falls on the same grade as both rock faces. Reuse the
-     // full LA cascade width per row and carry the moving light over it.
-     const a=height(u,z+.0001),b=height(u,z+.9999),angle=Math.atan2(a-b,1);
-     const water=put('ObjAnglersWaterfall',x+w*.5,v,w,.086,hypot(a-b,1)+.003,(a+b)*.5-.068,0,0x55b7fc,0x136cb3);
-     water.rotation.x=angle;
-     water.traverse(m=>{if(m.isMesh)m.castShadow=false});
-     quad('caustic',[x,a+.031,z],[x,b+.031,z+1],[x+w,b+.031,z+1],[x+w,a+.031,z],
-       [0,z/4,0,(z+1)/4,1.7,(z+1)/4,1.7,z/4],0xe9ffff);
-     if(z+1<H&&type(x,z+1)!==t)for(let j=0;j<w*3;j++){
-      const foam=x+j/3+.18;
-      if(nearDoor(foam,z+1))continue;
-      put('SkyBillow',foam,z+1,.54,.24+.12*sin(j*6.92),.51,b,j,0xcefdff,0x529cb6)
-     }
     }
     continue
    }
@@ -533,6 +524,7 @@ const skyArt=(()=>{
   }
   for(const e of paths){
    const x=e.x/16,z=e.y/16;
+   if(e.to==='h51_9')continue; // Waterfalls place the opening at the split.
    if(e.x===200&&e.y===116)put('PanelDownstairs',x,z,1.47,.49,1.25,height(x,z)-.19);
    else if(e.to==='h51_3')arch(x,z,height(x,z),.94); // Source of the Flow's sliding tablets
    else{

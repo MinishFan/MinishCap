@@ -109,6 +109,7 @@ function loadTerrain(id){
  if(typeof passageArt!=='undefined')passageArt.finish(id);
  if(typeof minishHomeArt!=='undefined')minishHomeArt.finish(id);
  if(typeof finishHouse==='function')finishHouse(id);
+ waterfalls.build(id);
  packScenery();
  scene.background.setHex(0x171f24)
 }

@@ -611,6 +611,7 @@ const townRoute=(()=>{
   }
   for(const e of crossings){
    if(e===townRent.thirdDoor)continue; // The garden cottage has its own raised doorstep.
+   if(e.to==='h50_11')continue; // The arch and its two streams share one placement.
    if(ghostBlocks(e)||e.gate&&e.gate!==4||['h34_1','h32_37'].includes(e.to)&&locked(e))continue;
    const x=e.x/16,z=e.y/16;
    if(e.minish){
@@ -640,9 +641,7 @@ const townRoute=(()=>{
    if(e.shape==='HOLE')continue;
    const [dx,dz]=D[(e.direction??0)/2];
    if(e.to==='h32_37')place('RanchFieldHole',x,z+.36,.79,0,.74,.01);
-   else if(e.to==='h50_11'){
-    if(townFusion.done(66))entrances.stone(active,x,0,z,.88,'falls')
-   }else if(e===carlovDoor){
+   else if(e===carlovDoor){
     // The two roots span the solid halves of the entrance. Leave the
     // centre open and mark the figurine shop with its shell currency.
     const tree=hollowTree(e,'Carlov’s hollow tree');

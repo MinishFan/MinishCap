@@ -64,7 +64,6 @@ const templeArt=(()=>{
     const deep=k===57||k===60,light=shade(x,z,l===2?masks:groundCodes);
     top('shallows',x,z,x+1,z+1,h,deep?0x448cea:0x8cfff3,3,null,light);
     top('caustic',x,z,x+1,z+1,h+.019,deep?0x75baff:0xbaffff,3.6,null,light);
-    if(k===60&&x%2===0&&z%3===0)put('ObjBlueQuartz',u,v,.13,.048,.42,h+.01,0,0xcef9ff,0x24779f);
     continue
    }
    if(c===33){

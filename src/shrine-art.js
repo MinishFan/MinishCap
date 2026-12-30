@@ -386,17 +386,6 @@ function buildShrineScenery(id){
   }
   return
  }
- if(id==='d20'){
-  const spray=group(land,7.5,0,18);
-  for(let i=0;i<7;i++){
-   const drop=shrineModel('ObjBlueQuartz',spray,(i-3)*.417,0,.46,.15,.44,-.15,i,0xacebff,0x63bce9);
-   shrineEffects.push(time=>{
-    drop.position.y=-.146+.052*sin(7*time+i*.613);
-    drop.position.z=.23*sin(time*5+i*2.83);
-    drop.rotation.y=i+sin(time*2.9)
-   })
-  }
- }
  const busy=new Uint8Array(W*H);
  const {slab,pillar,wall,stairs}=shrineMasonry();
  function classify(x,z){
