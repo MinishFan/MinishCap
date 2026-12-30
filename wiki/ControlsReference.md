@@ -82,7 +82,9 @@ Gold corners mark the selected input layout and the action being edited. The equ
 
 Equipment and quest items (`proof/src/menu-inventory.png`) · Phone layout (`proof/src/menu-inventory-phone.png`) · Deepwood Shrine map (`proof/src/menu-dungeon.png`)
 
-Use the arrows or D-pad to browse descriptions. Tapping or confirming a tool under **Equipment** [assigns it to X](#equip-an-item-on-x). Equipment keeps the same positions as you collect new tools. The four bottle slots sit below it. Select milk or a charm to drink it. Bottles, story items and quest progress leave X unchanged.
+Use the arrows or D-pad to browse descriptions. Tapping or confirming a tool under **Equipment** [assigns it to X](#equip-an-item-on-x). Equipment keeps the same positions as you collect new tools.
+
+Under **Bottles**, gifts and purchases fill the first empty bottle from the left. A ✦ marks a charm and the number on milk shows how many servings remain. Moving the selection only shows the description. Tap or confirm a drink to use it, or select an empty bottle to [catch a Fairy](BottleCatch.md). Opening Inventory and receiving another item leave the [contents of each bottle](BottleCatch.md#liquids-and-charms) in place.
 
 Look under **Story items** for Ezlo, the Jabber Nut and the Grip Ring. The four Elements share a panel next to **Pieces of Heart**. Earth, Fire and Water light up when recovered. Three pieces fill three quarters of the heart. Every fourth piece adds a Heart Container and starts the next at **0/4**. Select the heart to see the total collected across all containers.
 

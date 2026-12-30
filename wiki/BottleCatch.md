@@ -9,6 +9,16 @@
 
 The four bottle slots keep their own contents after saving and reloading. A bottle containing water, mineral water, milk, dog food, a charm or a potion cannot receive a Fairy. Catching requires reachable ground on Link’s floor. Swimming, rolling, carrying another object and ordinary outdoor Minish movement prevent a swing. The enlarged Minish tunnel allows it.
 
+## Liquids and charms
+
+The first empty bottle you own, reading left to right in Inventory, receives a new potion, Picolyte, milk, charm or water. A bottle of dog food stays reserved until you feed the dog. Acquiring a new bottle leaves the contents of every other slot in place.
+
+* **Charms** show a ✦ on the filled bottle. Din’s is pink, Nayru’s is blue and Farore’s is green. [Visit a tenant](OptionalTown.md) to receive a charm. Select the bottle to activate it.
+* **Lon Lon Milk** shows the servings left. Drinking once leaves the second serving in the same slot.
+* **Water** and **Mt. Crenel Mineral Water** can occupy different bottles. Each bean uses its own kind. Fireplaces use ordinary water first. If you have no empty bottle at the hot spring, you can choose whether to replace ordinary water. Keeping it is the default.
+
+The mixed inventory tests (`proof/src/bottle-gift-slots-test.cjs` and `proof/src/bottle-water-slots-test.cjs`) cover gifts, new bottles, full inventories, older saves, both beans, library fires and Pico Bloom. The Chrome check (`proof/src/bottle-menu-review.cjs`) compares the icons and contents across Inventory, Settings, an unrelated Rupee award, export and reload. The matching views are in `proof/src/bottle-menu-compare.png`.
+
 ## Animation and collection
 
 The supplied LA Playerlink **bottle_swing** clip runs for 35 simulation frames. The bottle rests on the **itemA_L** hand socket. On frame four its mouth reaches forward. A successful catch consumes one actor, records item 40 and switches from **ItemBottle** to **ItemBottleFairy** with the animated **ItemFairy** inside. The award uses USA message `5:40`. Changing rooms before contact clears the pending swing.

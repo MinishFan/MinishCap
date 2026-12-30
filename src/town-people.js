@@ -617,7 +617,7 @@ const townPeople=(()=>{
  function* fifi(o){
   yield* speak(shop,44,22);
   if(!(yield* roadChoice("I'll do it",'No, thanks')))return yield* speak(shop,44,23);
-  yield* speak(shop,44,24);yield* item(54,'ItemBottle');
+  yield* speak(shop,44,24);yield* item(54,'DogFoodBottle');
   o.visible=false;state().dogFood=true;saveGame();
   yield* speak(shop,44,25)
  }

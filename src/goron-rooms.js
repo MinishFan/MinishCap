@@ -145,31 +145,12 @@ const goronRooms=(()=>{
   });
   return p
  }
- // Keep the resident Goron's LA skeleton and facial animation. Take
- // off the hiking pack and fit a shell from the native cave rocks.
- let skin;
- function goron(p){
-  for(const o of p.children){
-   if(!o.isSkinnedMesh)continue;
-   if(/backpack|strap|nose/.test(o.name))o.visible=false;
-   if(/beard|body_low/.test(o.name)){
-    if(!skin){
-     skin=o.material.clone();skin.map=null;skin.normalMap=null;skin.color.setHex(0xf4a545);
-     skin.roughness=.91
-    }
-    o.material=skin
-   }
-  }
-  shrineModel('ObjCaveRock',p,0,-.45,1.22,1.13,.91,.16,0,0x966049);
-  shrineModel('ObjCaveRock',p,0,-.18,.85,.39,.69,1.17,0,0xeccfa0);
-  return p
- }
  function workers(){
   const result=[];
   for(const e of R.entities[main]){
    if(e.list!==party())continue;
    const n=e.type===0?107:e.type===5?108:undefined;
-   result.push(goron(resident(e,'NpcTarin','Goron',done(47)?0:pi,n,R.gorons[e.type],47)))
+   result.push(resident(e,'GoronWorker'+(e.type+1),'Goron',done(47)?0:pi,n,R.gorons[e.type],47))
   }
   return result
  }
@@ -328,15 +309,12 @@ const goronRooms=(()=>{
  function biggoron(){
   const list=skyROM.entities[summit];
   const body=list.find(e=>e.script==='BigGoron1'),talk=list.find(e=>e.script==='BigGoron3');
-  const o=goron(asset('NpcTarin',active,body.x/16,body.y/16-2.5,7.85,-3.02));
+  const o=asset('BigGoron',active,body.x/16,body.y/16-2.5,9.7,-3.02);
   o.userData.rom=body.addr;o.name=body.script;
-  for(const hand of list.filter(e=>e.script==='BigGoron2')){
-   const x=hand.x/16,z=hand.y/16;
-   const palm=roadModel('ObjCaveRock',x,z,2.52,1.35,1.24,2.32,0,0xffbb7a);
-   palm.userData.rom=hand.addr
-  }
+  o.userData.hands=list.filter(e=>e.script==='BigGoron2').map(e=>({x:e.x,y:e.y,rom:e.addr}));
   const point=placeAt(group(active),body.x,talk.y);
   Object.assign(point.userData,{name:'Biggoron',script:talk.script,rom:talk.addr,reach:2.08});
+  o.userData.speechProxy=point;
   if(!tiny)people.push(npc(point,()=>exchange(point)));
   giant={o,point,x:body.x,frames:0};
   return o
@@ -366,7 +344,7 @@ const goronRooms=(()=>{
   else if(r.goronTimer!==undefined){
    if(r.goronTimer>0)yield* say(10);
    else{
-    yield* say(11);yield wait(60);sound('block');yield wait(60);
+    yield* say(11);yield wait(60);sound('block');cueOnce(giant.o,'happy');yield wait(60);
     burst('chip',point.position.x,2.4,point.position.z,.89);yield wait(60);
     delete r.goronTimer;r.mirrorShield=shield=true;
     yield* item(14,'ItemMirrorShield');yield* say(12);yield wait(10)
@@ -386,7 +364,7 @@ const goronRooms=(()=>{
     yield {...wait(120),step(t){
      gift.position.lerpVectors(start,finish,t);gift.position.y+=1.18*sin(pi*t);gift.rotation.y=t*4*pi
     }};
-    gift.removeFromParent();sound('block');yield wait(180);yield wait(120);
+    gift.removeFromParent();sound('block');cueOnce(giant.o,'satisfied');yield wait(180);yield wait(120);
     r.goronFed=true;r.goronTimer=36000;shield=false;yield* say(9);yield wait(10)
    }
   }
@@ -407,7 +385,7 @@ const goronRooms=(()=>{
      crew.push(biggoron())
     }else if(exterior){
      const a=townFusionData.ranch;
-     crew.push(goron(actor('Goron','NpcTarin',a.x,a.y,1.72)));
+     crew.push(actor('Goron','GoronWorker1',a.x,a.y,1.72));
      panels.push(ranchSeal())
     }else{
      crew.push(...workers());
@@ -425,6 +403,7 @@ const goronRooms=(()=>{
     yield {...wait(58),step(t){o.position.y=y+.37*sin(t*pi)}};
     o.position.y=y;yield wait(180)
    }else for(let k=0;k<3;k++){
+    for(const o of crew)cueOnce(o,'work');
     sound('block');yield {...wait(15),step(t){
      for(const o of crew)o.rotation.x=-.19*sin(t*pi);
      for(const o of panels)o.rotation.z=.05*sin(t*pi*4)
@@ -443,5 +422,5 @@ const goronRooms=(()=>{
  heartRooms.register({rooms:R.rooms,entities:R.entities,tileEntities:R.tileEntities,labels,
   hosts:['east','trilby','lake','ranch',summit],prepare,open,blocked,transfer,dig,
   dug:hit=>hit.goron?dug(hit):null,populate,update,objective,floor,art});
- return {wall,wallContact,reveal,clock,style:goron}
+ return {wall,wallContact,reveal,clock}
 })();

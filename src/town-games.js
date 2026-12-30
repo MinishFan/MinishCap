@@ -2,8 +2,7 @@
 // Hyrule Town's treasure game, figure shop, collector and Goron stall.
 // Keep transient actor handles out of dungeon.town, which is serialized.
 // Use the same extracted bottle, with just the liquid tinted in asset().
-for(const name of ['YellowPicolyteBottle','BluePicolyteBottle','OrangePicolyteBottle'])
- library[name]=library.WhitePicolyteBottle;
+for(const name of Object.keys(bottleTints))library[name]=library.WhitePicolyteBottle;
 const townGames=(()=>{
  const db=townGamesData;
  const state=()=>dungeon.town??={};

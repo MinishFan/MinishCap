@@ -76,6 +76,8 @@ Unless otherwise indicated, names below refer to BFRES files under `assets/LA-As
 | Festival and castle guards | Echoes of Wisdom HylianSoldier000 (`proof/assets/EOW-Assets/region_common/actor/HylianSoldier000.bfres`) with helmet and spear |
 | Vaati | [Vaati](#vaati-and-the-minish) with a jeweled cap, swept fringe and adapted LA costume on the EnemyWizzrobe rig |
 | Business Scrub | Echoes of Wisdom Deku010 (`proof/assets/EOW-Assets/region_common/actor/Deku010.bfres`) with the shared Deku motions (`proof/assets/EOW-Assets/region_common/actor/_RetargetingDeku.bfres`). The nut keeps the LA ObjOctorokRock mesh. Compare poses (`proof/src/business-scrub.png`). |
+| Biggoron | Echoes of Wisdom Goron000 (`proof/assets/EOW-Assets/region_common/actor/Goron000.bfres`) with textures in its BNTX and native motions from `_RetargetingGoron.bfres`. See the [summit check](GoronCave.md#eow-biggoron-source-and-check). |
+| Goron Cave workers | Echoes of Wisdom Goron001 through Goron006, with embedded textures and motions from `_RetargetingGoron.bfres`. The ranch worker and fusion cameo reuse two of these variants. See the [matched cave view](GoronCave.md#eow-goron-cave-workers). |
 | Woods enemies | EnemyOctorok and ObjOctorokRock. EnemyZolRed appears during the ceremony. |
 | Link’s house | BdMadam with the door aligned to the original threshold |
 | Market and town houses | BdShop, BdQuaduplet, BdLibrary, BdUlrira, BdRapidsRide, BdBedRoom, BdBanana and BdMarinTarin |

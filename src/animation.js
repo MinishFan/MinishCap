@@ -313,13 +313,13 @@ function passiveMotion(o,a,speed,speaker){
   if(a.clips.walk_b)return 'walk_b';
   if(a.clips.run)return 'run'
  }
- return speaker===o&&a.clips.talk?'talk':'wait'
+ return (speaker===o||speaker===o.userData.speechProxy)&&a.clips.talk?'talk':'wait'
 }
 
 function advanceActor(o,dt,speaker){
  const a=o.animation;
  if(!a||a.frozen||!o.visible)return;
- a.speaking=speaker===o;
+ a.speaking=speaker===o||speaker===o.userData.speechProxy;
  a.clock+=60*dt;
  if(o!==hero&&(a.faces.length||a.features.smile))a.voice=speakPose(a,a.speaking?dialog:null,dt);
  if(a.features.gaze){

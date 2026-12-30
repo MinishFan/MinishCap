@@ -1,4 +1,11 @@
 const cache={},loaderLA=new T.TextureLoader(),pending=[];
+// Share the filled LA bottle geometry. Each liquid gets its own material
+// and portrait cache key, even when two bottles are displayed together.
+const bottleTints={
+ YellowPicolyteBottle:0xffdc27,BluePicolyteBottle:0x398dff,OrangePicolyteBottle:0xff7822,
+ DinCharmBottle:0xff417d,NayruCharmBottle:0x4adbff,FaroreCharmBottle:0x52ee93,
+ MilkBottle:0xfff6df,DogFoodBottle:0xbe753e
+};
 const raw64=str=>Uint8Array.from(atob(str),ch=>ch.charCodeAt(0)).buffer;
 function albedoMap(encoded){
  let done;pending.push(new Promise(r=>done=r));
@@ -23,10 +30,7 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
   ?new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
   :new T.MeshStandardMaterial({map:albedoMap(maps[id]),alphaTest:.36,side:T.DoubleSide,roughness:.72});
  if(typeof daylight!=='undefined')daylight.prop(materials[id],key,id)
- if(id==='liquid'){
-  const tint={YellowPicolyteBottle:0xffdc27,BluePicolyteBottle:0x398dff,OrangePicolyteBottle:0xff7822}[key];
-  if(tint)materials[id].color.setHex(tint)
- }
+ if(id==='liquid'&&bottleTints[key])materials[id].color.setHex(bottleTints[key]);
  }
  let o=new T.Mesh(geo,materials[id]);o.name=name;o.userData.albedo=id;o.castShadow=o.receiveShadow=true;root.add(o);
  // The glass shares a texture with the opaque cork and bottom. Keep the

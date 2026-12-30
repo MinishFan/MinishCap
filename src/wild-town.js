@@ -92,7 +92,7 @@ const wildTown=(()=>{
    if(!slot)yield* townSpeech(p,59,15);
    else{
     dungeon.rupees-=100;fillMilk(slot);hud();saveGame();
-    yield* item(34,'ItemBottle');yield* townSpeech(p,59,17)
+    yield* item(34,'MilkBottle');yield* townSpeech(p,59,17)
    }
   }
   p.rotation.y=0

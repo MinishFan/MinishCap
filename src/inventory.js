@@ -323,7 +323,7 @@ const backpack=(()=>{
    detail:dungeon.town.magicBoomerang?
     'Hold U and use the movement controls to steer. Release to let it fly straight until it turns back.':
     'Press U to stun Scissors Beetles or hit a Spark in the Fortress of Winds to release a Fairy.'});
-  if(dungeon.town?.dogFood)items.push({id:'dogFood',owned:true,model:'ItemBottle',name:'Dog Food',
+  if(dungeon.town?.dogFood)items.push({id:'dogFood',owned:true,model:'DogFoodBottle',name:'Dog Food',
    detail:'A bottle of dog food from Stockwell’s shop.'});
   const r=dungeon.road;
   const w=dungeon.wild;
@@ -363,9 +363,6 @@ const backpack=(()=>{
     detail:learned.length===1?'Hold Space or Slash until the sword flashes, then release to strike in all directions.':learned.join(' · ')})
   }
   if(r.tingleTrophy)items.push({id:'tingleTrophy',owned:true,model:'KinstoneBag',name:'Tingle Trophy',detail:'Awarded by Tingle for all 100 Kinstone fusions.'});
-  for(const [id,place] of [['fusionBottle','Eastern Hills'],['goronBottle','Goron Cave'],['dogBottle','Stockwell’s house']]){
-   if(r[id])items.push({id,owned:true,model:'ItemBottle',name:'Empty Bottle',detail:'Found in '+place+'.'})
-  }
   if(r.grip)items.push({id:'grip',owned:true,model:'GripRing',name:'Grip Ring',detail:'Walk onto the dotted climbing walls on Mt. Crenel.'});
   if(r.bean)items.push({id:'bean',owned:true,model:'LotusLeaf',name:'Green bean',detail:'Plant the bean in the hole on Mt. Crenel’s Base.'});
   const charmInfo={
@@ -373,18 +370,25 @@ const backpack=(()=>{
    24:'Reduces damage from enemy hits to one quarter.',
    25:'Increases your attack power and halves damage from enemy hits.'
   };
-  if(r.mineral)items.push({id:'bottle',owned:true,model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',detail:'Stand beside the planted green bean and press E to water it.'});
-  else if(r.boughtBottle)items.push({id:'bottle',owned:true,model:r.water?'WaterBottle':'ItemBottle',name:r.water?'Bottle of Water':'Empty Bottle',
-   detail:r.water?'Pour water on the blue bean or stand by a fireplace in town and press E to put it out.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.'});
-  for(const entry of items){
-   const type=bootsQuest.potion(entry.id),charm=townRent.bottled(entry.id),milk=wildTown.milkCount(entry.id);
+  // Read each physical slot in the same order used for gifts. Rendering
+  // creates fresh descriptions and never moves or consumes a bottle.
+  const found={dogBottle:'Stockwell’s house',fusionBottle:'Eastern Hills',goronBottle:'Goron Cave'};
+  for(const id of bootsQuest.bottles){
+   if(!bootsQuest.ownsBottle(id))continue;
+   const type=bootsQuest.potion(id),charm=townRent.bottled(id),milk=wildTown.milkCount(id),water=bootsQuest.waterIn(id);
+   const entry={id,owned:true};
    if(type)Object.assign(entry,bootsQuest.brew(type));
-   else if(milk)Object.assign(entry,{model:'ItemBottle',name:'Lon Lon Milk',
+   else if(milk)Object.assign(entry,{model:'MilkBottle',name:'Lon Lon Milk',
     detail:(milk===2?'Two servings left. ':'One serving left. ')+'Select the bottle to drink and recover five hearts.'});
-   else if(charm)Object.assign(entry,{model:'ItemBottle',name:townRent.leases[charm]+'’s Charm',
+   else if(charm)Object.assign(entry,{model:townRent.charmModel(charm),name:townRent.leases[charm]+'’s Charm',
     detail:charmInfo[charm]+' Select the bottle to drink it. Lasts one minute.'});
-   else if(isBottle(entry.id)&&bootsQuest.empty(entry.id))
-    entry.detail='Equip on X. Face a Fairy and press H to catch it. '+entry.detail
+   else if(water==='mineral')Object.assign(entry,{model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',
+    detail:'Stand beside the planted green bean and press E to water it.'});
+   else if(water==='water')Object.assign(entry,{model:'WaterBottle',name:'Bottle of Water',
+    detail:'Pour water on the blue bean or stand by a fireplace in town and press E to put it out.'});
+   else Object.assign(entry,{model:'ItemBottle',name:'Empty Bottle',
+    detail:'Equip on X. Face a Fairy and press H to catch it. '+(found[id]?'Found in '+found[id]+'.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.')});
+   items.push(entry)
   }
   if(dungeon.picolyteFrames>0){
    const {model,name}=bootsQuest.brew(dungeon.picolyte);
@@ -393,7 +397,7 @@ const backpack=(()=>{
   }
   if(dungeon.town?.charmFrames>0){
    const {charm:id,charmFrames}=dungeon.town;
-   items.push({id:'activeCharm',owned:true,model:'ItemBottle',name:townRent.leases[id]+'’s Charm · '+Math.ceil(charmFrames/60)+'s',
+   items.push({id:'activeCharm',owned:true,model:townRent.charmModel(id),name:townRent.leases[id]+'’s Charm · '+Math.ceil(charmFrames/60)+'s',
     detail:charmInfo[id]})
   }
   const have=new Map(items.filter(i=>i.owned).map(i=>[i.id,i]));
@@ -438,6 +442,7 @@ const backpack=(()=>{
     else if(id==='bombs')badge(slot,r.bombs);
     else if(id==='shell')badge(slot,dungeon.shells);
     else if(isBottle(id)&&wildTown.milkCount(id))badge(slot,wildTown.milkCount(id));
+    else if(isBottle(id)&&townRent.bottled(id))badge(slot,'✦');
     slot.onfocus=()=>describe(item);
     slot.onclick=()=>{
      describe(item);
@@ -471,7 +476,7 @@ const backpack=(()=>{
   }
   strip.style.setProperty('--item-count',strip.childElementCount);
   $('quickBar').hidden=!strip.childElementCount;
-  fill($('invBottles'),['bottle',have.has('dogFood')?'dogFood':r.dogBottle?'dogBottle':null,r.fusionBottle?'fusionBottle':null,r.goronBottle?'goronBottle':null]);
+  fill($('invBottles'),bootsQuest.bottles.map(id=>id==='dogBottle'&&have.has('dogFood')?'dogFood':id));
   fill($('invStory'),story);
   fill($('invPiece'),['piece']);
   fill($('invElements'),elements);

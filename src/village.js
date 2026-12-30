@@ -108,16 +108,15 @@ function* picoResearch(o){
   yield* say(65+4*i);saveGame();return
  }
  yield* say(62+4*i);
- // Prefer an opened bottle of milk. All four slots can hold milk or
- // potion, while the Mt. Crenel spring fills the original bottle.
+ // Prefer an opened bottle of milk. All three ingredients can be in any slot.
  const milk=n=>bootsQuest.bottles.find(id=>wildTown.milkCount(id)===n);
- const slot=i===0?milk(1)||milk(2):i===1?dungeon.road.mineral&&'bottle':
+ const slot=i===0?milk(1)||milk(2):i===1?bootsQuest.waterSlot('mineral'):
   bootsQuest.bottles.find(id=>bootsQuest.potion(id)===36);
  if(!slot)return;
  yield* say(75+i);
  if(!(yield* roadChoice()))return yield* say(78);
  if(i===0)wildTown.fillMilk(slot,0);
- else if(i===1)dungeon.road.mineral=false;
+ else if(i===1)bootsQuest.takeWater(slot);
  else{
   delete dungeon.road.brews?.[slot];delete dungeon.road.redPotions?.[slot]
  }

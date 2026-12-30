@@ -246,7 +246,7 @@ const townFusion=(()=>{
    yield* fadeTo(e.to,x,y,()=>{
     hero.visible=false;
     aim={position:new V((e.scrollX+120)/16,0,(e.scrollY+80)/16),offsetZ:0,zoom:Math.max(1,camera.right/7.5)};
-    actorHere=id===44?actor('Stamp','NpcDrWrite',x,y,1.5):goronRooms.style(actor('Goron Merchant','NpcTarin',x,y,1.72))
+    actorHere=id===44?actor('Stamp','NpcDrWrite',x,y,1.5):actor('Goron Merchant','GoronWorker2',x,y,1.72)
    });
    if(id===44){
     yield wait(60);yield* townSpeech(actorHere,14,4);yield wait(120)
@@ -301,7 +301,7 @@ const townFusion=(()=>{
   marker=null;
   if(typeof fuserRooms!=='undefined')fuserRooms.populate();
   if(room==='ranch'&&!done(41)){
-   const p=goronRooms.style(townPerson(R.ranch,'NpcTarin','Goron',1.72,pi));
+   const p=townPerson(R.ranch,'GoronWorker1','Goron',1.72,pi);
    journeyLocks.push(p);
    if(!tiny)npc(p,()=>say(p,R.goronLines[done(47)?0:1]))
   }

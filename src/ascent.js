@@ -17,15 +17,16 @@ const ascent=(()=>{
  const needsRupees=()=>R().greenGrown&&!R().grip&&dungeon.rupees<40&&!R().caveChests?.[purse().addr];
  function goal(mark,n){
   const r=R(),x=px(),y=py(),exit=(label,to)=>{const e=roadExit(to);mark(label,e.x,e.y)};
+  const mineral=bootsQuest.waterSlot('mineral');
   const climb='Climb the cliff with the Grip Ring',shrink='Shrink on the stone portal • R',grow='Grow on the stone portal • R';
   const short=needsRupees();
   switch(room){
    case 'crenel':
     if(short)mark('Climb the west vine to find Rupees',56,4);
     else if(r.greenGrown)mark('Climb the green vine',280,4);
-    else if(r.planted&&r.mineral)tiny?mark(grow,280,200):mark('Water the green bean • E',280,40);
+    else if(r.planted&&mineral)tiny?mark(grow,280,200):mark('Water the green bean • E',280,40);
     else if(r.bean)mark('Plant the bean in the hole • E',280,40);
-    else if(!r.mineral){
+    else if(!mineral){
      if(tiny)mark('Enter the Minish path to the hot spring',882,236);
      else if(x>712&&y<336&&x<832){
       if(roadBoulders.has(14*W+51))mark('Bomb the cracked stone east of the portal',824,232);
@@ -40,11 +41,11 @@ const ascent=(()=>{
     else if(!r.portal)mark('Clear the dust with the Gust Jar • F',280,200);
     else if(!tiny)mark(shrink,280,200);else mark('Find the green bean',210,92);
     break;
-   case 'pm1':r.mineral?mark('Return to the stone portal',128,796):mark('Fill the bottle at the hot spring • E',120,108);break;
+   case 'pm1':mineral?mark('Return to the stone portal',128,796):mark('Fill the bottle at the hot spring • E',120,108);break;
    case 'pm0':if(r.planted||r.greenGrown)mark('Return to the mountain',128,796);
     else if(r.bean)mark('Carry the bean south • E to throw',128,796);
     else mark('Pick up the bean • E',...(r.beanPlace||[104,104]));break;
-   case 'cc12':r.mineral?mark('Return to the base',120,156):mark('Climb the north ladder',120,5);break;
+   case 'cc12':mineral?mark('Return to the base',120,156):mark('Climb the north ladder',120,5);break;
    case 'cc11':y>203?mark('Face the mushroom and hold F',72,248):mark('Climb the ladder',184,56);break;
    case 'cc10':mark('Pass the masked enemies and leave to the south',504,156);break;
    case 'ridge':
@@ -105,7 +106,7 @@ const ascent=(()=>{
     mark('Return through the passage',e.x|| (e.shape==='BORDER_WEST'?4:W*8),e.y||(e.shape==='BORDER_NORTH'?4:e.shape==='BORDER_WEST'?H*8:H*16-4))
    }
   }
-  return Math.max(n,r.enteredFlames?60:r.melari?59:room==='mine'?58:room==='summit'?57:r.grip?56:r.greenGrown?55:r.mineral?54:53)
+  return Math.max(n,r.enteredFlames?60:r.melari?59:room==='mine'?58:room==='summit'?57:r.grip?56:r.greenGrown?55:mineral?54:53)
  }
  function goalComplete(){setRoadEnd('Cave of Flames reached')}
  function portal(){
@@ -297,11 +298,6 @@ const ascent=(()=>{
   }
   runner.time=0;runner.index=(runner.index+1)%path.length
  }
- function* spring(){
-  const r=R();
-  if(r.mineral||dungeon.wild?.milk||dungeon.town?.charmBottle||bootsQuest.potion('bottle'))return;
-  r.water=false;r.mineral=true;yield* item(39,'MineralWaterBottle');journeyGoal()
- }
  function carryBean(){
   if(!carriedBean){
    carriedBean=makeBean({x:0,y:0});hero.add(carriedBean);
@@ -341,8 +337,9 @@ const ascent=(()=>{
    bean.target.userData.name='Water the green bean';journeyGoal();return
   }
   if(!r.planted){note('The soil has a hole for a bean.');return}
-  if(!r.mineral||tiny){note(tiny?'Grow at the stone portal first.':'Bring Mt. Crenel Mineral Water.');return}
-  r.mineral=false;face(hero,bean);cue(hero,'item_get_st','item_get_lp');
+  const slot=bootsQuest.waterSlot('mineral');
+  if(!slot||tiny){note(tiny?'Grow at the stone portal first.':'Bring Mt. Crenel Mineral Water.');return}
+  bootsQuest.takeWater(slot);face(hero,bean);cue(hero,'item_get_st','item_get_lp');
   const bottle=asset('MineralWaterBottle',hero,0,.65,.66,1);bottle.userData.award=true;
   yield {duration:.68,step(t){bottle.rotation.z=2.3*t}};
   bottle.removeFromParent();release(hero);sound(6);roadTiles([b.wet]);
@@ -540,7 +537,7 @@ const ascent=(()=>{
    roadActor('Crenel hermit','NpcGrandpaUlrira',list().find(e=>e.kind==='npc'),1.64,()=>talkId('Crenel hermit',data.hermit))
   }
   if(room==='pm1'){
-   const e=object(110)[0];roadPoint('Fill bottle',e.x,e.y+32+12,spring)
+   const e=object(110)[0];roadPoint('Fill bottle',e.x,e.y+32+12,()=>fillBottle('mineral'))
   }
   if((room==='pm0'||tiny)&&r.bean)carryBean();
   if(room==='pm0'&&!r.greenGrown&&!r.planted){

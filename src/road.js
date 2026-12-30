@@ -91,7 +91,7 @@ function roadGoal(save=true){
   case 'crenel':
    n=Math.max(n,52);
    if(!r.boughtBottle)mark('Find the bottle merchant in Trilby Highlands',W*16-4,408);
-   else if(!r.grown)r.water?mark('Water the bean • E',904,392):mark('Fill the bottle by the water • E',920,424);
+   else if(!r.grown)bootsQuest.waterSlot('water')?mark('Water the bean • E',904,392):mark('Fill the bottle by the water • E',920,424);
    else if(y>=345&&x>820)mark('Climb the new vine',904,318);
    else n=ascent.goal(mark,n);
    break;
@@ -478,9 +478,9 @@ function merchantFire(dt){
 }
 
 function* beanAction(){
- const r=dungeon.road,b=crenelROM.bean;
- if(!r.water){note(r.boughtBottle?'Fill the bottle at the water’s edge.':'Bring a bottle from Trilby Highlands.');return}
- r.water=false;face(hero,sprout);cue(hero,'item_get_st','item_get_lp');
+ const r=dungeon.road,b=crenelROM.bean,slot=bootsQuest.waterSlot('water');
+ if(!slot){note(r.boughtBottle?'Fill the bottle at the water’s edge.':'Bring a bottle from Trilby Highlands.');return}
+ bootsQuest.takeWater(slot);face(hero,sprout);cue(hero,'item_get_st','item_get_lp');
  const bottle=asset('WaterBottle',hero,0,.65,.66,1);bottle.userData.award=true;
  yield {duration:.68,step(t){bottle.rotation.z=2.3*t}};
  bottle.removeFromParent();release(hero);sound(6);roadTiles([b.wet]);
@@ -493,10 +493,19 @@ function* beanAction(){
  }
  sprout.visible=false;sound(3);yield wait(b.secretFrames);journeyGoal()
 }
-function* fillBottle(){
- const r=dungeon.road;
- if(!r.boughtBottle){note('An empty bottle would help here.');return}
- if(bootsQuest.empty()){r.water=true;yield* item(38,'WaterBottle');journeyGoal()}
+function* fillBottle(kind='water'){
+ const mineral=kind==='mineral';
+ if(!bootsQuest.fillWater(kind)){
+  // The player can refill the only bottle before reaching the spring.
+  // Let them keep that water unless they explicitly choose to replace it.
+  const plain=mineral&&!bootsQuest.waterSlot('mineral')&&bootsQuest.waterSlot('water');
+  if(!plain){note('An empty bottle would help here.');return}
+  $('speaker').textContent='Bottle '+(bootsQuest.bottles.indexOf(plain)+1);
+  if(yield* roadChoice('Keep water','Replace with mineral water'))return;
+  bootsQuest.takeWater(plain);
+  if(!bootsQuest.fillWater(kind))return
+ }
+ yield* item(mineral?39:38,mineral?'MineralWaterBottle':'WaterBottle');journeyGoal()
 }
 function roadPoint(name,x,y,talk){
  const o=placeAt(group(active),x,y);o.userData.name=name;

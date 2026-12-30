@@ -5,6 +5,7 @@ const townRent=(()=>{
  const db=townRoomsData.rent,street=townRoomsData.entities.returnTown;
  const state=()=>dungeon.town??={};
  const leases={23:'Din',24:'Nayru',25:'Farore'};
+ const charmModel=id=>leases[id]+'CharmBottle';
  const order=[24,25,23]; // Message order in TEXT_GORMAN_ORACLES.
  let patrol,marker,cutaway=false,returning=false;
  const materials=new Map();
@@ -290,7 +291,7 @@ const townRent=(()=>{
   yield* townSpeech(p,49,first+3);
   if(slot==='bottle')s.charmBottle=id;
   else (s.charms??={})[slot]=id;
-  yield* item(47+n,'ItemBottle');saveGame()
+  yield* item(47+n,charmModel(id));saveGame()
  }
  function drink(slot='bottle'){
   const id=bottled(slot);
@@ -362,5 +363,5 @@ const townRent=(()=>{
   if(a.remaining<=0)a.turn=150;
   else if(d<=step+.001)a.remaining=0
  }
- return {stone,bagFor,preview:flag=>{cutaway=flag},prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases}
+ return {stone,bagFor,preview:flag=>{cutaway=flag},prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel}
 })();

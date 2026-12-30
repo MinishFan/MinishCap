@@ -58,7 +58,7 @@ function guideLibrary(){
  const fallen=s.fallen?.[n]||n===1&&s.bookFell;
  const library=s.book||(s.bookHint||0)<=n;
  const stacks=!s.jotori||n===3;
- const water=r.water||r.mineral;
+ const water=bootsQuest.waterSlot();
  if(room==='h40_0'&&n===1&&s.bookFell&&!s.book)return tiny?[192,110]:[120,190];
  if(room==='h34_7'&&n===0&&!library&&!fallen&&tiny)return upper?[108,54]:[60,56];
  if(room==='h46_2'){

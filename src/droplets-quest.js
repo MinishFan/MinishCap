@@ -13,7 +13,7 @@ const dropletsQuest=(()=>{
   const s=town(),books=s.booksReturned||0,lake=room==='lake',street=room==='returnTown';
   const terrace=lake&&hero.position.x>=8&&hero.position.x<14&&hero.position.z>=25&&hero.position.z<34;
   const roof=street&&hero.position.x>=17&&hero.position.x<26&&hero.position.z<6.5;
-  const r=dungeon.road,water=r.water||r.mineral;
+  const r=dungeon.road,water=bootsQuest.waterSlot();
   const fallen=s.fallen?.[books]||books===1&&s.bookFell;
   if(lake)dungeon.fort.lakeArrival=true;
   const n=s.flippers?(lake?114:113):s.trapOpen?112:books>=3?111:s.book===59?110:books===2?109:
@@ -92,7 +92,7 @@ const dropletsQuest=(()=>{
   }
   else if(s.fallen?.[0]&&books===0&&street)mark('Collect the book in Julietta’s house',840,760);
   else if(s.fallen?.[2]&&books===2&&lake)mark('Enter the cabin at full size',672,888);
-  else if(!tiny&&!water&&bootsQuest.empty()&&
+  else if(!tiny&&!water&&bootsQuest.openBottle()&&
           (books===0&&!s.fireOut||books===1&&!s.leftFireOut)&&street)mark('Fill the bottle by the water',262,486);
   else if(books===0){
    if(room==='h34_7')mark('Push the book from the shelf',108,54);

@@ -200,3 +200,5 @@ On a completed save, replaying Vaati’s Wrath, The Wish or The End must preserv
 In Veil Falls Hallway 2F, show the stone divider along the blocked tiles and seat the rocks on their supports. Keep the three pots, chest, stairs and both outdoor exits clear on first entry and after a completed save loads.
 
 Keep decorative wildflowers sparse on open ground and along banks. Use stable placements across visits. Preserve town planters, flowers that mark puzzles and cuttable plants, including the flowers attached to swamp grass.
+
+Put liquids and charms in the first empty bottle the player owns, from left to right. Keep each bottle’s contents and filled icon through new awards, menu visits and reloads. When all bottles are full at the hot spring, ask before replacing ordinary water.

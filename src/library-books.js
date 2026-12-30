@@ -168,20 +168,19 @@ const libraryBooks=(()=>{
   o.position.set(x/16,.04,y/16);Object.assign(o.userData,{name,talk});return o
  }
  function* pour(){
-  const r=dungeon.road,key=fire.key;
-  if(!r.water&&!r.mineral){note('Fill the bottle at the water’s edge.');return}
-  const water=r.water?'water':'mineral';
+  const key=fire.key,slot=bootsQuest.waterSlot();
+  if(!slot){note('Fill the bottle at the water’s edge.');return}
   hero.rotation.y=pi;cue(hero,'item_get_st','item_get_lp');
-  const bottle=asset(r.water?'WaterBottle':'MineralWaterBottle',hero,0,.65,.66,1);
+  const bottle=asset(bootsQuest.waterIn(slot)==='water'?'WaterBottle':'MineralWaterBottle',hero,0,.65,.66,1);
   bottle.userData.award=true;
   yield {duration:.68,step(t){bottle.rotation.z=2.3*t}};
   bottle.removeFromParent();release(hero);sound(6);
   yield {duration:.22,step(t){if(fire.model)fire.model.scale.setScalar(1.14*(1-t))}};
   if(fire.model)fire.model.visible=false;
-  r[water]=false;state()[key]=true;setFire();sound(3);journeyGoal()
+  bootsQuest.takeWater(slot);state()[key]=true;setFire();sound(3);journeyGoal()
  }
  function edge(x,y){
-  if(!bootsQuest.empty())return;
+  if(!bootsQuest.openBottle())return;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
    const ix=(x>>4)+dx,iy=(y>>4)+dy,u=ix*16+8,v=iy*16+8;
    if(hypot(u-x,v-y)<=21&&crenelROM.waterTypes.includes(landTypes[ix+W*iy]))return marker(u,v,'Fill bottle',fillBottle)

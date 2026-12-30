@@ -399,13 +399,40 @@ const bootsQuest=(()=>{
  // from before the shops stored individual USA bottle item numbers.
  const potion=id=>dungeon.road?.brews?.[id]||(dungeon.road?.redPotions?.[id]?36:0);
  const bottles=Object.freeze(['bottle','dogBottle','fusionBottle','goronBottle']);
- function empty(id='bottle'){
+ // Older saves keep the first bottle's two water flags directly on road.
+ // Extra bottles keep their own water until that particular slot is used.
+ function waterIn(id){
   const r=dungeon.road;
-  return bottles.includes(id)&&!potion(id)&&!townRent.bottled(id)&&!wildTown.milkCount(id)&&
-   (id==='bottle'?r.boughtBottle&&!r.water&&!r.mineral:
-    r[id]&&(id!=='dogBottle'||!dungeon.town?.dogFood))
+  if(id==='bottle')return r.mineral?'mineral':r.water?'water':undefined;
+  return r.waters?.[id]
+ }
+ // Fireplaces accept either kind. Spend ordinary water first.
+ function waterSlot(kind){
+  if(!kind)return waterSlot('water')||waterSlot('mineral');
+  return bottles.find(id=>waterIn(id)===kind)
+ }
+ function takeWater(id){
+  const kind=waterIn(id);
+  if(!kind)return;
+  if(id==='bottle')dungeon.road[kind]=false;
+  else delete dungeon.road.waters[id]
+ }
+ function ownsBottle(id){
+  const r=dungeon.road;
+  if(id==='bottle')return !!(r.boughtBottle||waterIn(id));
+  return bottles.includes(id)&&!!r[id]&&(id!=='dogBottle'||!dungeon.town?.dogFood)
+ }
+ function empty(id='bottle'){
+  return ownsBottle(id)&&!waterIn(id)&&!potion(id)&&!townRent.bottled(id)&&!wildTown.milkCount(id)
  }
  const openBottle=()=>bottles.find(empty);
+ function fillWater(kind){
+  const id=openBottle();
+  if(!id)return false;
+  if(id==='bottle')dungeon.road[kind]=true;
+  else (dungeon.road.waters??={})[id]=kind;
+  return true
+ }
  function brew(type){
   if(type===40)return {name:'Fairy',model:'ItemBottleFairy',
    detail:'Select to recover four hearts. If you run out of life, the Fairy revives you automatically.'};
@@ -531,6 +558,7 @@ const bootsQuest=(()=>{
    if(!tiny&&!heldStone&&distance(keyObject.position)<.72)return begin(takeKey())
   }
  }
- return {populate,update,strike,shove,jarBreak,benchBlocked,bottles,potion,drink,empty,openBottle,brew,fill,revive,get carrying(){return !!carrying&&room==='syrup'},
+ return {populate,update,strike,shove,jarBreak,benchBlocked,bottles,potion,drink,empty,openBottle,brew,fill,revive,
+  ownsBottle,waterIn,waterSlot,takeWater,fillWater,get carrying(){return !!carrying&&room==='syrup'},
   get doorOpen(){return door||!!state().ranchOpen}}
 })();
