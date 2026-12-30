@@ -19,7 +19,7 @@ In **Settings**, choose Easy mode for a quest message and direction arrow, chang
 
 ## Contribute
 
-Everyone is welcome to contribute, even if you've never written code.
+Everyone is welcome to contribute, even if you've never written code. [Pick a task from the contributor checklist](wiki/TODO.md) to start with playtesting, guides, accessibility, 3D art or code.
 
 * **Report a bug.** [Open an issue](https://github.com/MinishFan/MinishCap/issues/new) with the room or chapter, what you tried, what you expected and what happened. Include your browser, device, controls, difficulty and game speed.
 * **Improve the 3D models.** Help with geometry, textures, rigging or animation. Check the [model guidelines](AGENTS.md) first. Compare the same camera view before and after the change, and check that movement and collisions still work.

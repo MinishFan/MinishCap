@@ -4,6 +4,8 @@
 
 After defeating Vaati, choose **Continue exploring** and open **Inventory → Chapters**. The DLC list shows each event’s status above the chapter list. These optional stories are included in the game and use their own save flags. The story still has 161 chapters and the Kinstone Bag still counts 100 fusions.
 
+Contributors can explore [future postgame DLC ideas](TODO.md#future-postgame-dlc-events) based on unused rooms, early demos and open questions in the story.
+
 ## DLC 01 · A Home for the Last Oracle
 
 1. Fill [Gorman’s east and west rentals](TownInteriors.md#finding-a-way-in) with any two of Din, Nayru and Farore. You can finish those leases before or after defeating Vaati.
