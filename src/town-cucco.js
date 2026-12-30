@@ -66,7 +66,7 @@ const townCucco=(()=>{
    return bird
   });
   wildTown.yieldForBirds();
-  soundtrack.cue(soundtrack.track('h35_4'))
+  soundtrack.cue(soundtrack.cucco)
  }
  function clearBirds(){
   if(heldStone?.o.kind==='cucco'){heldStone=null;release(hero)}

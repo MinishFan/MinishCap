@@ -95,13 +95,16 @@ function* item(id,model,amount,display){
   gift.rotation.z=turn+(1-u)*pi
  }};
  if(id===53)active.userData.picoriHilt=true;
- if(id===64||id===65)yield* shrineElementLight(gift,id===65);
+ if(id===64||id===65){
+  soundtrack.cue(soundtrack.element);yield* shrineElementLight(gift,id===65)
+ }
  if(id===66)yield* templeBoss.light(gift);
  if(id===67)yield* gyorg.light(gift);
  yield* textPages('Link',5,id,amount);
  gift.removeFromParent();
  cue(hero,'item_get_ed',null,.32);
- yield {duration:.32}
+ yield {duration:.32};
+ if(id===64||id===65)soundtrack.cue(soundtrack.track(room))
 }
 function begin(gen){
  if(sequence)return;
@@ -559,18 +562,21 @@ function makeEzlo(){
  groundBonnet(ezlo,companion)
 }
 function* cries(){
+ soundtrack.cue(null);
  cue(hero,'ev_kyoro');yield* hat(1);release(hero);
  // script_Npc4EEzloCutscene calls DeleteAllEnemies before showing Ezlo.
  // This does not mark the ordinary enemies as defeated for later visits.
  roadEnemies.reset();makeEzlo();
  spawnOctoroks();
- aim=ezlo;yield wait(60);
+ aim=ezlo;yield wait(60);soundtrack.cue(soundtrack.ezloTheme);
  // script_Npc4EEzloCutscene signals the right Octorok first, then the left.
  for(const i of [1,0]){yield* scriptedShot(mobs[i],ezlo,mobs[i].attack.rock);yield* hat(3-i)}
+ soundtrack.cue(soundtrack.track(room));
  setGoal(24,'Find the source of the cries',...ezRegions[1].slice(0,2),true,1.55)
 }
 function* bullying(){
- aim=ezlo;yield wait(50);yield* hat(5);
+ soundtrack.cue(null);aim=ezlo;yield wait(50);yield* hat(5);
+ soundtrack.cue(soundtrack.ezloTheme);
  for(const i of [0,1]){
   yield* scriptedShot(mobs[i],ezlo,mobs[i].attack.rock);
   yield* hat(6+i*2,7+i*2)
@@ -579,7 +585,8 @@ function* bullying(){
  npc(ezlo,()=>hat(20));setGoal(25,'Defeat both Octoroks',904,360,false)
 }
 function* rescued(){
- sound(2);yield motion(hero,moves('PlayerDefeatedOctoroks')[0],1.5);hero.rotation.y=pi;
+ soundtrack.cue(null);sound(2);yield motion(hero,moves('PlayerDefeatedOctoroks')[0],1.5);hero.rotation.y=pi;
+ soundtrack.cue(soundtrack.ezloTheme);
  yield* hat(10,11,12,13,14);npc(ezlo,()=>hat(21));phase=0;
  dungeon.rescued=true;
  goal={label:'Set off with Ezlo',x:32.5,z:44.5,auto:false};hud();saveGame()

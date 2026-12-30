@@ -261,7 +261,7 @@ const templeBoss=(()=>{
   const s=state();
   const gem=b.gem=asset('WaterElement',active,element.x/16,element.y/16,1.25,12);
   gem.rotation.x=-.83;
-  yield wait(120);s.bossMusic='element';
+  soundtrack.cue(null);yield wait(120);s.bossMusic='element';soundtrack.cue(soundtrack.track(room));
   const start=hero.position.clone(),end=new V(element.x/16,pivot(element.x,element.y)+.04,(element.y+24)/16);
   const facing=Math.atan2(end.x-start.x,end.z-start.z);
   hero.rotation.y=facing;cue(hero,'walk');

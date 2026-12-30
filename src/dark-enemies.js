@@ -206,7 +206,7 @@ const darkEnemies=(()=>{
   const w=f.waits;
   yield wait(w[0]);sound('bell');yield wait(w[1]);sound('linkHurt');
   yield wait(w[2]);yield* sky.say(E,f.messages[0]);yield wait(w[3]);
-  sound('portalSpell');music?.pause();
+  sound('portalSpell');soundtrack.cue(null);
   yield {duration:.54,step(t){$('curtain').style.opacity=t}};
   // Keep the normal acknowledgment path for Enter, gamepad A and touch.
   yield {speaker:'Dark Hyrule Castle',html:'<strong style="display:block;text-align:center;letter-spacing:.2em;color:#ffe3a2;font-size:1.55em">GAME OVER</strong>',id:'dark:retry'};

@@ -171,6 +171,7 @@ function* unsealChest(chest,seal){
  const orb=darkMagic('Seal spell');
  const target=chest.position.clone();target.y+=1.15;
  yield* chargeMagic(orb,chest,ops('08011890','Wait')[0][0]);
+ soundtrack.cue(soundtrack.reborn);
  yield magicFlight(orb,target,ops('08011890','SetEntitySpeed')[0][0]/256);
  orb.removeFromParent();
  yield* breakPicoriSeal(chest,seal)
@@ -223,6 +224,7 @@ function* ceremony(){
  yield* speak(M,54);yield* speak(Z,55);
  yield motion(zelda,moves('ZeldaIntroCastle')[1]);zelda.visible=false;
  yield* speak(M,56);
+ soundtrack.cue(null);
  yield marchTogether([motion(hero,spots('PlayerAtIntroCeremony')[0]),motion(minister,spots('MinisterPothoIntroCastle')[0])]);
  // Only the ceremony formation changes under the original fade. Keep the
  // same garden, Link, princess and minister, with their current poses.
@@ -238,14 +240,17 @@ function* ceremony(){
  yield {duration:.44,step(t){$('curtain').style.opacity=1-t}};
  yield* bringChest(guards,chest,sword);
  face(hero,minister);face(minister,hero);yield* speak(M,57);hero.rotation.y=minister.rotation.y=0;
+ soundtrack.cue(soundtrack.tournament);
  king.visible=zelda.visible=true;
  yield marchTogether([motion(king,moves('KingDaltusIntroCeremony')[0],.25),motion(zelda,moves('ZeldaIntroCastle')[2],.25)]);
  king.rotation.y=zelda.rotation.y=0;
  yield wait(300);yield relativeMarch(minister,0,ops('MinisterPothoIntroCastle','WalkSouth')[0][0]);
  yield* speak(M,58);yield* openRanks(chest);
- yield* speak(Vt,67);yield* repelGuards(guards,king);
+ soundtrack.cue(null);
+ yield* speak(Vt,67);soundtrack.cue(soundtrack.vaati);
+ yield* repelGuards(guards,king);
  face(vaati,chest);yield* speak(Vt,68);
- yield* unsealChest(chest,sword);
+ soundtrack.cue(null);yield* unsealChest(chest,sword);
  yield* releaseMonsters(chest,king);
  // Move to the second casting mark only once the chest has opened.
  aim={position:zelda.position.clone().lerp(vaati.position,.5),offsetZ:.5,viewHeight:12.1};

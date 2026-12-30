@@ -90,11 +90,7 @@ const shrineFight=(()=>{
  function paint(o,rgb=0){
   for(const s of o.children)if(s.isMesh)s.material.emissive.setHex(rgb)
  }
- function tune(track){
-  if(!songs.includes(track))songs.push(track);
-  zone=songs.indexOf(track);play()
- }
- function shrineTune(){tune('23_Dangeon1_TailCave')}
+ function shrineTune(){soundtrack.cue(soundtrack.track('shrine'))}
  function clear(){
   for(const e of enemies)for(const a of e.parts||[e.actor]){
    for(const s of a.children)if(s.isMesh)s.material.dispose()
@@ -146,8 +142,8 @@ const shrineFight=(()=>{
    if(room==='d8'&&dungeon.cleared.d8)continue;
    enemy(rec)
   }
-  if(room==='d0'&&!dungeon.miniboss){tune('25_Dangeon_BossMiddle');sound('wormWake')}
-  if(room==='dBoss'&&dungeon.intro&&!dungeon.boss&&!revealing)tune('26_Dangeon_Boss')
+  if(room==='d0'&&!dungeon.miniboss){soundtrack.cue(soundtrack.fight);sound('wormWake')}
+  if(room==='dBoss'&&dungeon.intro&&!dungeon.boss&&!revealing)soundtrack.cue(soundtrack.boss)
  }
  function uncover(x,z){
   const i=hidden.findIndex(a=>hypot(a.x/16-x,a.y/16-z)<.85);
@@ -731,7 +727,7 @@ const shrineFight=(()=>{
   sound('chuFall');cue(a,'leap',null,39/60);
   yield {duration:39/60,step(t){jellyPose(e,0,12*(1-t*t))}};
   jumpSplash(e,1.44);cue(a,'land',null,.55);
-  yield wait(33);release(a);tune('26_Dangeon_Boss');
+  yield wait(33);release(a);soundtrack.cue(soundtrack.boss);
   yield wait(60);aim=null
  }
  function* defeat(){

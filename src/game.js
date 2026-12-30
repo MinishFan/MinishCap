@@ -22,62 +22,50 @@ function stored(key){
 function persist(key,value){
  if(!testing)try{localStorage.setItem(key,JSON.stringify(value))}catch{}
 }
+function setMusicLevel(){
+ if(music)music.volume=.27*musicVolume*musicLibrary.clips[music.track].gain
+}
 function applyVolume(){
- if(music)music.volume=.27*musicVolume;
+ setMusicLevel();
  fortTravel.updateVolume();
  saveSettings()
 }
-// The USA area headers choose the role. The exact WAV stems and loop
-// samples are from LA-Assets/music/Tracks.csv. release.py collects tune()
-// references when packaging, so the browser and the offline build agree.
-const songs=[];
+// USA area headers choose the role. Share the corresponding local recording
+// with the same numbered entry in the town phonograph.
 const soundtrack=(()=>{
- const loopStart=[];
- function tune(name,sample){
-  loopStart.push(sample/48000);
-  return songs.push(name)-1
- }
- const home=tune('04_House_First',473088),approach=tune('06_Field_First',157696);
- const field=tune('10_Field_Normal',659456),town=tune('11_Meve',114688);
- const woods=tune('12_StrangeForest',487424),shop=tune('15_Shop',301056);
- const fairy=tune('16_Fairy',157696),festival=tune('18_GameShop',0);
- const house=tune('19_House',28672),cave=tune('22_Cave',0);
- const deepwood=tune('23_Dangeon1_TailCave',0);
- const fight=tune('25_Dangeon_BossMiddle',587776),boss=tune('26_Dangeon_Boss',831488);
- const castle=tune('38_Dangeon_Castle',516096),village=tune('42_AnimalVillage',215040);
- const stable=tune('43_GoatHouse',157696),gate=tune('44_DreamShrine_Entrance',215040);
- const sanctuary=tune('46_DreamShrine',0),mountain=tune('50_TaruTaru',6594560);
- const ruins=tune('62_Dangeon6_TempleOfFace',4530176),fort=tune('67_Dangeon7_TowerOfEagle',5046272);
- const lava=tune('72_Dangeon7_TurtleRock',229376),wilds=tune('RecorderField_FushigiNoMori',745472);
- const storm=tune('RecorderField_TaruTaru',931840),dojo=tune('PanelShadowLink',258048);
- const memory=tune('07_Owl',301056),vaati=tune('77_LastBoss_DemoText',1261568);
- const credits=tune('82_Ending',0),wish=tune('80_Demo_AfterLastBoss',602112),beat=tune('79_LastBossWin',587776);
- const finalBoss=tune('LastBossFinal',1376256);
+ const records=musicLibrary.ids;
+ const loopStart=musicLibrary.clips.map(c=>(c.start??0)/48000);
+ const {1:tournament,6:fairy,9:credits,11:rescue,13:vaati,14:ezloTheme,15:home,16:approach,17:beat,19:road,20:house,
+  21:cucco,22:shop,23:cave,24:element,25:field,26:castle,28:village,29:woods,30:storm,
+  31:wilds,32:town,33:valley,34:clouds,35:dark,36:gate,37:deepwood,38:lava,39:fort,
+  40:droplets,41:palaceTheme,42:memory,43:crypt,44:sanctuary,45:fight,46:boss,
+  47:reborn,48:transfigured,49:collapse,50:finalBoss,51:ambush,52:digging,53:dojo,
+  54:opening,55:mountain,56:festival,59:ruins,stable,wish,ocarina,borlov}=records;
  const areas={
-  Beanstalks:gate,Dojos:dojo,GardenFountains:fairy,GoronCave:cave,17:field,19:cave,20:cave,23:cave,25:cave,32:house,36:house,37:dojo,39:cave,41:fairy,47:cave,50:cave,53:cave,66:fairy,
-  DarkHyruleCastle:castle,DarkHyruleCastleOutside:castle,DarkHyruleCastleBridge:castle,
-  Vaati2:boss,Vaati3:finalBoss,VaatisArms:boss,
-  CastleUnderground:cave,RoyalValley:woods,RoyalCrypt:ruins,Graves:cave,VeilFalls:mountain,VeilFallsTop:mountain,
-  VeilFallsCaves:cave,VeilDiggingCave:cave,CloudTops:gate,WindTribeTower:sanctuary,WindTribeRoof:gate,PalaceOfWinds:fort,PalaceOfWindsBoss:fort,
+  Beanstalks:clouds,Dojos:dojo,GardenFountains:fairy,GoronCave:cave,17:field,
+  19:digging,20:digging,23:digging,25:digging,32:house,36:house,37:dojo,39:house,
+  41:fairy,47:cave,50:cave,53:cave,66:fairy,
+  DarkHyruleCastle:dark,DarkHyruleCastleOutside:dark,DarkHyruleCastleBridge:dark,
+  Vaati2:transfigured,Vaati3:finalBoss,VaatisArms:finalBoss,
+  CastleUnderground:gate,RoyalValley:valley,RoyalCrypt:crypt,Graves:cave,VeilFalls:field,VeilFallsTop:field,
+  VeilFallsCaves:cave,VeilDiggingCave:digging,CloudTops:clouds,WindTribeTower:house,WindTribeRoof:element,
+  PalaceOfWinds:palaceTheme,PalaceOfWindsBoss:palaceTheme,TempleOfDroplets:droplets,
   HyruleField:field,LakeHylia:field,HyruleTown:town,CastleGarden:castle,HyruleCastle:castle,
-  DiggingCave:cave,LakeWoodsCave:cave,MinishRafters:house,TownUnderground:cave,TownMinishCaves:cave,HouseInteriors1:house,
+  DiggingCave:digging,LakeWoodsCave:digging,MinishRafters:house,TownUnderground:cave,TownMinishCaves:cave,HouseInteriors1:house,
   HouseInteriors2:house,HouseInteriors3:house,HouseInteriors4:house,TreeInteriors:house,
   MinishHouseInteriors:house,MinishVillage:village,MelarisMine:village,TownMinishHoles:house,
   MinishWoods:woods,DeepwoodShrineEntry:woods,DeepwoodShrine:deepwood,DeepwoodShrineBoss:deepwood,
   MinishPaths:field,CrenelMinishPaths:field,MtCrenel:mountain,GreatFairies:fairy,
-  Caves:cave,MinishCracks:cave,MinishCaves:cave,CrenelCaves:cave,ArmosInteriors:cave,
-  CaveOfFlames:lava,CaveOfFlamesBoss:lava,SanctuaryEntrance:gate,Sanctuary:sanctuary,EzloCutscene:memory,
+  Caves:cave,MinishCracks:house,MinishCaves:cave,CrenelCaves:cave,ArmosInteriors:cave,
+  CaveOfFlames:lava,CaveOfFlamesBoss:lava,SanctuaryEntrance:castle,Sanctuary:sanctuary,EzloCutscene:memory,
   CastorWilds:wilds,CastorDarknut:cave,CastorCaves:cave,Ruins:ruins,
   OuterFortressOfWinds:fort,FortressOfWinds:fort,FortressOfWindsTop:fort,InnerMazaal:boss
  };
  const special={
-  h35_0:shop,h35_1:shop,h35_3:shop,h35_4:festival,h35_6:festival,h35_7:shop,h35_8:festival,h68_0:fight,h96_3:tune('52_Dangeon4_BasinAngler',258048),
-  town:festival,north:approach,dojo,cc16:dojo,shoeShop:shop,shoeBench:shop,syrup:shop,
-  ranchEast:stable,fieldSpring:fairy,trilbySpring:fairy,pm2:storm
+  h35_0:shop,h35_1:shop,h35_3:shop,h35_4:festival,h35_6:borlov,h35_7:shop,h35_8:borlov,h68_0:ambush,
+  town:festival,north:road,court:road,dojo,cc16:dojo,shoeShop:shop,shoeBench:shop,syrup:shop,
+  ranchEast:stable,fieldSpring:fairy,trilbySpring:fairy,h50_18:fairy,h50_22:fairy,pm2:storm
  };
- // Room tables are all loaded before game.js. Replace their legacy eight
- // zone numbers once. Adjacent rooms using the same cue retain playback.
- areas.TempleOfDroplets=special.h96_3;
  for(const [id,entry] of Object.entries(rooms))entry[4]=special[id]??areas[entry[0]];
  function track(id){
   const f=dungeon.fort,w=dungeon.wind,c=dungeon.flame;
@@ -85,25 +73,32 @@ const soundtrack=(()=>{
   if(outro==='credits')return credits;
   if(outro==='wish')return wish;
   if(outro==='beat')return beat;
+  if(outro==='wrath')return finalBoss;
+  // The revelation keeps the collapse cue in all three sanctuary rooms
+  // until the first visit to the transformed castle clears SEIIKI_BGM.
+  if(stage===170&&rooms[id][0]==='Sanctuary')return collapse;
   if(darkCastle.here(id)){
-   if(room===id&&darkEnemies.music?.())return fight;
-   if(dungeon.dark?.escape)return vaati;
-   if(id==='h139_0')return finalBoss;
-   if(id==='h140_0'||id.startsWith('h138_')||id==='h136_6'&&dungeon.dark?.flags?.[119])return boss
+   if(room===id&&darkEnemies.music?.())return ambush;
+   if(dungeon.dark?.escape)return collapse;
+   if(id==='h136_6'&&dungeon.dark?.flags?.[119]){
+    if(!dungeon.dark.flags[123])return reborn;
+    if(!dungeon.dark.ended)return null // V2 defeated, waiting for Zelda's rescue.
+   }
   }
   if(palace.here(id)){
    const phase=dungeon.palace?.bossMusic;
-   if(phase==='element')return sanctuary;
+   if(phase==='element')return element;
    if(id==='h113_0'&&!dungeon.palace?.boss||id==='h112_0'&&phase==='boss')return boss;
    if(room===id&&palaceEnemies.music())return fight
   }
   switch(id){
-   case 'h96_14':if(!dungeon.temple?.boss)return boss;break;
+   case 'h96_14':if(dungeon.temple?.bossMusic==='element')return element;
+    if(!dungeon.temple?.boss)return boss;break;
    case 'h96_16':if(dungeon.temple?.flags?.[70]&&!dungeon.temple?.flags?.[72])return fight;break;
    case 'h98_3':case 'h98_16':if(dungeon.town?.trials?.[id]?.active)return fight;break;
-   case 'field':if(stage<8)return approach;break;
+   case 'field':if(stage===0)return opening;if(stage<8)return approach;break;
    case 'bed':case 'hall':case 'smith':if(stage<5)return home;break;
-   case 'woods':if(stage===25&&!dungeon.rescued)return fight;break;
+   case 'woods':if(stage===25&&!dungeon.rescued)return ambush;break;
    case 'd0':if(!dungeon.miniboss&&!dungeon.flags?.[23])return fight;break;
    case 'd8':if(!dungeon.cleared?.d8&&!dungeon.flags?.[47])return fight;break;
    case 'dBoss':if(dungeon.intro&&!dungeon.boss)return boss;break;
@@ -121,14 +116,25 @@ const soundtrack=(()=>{
  }
  // Cutscenes use explicit pauses. Dynamic fight changes can also happen
  // without a room transition, including when restoring mid-battle.
- function cue(next){zone=next;play()}
+ let onFinish;
+ function cue(next,record){
+  if(record){
+   // Each phonograph Play starts at the beginning, even after Stop.
+   if(music?.dispose)music.dispose();else music?.pause();
+   music=null
+  }
+  onFinish=record?.done;
+  zone=next;play()
+ }
  const dynamic=new Set(['h96_14','h96_16','woods','d8','f1','gleerok','darknut','bowCave','fort0','fort16','fort23','fort35','fort22']);
  function update(){
+  if(sequence)return;
   if(!dynamic.has(room)&&!darkCastle.here()&&!palace.here())return;
   const next=track(room);
   if(zone!==next)cue(next)
  }
- return {track,update,cue,loopStart,fight,cave,vaati,ocarina:tune('Ocarina_Sakana',0)}
+ return {track,update,cue,loopStart,records,get onFinish(){return onFinish},
+  fight,boss,digging,vaati,ocarina,cucco,tournament,reborn,rescue,ezloTheme,element}
 })();
 const effects=['0004_SE_SY_MESSAGE_PASS','0005_SE_SY_MESSAGE_END','0007_SE_SY_GET_ITEM','0009_SE_SY_GET_RUPY'].map(n=>'SE_SYSTEM/007_'+n);
 effects.push('SE_PLAYER/005_0015_SE_PL_SWORD_SWING','SE_PLAYER/005_0019_SE_PL_SWORD_HIT');
@@ -161,22 +167,21 @@ function sound(i){if(muted)return;let a=new Audio('audio/effects/'+effects[i]+'.
 function play(){
  if(!unlocked||muted||zone==null){music?.pause();return}
  if(!music||music.track!==zone){
-  music?.pause();
-  const a=music=new Audio('audio/music/'+songs[zone]+'.mp3');
-  a.track=zone;a.volume=.27*musicVolume;
-  const start=soundtrack.loopStart[zone];
-  a.loop=!start;
-  // Keep the intro on the first pass only. A retired track's delayed
-  // ended event must never interrupt a transfer, mute or scripted pause.
-  if(start)a.onended=()=>{
-   if(music!==a||a.track!==zone||muted)return;
-   a.currentTime=start;a.play().catch(()=>{})
-  }
- }else if(!music.paused)return;
+  if(music?.dispose)music.dispose();else music?.pause();
+  music=musicPlayer.create(zone,soundtrack.onFinish);
+  setMusicLevel()
+ }else if(!music.paused||music.ended)return;
  music.play().catch(()=>{})
 }
-function unlock(){if(!unlocked){unlocked=true;play()}}
-function mute(){muted=!muted;applyVolume();syncSettings();play()}
+function unlock(){
+ if(!muted)musicPlayer.unlock();
+ if(!unlocked){unlocked=true;play()}
+}
+function mute(){
+ muted=!muted;
+ if(!muted)musicPlayer.unlock();
+ applyVolume();syncSettings();play()
+}
 function updateQuestVisibility(){
  const timed=townCucco.playing;
  $('quest').hidden=!easyMode||!!sequence||!goal?.label||timed;

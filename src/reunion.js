@@ -302,7 +302,7 @@ const reunion=(()=>{
   const minister=potho(ministerEntry.x,ministerEntry.y);minister.userData.rom=ministerEntry.addr;
   const formation=guards.map(soldier);
   for(const g of formation)g.rotation.y=pi;
-  yield wait(pause[5]);yield* fade(false);soundtrack.cue(soundtrack.cave);
+  yield wait(pause[5]);yield* fade(false);soundtrack.cue(soundtrack.digging);
   // ScriptCommand_WalkNorth counts frames at 0x80 / 256 pixels per tick.
   const guard=guards[0].script,step=speed(guard),travel=ops(guard,'WalkNorth')[0][0]*step;
   yield marchTogether(formation.map(g=>relativeMarch(g,0,-travel,step)));

@@ -486,44 +486,9 @@ const townGames=(()=>{
   yield* speak(p,44,shop.sold===7?33:32)
  }
 
- // Match each USA track number to a different supplied LA recording.
- // Use the same song registry, loop samples and playback as room cues.
- let records;
- function library(){
-  function tune(name,start=0){
-   const index=songs.indexOf(name);
-   if(index!==-1)return index;
-   soundtrack.loopStart.push(start/48000);
-   return songs.push(name)-1
-  }
-  return {
-   1:tune('06_Field_First'),3:tune('84_Title_NoIntro'),4:tune('08_Fanfare_Sword'),
-   5:tune('05_BigItemGetFanfare'),6:tune('16_Fairy'),9:tune('82_Ending'),
-   10:tune('83_GameOver',114688),11:tune('20_MarineSing',372736),12:tune('21_ItemGetFanfare'),
-   13:tune('77_LastBoss_DemoText'),14:tune('07_Owl'),15:tune('04_House_First'),
-   17:tune('79_LastBossWin',587776),19:tune('65_ResuscitationOfChiken'),
-   20:tune('19_House'),21:tune('66_ChikenHut',186368),22:tune('15_Shop'),
-   23:tune('34_Dangeon2_PotCave',86016),24:tune('46_DreamShrine'),25:tune('10_Field_Normal'),
-   26:tune('38_Dangeon_Castle'),28:tune('42_AnimalVillage'),29:tune('12_StrangeForest'),
-   30:tune('RecorderField_TaruTaru'),31:tune('RecorderField_FushigiNoMori'),32:tune('11_Meve'),
-   33:tune('55_GhostHouse',157696),34:tune('50_TaruTaru_AfterRescue',6924288),
-   35:tune('76_Dangeon_HolyEgg',243712),36:tune('44_DreamShrine_Entrance'),
-   37:tune('23_Dangeon1_TailCave'),38:tune('72_Dangeon7_TurtleRock'),
-   39:tune('67_Dangeon7_TowerOfEagle'),40:tune('52_Dangeon4_BasinAngler',258048),
-   41:tune('57_Dangeon5_CatFish',129024),42:tune('07_OwlLast',387072),
-   43:tune('24_Dangeon_2DCave',1017856),44:tune('ShellHouse'),
-   45:tune('25_Dangeon_BossMiddle'),46:tune('26_Dangeon_Boss'),
-   47:tune('69_Dangeon7_Boss_event',1792000),48:tune('78_LastBoss_Appear-Battle',903168),
-   49:tune('58_DefeatLoop',487424),50:tune('LastBossFinal',1376256),
-   51:tune('71_Dangeon7_EntranceBattle',989184),52:tune('22_Cave'),53:tune('PanelShadowLink'),
-   54:tune('03_NameInput',831488),55:tune('50_TaruTaru'),56:tune('18_GameShop'),
-   58:tune('32_Wright'),59:tune('62_Dangeon6_TempleOfFace')
-  }
- }
  function* phonograph(p){
   yield* speak(p,51,1);
   if(!(yield* roadChoice()))return;
-  records??=library();
   const max=state().gameClear||dungeon.dark?.gameClear||staffRoll(state())?52:28;
   let playing=0;
   p.track??=1;
@@ -540,22 +505,12 @@ const townGames=(()=>{
     else{
      playing=playing===p.track?0:p.track;
      if(!playing){soundtrack.cue(null);continue}
-     const [id,frames]=db.tracks[playing],index=records[id];
-     soundtrack.cue(index);
-     if(music?.track===index){
-      music.currentTime=0;
-      // Fanfare and ending slots play once. Let the supplied LA
-      // recording finish at its own length rather than cutting it.
-      if(frames>0){
-       const recording=music;
-       recording.loop=false;
-       recording.onended=()=>{
-        if(music!==recording||zone!==index)return;
-        playing=0;soundtrack.cue(null);
-        if(dialog?.id==='51:2')dialog.select(0)
-       }
-      }
-     }
+     const [id,frames]=db.tracks[playing],index=soundtrack.records[id];
+     // Keep the source duration for the five one-shot selections.
+     soundtrack.cue(index,{done:frames>0?()=>{
+      playing=0;soundtrack.cue(null);
+      if(dialog?.id==='51:2')dialog.select(0)
+     }:undefined})
     }
    }
   }finally{soundtrack.cue(soundtrack.track(room))}

@@ -231,7 +231,7 @@ const vaatiBoss=(()=>{
   soundtrack.cue(null);a.animation.frozen=false;
   a.children.forEach((p,i)=>{if(b.live[i])p.material=b.live[i]});
   cue(a,'surprise_st','surprise_lp');sound(3);flash=.46;
-  yield wait(delay(z,1));soundtrack.cue(soundtrack.track('sanctuary'));
+  yield wait(delay(z,1));soundtrack.cue(soundtrack.rescue);
   yield wait(delay(z,2));release(a);
   for(let i=0;i<4;i++){a.rotation.y=i%2?-pi/2:pi/2;yield wait(delay(z,i+3))}
   a.rotation.y=0;yield wait(delay(z,7));
