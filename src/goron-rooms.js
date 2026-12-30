@@ -103,7 +103,7 @@ const goronRooms=(()=>{
  function* dug(hit){
   const {door,i,dx,dz}=hit,speed=townButterfly.digRate();
   const glove=asset('ItemMoleMitts',hero,0,0,.49);
-  cue(hero,'shovel',null,.41/speed);yield wait(10/speed);sound('crack');
+  cue(hero,'shovel',null,.41/speed);yield wait(10/speed);sound('dig');
   if(door){
    (dungeon.road.goronDoors??={})[doorway(door).addr]=true;
    burst('rock',door.x/16,.55,door.y/16,.89)
@@ -167,7 +167,7 @@ const goronRooms=(()=>{
    o.userData.name='Open chest';
    people.push(npc(o,function*(){
     if(dungeon.road.caveChests?.[key])return;
-    face(hero,o);sound(3);yield {duration:.42,step(t){o.setOpen(t)}};
+    face(hero,o);sound('chestOpen');yield {duration:.42,step(t){o.setOpen(t)}};
     delete o.userData.talk;(dungeon.road.caveChests??={})[key]=true;
     const id=e.paramB&255,amount=e.paramB>>8;
     if(!big)landTypes[index(x,z)]=116;
@@ -344,7 +344,7 @@ const goronRooms=(()=>{
   else if(r.goronTimer!==undefined){
    if(r.goronTimer>0)yield* say(10);
    else{
-    yield* say(11);yield wait(60);sound('block');cueOnce(giant.o,'happy');yield wait(60);
+    yield* say(11);yield wait(60);sound('goronEat');cueOnce(giant.o,'happy');yield wait(60);
     burst('chip',point.position.x,2.4,point.position.z,.89);yield wait(60);
     delete r.goronTimer;r.mirrorShield=shield=true;
     yield* item(14,'ItemMirrorShield');yield* say(12);yield wait(10)
@@ -364,7 +364,7 @@ const goronRooms=(()=>{
     yield {...wait(120),step(t){
      gift.position.lerpVectors(start,finish,t);gift.position.y+=1.18*sin(pi*t);gift.rotation.y=t*4*pi
     }};
-    gift.removeFromParent();sound('block');cueOnce(giant.o,'satisfied');yield wait(180);yield wait(120);
+    gift.removeFromParent();sound('goronEat');cueOnce(giant.o,'satisfied');yield wait(180);yield wait(120);
     r.goronFed=true;r.goronTimer=36000;shield=false;yield* say(9);yield wait(10)
    }
   }
@@ -399,18 +399,18 @@ const goronRooms=(()=>{
    if(id===14){
     const o=crew[0],x=o.position.x,y=o.position.y;
     yield {...wait(64),step(t){o.position.x=x+.5*sin(4*pi*t)}};
-    yield wait(30);yield* townSpeech(giant.point,29,0);sound('block');
+    yield wait(30);yield* townSpeech(giant.point,29,0);sound('rockSlide');
     yield {...wait(58),step(t){o.position.y=y+.37*sin(t*pi)}};
     o.position.y=y;yield wait(180)
    }else for(let k=0;k<3;k++){
     for(const o of crew)cueOnce(o,'work');
-    sound('block');yield {...wait(15),step(t){
+    sound('rockSlide');yield {...wait(15),step(t){
      for(const o of crew)o.rotation.x=-.19*sin(t*pi);
      for(const o of panels)o.rotation.z=.05*sin(t*pi*4)
     }}
    }
    if(panels.length){
-    sound('crack');
+    sound('rockCrash');
     for(const o of panels)burst('rock',o.position.x,.5,o.position.z,1);
     yield {...wait(22),step(t){for(const o of panels)o.position.y=-1.85*t*t}}
    }

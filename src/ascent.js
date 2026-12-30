@@ -262,7 +262,7 @@ const ascent=(()=>{
     yield motion(hero,[px(),py()+speed*ops(name,'WalkSouth')[0][0]],speed)
    }
    yield motion(p,moves('MountainMinish4')[0],1);p.rotation.y=-pi/2;
-   sound(3);yield wait(30);r.mineOpen=true;journeyGoal()
+   sound('rockSlide');yield wait(30);r.mineOpen=true;journeyGoal()
   }
  }
  function populateMine(){

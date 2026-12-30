@@ -9,7 +9,8 @@ const townCastMotion=(()=>{
   const {key}=o.animation;
   if(key==='CastleGuard'||key==='Zelda'||key==='BusinessScrub'||key==='Vaati')return false;
   return town.test(room)||visitors.test(o.userData.script)||key==='NpcQuadrupletGreen'||
-   key==='NpcFox'||key==='NpcGhost'||key==='NpcDanpei'||key==='NpcGreatFairy'
+   key==='NpcFox'||key==='TownDog'||key.startsWith('TownCat')||
+   key==='NpcGhost'||key==='NpcDanpei'||key==='NpcGreatFairy'
  }
 
  // The same mesh stands in for more than one person. Dye only the
@@ -120,6 +121,11 @@ const townCastMotion=(()=>{
    b.ear_R_a.rotateX(-Math.max(0,1-abs((t+4)%127-8)/8)*.36);
    b.head.rotateX(s.look*.94);
    b.head.rotateY(dog&&alert?.18*sin(t*.08):.06*sin(t*.07));
+   return
+  }
+  if(a.key==='TownDog'||a.key.startsWith('TownCat')){
+   b.head.rotateX(s.look*.65);
+   if(speaking)b.head.rotateZ(.06*sin(t*.17));
    return
   }
   if(a.key==='TownHorse'){

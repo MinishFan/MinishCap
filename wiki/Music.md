@@ -62,3 +62,6 @@ Rooms with the same theme keep the current playback position. Changing location 
 With the local test tools available, set `PICORI_RELEASE` to the absolute path of the playable `src/` directory and run `node proof/src/music-test.cjs` from the repository root. The test simulates the audio player and checks file paths, loop samples, every room mapping, area changes, mute, volume, restored encounters and victories.
 
 The [Pages workflow](../.github/workflows/pages.yml) includes each named cue in the playable files. The local music test checks all 33 cues, including the Ocarina, without creating a release.
+## Action effects in the working game
+
+The ranch key scene now uses LA door-open and door-close samples rather than the Rupee chime. Melari's mine opening uses the rock-slide sample. Goron digging, work impacts and the falling wall use the supplied digging, rock-slide and rock-crash samples; Biggoron's shield bite uses the Dodongo eating sample. The Goron Cave chests use the native treasure-box opening sound. These names are mapped in `src/game.js`, and the WAVs live under `src/audio/effects/`. Playback continues through the shared effects volume and mute controls. The seven added or reused WAVs were checked for RIFF/WAVE headers; the affected JavaScript files passed `node --check`.

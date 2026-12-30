@@ -3,29 +3,7 @@
 // collisions, room exits, script anchors and delayed entities in ROM space.
 let stairGateGeometry;
 const townWing=new WeakMap();
-const townRoofs=new WeakMap(),townReliefs=new WeakMap();
-// The school and the inn have multiple entrances. Glaze just the roofs
-// of the repeated library model, retaining the native diamond masonry,
-// flowers, window frames and the shortened west wing by the Minish lane.
-function townGlaze(house,color){
- const body=house.children.find(m=>m.name.startsWith('body__'));
- const original=body.geometry;
- if(!townRoofs.has(original))townRoofs.set(original,new Map());
- const finishes=townRoofs.get(original);
- if(!finishes.has(color)){
-  const geometry=original.clone(),p=geometry.attributes.position;
-  const rgb=[],tint=new T.Color(color);
-  for(let i=0;i<p.count;i++){
-   if(p.getY(i)>=1.74)rgb.push(tint.r,tint.g,tint.b);
-   else rgb.push(1,1,1)
-  }
-  geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
-  const material=body.material.clone();
-  material.vertexColors=true;
-  finishes.set(color,{geometry,material})
- }
- Object.assign(body,finishes.get(color))
-}
+const townReliefs=new WeakMap();
 // Mount the shop's carved board and flowers above the eaves. Face side
 // doors partly towards the camera so the mark reads from the street.
 // The mount uses the building's ground sample, independent of walk height.
@@ -239,7 +217,7 @@ function buildArchitecture(id){
      // The west wing of the north-east house shares a tile with the
      // Minish alley (type 454). Shorten that wing in local space, leaving
      // the door centred on column 50 and the other library meshes alone.
-     const corner=house('Library',50.5,7,4.92,1.98,2.79);
+     const corner=house('HyruleHouse00',50.5,7,4.92,1.98,2.79);
      for(const m of corner.children){
        const source=m.geometry;
        if(!townWing.has(source)){
@@ -255,17 +233,17 @@ function buildArchitecture(id){
      }
      // Pair the school bells and inn beds across their separate lots.
      // Keep the walk-behind cells north of the shallow roofs exposed.
-     townGlaze(corner,0x83cee0);
      townSign(corner,'DarkBell',0,2.38,.65,0,.85);
-     for(const [x,z,w,d,h,item,glaze] of [
-       [4.5,11,4.94,4.65,3.06,'TownEnvelope',0xff8e78],
-       [44.5,10,4.94,1.98,2.61,'DarkBell',0x83cee0],
-       [54.5,28,4.94,3.92,2.86,'ObjBed2',0xc49ada],
-       [58.5,34,4.95,4.52,3.12,'ObjBed2',0xc49ada],
-       [56.5,38,5.19,1.98,2.68,'ObjBed2',0xc49ada]
+     for(const [x,z,w,d,h,item] of [
+       [4.5,11,4.94,4.65,3.06,'TownEnvelope'],
+       [44.5,10,4.94,1.98,2.61,'DarkBell'],
+       [54.5,28,4.94,3.92,2.86,'ObjBed2'],
+       [58.5,34,4.95,4.52,3.12,'ObjBed2'],
+       [56.5,38,5.19,1.98,2.68,'ObjBed2']
      ]){
-       const building=house('Library',x,z,w,d,h);
-       townGlaze(building,glaze);
+       const model=item==='TownEnvelope'?'HyruleHouse05':
+        item==='DarkBell'?'HyruleHouse00':'HyruleHouse01';
+       const building=house(model,x,z,w,d,h);
        townSign(building,item,0,h*.85,d/2-.35,0,.85)
      }
      for(const [model,x,z,w,d,h] of [

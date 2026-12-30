@@ -1,6 +1,6 @@
 # Finding your way around Hyrule Town
 
-The post office now has a coral roof and a sealed letter over the door. Look for an open book on pale stone to find either library entrance. The two school buildings share teal roofs and bells. The three entrances to the Happy Hearth Inn share plum roofs and miniature beds.
+The post office has a sealed letter over the door. Look for an open book on pale stone to find either library entrance. Bells identify the two school buildings, and miniature beds mark the three entrances to the Happy Hearth Inn. The post office, school and inn now use distinct EOW Hyrule house meshes.
 
 ## Street landmarks
 
@@ -24,13 +24,19 @@ These routes informed the choice to distinguish repeated roofs and group entranc
 
 ## Implementation and verification
 
-[The exterior renderer](../src/architecture.js) reuses the carved board and flowers from the supplied LA shop model. It mounts shallow reliefs of existing item and furniture meshes above the eaves and angles side-facing signs toward the street. Roof tints preserve the stone patterns and leave the walls and flower meshes alone. The narrow school wing by the Minish lane retains its existing shape. No dialogue, actor positions, room transfers, collision data, quest conditions or saved state changed in this pass.
+In version 32, [the exterior renderer](../src/architecture.js) reused the carved board and flowers from the supplied LA shop model. It mounts shallow reliefs of existing item and furniture meshes above the eaves and angles side-facing signs toward the street. Roof tints preserved the stone patterns and left the walls and flower meshes alone. The narrow school wing by the Minish lane retains its existing shape. No dialogue, actor positions, room transfers, collision data, quest conditions or saved state changed in this pass.
 
 The sign checks (`proof/src/town-design-test.cjs`) found seven signs at the festival, fourteen in the later town and fifteen after the reunion. Restoring the earlier state returned the count to fourteen. Each sign aligned with its doorway, met its building’s bounding box, cleared 1.8 map units above the local base and stayed clear of the other sign boxes.
 
 The test log (`proof/src/town-design-suite.log`) covers all 10 festival and 24 later façades, market counters, 90 street placements, 46,705 collision entries and 179 transfer records. Door checks include the dojo and Rem’s shop on entry, exit and reload. These are targeted scene and data tests. They do not measure frame rates or cover a full playthrough.
 
 The comparison script (`proof/src/town-design-review.cjs`) renders both versions at the same camera angle and framing in headless Edge. Each pair shows version 31 on the left and version 32 on the right. To reproduce the views, extract the version 31 archive (`proof/release/The-Minish-Road-v31.zip`) and set `PICORI_RELEASE` to the directory containing its `index.html`.
+
+## Native Hyrule town facades in the working game
+
+The post office now uses EOW `BdHyruleHouse05`, the two school buildings use `BdHyruleHouse00`, and the three Happy Hearth Inn fronts use `BdHyruleHouse01`. Their BFRES meshes and textures are under `proof/assets/EOW-Assets/region_common/map/`; `proof/src/eow-town-buildings.py` exports only those three models to `src/eow-town-buildings-data.js`. The letter, bell and bed signs still identify the USA entrances. The corner school wing is shortened in local mesh space to keep the Minish lane open. The street positions, door transfers, collision tiles and roof walking levels are unchanged.
+
+The same-view comparison (`proof/src/eow-town-facades-2.png`) places the previous LA facades on the left and the new EOW facades on the right. `proof/src/eow-town-test.cjs` checked all seven festival signs and all fourteen later-town signs, including the reunion boot sign, in the playable `src/` client. The Minish passage between the school buildings is now visible from the street. These checks cover facade placement and signs; they do not represent a full route replay.
 
 *Café, Stockwell, bakery, Rem, Simon, Figurine House and Borlov before and after* (`proof/src/town-design-1.png`)
 

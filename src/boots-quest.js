@@ -193,11 +193,11 @@ const bootsQuest=(()=>{
   yield* show(talon,32,lines(lon)[0]);yield wait(tw[2]);
   yield motion(talon,t[1],ts);yield wait(tw[3]);
   yield motion(talon,t[2],ts);yield wait(tw[4]);
-  door=true;sound(3);yield motion(talon,t[3],ts);yield wait(tw[5]);
-  talon.visible=false;door=false;sound(3);
+  door=true;sound('doorOpen');yield motion(talon,t[3],ts);yield wait(tw[5]);
+  talon.visible=false;door=false;sound('doorClose');
   yield* show(malon,32,lines(girl)[1]);yield motion(malon,m[1],ms);
-  malon.rotation.y=pi;yield wait(mw[0]);door=true;sound(3);
-  malon.visible=false;yield wait(mw[1]);door=false;sound(3);
+  malon.rotation.y=pi;yield wait(mw[0]);door=true;sound('doorOpen');
+  malon.visible=false;yield wait(mw[1]);door=false;sound('doorClose');
   const w=state();w.ranchKey=false;w.ranchOpen=true;journeyGoal()
  }
  function ranch(){

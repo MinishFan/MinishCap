@@ -3,7 +3,6 @@
 // The room itself never switches to a different collision or graphics bank.
 const wildTown=(()=>{
  const step=[[0,-1],[1,0],[0,1],[-1,0]];
- const adapted=new Map();
  // Contact boxes from USA 0x111154, left-facing. Cat animation 6 at
  // 0x111204 has 13 startup frames followed by five live frames.
  const paws=[[5,-1,4,2],[1,3,4,4],[-7,4,8,4],[-12,3,4,4]];
@@ -211,12 +210,12 @@ const wildTown=(()=>{
  function canMoveAnimal(p,x,z){
   return !touchesLink(p,x,z)&&valid(x,z,1,false,false,p,p.position.x,p.position.z)
  }
- // The supplied actor directories have no dedicated cat or dog rig.
- // Refit the weighted LA Fox in bind space. Retain the animated joints,
- // face textures and per-vertex skin influences for both roles.
+ // Native EOW animals keep their own meshes, weights and idle reactions.
+ // The USA actor record remains the source of position and contact.
  function animal(e,role){
   const cat=role==='Cat';
-  const p=townPerson({...e,script:role},'NpcFox',role,cat?.61:.75);
+  const key=cat?((e.addr>>4)&1?'TownCat1':'TownCat0'):'TownDog';
+  const p=townPerson({...e,script:role},key,role,cat?.61:.75);
   trackAnimal(p,role,e.layer);
   if(cat&&e.layer===2&&room==='returnTown'){
    p.position.y=townBridge.perch(e.x/16)+.04;
@@ -224,27 +223,6 @@ const wildTown=(()=>{
   }
   if(cat&&e.type!==5&&(room==='h34_7'||room==='returnTown'))
    cats.push({p,e,range:e.paramD??e.type2>>>8,dir:hero.position.x*16>e.x?1:-1,rest:180,alert:0,attack:0});
-  for(const m of p.children){
-   if(!m.isSkinnedMesh)continue;
-   const key=role+'/'+m.name;
-   if(!adapted.has(key)){
-    const geo=m.geometry.clone(),attr=geo.attributes.position,skin=geo.attributes.skinIndex;
-    for(let i=0;i<attr.count;i++){
-     let x=attr.getX(i),y=attr.getY(i),z=attr.getZ(i);
-     const joint=skin.getX(i);
-     if(joint>=28){
-      x*=cat?.34:.55;z=-.23+(z+.23)*(cat?.48:.76)
-     }else if(joint>=14&&joint<=17&&!cat){
-      y=.57-(y-.57)*.9
-     }else if(z>.31)z=.31+(z-.31)*(cat?.38:.73);
-     attr.setXYZ(i,x,y,z)
-    }
-    geo.computeVertexNormals();
-    adapted.set(key,geo)
-   }
-   m.geometry=adapted.get(key);
-   if(m.name.includes('body'))shrineTint(m,cat?0xffe9c2:0xc2a48a)
-  }
   return p
  }
  // MACHI_02_DOG replaces only the tile eight pixels north of the dog.

@@ -78,9 +78,10 @@ Unless otherwise indicated, names below refer to BFRES files under `assets/LA-As
 | Business Scrub | Echoes of Wisdom Deku010 (`proof/assets/EOW-Assets/region_common/actor/Deku010.bfres`) with the shared Deku motions (`proof/assets/EOW-Assets/region_common/actor/_RetargetingDeku.bfres`). The nut keeps the LA ObjOctorokRock mesh. Compare poses (`proof/src/business-scrub.png`). |
 | Biggoron | Echoes of Wisdom Goron000 (`proof/assets/EOW-Assets/region_common/actor/Goron000.bfres`) with textures in its BNTX and native motions from `_RetargetingGoron.bfres`. See the [summit check](GoronCave.md#eow-biggoron-source-and-check). |
 | Goron Cave workers | Echoes of Wisdom Goron001 through Goron006, with embedded textures and motions from `_RetargetingGoron.bfres`. The ranch worker and fusion cameo reuse two of these variants. See the [matched cave view](GoronCave.md#eow-goron-cave-workers). |
+| Town dogs and cats | EOW Dog, Cat000 and Cat001 BFRES meshes, textures, skeletons and embedded native motions. See [Cast Motion](CastMotion.md). |
 | Woods enemies | EnemyOctorok and ObjOctorokRock. EnemyZolRed appears during the ceremony. |
 | Link’s house | BdMadam with the door aligned to the original threshold |
-| Market and town houses | BdShop, BdQuaduplet, BdLibrary, BdUlrira, BdRapidsRide, BdBedRoom, BdBanana and BdMarinTarin |
+| Market and town houses | LA BdShop, BdQuaduplet, BdLibrary, BdUlrira, BdRapidsRide, BdBedRoom, BdBanana and BdMarinTarin; EOW BdHyruleHouse05 for the post office, BdHyruleHouse00 for the school and BdHyruleHouse01 for the inn |
 | Festival stalls | MarinTarinHouse table and rug, Shop till, ObjAppleGreen, ObjAppleRed, ItemPineapple and ObjTableBananas |
 | Castle and gates | Field_06J, Field_08J and Field_08I Kanalet architecture, with ObjHookBridge decking |
 | Fountain, well and woods shrine | Field_06D FairyFountain, Field_11A Well and Field_11M ArmosShrineEnter |
