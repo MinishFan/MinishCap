@@ -13,6 +13,13 @@ function forestBankRise(x,z){
  return .77+.12*Math.sin(1.72*x+.64*z)+.073*Math.cos(z*2.85-x*.87)+.04*Math.sin(z*5.2+x*4.05)
 }
 
+function shallowWaterY(id,types,i){
+ // In Minish Woods the two pool tiles at (54–55,12) sit inside the ford.
+ // Use its waterline for the surface, reflections and swimming effects.
+ const inFord=id==='woods'&&types[i-W]===58&&types[i+W]===58;
+ return types[i]===56&&!inFord?-.035:-.23
+}
+
 // A single indexed mesh per surface family. The cartridge defines every cell.
 // Walking height follows the rendered faces while collision stays in ROM space.
 const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
@@ -416,7 +423,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     return {k:'shallows',col:id==='east'?0x302b38:dark?0x63586b:0x7dc7fc,y:dark?-.23:-.39,ravine:dark};
    if(town&&tp===60)return {k:'shallows',col:0x9fe5ff,y:base(x+.5,z+.5)-.08};
    // The pale green pools and shallow river margins can be crossed on foot.
-   if(tp===56||tp===58)return {k:'shallows',col:0x9fffe4,y:tp===56?-.035:-.23};
+   if(tp===56||tp===58)return {k:'shallows',col:0x9fffe4,y:shallowWaterY(id,types,i)};
    if(tp===57||tp===60||tp>=1068&&tp<=1076&&!town||tp===803)
     return {k:'shallows',col:tp===803?0x63586b:tp===60?0xbffffb:0x7dc7fc,y:-.23};
    if(tp===10)return {k:'dirt',col:0xfff3cf,y:0};

@@ -14,6 +14,14 @@ The Flippers change which routes can be crossed in [L’Abîme du Poisson](https
 
 At a shallow and deep boundary, the adjoining tiles share a colour at the edge. Centres keep their original depth classification, even in a one-tile lane. This applies to the shared outdoor renderer's wading types 56 and 58. Castor type 62 gets a muted reflection. The ravines in Minish Woods and Eastern Hills remain unlit by this effect. Independent indoor and dungeon surfaces keep their existing materials.
 
+## Minish Woods ford
+
+The northeast ford is walkable before Link gets the Flippers. Two tiles at **(54, 12) and (55, 12)** used to look like a raised rectangle with a dark line along its south edge. These are room tile coordinates. Their centres are (872, 200) and (888, 200) in USA pixels.
+
+The USA map places two type 56 tiles between type 58 shallows to the north and south. Both types are shallow. [The terrain renderer](../src/ground.js) and [swimming effects](../src/flippers.js) now share the surrounding water level here. The reflections, Minish swimming pose and ripples follow the same surface. Separate ponds retain their original levels.
+
+The [shoreline checks](RoundedBorders.md#local-checks) cover both ROM layers and crossings in both directions. The local comparison in `proof/src/shore-comparison.png` shows the same camera view and water animation frame before and after the change.
+
 ## Verification
 
 | Check | Result |

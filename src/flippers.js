@@ -72,7 +72,7 @@ const flippers=(()=>{
   const i=Math.floor(p.z)*W+Math.floor(p.x),t=landTypes[i];
   if(room==='village'||room==='side')return t===56?-.045:-.29;
   if(room==='court'||room==='castleGarden')return groundBase(p.x,p.z)-.12;
-  if(t===56)return -.035;
+  if(t===56||t===58)return shallowWaterY(room,landTypes,i);
   if(t===0x4091)return groundHeight(p.x,p.z);
   return -.23
  }

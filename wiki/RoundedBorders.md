@@ -23,10 +23,17 @@ Each sheet pairs the USA map reference on the left with the same location in Thr
 
 ## Local checks
 
-Run these checks from the workspace root.
+Run these checks from the workspace root with the local tools in `proof/`. In PowerShell, set `$env:PICORI_RELEASE = (Resolve-Path src).Path` to test the playable client.
+
+At the [Minish Woods ford](ShoreDesign.md#minish-woods-ford), the previous test flagged a vertical face at (54, 12) because it projected to a line from above. The updated test requires a continuous water surface and reflected light across both ford tiles. Elsewhere, it checks that genuine vertical steps have positive 3D area, paired triangles and edges that meet both water levels.
 
 | Command | Result |
 | --- | --- |
-| `node src/rounded-borders-test.cjs` | 31,848 water and light triangles had positive projected area. Checked 1,316 arc midpoint samples, an isolated curb, a straight seam and a three-way join. |
-| `node src/woods-banks-test.cjs` | Checked 2,053 raised centres, the six blocked approach cells, the open path, bridge masks, passage and cleared rocks. |
-| `node src/outdoor-borders-test.cjs` | Checked 22,767 tile states including 9,285 solid cells and 465 partial town curbs, plus ladders, decks, worksites and the hollow tree. |
+| `node proof/src/woods-shore-collision.cjs` | Both 63 × 63 layers matched the USA ROM for tile IDs, types and collisions. All 40 player masks and both size lookups matched. Compared with `b71841f`, 50,176 movement and ground-height samples and eight tap routes were unchanged. Only the two ford tiles changed water level. |
+| `node proof/src/woods-shore-crossing.cjs` | Crossed in both directions at ×1 and ×5, at both sizes, with and without Flippers. Checked the swimming pose and ripple heights for Minish Link. |
+| `node proof/src/shore-review.cjs` | Rendered the ford and a close-up before and after the fix in `proof/src/shore-comparison.png`. The dark line is gone. |
+| `node proof/src/rounded-borders-test.cjs` | Across nine rooms, 31,888 water and light triangles faced up and 300 vertical triangles joined their surfaces. Checked 1,314 arc midpoint samples, an isolated curb, a straight seam and a three-way join. |
+| `node proof/src/woods-banks-test.cjs` | Checked 2,049 raised centres, the six blocked approach cells, the open path, bridge masks, passage and cleared rocks. |
+| `node proof/src/outdoor-borders-test.cjs` | Checked 22,767 tile states including 9,290 solid cells and 461 partial town curbs, plus ladders, decks, worksites and the hollow tree. |
+| `node proof/src/outdoor-water-test.cjs` | All 5,357,568 pixel samples across 40 scenarios passed, including wading, swimming, deep-water falls and bridge crossings. |
+| `node proof/src/water-guard-test.cjs` | Checked walking, rolling, dashing, tap movement, quarter-heart loss and recovery at ×1, ×2 and ×5. |

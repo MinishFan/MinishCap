@@ -222,3 +222,5 @@ Keep Replay ×5 in Chapters. Play the recorded run from the opening to the last 
 During a Pegasus Boots dash, keep Link’s equipped sword in his hand and leave the space ahead of him clear of any extra sword model. Preserve enemy damage, knockback and the longer reach of Dash Attack.
 
 After Ezlo joins, show proximity sparkles on all five hidden Minish trees within 48 USA pixels on each axis. Stop spawning glints when the dash hits and remove them when the stump appears. Keep the exposed stump clear and free of sparkles on reload.
+
+In Minish Woods, keep the water, reflections and swimming effects at (54, 12) and (55, 12) level with the surrounding ford. Preserve both USA collision layers and the walking heights.
