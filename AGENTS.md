@@ -195,7 +195,7 @@ Check each solid copy of Link along its own path. If one touches blocked terrain
 
 Show ten hearts per row in the shared Settings, Inventory and Chapters header. At twenty hearts, keep two even rows clear of the page tabs on desktop and mobile.
 
-In Cloud Tops, reuse Ezlo’s inflated bonnet and Link’s float animation on lifts, arrival glides and white currents. Fold the bonnet as Link lands. Restore the green cap after a postgame flight without changing story progress.
+In Cloud Tops, reuse Ezlo’s inflated bonnet and Link’s float animation on lifts, arrival glides and white currents. Fold the bonnet as Link lands. Keep Ezlo on Link’s head after a postgame flight without changing story progress.
 
 On a completed save, replaying Vaati’s Wrath, The Wish or The End must preserve the earned Boomerang and other postgame progress when Link returns to bed. Keep each chapter’s original equipment during the replay. Check both credits choices and reload.
 
@@ -204,3 +204,5 @@ In Veil Falls Hallway 2F, show the stone divider along the blocked tiles and sea
 Keep decorative wildflowers sparse on open ground and along banks. Use stable placements across visits. Preserve town planters, flowers that mark puzzles and cuttable plants, including the flowers attached to swamp grass.
 
 Put liquids and charms in the first empty bottle the player owns, from left to right. Keep each bottle’s contents and filled icon through new awards, menu visits and reloads. When all bottles are full at the hot spring, ask before replacing ordinary water.
+
+Keep Ezlo’s farewell and the green cap gift in the ending. When the player chooses Continue exploring, save the completed quests and inventory and return Link to his bed with Ezlo back on his head. Let him return through the castle’s final door to fight Vaati again and see the ending. Preserve the completed collection and chapter replays.

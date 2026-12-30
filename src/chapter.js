@@ -128,7 +128,10 @@ function pump(dt){
  if(previous?.question&&a.id==='choice'){
   a.prompt=previous.html;a.select(0)
  }
- if(a.speaker){dialog=a;$('speaker').textContent=a.speaker;$('speech').innerHTML=a.html;$('dialog').hidden=false}
+ if(a.speaker){
+  dialog=a;$('speaker').textContent=a.speaker;$('speech').innerHTML=a.html;
+  $('dialog').hidden=false;a.mount?.()
+ }
  else{action=a;action.elapsed=0;if(a.key){action.serial=inputSerial;note('Press any key or tap to wake up')}}
 }
 function setGoal(n,label,x,y,auto=true,r=1.44){

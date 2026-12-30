@@ -1,0 +1,140 @@
+/* Carlov's collection occupies the dialogue layer, including during a draw. */
+#dialog:has(#figGallery){
+ inset:0;transform:none;width:auto;max-height:none;z-index:12;cursor:default;
+ background:#081d20aa;backdrop-filter:blur(7px);padding:0;border:0;border-radius:0;box-shadow:none
+}
+#dialog:has(#figGallery)>:is(#speaker,aside){display:none}
+#figGallery{
+ --gold:#f3d48f;--cream:#fff2c9;--line:#efc77a77;--deep:#0d2828;
+ position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;outline:none;
+ font:clamp(14px,min(2.6vh,1.66vw),20px)/1.35 Georgia,serif;color:var(--cream);
+ padding:max(2vh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) max(2vh,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))
+}
+#figCase{
+ width:min(100%,55em);height:min(100%,34em);min-height:0;
+ display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;
+ border:1px solid #ffe2a1;border-radius:1.55em;padding:.35em;
+ box-shadow:0 12px 50px #010f15a0,inset 0 0 0 3px #102f2f,inset 0 0 0 4px #c79d54;
+ background:radial-gradient(ellipse at 29% 42%,#276155,transparent 58%),linear-gradient(125deg,#174741,#0f3433 70%,#10292e)
+}
+#figGallery button{
+ min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.45em;
+ padding:.48em .92em;color:var(--gold);background:#09272491;box-shadow:none;
+ border:1px solid var(--line);font:600 .85em/1.2 "Segoe UI",sans-serif;touch-action:manipulation
+}
+#figGallery button:hover{background:#336755;color:#fff4cd;border-color:#ffe8a6}
+#figGallery button:focus-visible{outline:2px solid #fff9db;outline-offset:2px}
+#figBar,#figDeck{
+ padding:.85em 1.15em;background:#0921215e;display:flex;align-items:center;gap:.6em;
+ border-radius:1.25em 1.25em 0 0;border-bottom:1px solid var(--line)
+}
+#figBar{display:grid;grid-template-columns:1fr auto 1fr}
+#figHeading{grid-column:2;font-size:1.47em;letter-spacing:.015em;text-shadow:0 2px 3px #081f20;text-align:center}
+#figHeading::before,#figHeading::after{content:"✦";color:var(--gold);margin:0 .8em;vertical-align:middle;font-size:.52em}
+#figBrowse{justify-self:start}
+#figBrowse svg{width:1em}
+#figTools{display:flex;align-items:center;gap:1em;justify-self:end}
+#figCount{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:bold;white-space:nowrap}
+#figGallery :is(#figClose,#figPrev,#figNext,#figLeft,#figRight){
+ width:1.65em;height:1.65em;flex:none;padding:0 0 .11em;font:normal 1.46em/1 Georgia,serif;border-radius:50%
+}
+#figGallery #figClose{font-size:1.32em}
+#figDetail{min-height:0;display:grid;grid-template-columns:49% 51%}
+#figDisplay{container-type:size;display:grid;place-items:center;min-height:0}
+#figStage{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;isolation:isolate}
+.figHalo{
+ position:absolute;inset:4% 7% 10%;border-radius:50%;border:1px solid #f3d48f55;
+ box-shadow:0 0 0 .3em #23554a,0 0 0 calc(.3em + 1px) #e8c2734a,0 0 4em #efc47914;
+ background:radial-gradient(#ffe49b73,#c7d68f38 46%,#31766124 70%),repeating-conic-gradient(#fff6c106 0 10deg,transparent 10deg 20deg)
+}
+.figHalo::before,.figHalo::after{content:"✦";position:absolute;top:17%;left:5%;font-size:1.4em;color:var(--gold);text-shadow:0 0 8px #f7dc79}
+.figHalo::after{inset:52% -1.5% auto auto;font-size:1em}
+.figPlinth,.figPlinth::before{
+ border-radius:50%;background:linear-gradient(90deg,#84582d,#ecc87d 11%,#8a5225 38%,#e0b367 72%,#73451b);
+ position:absolute;inset:78% 16% 5%;box-shadow:0 7px 12px #051e21aa
+}
+.figPlinth::before{
+ content:"";inset:-20% 0 20%;border:2px solid #ffdf97;
+ background:radial-gradient(ellipse,#0d322df2 10%,#308677 65%,#1d4a3e 67%,#d1a256 69%);
+ box-shadow:0 2px 1px #684024
+}
+#figModel,#figModel canvas{position:absolute;inset:0;z-index:auto;width:100%;height:100%;cursor:grab;touch-action:none}
+#figModel canvas:active{cursor:grabbing}
+#figImage{position:absolute;inset:10% 12% 15%;height:75%;width:76%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 .45em .2em #061d1f6b)}
+#figGallery :is(#figLeft,#figRight){position:absolute;bottom:9%;font-size:1.23em;padding:0}
+#figLeft{left:1%}#figRight{right:1%}
+#figGallery #figStage:not(.rotatable) button{display:none}
+#figCopy{
+ padding:1.15em 9% 1.15em 3%;min-height:0;min-width:0;display:flex;
+ flex-direction:column;justify-content:center;align-items:flex-start;gap:1.25em
+}
+#figDescription,#figGrid{overflow:auto;scrollbar-color:#e1c08566 transparent;scrollbar-width:thin;touch-action:pan-y}
+#figLabel{display:flex;align-items:center;gap:1em;color:var(--gold);font:700 .77em/1.5 "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#figNumber{display:inline-block;background:linear-gradient(125deg,#f6d48f,#ffebac);color:#284339;padding:.13em .78em;border-radius:2em}
+#figTitle{font-size:2.08em;line-height:1.06;font-weight:bold;text-shadow:0 2px 3px #102625;margin:.33em 0 0}
+#figTitle::after{
+ content:"";display:block;width:100%;height:.3em;margin:.4em 0;
+ background:linear-gradient(90deg,#eac575,transparent 94%) left center/100% 1px no-repeat,linear-gradient(var(--gold),var(--gold)) left center/.3em .3em no-repeat;
+ clip-path:polygon(0 50%,.15em 0,.3em 44%,100% 44%,100% 56%,.3em 56%,.15em 100%)
+}
+#figStory{font-size:1.07em;line-height:1.48}
+#figToggle{display:flex;flex:none;border-radius:3em;border:1px solid var(--line);padding:.14em;background:#0d2928}
+#figGallery #figToggle button{background:transparent;border:0;min-width:6.5em}
+#figGallery #figToggle button[aria-pressed=true],#figGallery #figConfirm{color:#193633;background:linear-gradient(#ffebaa,#e6ba71)}
+#figGallery #figToggle button:hover{box-shadow:inset 0 0 0 1px var(--gold)}
+#figDeck{justify-content:center;border:0;border-top:1px solid var(--line);border-radius:0 0 1.25em 1.25em;min-height:3.85em}
+#figShelf,#figStrip{display:flex;align-items:center;justify-content:center;gap:.54em;min-width:0;max-width:100%}
+#figShelf{width:100%;gap:1em}
+#figGallery :is(#figGrid,#figStrip) button{
+ padding:.25em;width:5.15em;aspect-ratio:1;border-radius:.72em;flex-direction:column;
+ gap:0;background:linear-gradient(#27544a,#0c2e2f);border-color:#d6c07b5c;box-shadow:0 .2em .15em #091e22
+}
+#figGallery :is(#figGrid,#figStrip) img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0;pointer-events:none}
+#figGallery :is(#figGrid,#figStrip) button:hover{border-color:var(--gold);background:#45664e}
+#figGallery :is(#figGrid,#figStrip) [aria-current]{
+ border-color:#ffedab;background:radial-gradient(#b9904e,#625534);box-shadow:inset 0 0 0 2px #efc77b,0 0 .8em #ffcb7040;color:#fff4c0
+}
+#figGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5em,1fr));align-content:start;gap:.55em;padding:1em;scroll-padding:.5em}
+#figGallery #figGrid button{width:100%;font-size:.77em;touch-action:pan-y}
+#figSelection{font-size:1.16em;margin-right:auto}
+#figConfirm kbd{font-size:.91em;line-height:1.3}
+@media (max-width:745px),(max-aspect-ratio:1/1){
+ #figGallery #figStrip button.figOuter{display:none}
+}
+@media (max-aspect-ratio:1/1){
+ #figGallery{font-size:clamp(14px,min(2.16vh,3.8vw),19px)}
+ #figCase{height:min(100%,53em);width:min(100%,34em)}
+ #figHeading{font-size:1.21em}
+ #figHeading::before,#figHeading::after,#figBrowseText{display:none}
+ #figBar{grid-template-columns:auto 1fr auto;padding:.64em .75em;gap:.35em}
+ #figTools{gap:.5em}
+ #figCount{font-size:.84em}
+ #figGallery #figBrowse{padding:.69em}
+ #figGallery :is(#figLeft,#figRight,#figBrowse,#figClose){min-width:36px;min-height:36px}
+ #figDetail{grid-template:50% minmax(0,1fr)/100%}
+ #figCopy{padding:.25em 6% 1em;text-align:center;align-items:center;gap:.85em}
+ #figLabel{justify-content:center}
+ #figTitle{font-size:1.73em}
+ #figTitle::after{display:none}
+ #figStory{margin-top:.55em;font-size:1.02em;line-height:1.36}
+ #figDeck{padding:.75em}
+ #figShelf{gap:.55em}
+ #figStrip{gap:.32em}
+ #figGallery #figStrip button{width:min(5em,calc((100vw - 10em)/5))}
+}
+@media (max-height:510px) and (orientation:landscape){
+ #figCase{height:100%;width:min(100%,126vh + 18em)}
+ #figDetail{grid-template-columns:42% 58%}
+ #figBar,#figDeck{padding:.3em .9em;min-height:0}
+ #figGallery #figStrip button{width:min(4.25em,13vh)}
+ #figCopy{padding:.45em 5% .6em 0;gap:.55em}
+ #figTitle{font-size:1.52em;margin:.2em 0}
+ #figTitle::after{display:none}
+ #figStory{font-size:1em;line-height:1.33}
+ #figGallery #figToggle button{padding:.4em .8em}
+}
+@media (max-width:360px){
+ #figHeading{font-size:1.05em}
+ #figTools{gap:.35em}
+ #figGrid{grid-template-columns:repeat(auto-fill,minmax(4em,1fr))}
+}

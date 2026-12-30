@@ -6,7 +6,7 @@
 
 During the adventure, go upstairs at Smith’s workshop and walk toward the beds on the right. Ezlo asks whether Link wants to rest. Choose **No** to hear his reply and keep your current health. Choose **Yes** to recover your hearts, wake up beside the bed and continue your current quest. Take the stairs out and back in to hear the question again.
 
-The opening keeps its own wake-up scene. After the credits, Link wears his green cap and Ezlo has left, so the question stays off. Neither visit repeats the sword delivery.
+The opening keeps its own wake-up scene. After the credits, **Continue exploring** brings Ezlo back. Walk toward the beds to hear the rest question again. Returning home leaves the sword delivery complete.
 
 The new interaction uses the USA bedroom script at `0x08009DEC`. Its approach covers whole pixels 113–208 by 33–80 while Link wears Ezlo. Accepting places him at (144,56) during the fade. He steps out to (93,72). The script’s health restore is independent of ordinary heart pickups.
 

@@ -20,7 +20,7 @@ The art exporter (`proof/src/title-art.html`) renders the local LA `ItemSwordLv2
 
 **THE END** appears at **161 · The End**. Watch the credits or skip to the [save choice](Ending.md#the-clear-save). After you choose **Save** or **Don’t Save**, the artwork fills the screen and play pauses.
 
-Tap or click **Continue exploring**, press **Enter** or use **Interact** (default **E** or controller **A**). Link stands beside [his bed at Smith’s workshop](Home.md#returning-after-the-credits) with full hearts and his final equipment. After saving, choose **Inventory → Chapters → 161 · The End** to replay the credits.
+Tap or click **Continue exploring**, press **Enter** or use **Interact** (default **E** or controller **A**). This saves your progress and returns Link beside [his bed at Smith’s workshop](Home.md#returning-after-the-credits) with full hearts, Ezlo and his final equipment. You can [fight Vaati again](Ending.md#fight-vaati-again) or choose **Inventory → Chapters → 161 · The End** to replay the credits.
 
 At **47 · Two Links**, the first successful split in the [Elemental Sanctuary](Sanctuary.md#walkthrough) saves after Ezlo’s explanation. Walk straight to the south switches. Opening the gate unlocks **48 · The infused blade**.
 

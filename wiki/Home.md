@@ -10,7 +10,7 @@ Take the east passage from the hall to Master Smith. After the delivery, follow 
 
 ## Returning after the credits
 
-Select **Continue exploring** on THE END (`proof/src/end-home.png`) to return beside Link’s bed at (93,72). He wears his green cap and has full hearts. Take the north stairs down, then go east for Master Smith or south to South Hyrule Field. To return from the field, walk north into the front door or tap it.
+Select **Continue exploring** on THE END to save your progress and return beside Link’s bed at (93,72). He has full hearts and wears Ezlo again. Take the north stairs down, then go east for Master Smith or south to South Hyrule Field. From there you can [return to the castle and fight Vaati again](Ending.md#fight-vaati-again). To return from the field, walk north into the front door or tap it.
 
 The [ending save](Ending.md#the-clear-save) keeps **161 · The End** active. The wake-up scene and sword delivery stay complete. Smith stands at (184,96) and uses USA message `50/6`. The chest keeps its saved state.
 

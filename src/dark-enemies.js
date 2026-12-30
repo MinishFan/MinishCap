@@ -186,15 +186,36 @@ const darkEnemies=(()=>{
  function stopTimer(){
   state().timer=0;set(0x7c,false)
  }
- function* timeout(){
-  const s=state(),f=D.final;
-  s.timeout=true;s.timer=0;
+ function resetRitual(){
+  const s=state();
+  s.timer=0;
   // ResetTimerFlags clears the ritual, escape and bell flags. Retain
   // earlier keys, opened doors, items and completed tower encounters.
   for(let k=0x77;k<=0x7f;k++)set(k,false);
   S().escape=false;
   const roster=R.entities.h136_6.filter(e=>e.kind==='enemy'&&e.prop===8);
   for(const e of roster)if(s.health)delete s.health[e.addr];
+ }
+ function prepareRematch(id){
+  const d=S();
+  // Backing out before the one-way hall returns to normal exploration.
+  if(id==='h136_20'&&d.rematch&&stage<=179){
+   stopTimer();delete d.rematch;
+   d.ended=d.boss=true;stage=dungeon.road.progress=187;
+   return
+  }
+  if(!d.ended||stage!==187||!['h141_0','h136_5','h136_6'].includes(id))return;
+  resetRitual();
+  set(0x75,false);set(0x76,false);
+  delete state().timeout;
+  d.rematch=true;d.ended=d.boss=false;
+  // Milestones advance from the higher of these two counters. Keep the
+  // cleared archive intact while the bridge and roof advance normally.
+  stage=dungeon.road.progress=id==='h141_0'?178:179
+ }
+ function* timeout(){
+  const s=state(),f=D.final;
+  resetRitual();s.timeout=true;
   stopRoll();sanctuary.dispel();cancelGust();tiny=false;
   yield* fadeTo('h137_0',120,120,()=>{
    hero.visible=feet.visible=false;aim={position:new V(7.5,0,7.5)};
@@ -618,7 +639,7 @@ const darkEnemies=(()=>{
   for(const a of actors)if(a.id===58&&a.hp&&hypot(a.p.x-x,a.p.z-z)<.59)return hit(a,1,'cane');
   return B.cane(x,z)
  }
- return {reset,prepare,populate,update,animate,recover,fighting,music:battleTrack,stopTimer,objective,
+ return {reset,prepare,prepareRematch,populate,update,animate,recover,fighting,music:battleTrack,stopTimer,objective,
   open,strike:B.strike,cane,arrow:B.arrow,dash:B.dash,flame:B.flame,cursed,spitBomb,holdingBomb:()=>!!drawn?.held,
   // The jar owns the live countdown while the normal enemy clock is paused.
   heldFuse:a=>drawn?.held&&drawn.a===a?drawn.fuse/60:undefined,

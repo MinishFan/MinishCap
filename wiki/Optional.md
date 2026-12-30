@@ -2,7 +2,7 @@
 
 [Wiki](README.md) · [Main playthrough](Playthrough.md) · [All 44 Pieces of Heart](HeartPieces.md) · [All 100 Kinstone IDs](OptionalFusions.md) · [Release history](Release.md)
 
-The story route leaves most Pieces of Heart and many side rewards behind. You can continue after the credits. Leave Smith’s house and use [the green cap at a portal](Portals.md#after-the-credits) to shrink or grow. Ezlo stays absent. The final figurines and the full phonograph selection use the credits flag.
+The story route leaves most Pieces of Heart and many side rewards behind. After the credits, choose **Continue exploring** to return home with Ezlo and all your progress. Leave Smith’s house and use [Ezlo’s spell at a portal](Portals.md#after-the-credits) to shrink or grow. The final figurines and the full phonograph selection use the credits flag.
 
 Check the Piece of Heart and Kinstone Bag in Inventory for the two totals. All 44 pieces form eleven Heart Containers. At 100 matches, ask [Tingle or a brother](FuserRooms.md) to check your count for the trophy.
 

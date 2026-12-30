@@ -25,13 +25,17 @@ Zelda follows the twenty most recent changes to Link’s position, facing, heigh
 
 ## The clear save
 
-After the credits, choose **Save** to record the completed game or **Don’t Save** to leave an earlier clear intact. Either choice shows THE END (`proof/src/end-home.png`). Select **Continue exploring** to return beside [Link’s bed at Smith’s workshop](Home.md#returning-after-the-credits) with full hearts, his green cap and the equipment he carried through the finale.
+After the credits, **Save** records the completed game immediately. **Don’t Save** leaves the previous checkpoint in place while THE END is on screen. Selecting **Continue exploring** after either choice saves the completed adventure and returns Link beside [his bed at Smith’s workshop](Home.md#returning-after-the-credits) with full hearts, his equipment, quest progress and collectibles.
 
-On this browser save, Link’s green cap keeps [Minish portals](Portals.md#after-the-credits) usable after the farewell. Ezlo stays behind and his advice remains unavailable.
+Ezlo gives Link the green cap during the farewell. When play resumes, Ezlo is back on Link’s head. You can ask him for advice, use [Minish portals](Portals.md#after-the-credits) and ride air currents. Older completed saves also restore Ezlo when loaded.
 
 Saving records the bedroom as the current checkpoint. Reloading there skips the credits and the opening scene. Under **Inventory → Chapters**, **Resume furthest progress** follows the latest saved position. Select **161 · The End** to replay the credits, **160 · The Wish** for the full reunion or **153 · The Bells** to return to the castle before the final fights.
 
-On a completed file, **159 · Vaati’s Wrath**, **160 · The Wish** and **161 · The End** start with their original equipment. After either credits choice, **Continue exploring** brings back the inventory from your completed save, including any Boomerang, Mirror Shield and Pieces of Heart earned after the first clear.
+### Fight Vaati again
+
+To fight with your current equipment, leave the house and head north through Hyrule Town to [Dark Hyrule Castle](DarkHyruleCastle.md). Use the red warp on the right in the entrance hall to reach the Big Key door. Walk through the door and cross the bridge. You can turn back before Vaati’s warning. Continuing north restarts the bells, the three Darknuts, all three Vaati battles, Zelda’s rescue and the ending. The towers and previously opened chests stay cleared. Ammunition used in the fight stays spent when you return home.
+
+For a shorter replay, **Inventory → Chapters** lets you select **159 · Vaati’s Wrath**, **160 · The Wish** or **161 · The End**. These replays start with their original equipment. After either credits choice, **Continue exploring** restores the completed save’s inventory, including any Boomerang, Mirror Shield and Pieces of Heart earned after the first clear.
 
 If the Magical Boomerang is missing from an older save, reload it. The game restores the item if the save records the upgrade or the opened center chest in the four-switch cave. Revealing the chest alone leaves it available to collect. If an earlier autosave erased both records, import a backup from before the loss.
 
@@ -39,7 +43,7 @@ Older versions placed Link at the start of **153 · The Bells** after a clear. O
 
 ### The loading screen after a clear
 
-The [title screen](Demo.md#the-loading-screen) shows a gold Triforce in the upper-right corner after you finish the credits and answer the save question. Both choices earn the marker. **Don’t Save** still leaves your previous checkpoint alone. Starting the credits, defeating Vaati or reaching the last chapter alone does not award it.
+The [title screen](Demo.md#the-loading-screen) shows a gold Triforce in the upper-right corner after you finish the credits and answer the save question. Both choices earn the marker. Starting the credits, defeating Vaati or reaching the last chapter alone does not award it.
 
 The browser stores the marker separately as `minishCompleted`. It survives **Start over** and importing an earlier adventure. Clearing site data removes it. An existing or imported completed checkpoint, furthest save or saved ending replay restores it the next time the game loads. No save format change is needed. The badge stays off the gameplay screen and **THE END**.
 
@@ -49,7 +53,9 @@ The browser check (`proof/src/sky-browser-test.cjs`) starts with an empty profil
 
 [The scene controller](../src/dark-ending.js) uses the USA actor lists, transition records, positions, waits, movement targets and English message references. The extractor (`proof/src/dark-ending-rom.cjs`) reads the supplied retail USA ROM and the matching `tmc-master` scripts. It also supplies the script and message tables used by the earlier Sanctuary, castle and Vaati scenes.
 
-From the workspace root, run `node src/dark-ending-rom.cjs` to rebuild the data and `node src/dark-ending-test.cjs` to verify it and play through the scene handoffs. The regression checks compare the 125 script lists and their English messages against the supplied source. They also cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, all 25 staff cards, the save prompt and chapter replay. Combat is tested separately.
+From the workspace root in PowerShell, set `$env:PICORI_RELEASE=(Resolve-Path src).Path` and run `node proof/src/postgame-ending-test.cjs`. The regression checks compare the 125 script lists and their English messages against the supplied source. They also cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, all 25 staff cards, the save prompt and chapter replay.
+
+The local rematch check (`proof/src/postgame-replay-route.cjs`) uses a completed bedroom save and repeatable game inputs. It covered two successive victories with a bridge reload and a third run with a retreat before the first warning. Both credits choices and an immediate export and reload kept Ezlo, the collection, the Mirror Shield and the ammunition remaining after battle. The browser comparison (`proof/src/postgame-home-compare.png`) shows Link beside the bed after continuing.
 
 The ending test (`proof/src/dark-ending-test.cjs`) checks the bedroom save, both stair directions, Master Smith’s later dialogue and the return from South Hyrule Field. The Chromium test (`proof/src/sky-browser-test.cjs`) imported both an older completed game and a new bedroom save. After reload, chapter 161 was active, all 161 chapters were available and the Easy arrow pointed to the stairs.
 

@@ -8,11 +8,11 @@ The first visit to each interior plays in full. After that, press **R** or **B**
 
 ## After the credits
 
-Select **Continue exploring** and leave Link’s bedroom. His final green cap lets him shrink and grow at active portals. This is a browser adaptation for the [clear save](Ending.md#the-clear-save). It keeps the spell, fall, bounces and exit direction. Ezlo stays in the Minish world and his advice remains unavailable. Earlier chapters still require the original lesson.
+Select **Continue exploring** and leave Link’s bedroom. Ezlo returns on the [clear save](Ending.md#the-clear-save), offers advice and casts the shrinking spell at active portals. Earlier chapters still require the original lesson.
 
 To try it from home, walk south through the hall and follow the southern bank west. Cut the shrubs near (424,614), then head to (88,638) and dash north into the tree. Shrink at the exposed stump. With the Flippers, swim toward the small opening at (376,216) and enter for the Piece of Heart. Return through the same opening, swim back to the stump and grow before walking home.
 
-The clear-save regression (`proof/src/portal-clear-test.cjs`) starts in the bedroom, follows this round trip and reloads at both sizes. It also checks a Mt. Crenel stone and the pre-lesson restriction. The visual comparison (`proof/src/portal-clear-comparison.png`) shows the green cap on the Minish Woods stump and inside the shaft.
+The clear-save regression (`proof/src/postgame-portal-test.cjs`) starts in the bedroom, follows this round trip and reloads at both sizes. It checks Ezlo’s advice, his chant, a Mt. Crenel stone and the pre-lesson restriction.
 
 Stump and stone exteriors (`proof/src/portal-sites.png`) · Ezlo and the mushrooms (`proof/src/portal-view-0.png`) · The crystal platforms (`proof/src/portal-view-1.png`) · West exit (`proof/src/portal-exit-0.png`) · South exit (`proof/src/portal-exit-1.png`)
 

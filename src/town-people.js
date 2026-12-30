@@ -896,12 +896,14 @@ const townPeople=(()=>{
    if(e.subtype===140)book(e);
    if(e.subtype===34&&id==='h35_7'){
     const p=townVisit.actors.get('Carlov2');
-    const o=anchor(e,e.type?'Lever':'Figurines',e.type?'ObjLever':'NpcMarin',.92,e.type?.79:.49,2);
+    const o=anchor(e,e.type?'Lever':'Figurines',e.type?'ObjLever':'NpcMarin',1.2,e.type?.47:.99,2);
     // LA's pull handle includes a very long shaft. Fit the mechanism
     // to its three-tile pedestal, outside the player's aisle.
     if(e.type){
      const m=cache.ObjLever.size;
-     o.display.scale.set(.73/m.x,.47/m.y,1.52/m.z)
+     o.display.scale.set(.75/m.x,.47/m.y,.79/m.z);
+     o.display.position.z=.41;
+     o.display.traverse(m=>{if(m.isMesh)shrineTint(m,0xffba70,0x6a1910)})
     }
     npc(o,()=>e.type?figurine(p):display(p))
    }

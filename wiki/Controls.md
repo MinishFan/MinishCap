@@ -29,6 +29,8 @@
 | Ocarina of Wind | Equip on X, then press H | Equip on X, then press X |
 | Sound | M | Settings |
 
+In [Carlov’s figurine gallery](TownGames.md#figurine-gallery), press left or right to browse, up for the collection grid and down to switch between the model and the original artwork. Drag a model to turn it, or hold Shift on keyboard or RB on gamepad while pressing left or right.
+
 ## Choosing an answer
 
 Move left or right to cycle through the answers. Going past either end wraps to the opposite end. Confirm with the interact key, Enter, gamepad A or Start. On a touchscreen, tap the answer itself. The question stays visible as you move between options.

@@ -148,7 +148,7 @@ const townArt=(()=>{
    if(c===0xae3e53||c===0xa63748){
     top('rug',x,z,x+w,z+d,y,0xfff9f4,3,[0,0,1,1]);return
    }
-   const thread=c===0x5d9b40?[3.4,5.2,.79]:c===0x318e8b?[1.37,5.4,2.15]:[6.1,2.4,2.75];
+   const thread=Array.isArray(c)?c:c===0x5d9b40?[3.4,5.2,.79]:c===0x318e8b?[1.37,5.4,2.15]:[6.1,2.4,2.75];
    top('carpet',x,z,x+w,z+d,y,new T.Color(...thread),3,null,[1.25,1,1,1.25]);
    const rim=(l,t,r,b)=>top('paving',l,t,r,b,y+.006,new T.Color(2.5,2.3,1),1);
    const p=.105,q=.153;
@@ -224,9 +224,13 @@ const townArt=(()=>{
     const count=Math.ceil(reach/4.7);
     for(let j=0;j<count;j++){
      const pos=start+reach*(j+.5)/count;
-     put(stone?'StoneWall':'HomeWall',vertical?center:pos,vertical?pos:center,reach/count-.012,h,thick,-.027,
+     // Recess the two wall cases behind Carlov's counter. Keep the
+     // inner edge of each shelf north of the floor.
+     const niche=id==='h35_7'&&!vertical&&sign<0&&j!==1;
+     const recess=niche?.87:0;
+     put(stone?'StoneWall':'HomeWall',vertical?center:pos,vertical?pos:center-recess,reach/count-.012,h-recess,thick,-.027,
           vertical?-sign*pi/2:sign>0?pi:0,paint);
-     if(!vertical&&sign<0&&reach/count>=2.95&&!high){
+     if(!niche&&!vertical&&sign<0&&reach/count>=2.95&&!high){
       put('WallSconce',pos,edge-.033,.86,.72,.55,h-.81,0,0xffedc0,0x271201);
       if(a===65||a===17)shrineFire(active,pos,h-.21,edge+.035,.59)
      }
@@ -266,8 +270,8 @@ const townArt=(()=>{
    put('ShopCurtain',x,2.054,w,.99,.14,1.3,0,0xffdac2)
   }
   function shopFloor(x,z,end){
-   if(n===0||n===1){
-    const oak=n===0?[1.09,1.03,1.36]:[.89,.84,1.09];
+   if(n===0||n===1||n===7){
+    const oak=n===0?[1.09,1.03,1.36]:n===7?[.88,.75,.9]:[.89,.84,1.09];
     const tone=new T.Color(...oak).multiplyScalar(1+.045*cos(3*z));
     for(let u=x;u<end;u++)planks(u,z,u+1,z+1,0,tone);
     return
@@ -360,7 +364,7 @@ const townArt=(()=>{
    });
    const firstWall=active.children.length;
    walls(open);
-   if(municipal||home){
+   if(municipal||home||id==='h35_7'){
     // Both wicks of the imported Shop_01A candlestick are on the
     // front face. The fixtures stay in their original wall segments.
     for(const o of active.children.slice(firstWall))if(o.name==='WallSconce'){
@@ -600,14 +604,79 @@ const townArt=(()=>{
      for(const s of [-1,1])post(x+s*.32,start,.03,end-start,.023,0x8196a2).rotation.x=pi/2;
      break
     }
-    case 'h35_7':
-     for(const x of [2,10])rug(x,2,3,4,0x514585);
-     rug(5,5,5,1,0x695486);counter(5,4.18,5,.82,0xffe9d4);
-     put('TownPanel',8.85,4.58,1.1,.6,.69,.9);
-     valance(7.5,8.84);
-     put('ShopCactus',5.53,4.55,.37,.57,.72,.89,.12);
-     put('ShopCraft',6.26,4.52,.39,.61,.39,.89,.32);
-     break;
+    case 'h35_7':{
+     // The three original rugs carry walking heights. The runner is
+     // woven directly onto the boards, south of the interaction row.
+     const velvet=[.82,3.54,1.25],teal=[.81,2.81,1.21];
+     for(const x of [2,10])rug(x,2,3,4,teal);
+     rug(5,5,5,1,teal);weave(6.11,5.92,2.78,2.08,teal);
+     // Antique gold diamonds on the runner. These textile details
+     // don't contribute to the surface used for footsteps.
+     for(const x of [6.5,8.5])for(const z of [6.35,6.95,7.55]){
+      quad('paving',[x,.014,z-.14],[x-.1,.014,z],[x,.014,z+.14],[x+.1,.014,z],
+       [0,0,0,1,1,1,1,0],new T.Color(2.8,2.1,.78))
+     }
+     const plinth=(x,z,y,d,h=.15)=>{
+      put('ObjPedestal',x,z,d,h,d,y,0,0xffdab2);
+      put('ShrinePlate',x,z,d*.74,.05,d*.74,y+h-.01);
+      return y+h+.04
+     };
+     function miniature(key,x,z,y,h,angle){
+      // Keep native idle poses as sculptures. Packing would drop the
+      // skin weights and display these in their bind poses.
+      const o=asset(key,active,x,z,h,y);
+      o.rotation.y=angle;o.userData.bridge=o.userData.animatedPanel=true;
+      sampleBones(o.animation,0,1);o.animation.frozen=true
+     }
+     for(const side of [-1,1]){
+      const x=7.5+side*3.67;
+      put('HomeShelf',x,1.56,3.54,.64,.86,0,0,0xf5ab77);
+      put('ShrineBoard',x,1.56,3.61,.12,.87,.64,0,0xe5a25e);
+      put('ShrineBoard',x,1.01,3.61,.1,.21,1.19,0,0xffcb70);
+      for(const s of [-1,1])post(x+1.66*s,1.68,.22,1.77,0,0xffce81);
+      const lineup=side<0?['NpcRaccoon','NpcOwl','NpcFox']:['NpcBirdOrange','ForestMinish','EnemyOctorok'];
+      for(const [j,key] of lineup.entries()){
+       const u=x+(j-1)*.98;
+       // Turn the fox inwards to clear its tail from the backboard.
+       const turn=key==='NpcFox'?-.83:(1-j)*.37;
+       miniature(key,u,1.61,plinth(u,1.61,.76,.62),j===1?.81:.61,turn)
+      }
+      const end=7.5+side*2;
+      drawer(end,3.5,1);
+      shopLamp(end+.22,3.5,1.28);
+      put('PotFlowers',end-.25,3.5,.51,.28,.52,1.27);
+      put('SanctuaryBanner',7.5+side*1.17,2.12,.68,1.51,.12,.51);
+      const station=7.5+side*4;
+      board(station,4.5,3,1,.89,0xeeb078);
+      displayCloth(station,4.5,2.83,.84,velvet,.898)
+     }
+     valance(7.5,3.61);
+     counter(5,4.18,5,.82,0xffe9d4);
+     displayCloth(7.5,4.59,4.77,.68,velvet);
+     put('ShopCase',5.57,4.52,.53,.84,.48,.89,.21);
+     put('ShopCraft',6.18,4.52,.48,.67,.53,.89,.34);
+     put('TownLedger',8.7,4.61,.95,.13,.61,.89,-.1);
+     put('ItemSecretSeashell',9.44,4.57,.49,.59,.48,.94,-.92,0xffefd0,0x572a0b).rotation.x=.32;
+     // town-people installs the featured figurine and pull handle at
+     // their original interaction coordinates.
+     plinth(3.5,4.5,.91,.86,.27);
+     miniature('NpcCucco',2.56,4.5,plinth(2.56,4.5,.91,.76),.67,.51);
+     miniature('TownDog',4.44,4.5,plinth(4.44,4.5,.91,.76),.75,-.53);
+     for(const s of [-1,1]){
+      const x=11.5+.93*s,y=plinth(x,4.5,.91,.83);
+      put('ItemBottle',x,4.5,.87,1.18,.87,y);
+      put('ShrinePlate',x,4.5,.64,.12,.64,y+1.11);
+      put('GripRing',x,4.5,.44,.12,.39,y+1.22);
+      // Enamel capsules inside the original transparent bottle.
+      const colors=[0xee4631,0x38baa9,0xffbb29,0x5a91f4,0xe475a9];
+      for(let j=0;j<9;j++){
+       const a=j*pi/2+j*.2,c=colors[(j+(s<0?0:2))%colors.length];
+       put('ObjOctorokRock',x+.19*cos(a),4.5+.19*sin(a),.3,.3,.3,y+.08+.066*j,0,c,c)
+      }
+     }
+     plinth(11.5,4.36,.91,.71,.26);
+     break
+    }
     case 'h40_5':
      rug(2,7,3.5,3,red);
      // The small doorway and its landing extend over the inlet. Leave
@@ -984,7 +1053,7 @@ const townArt=(()=>{
     switch(o.subtype){
      case 5:if(a!==98)put('ObjHousePot',x,z,.87,.96,.87);break;
      case 12:case 133:chest(x,z);break;
-     case 34:board(x,z,1.66,1.3);break;
+     case 34:if(id!=='h35_7')board(x,z,1.66,1.3);break;
      case 39:if(id!=='h65_0')put('ObjDungeonOwlStatue',x,z,.96,1.5,.91);break;
      case 65:if(!exits.some(e=>abs(e.x-o.x)<11&&abs(e.y-o.y)<19))put('TownLadder',x,z,.87,1.44,.95);break;
      case 76:drawer(x,z);if(o.type===2)plant(x,z,.71,1.29);break;

@@ -192,22 +192,10 @@ const townGames=(()=>{
   saveGame();
   yield* speak(p,67,30)
  }
- function* showFigure(id){
-  const name=source.groups[8][id].replaceAll('{Player}','Link').replaceAll('{Symbol:0D}','&');
-  const portrait='<img alt="" style="float:left;width:clamp(39px,8vw,72px);height:2.4em;object-fit:contain;image-rendering:pixelated;margin-right:.65em" src="data:image/png;base64,'+db.portraits[id]+'">';
-  for(const page of textPages(id+'. '+name,9,id))yield {...page,html:portrait+page.html}
- }
  function* display(p){
   const collection=[...new Set(state().figurines)].sort((a,b)=>a-b);
   if(!collection.length)return yield* speak(p,67,46);
-  let i=0;
-  while(true){
-   yield* showFigure(collection[i]);
-   if(collection.length===1)return;
-   const choice=yield* roadOptions(['Close','◀','▶']);
-   if(!choice)return;
-   i=(i+collection.length+(choice===1?-1:1))%collection.length
-  }
+  yield figurineGallery.page(collection)
  }
  // Reuse Carlov's LA face and its eye/mouth UVs in bind pose.
  // Only the front half of his head is embossed on the medal.
@@ -256,7 +244,7 @@ const townGames=(()=>{
   const lever=people.find(o=>o.userData.name==='Lever')?.display;
   if(lever)yield {duration:.5,step(t){lever.rotation.x=.52*sin(pi*t)}};
   sound(win?2:3);
-  yield* showFigure(id);
+  yield figurineGallery.page([id],win,total);
   if(!win){
    yield* speak(p,67,34,5);
    return yield* speak(p,67,38)

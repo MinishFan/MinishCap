@@ -112,7 +112,7 @@ const demoScreen=(()=>{
  </div>
  <div class="demo-credit">Powered by Codex and GPT-6.3 Astra</div>`;
  const button=el('demoContinue'),bar=el('demoBar'),message=el('demoMessage');
- let ending=false,ready=false,failed=false,skipped=false,autoClose;
+ let ending=false,ready=false,failed=false,skipped=false,autoClose,onContinue;
  function close(){
   if(panel.hidden||failed)return;
   if(!ending&&!ready){skipped=true;return}
@@ -122,12 +122,16 @@ const demoScreen=(()=>{
    panel.hidden=true;ending=false;el('playfield').inert=false;
    gameControls.pause();keys={};holding=false
   };
-  if(ending)return hide();
+  if(ending){
+   onContinue?.();onContinue=null;
+   return hide()
+  }
   panel.dataset.state='leaving';
   setTimeout(hide,240)
  }
- function finish(){
+ function finish(resume){
   // The credits and save choice have finished. Pause until the player continues.
+  onContinue=resume;
   rememberClear();
   gameControls.pause();roadItems.cancel();keys={};holding=false;dest=null;
   el('playfield').inert=true;

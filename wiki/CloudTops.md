@@ -22,7 +22,7 @@ Return through the opening at (616,88) to the rooftop at (120,104). Use the sout
 
 Walk onto a red current to go up. Ezlo’s bonnet fills with air and carries Link onto the next layer. Drop through an opening to go down. Step away before reusing a current under a landing.
 
-On the middle layer, walk toward a nearby white current at the edge or tap its base to jump. Steer with the direction keys or tap the destination. Each new current refills the bonnet for **eight seconds**. Waiting over the same current uses up its air. Press **E** or **Space** to land early. The bonnet folds as Link descends. A failed flight returns him to the takeoff ledge. After the ending, Link wears his green cap again on landing.
+On the middle layer, walk toward a nearby white current at the edge or tap its base to jump. Steer with the direction keys or tap the destination. Each new current refills the bonnet for **eight seconds**. Waiting over the same current uses up its air. Press **E** or **Space** to land early. The bonnet folds as Link descends. A failed flight returns him to the takeoff ledge. Ezlo stays on Link’s head after landing, including on a completed save.
 
 Use **N** facing soft cloud banks to dig. Use **E** at a chest or a mysterious cloud. Canceling keeps the piece. The two pairs of matching gold shapes can be collected in either order.
 

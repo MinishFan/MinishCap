@@ -5,11 +5,8 @@ const portalFilm=(()=>{
  const clamp=T.MathUtils.clamp,ease=t=>T.MathUtils.smoothstep(t,0,1);
  let current,spell;
  const dust={x:280,y:200,type:1,type2:258};
- // The playable clear save keeps the green cap from the farewell.
- // This grants the portal action alone, leaving Ezlo and his advice off.
- const greenCap=()=>stage===187&&!!dungeon.dark?.ended;
  function nearby(){
-  if(stage<27||!cap&&!greenCap())return;
+  if(stage<27||!cap)return;
   if(typeof fuserMinish!=='undefined'){const stump=fuserMinish.portal?.();if(stump)return stump}
   if(darkCastle.here())return darkCastle.portal();
   if(palace.here())return palacePuzzles.portal?.();
@@ -72,11 +69,9 @@ const portalFilm=(()=>{
    pivot.scale.setScalar(.78*ease((n-11*(i+1))/5)*fade);
    glyph.material.map=frames[cell]
   }
-  s.chant=!s.greenCap&&n>=0&&n<323;
-  if(!s.greenCap){
-   companion.rotation.y=.398+(.37*sin(n*.137)+.11*sin(n*.32))*rise*fade;
-   liftBeak(companion,.48*rise*fade)
-  }
+  s.chant=n>=0&&n<323;
+  companion.rotation.y=.398+(.37*sin(n*.137)+.11*sin(n*.32))*rise*fade;
+  liftBeak(companion,.48*rise*fade)
   lamp.intensity=(1.34+.36*sin(n*.125)+spin/90)*rise*fade;
   for(const [i,o] of motes.entries()){
    const t=(n/85+i*.39+4)%1,a=i*1.713+phi*.106+t*3;
@@ -86,7 +81,6 @@ const portalFilm=(()=>{
  }
  function finishChant(s){
   s.chant=false;
-  if(s.greenCap)return;
   companion.rotation.y=.398;liftBeak(companion,0)
  }
  function frameOutside(s,span,raise=1){
@@ -233,7 +227,7 @@ const portalFilm=(()=>{
   if(temple)flippers.reset();
   const x=e.x/16,z=(e.y+(temple?5:0))/16,top=groundBase(x,z)+(temple?1:portalArt.height(room)),type=e.type,dir=e.type2&3;
   const shrinking=!tiny,first=stage===27,exit=portalROM.exit[dir];
-  const s=current={x,z,dir,top,type,shrinking,greenCap:greenCap(),entry:new V(x,groundBase(x,z)+.04,z),
+  const s=current={x,z,dir,top,type,shrinking,entry:new V(x,groundBase(x,z)+.04,z),
    start:hero.position.clone(),lip:new V(x,top+.025,z),travel:Math.max(1,Math.ceil(distance({x,z})*16)),
    look:new V(),view:new V(),initialLook:focus.clone(),white:0,initial:Math.min(2*camera.top,2*camera.right)/camera.zoom,
    phase:shrinking?'hop':'return',canSkip:shrinking&&!!(archive.portalSeen&(1<<type))};

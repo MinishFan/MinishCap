@@ -86,7 +86,7 @@ const gameControls=(()=>{
   if(!document.querySelector)return;
   if(typeof handheld!=='undefined')handheld.invalidate?.();
   const tags={
-   '#talk':keyName('e'),'#dialog aside':keyName('e'),'#roll':keyName('x'),'#dash':keyName('shift'),
+   '#talk':keyName('e'),'#dialog aside':keyName('e'),'#figConfirm':keyName('e'),'#roll':keyName('x'),'#dash':keyName('shift'),
    '#boomerang':keyName('u'),
    '#gust':keyName('f'),'#guard':keyName('quick'),'#shieldTool':keyName('g'),'#cane':keyName('c'),'#bomb':keyName('b'),'#bow':keyName('v'),'#dig':keyName('n'),'#lantern':keyName('l'),'#cape':keyName('j'),
    '#pull':combo('e'),'#portalSkip':keyName('r'),'#prompt':keyName('e'),

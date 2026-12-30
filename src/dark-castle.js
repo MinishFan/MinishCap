@@ -27,6 +27,7 @@ const darkCastle=(()=>{
   s.local??={};
   if(r.area===136)set(r.no+1);
   if(R.charts[id])s.lastChart=id;
+  F.prepareRematch(id);
   film=stage>=186&&!s.ended;
   arena=!film&&B.here(id);
   const scene=s.escape||film;

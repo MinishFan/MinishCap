@@ -1,6 +1,6 @@
 # Hyrule Town games and rewards
 
-[Hyrule Town interiors](TownInteriors.md) · [Doorways](TownDoorways.md) · USA and 3D views (`proof/src/town-fusion-comparison.png`) · Figurine dialogue (`proof/src/town-figurines-dialog.png`)
+[Hyrule Town interiors](TownInteriors.md) · [Doorways](TownDoorways.md) · [Figurine gallery](#figurine-gallery)
 
 [Simon’s Simulations](TownDream.md) · [Anju’s Cuccos](TownCuccos.md) · [Town Kinstone partners](TownFusions.md)
 
@@ -19,9 +19,23 @@ After the credits, continue from Link’s bed at Smith’s workshop. The Ocarina
 
 The shell selector shows the current chance of winning a new figurine. Use up and down for a single shell, hold Shift for steps of ten, or use the on-screen buttons. The stake stops at the smaller of the remaining balance and the amount needed for a 100% chance. A confirmed stake survives a reload. The lever spends it once. Earlier saves with a prepaid draw still work.
 
-The collection uses the USA game’s 136 numbered records, names, descriptions and portraits. The available set changes with story progress, room visits and completed fusions. The machine’s starting percentage is the fraction of unowned entries in that set, rounded down, with a minimum of 1% while new figures remain. The hidden draw minimum is 15%, 12%, 9% or 6% as the collection passes 50, 80 and 110 entries. The search starts at a random number from 1 through 128 and wraps through 136. Duplicates pay 5 Rupees. Collecting all 136 awards the Carlov Medal and sets the completed-collection flag used by drops and other rewards. Inventory uses the local LA Golden Leaf as the medal icon.
+The collection uses the USA game’s 136 numbered records, names, descriptions and portraits. The available set changes with story progress, room visits and completed fusions. The machine’s starting percentage is the fraction of unowned entries in that set, rounded down, with a minimum of 1% while new figures remain. The hidden draw minimum is 15%, 12%, 9% or 6% as the collection passes 50, 80 and 110 entries. The search starts at a random number from 1 through 128 and wraps through 136. Duplicates pay 5 Rupees. Collecting all 136 awards the Carlov Medal and sets the completed-collection flag used by drops and other rewards. The medal in Inventory bears Carlov’s face.
 
 The collector checks the first 130 entries individually. All six post-credits entries count toward the medal only. The nearby visitor at (359,738) appears only at global progress 7 and gives a single Kinstone piece.
+
+### Figurine gallery
+
+Inspect the three miniatures on the left counter to open your collection. The nine display pieces around the shop are decorations. Your collection shows only the figurines you have won, in number order. The lever between the two glass dispensers on the right shows the result of a draw, including whether you already own it. Choose **Continue** to return to Carlov.
+
+All 136 entries have the original artwork and the full description. For 104 of them, you can also turn a model made from the game’s character and creature assets. The other 32, including group scenes and several bosses, show the original artwork alone.
+
+| Action | Mouse or touch | Default keyboard or gamepad |
+| --- | --- | --- |
+| Browse figures | Select a thumbnail or use the arrows beside the strip | Left or right |
+| Jump to a figure | Open **Collection** and select a portrait | Up, then move with the directions and confirm with E or A |
+| Turn a model | Drag across it or tap the curved arrows | Hold Shift or RB and press left or right |
+| Switch views | Select **3D model** or **Original** | Down |
+| Return from the grid or leave the viewer | Select **Back** or × | Esc or B |
 
 ### Figurines with extra conditions
 
@@ -48,6 +62,8 @@ The merchant’s unsold stock rerolls when the market reloads. A sold slot stays
 The phonograph uses up and down to change the displayed number, Play or Stop for the current selection, and Quit to restore the room music. It follows the USA song ordering. Each position maps to a different supplied LA recording with the loop point from `Tracks.csv`. The fanfares and ending play once at their own recorded length. The browser uses its standard dialogue and choice controls for the collection, stakes and player.
 
 ## Verification
+
+The local shop comparison checks movement and walking height at all 38,400 positions in room 35/7, plus the interaction points, lever swing and room reload. The draw test covers 130 pre-credits figures, the six remaining figures after the credits and the medal. The gallery check loads all 136 entries and exercises the numbered grid, wraparound browsing, the original portraits and the draw result. Local comparisons are in `proof/src/carlov-room-compare.png` and `proof/src/carlov-gallery-compare.png`.
 
 The Easy ×5 town route (`proof/src/tour-games.js`) uses movement, dialogue and item controls after a new-game ending. In one run Link earned the Anju, schoolyard, inn, underground cave, bell and Simon pieces. A separate Carlov study (`proof/src/run-v20/test-carlov-live.json`) started with 172 shells and 799 Rupees. It took 493 draws and four visits to Stockwell to collect the 126 figurines then available, with 39 shells and 234 Rupees left. The missing entries required side trips and fusions. Costs vary with the draws.
 

@@ -435,7 +435,7 @@ const darkEnding=(()=>{
  function homeSnapshot(s){
   // The replay keeps the staff roll. Only the playable copy leaves the film.
   const dark={...s.dungeon.dark,ended:true,escape:false,anchor:null};
-  delete dark.ending;delete dark.vaati;
+  delete dark.ending;delete dark.vaati;delete dark.rematch;
   return {...s,room:'bed',x:93,y:72,tiny:false,shrineLayer:1,hp:undefined,
    dungeon:{...s.dungeon,dark}}
  }
@@ -449,20 +449,20 @@ const darkEnding=(()=>{
    return homeSnapshot(end)
  }
  function finishGame(chosen){
-  // A replay of Wrath, The Wish or The End uses its original gear.
-  // Return to the cleared inventory before the next bedroom autosave.
+  // Chapter replays use historic gear. A rematch reached from the castle
+  // uses the live inventory, including changes made during the battle.
   const saved=archive.furthest,replay=gameSnapshot();
-  const replaying=saved?.stage===187&&saved.dungeon?.dark?.ended&&
+  const replaying=!replay.dungeon.dark.rematch&&saved?.stage===187&&saved.dungeon?.dark?.ended&&
    lastCheckpoint?.stage>=185&&!lastCheckpoint.dungeon?.dark?.ended;
   const home=homeSnapshot(replaying?saved:replay);
-  if(chosen)for(const d of [replay.dungeon.dark,home.dungeon.dark])d.creditsSeen=d.gameClear=true;
+  replay.dungeon.dark.creditsSeen=replay.dungeon.dark.gameClear=true;
   restore(home);
-  // Keep the replay in memory for the next autosave even if the player
-  // declines to write a clear file here and goes on exploring.
+  // Preserve the staff roll separately. Declining the immediate save keeps
+  // the previous slot intact until the player chooses Continue exploring.
   archive.starts[187]??=replay;
   if(chosen)saveGame();
   else if(archive.furthest?.dungeon?.dark?.ended)writeCheckpoint(archive.furthest);
-  demoScreen.finish()
+  demoScreen.finish(chosen?null:saveGame)
  }
  function* credits(){
   if(!rolls()){

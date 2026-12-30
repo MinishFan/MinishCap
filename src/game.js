@@ -259,14 +259,11 @@ hero.animation=original.animation;
 companion=original.ezlo;
 equip();
 function equip(){
- if(dungeon.dark?.ended&&stage>=186)cap=false;
  const bottle=showBottleSwing(original,action?.kind==='bottle'?action:null);
  const hands=bottle||fortRoute.digging||windCombat.aiming||windCap.active||sanctuary.placing||flames.casting||portalFilm.state||gust.active||rolling||heldStone||roadItems.holding||/^(ocarina_|ladder_|float|carry|throw|idle_carry|push|item_get|ev_sleep|ev_wakeup|ev_outbed)/.test(hero.animation.name);
  // In the field Ezlo speaks from the ground. During the wish he leaves
  // to become the sage. The earlier rescue in the woods keeps Link's cap.
  const bare=cap ? !companion.visible&&hero.visible : !!capGround&&room==='castleNorth';
- // The ending changes Link's everyday cap. A current still needs the
- // animated bonnet for the flight, without changing story ownership.
  dressLink(original,(cap||windCap.active)&&!bare,blade&&!hands&&!flippers.swimming,shield&&!hands&&!flippers.swimming,bare,townRent.activeCharm())
 }
 function note(t){clearTimeout(timeout);$('toast').textContent=gameControls.hint(t);timeout=setTimeout(()=>$('toast').textContent='',2400)}
@@ -542,6 +539,12 @@ function restoreRoom(s){
  // Older shrine checkpoints may predate the separate village flags.
  if(dungeon.earth||n>=36&&isShrineRoom(s.room))jabberNut=priestTalk=elderTalk=shrineOpen=villageIntro=shrineIntro=true;
  hp=Math.min(maxHearts(),s.hp||maxHearts());
+ // Older clears could be autosaved after declining the credits prompt.
+ // Restore the playable companion and rewards without touching the film.
+ if(n===187&&dungeon.dark?.ended){
+  dungeon.dark.creditsSeen=dungeon.dark.gameClear=true;
+  companion.visible=true
+ }
  if(n>=168&&n<187)darkStory.restore(n);
  stage=n;shield=n>=12&&!dungeon.town?.shieldThief&&dungeon.road?.goronTimer===undefined;blade=n>=18;cap=n>=26;
  // Old saves used the festival version of the same North Field grid.
@@ -841,7 +844,11 @@ function prompts(){
 }
 function interact(){
  if(!$('shade').hidden||rolling)return;
- if(sequence){if(dialog)ack=true;return}
+ if(sequence){
+  if(dialog?.confirm)return dialog.confirm();
+  if(dialog)ack=true;
+  return
+ }
  if(flippers.swimming)return flippers.stroke();
  if(canUseCape()&&palaceMotion.airborne())return palaceMotion.land();
  if(sky.busy()&&(!(palace.here()||darkCastle.here())||palaceMotion.gliding()))return (palace.here()||darkCastle.here())?palaceMotion.land():skyCloud.land();
