@@ -31,6 +31,10 @@ On this browser save, Link’s green cap keeps [Minish portals](Portals.md#after
 
 Saving records the bedroom as the current checkpoint. Reloading there skips the credits and the opening scene. Under **Inventory → Chapters**, **Resume furthest progress** follows the latest saved position. Select **161 · The End** to replay the credits, **160 · The Wish** for the full reunion or **153 · The Bells** to return to the castle before the final fights.
 
+On a completed file, **159 · Vaati’s Wrath**, **160 · The Wish** and **161 · The End** start with their original equipment. After either credits choice, **Continue exploring** brings back the inventory from your completed save, including any Boomerang, Mirror Shield and Pieces of Heart earned after the first clear.
+
+If the Magical Boomerang is missing from an older save, reload it. The game restores the item if the save records the upgrade or the opened center chest in the four-switch cave. Revealing the chest alone leaves it available to collect. If an earlier autosave erased both records, import a backup from before the loss.
+
 Older versions placed Link at the start of **153 · The Bells** after a clear. On loading an older save still at that exact handoff, the game restores the final inventory from the archived credits and places Link beside his bed. It leaves later positions and deliberate chapter replays alone.
 
 ### The loading screen after a clear
@@ -48,6 +52,8 @@ The browser check (`proof/src/sky-browser-test.cjs`) starts with an empty profil
 From the workspace root, run `node src/dark-ending-rom.cjs` to rebuild the data and `node src/dark-ending-test.cjs` to verify it and play through the scene handoffs. The regression checks compare the 125 script lists and their English messages against the supplied source. They also cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, all 25 staff cards, the save prompt and chapter replay. Combat is tested separately.
 
 The ending test (`proof/src/dark-ending-test.cjs`) checks the bedroom save, both stair directions, Master Smith’s later dialogue and the return from South Hyrule Field. The Chromium test (`proof/src/sky-browser-test.cjs`) imported both an older completed game and a new bedroom save. After reload, chapter 161 was active, all 161 chapters were available and the Easy arrow pointed to the stairs.
+
+The completed-save tests (`proof/src/boomerang-restore-test.cjs` and `proof/src/boomerang-vaati-replay-test.cjs`) replayed chapters 159–161 with both credits choices. The bedroom and exported save retained the Magical Boomerang, Mirror Shield and 44 Pieces of Heart. First clears kept the equipment earned on that run. The browser comparison (`proof/src/boomerang-comparison.png`) shows Inventory after replaying chapter 161. Equipping the restored item on X, throwing it and steering it also passed.
 
 Garden, Minish Door and escape views (`proof/src/dark-art-comparison-2.png`) and the Wishing Cap scene (`proof/src/dark-art-comparison-8.png`) show the USA maps beside the 47° gameplay camera. The actors use the supplied EOW Zelda, guards and maids, LA Link and enemies, the animated Exelo bonnet and an adapted rig for Ezlo’s restored form. Link’s own LA cap mesh supplies the farewell gift. After the bonnet lifts off, a section of the same mesh with the LA hair texture closes the exposed crown.
 

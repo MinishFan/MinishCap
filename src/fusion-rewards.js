@@ -9,6 +9,14 @@ const fusionRewards=(()=>{
  const trees=id=>id.startsWith('h36_');
  const doors=Object.entries(D.doors).map(([id,e])=>({...e,id:+id,from:D.events[id].to}));
  const switches=D.entities.h50_0.filter(e=>e.kind==='manager'&&e.subtype===35);
+ const boomerangChest=D.tileEntities.h50_0.find(e=>e.paramB===12);
+ function restoreBoomerang(){
+  // Only an opened center chest or the upgrade itself proves ownership.
+  // The four switches alone merely reveal the chest.
+  if(!dungeon.town?.magicBoomerang&&!dungeon.road.fusionCaves?.[boomerangChest.addr])return;
+  const town=dungeon.town??={};
+  town.magicBoomerang=town.boomerang=true
+ }
  const center=()=>switches.every(e=>state()[e.addr]);
  const forest=[58,72,76];
  const hosts=[...new Set([...doors.map(e=>e.from),'westernWood'])];
@@ -130,7 +138,7 @@ const fusionRewards=(()=>{
    delete o.userData.talk;state()[key]=true;
    const itemId=e.paramB&255,amount=e.paramB>>8;
    if(itemId===12){
-    (dungeon.town??={}).magicBoomerang=true;dungeon.town.boomerang=true;
+    restoreBoomerang();
     yield* item(12,'ItemBoomerang')
    }else if(itemId===100){
     dungeon.road.ranchWallet=true;townFusion.claim(30);yield* item(100,'TownSack')
@@ -210,7 +218,7 @@ const fusionRewards=(()=>{
    return e.to===id&&x===e.x/16&&Math.abs(z-e.y/16)<2
   })
  }
- return {bind,match,chest,tree}
+ return {bind,match,chest,tree,restoreBoomerang}
 })();
 
 function bombCapacity(r){return [10,30,50,99][+!!r.bigBag + +!!r.fusionBag + +!!r.shopBombBag]}

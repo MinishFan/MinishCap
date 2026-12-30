@@ -210,6 +210,7 @@ const skyArt=(()=>{
  }
  function graveFloor(id,{top,skirt,quad}){
   const n=terrain.no,m=terrain.area,crypt=m===104,houseRoom=m===34||m===48;
+  const hall=id==='h51_0';
   const turquoise=m===41||m===52||crypt&&n<3,cave=m===50||m===51||m===52;
   const masonry=houseRoom?shades.gold:turquoise?0x90dafa:m===67?0xa9aac8:0xbdb1ec;
   const paint=new T.Color(...(turquoise?[.3,.73,2.52]:m===67?[.55,.61,1.78]:[.5,.51,1.82]));
@@ -219,14 +220,22 @@ const skyArt=(()=>{
   if(crypt)for(let i=0;i<landTypes.length;i++)if(landTypes[i]===118)flames.push([i%W,i/W|0]);
   let glaze=paint;
   const pave=(k,a,b,c,d,uv,col,shade)=>quad(k,a,b,c,d,uv,new T.Color(col).multiply(glaze),shade);
-  top('rock',0,0,W,H,-2.36,0x181329);
+  if(!hall)top('rock',0,0,W,H,-2.36,0x181329);
+  // Daylight spills onto the two approaches from the open south edge.
+  const mouths=[];
+  if(hall)for(let x=0;x<W;x++)if(type(x,H-1)===157)mouths.push(x+.5);
+  function daylightAt(x,z){
+   let light=0;
+   for(const u of mouths)light+=Math.max(0,1-((x-u)/1.62)**2-((H-z)/3.87)**2);
+   return 1+light*light*13
+  }
   function hidden(x,z){
    return id==='h51_1'&&x>=14&&z===5||id==='h51_2'&&x<2&&z===5||
     id==='h51_4'&&x===9&&z<2||id==='h51_5'&&x===9&&z>H-3
   }
   const wall=(x,z)=>{
    const k=type(x,z);
-   return !hidden(x,z)&&(k===427||k>=916&&k<=956&&groundCodes[z*W+x]===15)
+   return !hidden(x,z)&&(k===427||k>=916&&k<=956&&groundCodes[z*W+x]===15||hall&&k===915)
   };
   // Follow each exposed side of a pit with the woven brass band of the
   // Field 11M stone atlas. Place it inside the flagstone, clear of the pit.
@@ -244,16 +253,28 @@ const skyArt=(()=>{
     top('caustic',x,z,x+1,z+1,y-.031,0x82e0ff);continue
    }
    const c=groundCodes[i],edge=t===427||t>=916&&t<=956&&c===15;
+   if(hall){
+    // The full-width masks separate the pots from the lower passage.
+    // Tile 915 closes the end of the course against the east bank.
+    if(c===15&&(t===900||t===901))trim.add(i);
+    if(c>=16&&c<=19){
+     const dx=c===16||c===18?1:-1,dz=c<=17?1:-1;
+     put('StoneWall',u+dx*.17,v+dz*.17,1.22,.95,.39,y-.08,dx*dz*pi/4,0x876564);
+     put('ObjCaveRock',u+dx*.25,v+dz*.25,.62,0,0,y+.53,0,0xd3a477)
+    }
+   }
    if(wall(x,z)){
-    if(cardinal(x,z,k=>k!==427&&k!==784&&k>0&&(k<916||k>956)))walls.add(i);
+    if(hall||cardinal(x,z,k=>k!==427&&k!==784&&k>0&&(k<916||k>956)))walls.add(i);
     else if(houseRoom)continue
    }
    const h=t===146||t===144?y-.54:t===963?-.01:y;
    if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,[1.34,1.34,1.34,1.34]);
    else if(cave){
-    const col=m===50?0xb2dea6:m===52?0x96e8e2:0xe9bc93;
+    const col=m===50?0xb2dea6:m===52?0x96e8e2:hall&&t===157?new T.Color(.84,1.04,1.74):0xe9bc93;
     const glow=1.77+.22*sin(.79*u+.34*v)+.14*cos(.48*u-.82*v);
-    top(m===50?'forest':'earth',x,z,x+1,z+1,h,col,4,null,cornerShade(x,z,wall).map(a=>a*glow));
+    const shade=cornerShade(x,z,wall).map(a=>a*glow);
+    if(hall&&z>=H-4)for(let j=0;j<4;j++)shade[j]*=daylightAt(x+(j>=2),z+(j===1||j===2));
+    top(m===50?'forest':'earth',x,z,x+1,z+1,h,col,4,null,shade);
    }else{
     const shade=deck?1.88:edge?.58:t===786?1.26:1.05;
     // The amber edge catches the light from fixed flame bowls, distinct
@@ -284,7 +305,11 @@ const skyArt=(()=>{
     if(t>=897&&t<=915)trim.add(i);
     if(t>=966&&t<=977)railings.add(i)
    }
-   if(t===112){
+   if(hall&&t===112){
+    // The blocked tile behind the descending stair is its back wall.
+    put('StoneWall',u,v,1.02,1.04,1,y-.06,0,0x806064);
+    put('StoneWall',u,v,1.06,.22,1.02,y+.93,0,0xecc298)
+   }else if(t===112){
     const high=crypt?1.21:.85;
     cap(u,v,.89,high,y,masonry);
     if(crypt||m===41)put('ObjPedestal',u,v,.82,.096,.82,y+high+.016,0,shades.gold,0x583415)
@@ -293,17 +318,26 @@ const skyArt=(()=>{
    steps(x,z,t)
   }
   courses(walls,(x,z,w,turn,i)=>{
-   const t=landTypes[i],h=t===949||id==='h104_4'&&z>=22?.27:houseRoom&&!turn&&type(x,z-1)===11?.59:
+   const t=landTypes[i],h=t===949||hall&&z>=H-2||id==='h104_4'&&z>=22?.27:houseRoom&&!turn&&type(x,z-1)===11?.59:
     id==='h104_0'&&z>=7&&z<9&&x>10&&x<25?.87:houseRoom?1.94:cave?1.15:1.42;
    const y=height(x,z);
    if(cave){
     const damp=m===50||m===52;
-    put('StoneWall',x,z,w+.012,h,1,y-.095,turn,damp?0x648f94:0x816467);
+    // Terminate the exposed ends inside the last rounded stone on
+    // either side of the door. Keep the whole exit tile open.
+    const threshold=hall&&h<1&&!turn;
+    const left=threshold&&type(x-w/2-.5,z)===157?.31:0;
+    const right=threshold&&type(x+w/2+.5,z)===157?.31:0;
+    put('StoneWall',x+(left-right)/2,z,w+.012-left-right,h,1,y-.095,turn,damp?0x648f94:0x816467);
     for(let j=0;j<w;j++){
      const d=j+.5-w*.5,u=x+cos(turn)*d,v=z+sin(turn)*d;
      const k=i+j*(turn?W:1),vein=sin(u*1.15+v*.45)+cos(v*.92-u*.6);
-     const ridge=y+.29+.12*sin(2.31*k);
-     put('ObjCaveRock',u,v,.993,0,0,ridge,k,damp?0x91c3cd:vein>.32?0xdbb17b:0xc49177);
+     // Sink each crown into its own course. Arbitrary yaw on a full
+     // tile can clip the pots along the north wall of Hallway 2F.
+     const end=left&&j===0||right&&j===w-1;
+     const ridge=y+(hall&&h<1?-.10:.29+.12*sin(2.31*k));
+     const size=hall?(h<1&&!end?.74:.96):.993;
+     put('ObjCaveRock',u,v,size,0,0,ridge,hall?k*pi/2:k,damp?0x91c3cd:vein>.32?0xdbb17b:0xc49177);
      if(groundCodes[k]!==15||h<1||skyROM.exits[id].some(e=>abs(u-e.x/16)<1.55&&abs(v-e.y/16)<1.55))continue;
      // Keep every tuft on a fixed wall cap. Do not mark the hidden
      // tunnels or scatter stones in the push-block lanes.
@@ -320,7 +354,14 @@ const skyArt=(()=>{
     }
    }
   });
-  courses(trim,(x,z,w,turn)=>put('StoneWall',x,z,w+.015,.48,.65,0,turn,0xffd48c,0x50300c));
+  courses(trim,(x,z,w,turn,i)=>{
+   if(hall){
+    const inset=landTypes[i]===900?.48:0;
+    put('StoneWall',x+inset/2,z,w-inset+.01,.62,.9,-.055,turn,0xb18a74);
+    put('StoneWall',x+inset/2,z,w-inset+.01,.19,.93,.49,turn,0xffd6a1,0x3e230c);
+    put('ObjCaveRock',x-w/2+inset,z,.93,0,0,-.045,0,0xffd4a0)
+   }else put('StoneWall',x,z,w+.015,.48,.65,0,turn,0xffd48c,0x50300c)
+  });
   courses(railings,(x,z,w,turn)=>put('StoneWall',x,z,w+.005,.19,.28,0,turn,0xc0ebe1));
   if(houseRoom)house(id,{top});
   if(crypt&&[0,1,4].includes(n)){

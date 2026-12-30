@@ -34,6 +34,10 @@ These are the detours in the [Palace of Winds walkthrough](https://www.zeldadung
 4. **Buried treasure.** Outside at (216,472), head southeast. Clear the loose rocks across the narrow path around (312,552). Follow the strip of land south. Face south at (312,760), use the Mole Mitts and step onto the last patch at (312,776) to collect the **Big Green Rupee worth 50**. Climb the wide rock face on the way back. Another buried 50 Rupees lie at (328,184) near the crest. Lift and throw the rock immediately south of this spot before digging north.
 5. **Above the crest.** Enter the cave at (280,66). Bomb the east wall at (232,88) for **50 Mysterious Shells**. Back in the first room, the northwest stair leads to a pool with 15 real Rupee pickups worth 80 in total. Dive for six of them. The central red lure at (88,168) belongs to a Rupee Like. The southern passage in the first room leads to a ladder at (56,232) and an outdoor ledge. Enter the cave there at (168,34) for **100 Rupees** at (120,88). The middle north stair in the first room leads to the same chest. Leave through the eastern exit and climb at the far right.
 
+### Hallway 2F
+
+From the north stairs, walk west past the end of the low stone divider. Turn south and approach the **100 Rupees** chest from below. Three pots line the wall east of the stairs. The rightmost holds a Fairy. Take the sunlit southeast exit toward the summit or the southwest exit to the ledge.
+
 ### Returning after a fusion
 
 * **Gale, fusion 19.** After matching with [Gale](CloudTops.md), return to the Veil Falls crest. Use the northwest stair in the cave, swim south through the Rupee pool and enter the waterfall at (56,40). Collect the walkthrough’s **Piece of Heart 36** at (120,36). Swim south to return, then east and back into the cave at (168,194).
@@ -60,6 +64,8 @@ The USA importer (`proof/src/sky_rom.py`) reads areas 10, 22, 26 and 51 from the
 The scene uses the project’s extracted LA stone tablets, rocks, quartz, cave masonry, stairs, lamps, pots, chests and animated enemies. The 47° camera, climb grades and moving 3D models are adaptations. The reference images (`proof/src/sprite_refs/sky-10-0.png`) are comparison material only.
 
 ## Verification and limits
+
+In Hallway 2F (`h51_0`), the low divider follows nine blocked tiles to its east wall junction. The [room renderer](../src/sky-art.js) seats the cave rocks on the stonework and leaves both south openings clear. The geometry test (`proof/src/veil-hallway-geometry-test.cjs`) checked all 420 cells across both USA layers, the rocks, pots, chest, stairs and both exits on first entry and with a completed save. The side-by-side views (`proof/src/veil-hall-comparison.png`) show the chest closed and open from the same camera angle.
 
 The [last two heart routes](WoodsAndVeilTour.md#final-hearts-before-vaati) include the shortcut from the crest. After the east bank Forest Minish completes fusion 31, walk left off the west-facing ledge at (184,536) into the lower pool and swim to the newly exposed digging entrance. The pre-clear test (`proof/src/dark-hearts-test.cjs`) checks the jump by keyboard and tap, the heart, 50 shells and the tunnel exit.
 

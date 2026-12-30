@@ -449,9 +449,14 @@ const darkEnding=(()=>{
    return homeSnapshot(end)
  }
  function finishGame(chosen){
-  if(chosen)S().creditsSeen=S().gameClear=true;
-  const replay=gameSnapshot();
-  restore(homeSnapshot(replay));
+  // A replay of Wrath, The Wish or The End uses its original gear.
+  // Return to the cleared inventory before the next bedroom autosave.
+  const saved=archive.furthest,replay=gameSnapshot();
+  const replaying=saved?.stage===187&&saved.dungeon?.dark?.ended&&
+   lastCheckpoint?.stage>=185&&!lastCheckpoint.dungeon?.dark?.ended;
+  const home=homeSnapshot(replaying?saved:replay);
+  if(chosen)for(const d of [replay.dungeon.dark,home.dungeon.dark])d.creditsSeen=d.gameClear=true;
+  restore(home);
   // Keep the replay in memory for the next autosave even if the player
   // declines to write a clear file here and goes on exploring.
   archive.starts[187]??=replay;

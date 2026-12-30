@@ -527,6 +527,7 @@ function restoreRoom(s){
  const n=s.stage;maidVisits=s.maidVisits||0;tiny=!!s.tiny;setJourneyFlags(s);
  dungeon=Object.assign(newDungeon(),structuredClone(s.dungeon||{}));
  dungeon.road={...newDungeon().road,...dungeon.road};shrineLayer=s.shrineLayer||1;
+ fusionRewards.restoreBoomerang();
  if(typeof bombCaves!=='undefined')bombCaves.remember();
  // Older shrine checkpoints may predate the separate village flags.
  if(dungeon.earth||n>=36&&isShrineRoom(s.room))jabberNut=priestTalk=elderTalk=shrineOpen=villageIntro=shrineIntro=true;
