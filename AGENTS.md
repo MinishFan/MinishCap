@@ -190,3 +190,7 @@ Let Link walk while holding the Gust Jar. Keep suction and the grip animated, su
 Let the Gust Jar reach nine tiles. On the Southern Path in Eastern Hills, let Link pull the opposite mushroom from either open row on both banks. Keep the nearby launches, block walking across the pit and return older saves over the pit to the closer bank.
 
 Check each solid copy of Link along its own path. If one touches blocked terrain, a solid character or a live enemy on its floor, dissolve the formation immediately. Preserve faded previews until the last panel and keep Link unharmed by a copy’s collision.
+
+Show ten hearts per row in the shared Settings, Inventory and Chapters header. At twenty hearts, keep two even rows clear of the page tabs on desktop and mobile.
+
+In Cloud Tops, reuse Ezlo’s inflated bonnet and Link’s float animation on lifts, arrival glides and white currents. Fold the bonnet as Link lands. Restore the green cap after a postgame flight without changing story progress.

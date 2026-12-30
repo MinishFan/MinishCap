@@ -72,7 +72,7 @@ The touch buttons keep their positions when you [remap keyboard or gamepad contr
 
 Settings beside the reference (`proof/src/options-comparison.png`) · Inventory beside the reference (`proof/src/menu-items.png`) · Chapters (`proof/src/menu-chapters.png`)
 
-The active page appears in the center. Tap a neighboring title to switch pages, or focus the title and use the left and right arrows. On a controller, **LB** and **RB** switch pages. The hearts and Rupees in the corners show the current save. The bottom line shows the button to resume and, in Easy mode, the current quest.
+The active page appears in the center. Tap a neighboring title to switch pages, or focus the title and use the left and right arrows. On a controller, **LB** and **RB** switch pages. The hearts and Rupees in the corners show the current save. Settings, Inventory and Chapters show **ten hearts per row**, so all 20 fit in two even rows. The bottom line shows the button to resume and, in Easy mode, the current quest.
 
 In **Settings**, the ocarina marks the sound controls. Toggle **Sound** or adjust music and effects separately. Focus a slider and press left or right to adjust it by 5%, or drag the handle. On narrow screens the sound controls sit above the bindings. Scroll the middle of the menu to reach any rows below the fold. **Start over** asks for a second press before clearing the adventure. Switching tabs cancels that confirmation.
 
@@ -160,6 +160,8 @@ After the White Sword absorbs both elements, hold the same sword control and cro
 Menu navigation keeps the same gamepad buttons after remapping. **LB** and **RB** switch tabs. Use the left stick or D-pad to focus items, chapter entries and settings. Left and right change a focused volume slider. **A** selects, **B** goes back from the map or resumes play, and **Start** closes the menu. Hold a direction to repeat menu navigation.
 
 ## Implementation and checks
+
+The [menu header](../src/inventory.css) reserves a second row once Link has more than ten hearts. The local Chrome check `proof/src/settings-hearts-review.cjs` covered 18 screen sizes with 3, 10, 11, 19 and 20 hearts. It checked the quarter-heart fill and clearance around the tabs and Rupees. See `proof/src/settings-hearts-comparison.png` for desktop, portrait and landscape examples.
 
 The [game loop](../src/game.js) advances arrows, Boomerangs and Cane shots once per simulation step. A shop or house can run those actions without a combat script. The Cane flips small jars on the shot’s floor. Only registered launch sockets take a charge. The Mitts play the missed dig animation on solid floors. The [Cape](../src/palace-motion.js) checks the room’s movement mask and saves the takeoff position and bridge layer during ordinary jumps. Palace and Castle flights keep their dedicated height and gap checks.
 

@@ -233,7 +233,7 @@ function groundBonnet(actor,bonnet){
 }
 function animateEzlo(dt){
  const grounded=!cap&&capGround?.parent===active&&capGround.visible;
- if(!grounded&&!cap)return;
+ if(!grounded&&!cap&&!windCap.active)return;
  const chanting=typeof portalFilm!=='undefined'&&portalFilm.state?.chant;
  const talking=dialog?.speaker===E||chanting;
  const run=/^(run|jump|slash|dmg)/.test(hero.animation.name);
@@ -403,7 +403,10 @@ const windCap=(()=>{
   }
   const bob=.017*sin(age*7),pulse=.085*sin(pi*refill/.24);
   const fullness=.91+.09*left/duration+bob+pulse;
-  inflate=fullness*smooth(age,0,.23)*smooth(fall||landingIn,0,fallTime);
+  // Air can run out partway through a requested landing. Keep folding
+  // toward the earlier deadline instead of starting the descent again.
+  const descent=fall?Math.min(fall,landingIn):landingIn;
+  inflate=fullness*smooth(age,0,.23)*smooth(descent,0,fallTime);
   show()
  }
  function altitude(floor){
@@ -412,6 +415,9 @@ const windCap=(()=>{
   return lastY=fall?T.MathUtils.lerp(high,floor,(1-fall/fallTime)**2):
    T.MathUtils.lerp(fromY,high,rise)
  }
- return {fill,advance,altitude,pose,reset,get remaining(){return left},get active(){return left>0||fall>0}}
+ // A room transfer clears the flight clock. Finish the same glide on
+ // the far side without a second refill sound or a new air gauge.
+ function settle(landingIn){inflate=smooth(landingIn,0,fallTime)}
+ return {fill,advance,altitude,settle,pose,reset,get remaining(){return left},get active(){return left>0||fall>0||inflate>0}}
 })();
 

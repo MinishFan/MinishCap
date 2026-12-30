@@ -60,11 +60,11 @@
  background:var(--finial) center/contain no-repeat;left:0;filter:drop-shadow(0 1px 1px #301707)
 }
 #invCrown:after,#invFoot:after{left:auto;right:0;transform:scaleX(-1)}
-#invHearts,#invRupees{display:flex;gap:.09em;align-items:center;filter:drop-shadow(0 .15em .13em #241200bd)}
-#invHearts{max-width:23%;flex-wrap:wrap}
-#invHearts svg{width:1.18em}
+#invHearts,#invRupees{align-items:center;filter:drop-shadow(0 .15em .13em #241200bd)}
+#invHearts{display:grid;grid-template-columns:repeat(10,1.18em);gap:.09em}
+#invHearts>svg{width:100%}
 #invHearts svg path:first-child{stroke:#ac2922;stroke-width:1.2}
-#invRupees{gap:.25em;font:700 1.32em var(--soft-font)}
+#invRupees{display:flex;gap:.25em;font:700 1.32em var(--soft-font)}
 #invRupees svg{width:.82em;height:1.2em}
 #invTabs{
  position:absolute;left:50%;transform:translateX(-50%);display:grid;
@@ -257,10 +257,10 @@
 #invChapters strong{font:700 1.04em/1.1 var(--soft-font)}
 #invChapters span{font:italic .94em/1.15 var(--soft-font);color:var(--dim)}
 @media(max-width:680px){
- #book{width:95vw;grid-template-rows:5.3em minmax(0,1fr) 3.9em}
+ #book{width:95vw;grid-template-rows:var(--crown,5.3em) minmax(0,1fr) 3.9em}
+ #book:has(#invHearts>:nth-child(11)){--crown:6em}
  #invCrown{padding:.1em .45em 0;align-items:start}
- #invHearts{max-width:70%;padding-top:.22em}
- #invHearts svg{width:.89em}
+ #invHearts{grid-template-columns:repeat(10,.89em);padding-top:.22em}
  #invRupees{font-size:1.04em;padding-top:.12em}
  #invTabs{bottom:.34em;grid-template-columns:5.8em 9.2em 5.8em}
  #invTabs button[aria-selected=true]{font-size:1.8em}
@@ -288,9 +288,13 @@
  #invGrid #invProgress{gap:.6em;grid-template-columns:1fr 1.23fr}
 }
 @media(max-height:419px){
- #book{grid-template-rows:4.15em minmax(0,1fr) 3em}
+ #book{grid-template-rows:var(--crown,5.3em) minmax(0,1fr) 3em}
  #invGrid h3{font-size:.94em;margin-bottom:.3em}
  #invTotal{display:none}
+}
+/* Only place the tabs beside the hearts if both fit on the same line. */
+@media(max-height:419px) and (min-width:568px){
+ #book{grid-template-rows:4.15em minmax(0,1fr) 3em}
  #invTabs{bottom:auto}
  #invCrown{align-items:center}
 }

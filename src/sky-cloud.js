@@ -354,11 +354,13 @@ const skyCloud=(()=>{
   const dx=dir===6?-1:0,dy=dir===4?1:0;
   const a=x+dx*32,b=y+dy*32;
   hero.rotation.y=pi-dir*pi/4;
-  cue(hero,'jump');const p=hero.position;
-  yield {duration:51/60,step(t){
+  const duration=51/60,p=hero.position;
+  cue(hero,'float');windCap.settle(duration);
+  yield {duration,step(t){
+   windCap.settle(duration*(1-t));
    p.set((x+(a-x)*t)/16,.04+2.9*t*(1-t),(y+(b-y)*t)/16)
   }};
-  release(hero);arrival=drafts.find(a=>close(a.e));
+  windCap.reset();release(hero);arrival=drafts.find(a=>close(a.e));
   delete state().hop;
   if(room===PALACE)sky.state().palace=true;
   save(room===PALACE?151:room===BOTTOM?145:0)
@@ -404,7 +406,7 @@ const skyCloud=(()=>{
   cue(hero,'jump');sound('jarFly');
   yield {duration:.5,step(t){hero.position.lerpVectors(p,q,t);hero.position.y+=1.3*sin(t*pi)}};
   flight={origin:p.toArray(),current:a};
-  windCap.fill(8);hero.position.y=2.05
+  windCap.fill(8)
  }
  function land(){if(flight)flight.land=true}
  function steer(dt){
@@ -429,19 +431,24 @@ const skyCloud=(()=>{
   const a=drafts.find(a=>close(a.e));
   if(!flight.land&&a&&a!==flight.current)windCap.fill(8);
   flight.current=a;
-  windCap.advance(dt);p.y=windCap.altitude(.04);
+  windCap.advance(dt);p.y=windCap.active?windCap.altitude(.04):.04;
   if(flight.land||!windCap.active){
    const origin=flight.origin;
-   flight=null;windCap.reset();
+   flight=null;
    begin(touchDown(origin))
   }
   return true
  }
  function* touchDown(origin){
-  const p=hero.position,start=p.y;
+  const p=hero.position,start=p.y,duration=.29;
   const miss=!valid(p.x,p.z);
-  cue(hero,'fall_batabata');
-  yield {duration:.29,step(t){p.y=start+((miss?-1:.04)-start)*t*t}};
+  // Keep the floating pose while the bonnet folds. An expired current
+  // already brought Link down to the surface during its fall animation.
+  yield {duration,step(t,dt){
+   if(windCap.active)windCap.advance(dt,duration*(1-t));
+   p.y=start+((miss?-1:.04)-start)*t*t
+  }};
+  windCap.reset();
   if(miss){
    sound('block');yield wait(10);p.fromArray(origin)
   }

@@ -255,7 +255,9 @@ function equip(){
  // In the field Ezlo speaks from the ground. During the wish he leaves
  // to become the sage. The earlier rescue in the woods keeps Link's cap.
  const bare=cap ? !companion.visible&&hero.visible : !!capGround&&room==='castleNorth';
- dressLink(original,cap&&!bare,blade&&!hands&&!flippers.swimming,shield&&!hands&&!flippers.swimming,bare)
+ // The ending changes Link's everyday cap. A current still needs the
+ // animated bonnet for the flight, without changing story ownership.
+ dressLink(original,(cap||windCap.active)&&!bare,blade&&!hands&&!flippers.swimming,shield&&!hands&&!flippers.swimming,bare)
 }
 function note(t){clearTimeout(timeout);$('toast').textContent=gameControls.hint(t);timeout=setTimeout(()=>$('toast').textContent='',2400)}
 // The last played checkpoint and the high-water mark are separate. Replaying a

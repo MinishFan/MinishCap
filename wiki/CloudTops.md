@@ -20,7 +20,9 @@ Return through the opening at (616,88) to the rooftop at (120,104). Use the sout
 
 ## A route through all five clouds
 
-Walk onto a red current to go up. Drop through an opening to go down. Step away before reusing a current under a landing. On the middle layer, walk toward a nearby white current at the edge or tap its base to jump. Steer with the direction keys or tap the destination. Press **E** or **Space** to land early. Entering a new current refills Ezlo’s bonnet. Waiting over the same current uses up its air. A failed flight returns Link to the takeoff ledge.
+Walk onto a red current to go up. Ezlo’s bonnet fills with air and carries Link onto the next layer. Drop through an opening to go down. Step away before reusing a current under a landing.
+
+On the middle layer, walk toward a nearby white current at the edge or tap its base to jump. Steer with the direction keys or tap the destination. Each new current refills the bonnet for **eight seconds**. Waiting over the same current uses up its air. Press **E** or **Space** to land early. The bonnet folds as Link descends. A failed flight returns him to the takeoff ledge. After the ending, Link wears his green cap again on landing.
 
 Use **N** facing soft cloud banks to dig. Use **E** at a chest or a mysterious cloud. Canceling keeps the piece. The two pairs of matching gold shapes can be collected in either order.
 
@@ -72,6 +74,10 @@ The [cloud runtime](../src/sky-cloud.js) reads the three USA cloud maps, four to
 An early visit via Kinstone fusion 15 in South Hyrule Field reaches the tower at (184,88). The return warp goes to (584,264). Before the main story opens the tower, go upstairs and hold the Gust Jar on the spirit above Gregal. Turn with the spirit for four seconds, then keep the jar trained on it until capture. Losing contact resets the pull. See the matched tower views (`proof/src/gregal-comparison.png`). Speak to Gregal for 100 Mysterious Shells. Visit him again after arriving through the clouds for the Light Arrows. Hold **V** until the bow shines and release to shoot. Missing the early rescue changes the second-floor cast and dialogue.
 
 ## Verification and limits
+
+The [Cloud Tops flights](../src/sky-cloud.js) use the same [inflated bonnet](../src/ezlo.js) and float pose as earlier whirlwinds. The 51-frame glide after a room transfer finishes the ride without playing another refill sound or starting another timer.
+
+The local `proof/src/cloud-flight-test.cjs` checked all four lifts from Veil Falls through the Palace entrance, steering, refills, early landings, air expiry and reloading during flight. It passed at ×1 and ×5 with story checkpoints and the completed save. The Chrome comparison in `proof/src/cloud-flight-comparison.png` shows the completed save before and after the fix.
 
 Run `node src/sky-cloud-scripts.cjs` to refresh the command lists (`proof/src/sky-cloud-scripts.cjs`) from the supplied Cloud Tops assembly and the C dialogue and cloud timer tables. The chapter helpers read the original pinwheel pan and waits, both travelers’ paths and jumps, Hailey’s move, Siroc’s player script and messages, and Gregal’s dialogue, recovery waits and shell count. The Palace entrance uses its USA Ezlo hint record. The roof script for obtaining the Wind Element belongs to a later chapter.
 
