@@ -33,7 +33,7 @@ Run `node src/tour-town-extras-review.cjs school` with the earned `supplies` exp
 | Stockwell | With the 999-Rupee wallet, the Magical Boomerang and the Bow, take the Bomb Bag and Quiver to the counter separately. Each costs 600 Rupees. |
 | Beedle | After cleaning the rug with the Gust Jar, return to the market. Buy Red Picolyte from the west side for 200 Rupees. Drinking it increases the heart drop weight for 900 simulation ticks. The Carlov Medal and Tingle Trophy retire random shell and Kinstone drops. |
 
-The CPU route uses the [Inventory actions](../src/inventory.js) for the occupied bottle slot. The same [charm](../src/town-rent.js) and [potion](../src/boots-quest.js) handlers consume the actual contents. A successful use empties that slot. The route checks the resulting timer and effect. These calls exercise the item behavior without driving the visible Inventory panel.
+The CPU route calls the [charm](../src/town-rent.js) and [potion](../src/boots-quest.js) handlers for the occupied bottle slot. A successful use empties that slot. The route checks the resulting timer and effect. The [browser tests](BottleCatch.md#checks-and-comparisons) cover Inventory, Settings and pressing the equipped control during play.
 
 ## Swordsman Newsletter
 

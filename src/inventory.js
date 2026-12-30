@@ -93,10 +93,41 @@ const backpack=(()=>{
   bow:{key:'v',label:'Bow',owned:()=>dungeon.wind?.bow}
  };
  // Keep bottle identities separate from the twelve permanent equipment cells.
- // A caught Fairy stays on X in the slot that was swung until it is released.
+ // X follows the physical slot when it is filled, partially used or emptied.
  const isBottle=id=>bootsQuest.bottles.includes(id);
- const available=id=>isBottle(id)?bootsQuest.empty(id)||bootsQuest.potion(id)===40:
+ const dogFood=id=>id==='dogBottle'&&dungeon.town?.dogFood;
+ const available=id=>isBottle(id)?bootsQuest.ownsBottle(id)||dogFood(id):
   Object.hasOwn(tools,id)&&tools[id].owned();
+ const charmInfo={
+  23:'Red tunic. Doubles your attack power.',
+  24:'Blue tunic. Reduces damage from enemy hits to one quarter.',
+  25:'Violet tunic. Increases your attack power and halves damage from enemy hits.'
+ };
+ // The HUD only needs this key until the contents change.
+ function bottleKind(id){
+  if(dogFood(id))return 'food';
+  return bootsQuest.potion(id)||townRent.bottled(id)||bootsQuest.waterIn(id)||
+   (wildTown.milkCount(id)?'milk'+wildTown.milkCount(id):'empty')
+ }
+ function bottleInfo(id,kind=bottleKind(id)){
+  if(kind==='food')return {model:'DogFoodBottle',name:'Dog Food',
+   detail:'Equip on X. Press H at the dog dish in Stockwell’s house.'};
+  if(kind==='mineral')return {model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',label:'Mineral Water',
+   detail:'Equip on X. Press H beside the planted green bean.'};
+  if(kind==='water')return {model:'WaterBottle',name:'Bottle of Water',label:'Water',
+   detail:'Equip on X. Press H at the blue bean or a fireplace in town.'};
+  if(kind==='empty'){
+   const found={dogBottle:'Stockwell’s house',fusionBottle:'Eastern Hills',goronBottle:'Goron Cave'};
+   return {model:'ItemBottle',name:'Empty Bottle',label:'Catch',
+    detail:'Equip on X. Face a Fairy and press H to catch it. '+(found[id]?'Found in '+found[id]+'.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.')}
+  }
+  if(kind==='milk1'||kind==='milk2')return {model:'MilkBottle',name:'Lon Lon Milk',label:'Milk ×'+wildTown.milkCount(id),
+   detail:(kind==='milk2'?'Two servings left. ':'One serving left. ')+'Equip on X. Press H to recover up to five hearts.'};
+  if(charmInfo[kind])return {model:townRent.charmModel(kind),name:townRent.leases[kind]+'’s Charm',
+   detail:'Equip on X. Press H to drink. '+charmInfo[kind]+' Lasts one minute.'};
+  const brew=bootsQuest.brew(kind);
+  return {...brew,detail:'Equip on X. Press H to '+(kind===40?'release the Fairy. ':'drink. ')+brew.detail}
+ }
  let preferred=stored('minishQuickItem');
  function quickItem(){
   return typeof preferred==='string'&&available(preferred)?preferred:
@@ -323,8 +354,6 @@ const backpack=(()=>{
    detail:dungeon.town.magicBoomerang?
     'Hold U and use the movement controls to steer. Release to let it fly straight until it turns back.':
     'Press U to stun Scissors Beetles or hit a Spark in the Fortress of Winds to release a Fairy.'});
-  if(dungeon.town?.dogFood)items.push({id:'dogFood',owned:true,model:'DogFoodBottle',name:'Dog Food',
-   detail:'A bottle of dog food from Stockwell’s shop.'});
   const r=dungeon.road;
   const w=dungeon.wild;
   const wind=dungeon.wind;
@@ -365,30 +394,8 @@ const backpack=(()=>{
   if(r.tingleTrophy)items.push({id:'tingleTrophy',owned:true,model:'KinstoneBag',name:'Tingle Trophy',detail:'Awarded by Tingle for all 100 Kinstone fusions.'});
   if(r.grip)items.push({id:'grip',owned:true,model:'GripRing',name:'Grip Ring',detail:'Walk onto the dotted climbing walls on Mt. Crenel.'});
   if(r.bean)items.push({id:'bean',owned:true,model:'LotusLeaf',name:'Green bean',detail:'Plant the bean in the hole on Mt. Crenel’s Base.'});
-  const charmInfo={
-   23:'Doubles your attack power.',
-   24:'Reduces damage from enemy hits to one quarter.',
-   25:'Increases your attack power and halves damage from enemy hits.'
-  };
-  // Read each physical slot in the same order used for gifts. Rendering
-  // creates fresh descriptions and never moves or consumes a bottle.
-  const found={dogBottle:'Stockwell’s house',fusionBottle:'Eastern Hills',goronBottle:'Goron Cave'};
   for(const id of bootsQuest.bottles){
-   if(!bootsQuest.ownsBottle(id))continue;
-   const type=bootsQuest.potion(id),charm=townRent.bottled(id),milk=wildTown.milkCount(id),water=bootsQuest.waterIn(id);
-   const entry={id,owned:true};
-   if(type)Object.assign(entry,bootsQuest.brew(type));
-   else if(milk)Object.assign(entry,{model:'MilkBottle',name:'Lon Lon Milk',
-    detail:(milk===2?'Two servings left. ':'One serving left. ')+'Select the bottle to drink and recover five hearts.'});
-   else if(charm)Object.assign(entry,{model:townRent.charmModel(charm),name:townRent.leases[charm]+'’s Charm',
-    detail:charmInfo[charm]+' Select the bottle to drink it. Lasts one minute.'});
-   else if(water==='mineral')Object.assign(entry,{model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',
-    detail:'Stand beside the planted green bean and press E to water it.'});
-   else if(water==='water')Object.assign(entry,{model:'WaterBottle',name:'Bottle of Water',
-    detail:'Pour water on the blue bean or stand by a fireplace in town and press E to put it out.'});
-   else Object.assign(entry,{model:'ItemBottle',name:'Empty Bottle',
-    detail:'Equip on X. Face a Fairy and press H to catch it. '+(found[id]?'Found in '+found[id]+'.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.')});
-   items.push(entry)
+   if(available(id))items.push({id,owned:true,...bottleInfo(id)})
   }
   if(dungeon.picolyteFrames>0){
    const {model,name}=bootsQuest.brew(dungeon.picolyte);
@@ -446,10 +453,7 @@ const backpack=(()=>{
     slot.onfocus=()=>describe(item);
     slot.onclick=()=>{
      describe(item);
-     if(host===$('invTools')||host===$('invBottles')&&bootsQuest.empty(id))return equip(id);
-     if(host===$('invBottles')&&(bootsQuest.drink(id)||townRent.drink(id)||wildTown.drink(id))){
-      showItems();$('invBottles').querySelector(':enabled')?.focus()
-     }
+     if(host===$('invTools')||host===$('invBottles'))equip(id)
     }
    }
   }
@@ -458,7 +462,7 @@ const backpack=(()=>{
   const elements=['wind','fire','water','element'];
   const story=['ezlo','nut','grip'].filter(id=>have.has(id));
   for(const id of have.keys()){
-   if(!toolIds.includes(id)&&!elements.includes(id)&&!story.includes(id)&&!['piece','bottle','fusionBottle','goronBottle','dogFood','dogBottle'].includes(id))story.push(id)
+   if(!toolIds.includes(id)&&!elements.includes(id)&&!story.includes(id)&&id!=='piece'&&!isBottle(id))story.push(id)
   }
   while(story.length<10)story.push(null);
   fill($('invTools'),toolIds);
@@ -476,7 +480,7 @@ const backpack=(()=>{
   }
   strip.style.setProperty('--item-count',strip.childElementCount);
   $('quickBar').hidden=!strip.childElementCount;
-  fill($('invBottles'),bootsQuest.bottles.map(id=>id==='dogBottle'&&have.has('dogFood')?'dogFood':id));
+  fill($('invBottles'),bootsQuest.bottles);
   fill($('invStory'),story);
   fill($('invPiece'),['piece']);
   fill($('invElements'),elements);
@@ -485,7 +489,7 @@ const backpack=(()=>{
   $('invHearts').setAttribute('aria-label',hp+' of '+maxHearts()+' hearts');
   $('invRupees').replaceChildren($('wallet').querySelector('svg').cloneNode(true),$('cash').textContent);
   ++revision;setupGraphics();
-  dressLink(preview,cap,blade,shield);
+  dressLink(preview,cap,blade,shield,false,townRent.activeCharm());
   selectMotion(preview.animation,blade?'wait':'idle_bare',0);
   renderModels(icons);markQuickItem()
  }
@@ -666,8 +670,8 @@ const backpack=(()=>{
   if(next<0||next>=controls.length)next=pos+Math.sign(step);
   controls[(next+controls.length)%controls.length].focus()
  }
- return {render,settings,key,hudIcon,swordModel,quickItem,quickAction,isBottle,
-  quickLabel:id=>isBottle(id)?bootsQuest.potion(id)===40?'Fairy':'Catch':tools[id].label}
+ return {render,settings,key,hudIcon,swordModel,quickItem,quickAction,isBottle,bottleKind,bottleInfo,
+  quickLabel:id=>tools[id].label}
 })();
 
 function renderInventory(){backpack.render()}

@@ -406,7 +406,7 @@ const bootsQuest=(()=>{
   if(id==='bottle')return r.mineral?'mineral':r.water?'water':undefined;
   return r.waters?.[id]
  }
- // Fireplaces accept either kind. Spend ordinary water first.
+ // Route hints need only check whether a suitable bottle exists.
  function waterSlot(kind){
   if(!kind)return waterSlot('water')||waterSlot('mineral');
   return bottles.find(id=>waterIn(id)===kind)
@@ -425,6 +425,11 @@ const bootsQuest=(()=>{
  function empty(id='bottle'){
   return ownsBottle(id)&&!waterIn(id)&&!potion(id)&&!townRent.bottled(id)&&!wildTown.milkCount(id)
  }
+ function canPour(slot,kind){
+  if(kind==='food')return slot==='dogBottle'&&dungeon.town?.dogFood;
+  if(!bottles.includes(slot)||!ownsBottle(slot))return false;
+  return kind==='either'?!!waterIn(slot):waterIn(slot)===kind
+ }
  const openBottle=()=>bottles.find(empty);
  function fillWater(kind){
   const id=openBottle();
@@ -435,14 +440,14 @@ const bootsQuest=(()=>{
  }
  function brew(type){
   if(type===40)return {name:'Fairy',model:'ItemBottleFairy',
-   detail:'Select to recover four hearts. If you run out of life, the Fairy revives you automatically.'};
+   detail:'Restores up to four hearts.'};
   const model=({36:'RedPotionBottle',37:'WaterBottle',41:'RedPotionBottle',
    42:'OrangePicolyteBottle',43:'YellowPicolyteBottle',44:'MineralWaterBottle',
    45:'BluePicolyteBottle',46:'WhitePicolyteBottle'})[type];
   const effect=({41:'hearts',42:'Fairies',43:'Rupees',44:'Mysterious Shells',45:'items',46:'Kinstone pieces'})[type];
   return {...townGamesData.brews[type],model,detail:effect?
-   'Drink to find more '+effect+' for 15 seconds.':
-   'Drink to recover up to '+(type===37?'ten':'five')+' hearts.'}
+   'Find more '+effect+' for 15 seconds.':
+   'Restores up to '+(type===37?'ten':'five')+' hearts.'}
  }
  function* fill(slot,type){
   const {price,model}=brew(type);
@@ -458,15 +463,6 @@ const bootsQuest=(()=>{
    dungeon.picolyte=type;dungeon.picolyteFrames=900
   }else recoverHearts(type===37?10:5);
   sound(2);hud();saveGame();return true
- }
- // USA player.c and playerItemBottle.c use 32 health units for a
- // bottled Fairy, whether released from Inventory or at zero life.
- function revive(){
-  const slot=bottles.find(id=>potion(id)===40);
-  if(!slot)return;
-  delete dungeon.road.brews[slot];
-  recoverHearts(4);sound(3);note('Fairy');
-  if(!sequence)saveGame()
  }
  function* buyPotion(type){
   if(tiny||carrying)return;
@@ -558,7 +554,7 @@ const bootsQuest=(()=>{
    if(!tiny&&!heldStone&&distance(keyObject.position)<.72)return begin(takeKey())
   }
  }
- return {populate,update,strike,shove,jarBreak,benchBlocked,bottles,potion,drink,empty,openBottle,brew,fill,revive,
-  ownsBottle,waterIn,waterSlot,takeWater,fillWater,get carrying(){return !!carrying&&room==='syrup'},
+ return {populate,update,strike,shove,jarBreak,benchBlocked,bottles,potion,drink,empty,openBottle,brew,fill,
+  ownsBottle,canPour,waterIn,waterSlot,takeWater,fillWater,get carrying(){return !!carrying&&room==='syrup'},
   get doorOpen(){return door||!!state().ranchOpen}}
 })();

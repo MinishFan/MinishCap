@@ -24,7 +24,7 @@ const ascent=(()=>{
    case 'crenel':
     if(short)mark('Climb the west vine to find Rupees',56,4);
     else if(r.greenGrown)mark('Climb the green vine',280,4);
-    else if(r.planted&&mineral)tiny?mark(grow,280,200):mark('Water the green bean • E',280,40);
+    else if(r.planted&&mineral)tiny?mark(grow,280,200):mark('Equip mineral water for the green bean • H',280,40);
     else if(r.bean)mark('Plant the bean in the hole • E',280,40);
     else if(!mineral){
      if(tiny)mark('Enter the Minish path to the hot spring',882,236);
@@ -327,17 +327,16 @@ const ascent=(()=>{
   const r=R();cue(hero,'carry','idle_carry');sound('lift');yield wait(22);
   bean.visible=false;r.bean=true;delete r.beanPlace;carryBean();release(hero);journeyGoal()
  }
- function* plant(){
+ function* plant(slot){
   const r=R(),b=data.bean;
   if(r.greenGrown)return;
   if(r.bean){
    cue(hero,'push');yield wait(22);release(hero);sound(6);
    carriedBean?.removeFromParent();carriedBean=null;
    r.bean=false;r.planted=true;roadTiles([b.planted]);bean.visible=true;
-   bean.target.userData.name='Water the green bean';journeyGoal();return
+   bean.target.userData.name='Water the green bean';bottleTarget(bean.target,'mineral');journeyGoal();return
   }
   if(!r.planted){note('The soil has a hole for a bean.');return}
-  const slot=bootsQuest.waterSlot('mineral');
   if(!slot||tiny){note(tiny?'Grow at the stone portal first.':'Bring Mt. Crenel Mineral Water.');return}
   bootsQuest.takeWater(slot);face(hero,bean);cue(hero,'item_get_st','item_get_lp');
   const bottle=asset('MineralWaterBottle',hero,0,.65,.66,1);bottle.userData.award=true;
@@ -551,6 +550,7 @@ const ascent=(()=>{
    else{
     bean=makeBean(e);bean.visible=!!r.planted;bean.userData.shelf=greenBeanShelf();
     bean.target=roadPoint(r.planted?'Water the green bean':'Plant the green bean',e.x,e.y,plant)
+    if(r.planted)bottleTarget(bean.target,'mineral')
    }
    if(r.portal)revealDustPortal();
    if(r.crack)entrances.crack();

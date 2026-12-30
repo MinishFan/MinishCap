@@ -129,7 +129,7 @@ const fuserRooms=(()=>{
   if(!tiny&&!dungeon.road.dogBottle)walk={frames:0};
   if(dungeon.town?.dogFood&&!dungeon.road.dogBottle){
    const bowl=R.roster.h34_20[0];
-   dish=roadPoint('Fill the dog dish',bowl.x,bowl.y,feed);
+   dish=bottleTarget(roadPoint('Fill the dog dish',bowl.x,bowl.y,feed),'food');
    dish.userData.rom=bowl.addr;dish.visible=!tiny
   }
  }

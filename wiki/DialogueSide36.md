@@ -34,7 +34,7 @@ Three extra question strings in the USA text bank have no call in the correspond
 
 ## Bottle inventory on desktop and mobile
 
-The browser check used an isolated Chrome profile at 1280 × 720 and 390 × 844. It opened Inventory with a Fairy in slot one and milk in slots two through four, checked each serving badge and description, and clicked the third and second bottles. The consumed serving restored five hearts up to the maximum. Only the empty slot returned to the X equipment selector. The Fairy and the untouched milk kept their contents. A separate export and import through the game’s save codec preserved the individual counts.
+The version 36 browser check covered the former click-to-drink controls with a Fairy and three bottles of milk. The [current Chrome checks](BottleCatch.md#checks-and-comparisons) at 1280 × 720 and 390 × 844 verify that selecting any bottle equips it on X. Pressing the assigned control during play uses one serving. A separate export and import through the game’s save codec preserves the individual counts.
 
 ## Fusion cancellations
 

@@ -262,7 +262,7 @@ function equip(){
  const bare=cap ? !companion.visible&&hero.visible : !!capGround&&room==='castleNorth';
  // The ending changes Link's everyday cap. A current still needs the
  // animated bonnet for the flight, without changing story ownership.
- dressLink(original,(cap||windCap.active)&&!bare,blade&&!hands&&!flippers.swimming,shield&&!hands&&!flippers.swimming,bare)
+ dressLink(original,(cap||windCap.active)&&!bare,blade&&!hands&&!flippers.swimming,shield&&!hands&&!flippers.swimming,bare,townRent.activeCharm())
 }
 function note(t){clearTimeout(timeout);$('toast').textContent=gameControls.hint(t);timeout=setTimeout(()=>$('toast').textContent='',2400)}
 // The last played checkpoint and the high-water mark are separate. Replaying a
@@ -748,7 +748,7 @@ function nearest(){
  if(rolling||gust.active||heldStone||roadItems.holding||roadItems.spinning||rockBusy()){near=null;return}
  if(things.smithChest&&smithChestFront()&&cos(hero.rotation.y)<-Math.SQRT1_2){near=things.smithChest;return}
  if(townCucco.playing){near=townCucco.near();return}
- if((near=itemDrops.fairyTarget()))return;
+ if((near=itemDrops.fairyTarget(true)))return;
  if(flames.here()){near=flames.target();return}
  if(room==='h112_26'||dropletsTraps.hasJars()||(room==='ranchHouse'||room==='ranchEast'||room==='castorPassage'||sky.here()||temple.here()||fortRoute.here())&&!tiny){
   if(room==='h112_26'&&tiny){
@@ -822,7 +822,13 @@ function prompts(){
  if(typeof handheld!=='undefined')handheld.refresh();
  if(easyMode&&$('marker').hidden)drawGuide();
  if(near){
-  $('prompt').innerHTML=gameControls.tag('e')+' '+near.userData.name;
+  const data=near.userData,catching=data.drop===96;
+  if(data.pour||catching){
+   const slot=typeof backpack==='undefined'?'':backpack.quickItem();
+   const ready=catching?bootsQuest.empty(slot):bootsQuest.canPour(slot,data.accepts);
+   if(ready)$('prompt').innerHTML=gameControls.tag('quick')+' '+data.name;
+   else $('prompt').textContent=(catching?'Equip an empty bottle':data.equip)+' on X'
+  }else $('prompt').innerHTML=gameControls.tag('e')+' '+data.name;
   // The workshop chest sits directly under the room title.
   if(near===things.smithChest)place($('prompt'),hero.position,66);
   else place($('prompt'),{x:near.position.x,z:near.position.z,h:near.position.y+(lifting?1.31:1.9)})
@@ -839,7 +845,7 @@ function interact(){
  if(heldStone)return throwRock();
  if(room==='pm0'&&dungeon.road.bean)return begin(ascent.throwBean());
  nearest();if(!near)return;
- if(near.userData.drop===96)return itemDrops.useBottle(typeof backpack==='undefined'?null:backpack.quickItem(),near);
+ if(near.userData.drop===96)return note('Equip an empty bottle and press H.');
  if(near.userData.rockCell!==undefined)return liftRock(near);
  if(near.kind==='pot')return useJar(near,keys.shift);
  if(near===things.smithChest||isShrineRoom()||flames.here()||temple.here()||sky.here())return begin(near.userData.talk());

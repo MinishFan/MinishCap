@@ -6,13 +6,13 @@
 
 ## Equip an item on X
 
-1. Open Inventory with **I**, **Esc** or gamepad **Start**. Choose a tool under **Equipment**, an empty bottle under **Bottles** or open **Settings → X item**.
+1. Open Inventory with **I**, **Esc** or gamepad **Start**. Choose a tool under **Equipment**, any owned bottle under **Bottles** or open **Settings → X item**.
 2. Tap the tool or highlight it and confirm with **Enter** or gamepad **A**. Moving the highlight alone lets you read an equipment description without changing X.
 3. Resume play. Use **X** on the gamepad or touchscreen, or **H** on the keyboard. **Keyboard X** still rolls. These are the [default controls](#default-layout).
 
 For the shield, choose **Small Shield** or **Mirror Shield** and hold X to guard. **LB** or **G** raises the shield even when another tool is on X. On touchscreens a separate shield button appears when you equip another tool.
 
-For an [empty bottle](BottleCatch.md), face a loose Fairy and press **H** or tap **X** to catch it. Use the same control again to release the Fairy. Each bottle keeps its own contents.
+Choosing a [bottle](BottleCatch.md) equips it. Close the menu and press the assigned control to drink, pour at a target or catch a Fairy with an empty bottle. The same slot stays on X as its contents change.
 
 The same tap or hold works as on the tool’s own control. Hold X to walk with the Gust Jar and release it to blow. Select the Flame Lantern, resume and press X to toggle the light. Play the Ocarina indoors to hear its tune, or play outdoors at full size to call Zeffa. Choose a destination on the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel).
 
@@ -84,7 +84,7 @@ Equipment and quest items (`proof/src/menu-inventory.png`) · Phone layout (`pro
 
 Use the arrows or D-pad to browse descriptions. Tapping or confirming a tool under **Equipment** [assigns it to X](#equip-an-item-on-x). Equipment keeps the same positions as you collect new tools.
 
-Under **Bottles**, gifts and purchases fill the first empty bottle from the left. A ✦ marks a charm and the number on milk shows how many servings remain. Moving the selection only shows the description. Tap or confirm a drink to use it, or select an empty bottle to [catch a Fairy](BottleCatch.md). Opening Inventory and receiving another item leave the [contents of each bottle](BottleCatch.md#liquids-and-charms) in place.
+Under **Bottles**, gifts and purchases fill the first empty bottle from the left. A ✦ marks a charm and the number on milk shows how many servings remain. Highlight a slot to read its description. Tap or confirm it to equip that bottle on X. Opening Inventory, equipping a bottle and receiving another item leave the [contents of each bottle](BottleCatch.md#liquids-and-charms) in place.
 
 Look under **Story items** for Ezlo, the Jabber Nut and the Grip Ring. The four Elements share a panel next to **Pieces of Heart**. Earth, Fire and Water light up when recovered. Three pieces fill three quarters of the heart. Every fourth piece adds a Heart Container and starts the next at **0/4**. Select the heart to see the total collected across all containers.
 

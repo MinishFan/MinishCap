@@ -28,7 +28,7 @@ Compare the hollow tree, dojo, west gate and ladder (`proof/src/road-town.png`)
 
 1. In Trilby Highlands, go southwest from the town exit to the eastern of the two southern ladders. Descend at (280, 644). Follow the tunnel east and bomb the wall between the torches. Walk through the opening.
 2. Face the Business Scrub and hold **G** or **Shield** to reflect his nut. Approach and talk to him. The **Empty Bottle** costs 20 Rupees. You can decline and return. If funds run low, cut the cave grass and collect any Rupees that appear. The [USA drop weights](ItemDrops.md) give an extra chance of a blue Rupee at 10 Rupees or less.
-3. Return west through the opening, climb the ladder, cross the western bridge and enter Mt. Crenel. Fill the bottle at the southern water’s edge with **E** or **Interact**. Stand just south of the bean and interact again. Wait until the vine finishes growing and climb north onto the ledge. [Continue to Melari’s Mines and the Cave of Flames](Ascent.md).
+3. Return west through the opening, climb the ladder, cross the western bridge and enter Mt. Crenel. Fill the bottle at the southern water’s edge with **E** or **Interact**. [Equip the water on X](ControlsReference.md#equip-an-item-on-x). Stand just south of the blue bean and press **H** or tap **X**. Wait until the vine finishes growing and climb north onto the ledge. [Continue to Melari’s Mines and the Cave of Flames](Ascent.md).
 
 Compare the bomb wall, merchant and both bean states (`proof/src/road-mountain.png`) · Mountain gameplay (`proof/src/road-hud.png`) · Bomb Bag in the inventory (`proof/src/road-inventory.png`)
 

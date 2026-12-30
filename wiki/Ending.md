@@ -13,7 +13,7 @@
 
 You can [equip an empty bottle](BottleCatch.md) and swing it toward a Fairy with **H** or gamepad **X**. Use **X** on the touchscreen.
 
-In room 28, turn south at x = 136 to enter the lower alcove in 55. Break the two left jars. With an empty bottle, use the interaction control (default **E**) near a loose Fairy to catch it. Walk into a Fairy to refill all hearts immediately. A bottled Fairy restores up to four hearts when used from Inventory or automatically when Link runs out of health. It leaves the bottle empty. Exit north at x = 408 and lead Zelda north from 28.
+In room 28, turn south at x = 136 to enter the lower alcove in 55. Break the two left jars. Face a loose Fairy and use the equipped bottle to catch it. Walk into a Fairy to refill all hearts immediately. A bottled Fairy restores up to four hearts when you press the equipped control again. Release it before Link runs out of health. Exit north at x = 408 and lead Zelda north from 28.
 
 The supply tests (`proof/src/dark-supplies-test.cjs`) cover saving, manual use, a single revival and occupied bottles. The escape replay (`proof/src/run-ending.js`) catches one Fairy and collects the other before the final fight.
 

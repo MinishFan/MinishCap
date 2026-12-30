@@ -138,16 +138,17 @@ const handheld=(()=>{
   const swing=$('swing'),label=swing.dataset.label;
   const guardModel=items.shieldTool[1]=dungeon.road.mirrorShield?'ItemMirrorShield':'ItemShield';
   const model=blade?backpack.swordModel():guardModel;
-  const bottle=backpack.isBottle(id)?bootsQuest.potion(id)===40?'ItemBottleFairy':'ItemBottle':'';
+  const bottle=backpack.isBottle(id)?backpack.bottleKind(id):'';
   const state=id+'|'+model+'|'+guardModel+'|'+bottle+'|'+label+'|'+$('talk').dataset.label+'|'+$('pull').dataset.mode+'|'+gameControls.keyName('quick')+'|'+
    buttons.map(b=>+b.hidden).join('')+'|'+dungeon.road.bombs+'|'+dungeon.wind?.arrows+'|'+
    +!!dungeon.temple?.lit+'|'+ +roadItems.holding+'|'+gameControls.usingPad;
   if(state===lastState)return;
   lastState=state;
   if(id){
-   const caption=id==='bombs'&&roadItems.holding?'Throw':backpack.quickLabel(id);
+   const content=bottle&&backpack.bottleInfo(id,bottle);
+   const caption=id==='bombs'&&roadItems.holding?'Throw':content?content.label||content.name:backpack.quickLabel(id);
    quick.dataset.id=id;quick.innerHTML=gameControls.tag('quick')+' '+caption;
-   art(quick,...(tool?items[tool]:bottle?[id,bottle]:id==='sword'?['sword',model]:['ocarina','ItemOcarina']))
+   art(quick,...(tool?items[tool]:content?[id,content.model]:id==='sword'?['sword',model]:['ocarina','ItemOcarina']))
   }
   for(const b of $('padTools').children)b.classList.toggle('equipped',b.id===tool&&b.id!=='shieldTool'&&!quick.hidden);
   for(const b of buttons){

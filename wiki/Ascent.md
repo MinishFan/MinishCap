@@ -14,7 +14,7 @@ Before watering the first plant, climb the separate western vine for 20 Rupees (
 2. Walk north to the green water and press **E** to fill the bottle. Return south and grow at the same rock. Take the timber stairs down, leave the cave and head west. Bomb the cracked wall north of the two whirlwinds.
 3. Approach the mushroom by the pit. Face it and [hold **F** until the cap reaches the jar](Mushrooms.md). Link launches automatically. Use **E** for a manual pull up close. Climb the ladder. Hold **F** facing the Helmasaurs to pull off their masks. Exit at the far right.
 4. Walk south to the lip above the first whirlwind. Follow the flight to the western ledge and climb the ladder. Sweep the Gust Jar across the ash piles to reveal the second rock portal. Use the movement keys to aim while holding **F**.
-5. Shrink and follow the narrow passage northwest. Carry the bean back from the north end with **E**. Walk around low branches or throw the bean and lift it again. Plant it in the hole at the north wall. Grow at the portal, then return to the planted bean and press **E** to water it. Climb the green vine.
+5. Shrink and follow the narrow passage northwest. Carry the bean back from the north end with **E**. Walk around low branches or throw the bean and lift it again. Plant it in the hole at the north wall. Grow at the portal, then [equip Mt. Crenel Mineral Water on X](ControlsReference.md#equip-an-item-on-x). Return to the planted bean and press **H** or tap **X** to water it. Climb the green vine.
 
 Base, mushroom cave and ridge (`proof/src/crenel-climb.png`) · [Entrances](Entrances.md) · Growing the second vine (`proof/src/ascent-vine.png`) · Giant twigs (`proof/src/ascent-twigs.png`)
 

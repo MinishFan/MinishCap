@@ -91,7 +91,7 @@ function roadGoal(save=true){
   case 'crenel':
    n=Math.max(n,52);
    if(!r.boughtBottle)mark('Find the bottle merchant in Trilby Highlands',W*16-4,408);
-   else if(!r.grown)bootsQuest.waterSlot('water')?mark('Water the bean • E',904,392):mark('Fill the bottle by the water • E',920,424);
+   else if(!r.grown)bootsQuest.waterSlot('water')?mark('Use water on the blue bean • H',904,392):mark('Fill the bottle by the water • E',920,424);
    else if(y>=345&&x>820)mark('Climb the new vine',904,318);
    else n=ascent.goal(mark,n);
    break;
@@ -477,9 +477,16 @@ function merchantFire(dt){
  else if(f.age>.88||!valid(p.x,p.z)){breakShot(m.rock);m.delay=1.04}
 }
 
-function* beanAction(){
- const r=dungeon.road,b=crenelROM.bean,slot=bootsQuest.waterSlot('water');
- if(!slot){note(r.boughtBottle?'Fill the bottle at the water’s edge.':'Bring a bottle from Trilby Highlands.');return}
+// A tap or Interact can explain a pour, but only the X action supplies a bottle.
+function bottleTarget(o,accepts){
+ const data=o.userData;
+ data.accepts=accepts;data.pour=data.talk;
+ data.equip='Equip '+({water:'water',mineral:'mineral water',either:'water',food:'dog food'})[accepts];
+ data.talk=function*(){note(data.equip+' and press H.')};
+ return o
+}
+function* beanAction(slot){
+ const r=dungeon.road,b=crenelROM.bean;
  bootsQuest.takeWater(slot);face(hero,sprout);cue(hero,'item_get_st','item_get_lp');
  const bottle=asset('WaterBottle',hero,0,.65,.66,1);bottle.userData.award=true;
  yield {duration:.68,step(t){bottle.rotation.z=2.3*t}};
@@ -589,7 +596,7 @@ function populateRoadActors(){
     const leaf=shrineModel('ObjBlueQuartz',sprout,0,0,.34,.64,.31,.16,0,0x74dfff,0x1352a9);
     leaf.rotation.z=side*.57
    }
-   sprout.userData.name='Water the bean';people.push(npc(sprout,beanAction))
+   sprout.userData.name='Water the bean';people.push(bottleTarget(npc(sprout,beanAction),'water'))
   }
   for(const x of [920,936])if(crenelROM.waterTypes.includes(landTypes[27*W+Math.floor(x/16)]))
    roadPoint('Fill bottle',x,432,fillBottle);

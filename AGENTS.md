@@ -181,6 +181,8 @@ Let Link equip an empty bottle as a tool and visibly swing it to catch a Fairy. 
 
 In the Cave of Flames, keep the Easy arrow visible from the west ledge landing through the Spiny Chuchus fight. Point to the next arrival until a living enemy is visible, then follow the nearest visible survivor. Switch to the Cane chest after the last defeat. Verify at ×5.
 
+Selecting a bottle in Inventory or Settings equips that physical slot on X. Only use its contents when the player presses the assigned control during play. Keep the same slot equipped after use. Show Din’s red, Nayru’s blue or Farore’s violet tunic in play and Inventory for the active charm’s duration, including after reload. Restore green on expiry and keep Ezlo, the cap and sword copies independent.
+
 Let Link use acquired equipment indoors, including Roc’s Cape and the Cane of Pacci. Keep the equipped X item, direct controls and gamepad combinations in sync. Respect collision layers and the conditions for each puzzle.
 
 Play the supplied Ocarina sound whenever Link performs. Keep it audible at each game speed, respect mute and effects volume, and let Zeffa answer outdoors.

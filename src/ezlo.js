@@ -184,7 +184,24 @@ function makeLink(parent){
  dressLink(link,false,false,false);
  return link
 }
-function dressLink(link,worn,sword,guard,bare=false){
+// The cap, gauntlets and boots share the body atlas. Swap only the torso
+// material on both costumes, leaving the shared source and sword copies alone.
+const tunics=new Map();
+function wearTunic(link,charm){
+ if((link.tunic||0)===charm)return;
+ if(link===original)flippers.restoreTint();
+ link.torsos??=[link,link.variant].map(rig=>rig.children.find(o=>o.name==='body_low__MI_body'));
+ if(!tunics.size)tunics.set(0,link.torsos[0].material);
+ if(!tunics.has(charm)){
+  const cloth=tunics.get(0).clone();
+  cloth.map=albedoMap(tunicAlbedo[charm]);
+  tunics.set(charm,cloth)
+ }
+ for(const mesh of link.torsos)mesh.material=tunics.get(charm);
+ link.tunic=charm
+}
+function dressLink(link,worn,sword,guard,bare=false,charm=0){
+ wearTunic(link,charm);
  // LA's level-two blade uses the same item socket as the original skinned sword.
  const white=typeof dungeon!=='undefined'&&dungeon.road.whiteSword;
  if(white&&!link.whiteBlade){

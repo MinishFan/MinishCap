@@ -117,8 +117,8 @@ directions use the browser’s random number generator. Ghost and Postman
 use the current progress entries. The town Minish appear to small Link.
 
 Malon’s sale requires the ranch to be open. Buying Lon Lon Milk costs
-100 Rupees and fills an empty bottle with two servings. Select the bottle
-in Inventory to restore up to five hearts. Water and mineral water cannot
+100 Rupees and fills an empty bottle with two servings. [Equip the bottle on X](ControlsReference.md#equip-an-item-on-x)
+and use it during play to restore up to five hearts per serving. Water and mineral water cannot
 replace undrunk milk. The references are `script_MalonHyruleTown.inc` and
 `src/playerItem/playerItemBottle.c`.
 

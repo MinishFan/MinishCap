@@ -276,7 +276,7 @@ const flippers=(()=>{
    button.hidden=id==='talk'&&!!diveFrames
   }
  }
- return {reset,sync,surface,water,blocked,unsafe,tryFall,restorePosition,planeY,toggleDive,stroke,key,advance,motion,pose,prompts,
+ return {reset,sync,surface,water,blocked,unsafe,tryFall,restorePosition,restoreTint,planeY,toggleDive,stroke,key,advance,motion,pose,prompts,
   savePosition:()=>falling?bank:null,get falling(){return falling},
   get swimming(){return swimming},get diving(){return diveFrames>0}}
 })();

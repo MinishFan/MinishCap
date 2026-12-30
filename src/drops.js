@@ -5,9 +5,7 @@ function recoverHearts(amount){
  hp=Math.min(maxHearts(),hp+amount)
 }
 function takeHeartDamage(amount){
- const alive=hp>0;
  hp=Math.max(0,hp-amount);
- if(alive&&!hp)bootsQuest.revive()
 }
 
 // Fixed USA ground items use a room's entity list, independently of
@@ -186,7 +184,7 @@ const itemDrops=(()=>{
    !sky.busy()&&!windCombat.aiming&&!fortRoute.digging&&
    !dungeon.road.bean&&!darkEnemies.cursed()
  }
- // Interact turns Link to a nearby Fairy. X swings in the current direction.
+ // X swings in the current direction.
  // Test the gameplay floor and the intervening lane, never the floating mesh.
  function fairyTarget(forward=false){
   if(!(loose.length||fairies.size)||!dungeon.road||!bootsQuest.openBottle()||!canBottle())return;
@@ -231,17 +229,18 @@ const itemDrops=(()=>{
    yield* item(40,'ItemBottleFairy');saveGame()
   }
  }
- function useBottle(slot,target){
-  if(!canBottle())return;
-  if(target){
-   if(target!==fairyTarget())return;
-   if(!slot||!bootsQuest.empty(slot))slot=bootsQuest.openBottle()
-  }
-  if(!bootsQuest.bottles.includes(slot))return;
-  if(bootsQuest.potion(slot)===40)return bootsQuest.drink(slot);
-  if(!bootsQuest.empty(slot)||slash)return;
-  if(target)face(hero,target);
-  begin(swingBottle(slot,target||fairyTarget(true)))
+ function useBottle(slot){
+  if(!canBottle()||slash||!bootsQuest.bottles.includes(slot))return;
+  if(bootsQuest.empty(slot))return begin(swingBottle(slot,fairyTarget(true)));
+  if(bootsQuest.potion(slot))return bootsQuest.drink(slot);
+  if(townRent.bottled(slot))return townRent.drink(slot);
+  if(wildTown.milkCount(slot))return wildTown.drink(slot);
+  nearest();
+  const target=near?.userData;
+  if(target?.pour&&bootsQuest.canPour(slot,target.accepts)){
+   face(hero,near);begin(target.pour(slot))
+  }else if(target?.equip)note(target.equip+' on X.');
+  else note(bootsQuest.waterIn(slot)?'Stand beside a matching bean or a fireplace.':'Stand beside the dog dish.')
  }
  function take({id,param,fixedPiece}){
   let label;

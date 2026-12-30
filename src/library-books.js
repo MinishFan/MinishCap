@@ -167,9 +167,8 @@ const libraryBooks=(()=>{
   const o=new T.Object3D();
   o.position.set(x/16,.04,y/16);Object.assign(o.userData,{name,talk});return o
  }
- function* pour(){
-  const key=fire.key,slot=bootsQuest.waterSlot();
-  if(!slot){note('Fill the bottle at the water’s edge.');return}
+ function* pour(slot){
+  const key=fire.key;
   hero.rotation.y=pi;cue(hero,'item_get_st','item_get_lp');
   const bottle=asset(bootsQuest.waterIn(slot)==='water'?'WaterBottle':'MineralWaterBottle',hero,0,.65,.66,1);
   bottle.userData.award=true;
@@ -219,7 +218,7 @@ const libraryBooks=(()=>{
   const x=hero.position.x*16,y=hero.position.z*16;
   if(!tiny&&room==='returnTown'&&townRoute.layer()===1)return edge(x,y);
   if(!tiny&&fire&&!state()[fire.key]&&abs(x-fire.e.x)<=16&&y-fire.e.y>=7&&y-fire.e.y<=26)
-   return marker(fire.e.x,fire.e.y,'Douse fire',pour);
+   return bottleTarget(marker(fire.e.x,fire.e.y,'Douse fire',pour),'either');
   const e=movable(x,y);
   if(e)return marker(e.x+e.shift,e.y,'Push shelf',()=>push(e))
  }
