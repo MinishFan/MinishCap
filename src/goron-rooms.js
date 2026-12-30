@@ -277,7 +277,13 @@ const goronRooms=(()=>{
   for(const e of R.exits[id]){
    const x=e.x/16,z=e.y/16;
    if(e.shape==='DIG'){
-    if(!e.mode&&landTypes[behind(e)]===618)put('ObjFilledWall',x,z,2.4,1.31,1,groundHeight(x,z+1)-.05,0,0xe89d58);
+    if(e.mode)continue;
+    // The ranch tunnel starts open. The others use the same six tiles
+    // after digging from either side. Seat the arch on the approach,
+    // compensating for the height packScenery adds on the Eastern Hills slope.
+    const tile=landTypes[behind(e)];
+    if(tile!==618&&tile!==624)continue;
+    entrances.digging(x,z,1.14,tile===618)
    }else if(e.shape==='AREA_12x12'){
     // Trilby's digging cave trigger is on the south lip. outdoorSteps
     // already draws the recessed staircase on the tile immediately north.
@@ -286,7 +292,7 @@ const goronRooms=(()=>{
      if(landTypes[well]===413&&new Uint16Array(raw64(terrain.bottom.tiles))[well]===121)continue
     }
     if(id==='ranch'){
-     if(done(41))wildArt.opening(x,townFusionData.events[41].y/16,.98);
+     if(done(41))wildArt.opening(x,z,.98);
      else ranchSeal()
     }else if(id===main||id==='trilby'||e.to===spring)put('PanelDownstairs',x,z,1.32,.24,1.16,groundHeight(x,z)-.06);
     else put('TownLadder',x,z,.93,1.66,.47,.02)

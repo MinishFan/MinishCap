@@ -427,7 +427,8 @@ const skyVeil=(()=>{
  }
  function digMouth(e){
   const x=e.x+.5,z=e.y+.5;
-  shrineModel('ObjFilledWall',active,x,z,1.49,room===digCave?.21:1.26,.78,ground(x,z)-.06,0,0xdea875)
+  if(room===falls)entrances.digging(x,z,.94,true,'falls',ground(x,z));
+  else shrineModel('ObjFilledWall',active,x,z,1.49,.21,.78,ground(x,z)-.06,0,0xdea875)
  }
  function populate(){
   const list=R.entities[room],s=sky.state();

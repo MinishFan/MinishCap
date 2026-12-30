@@ -225,26 +225,19 @@ const windArt=(()=>{
   put('ObjPedestal',x,z+.34,.56,.14,.56,h*.86).rotation.x=pi/2;
   ivy(x-half,z,h*.93,3,.88)
  }
- function opening(x,z,scale=1){
-  put('ObjCaveRock',x,z,1.48*scale,1.24*scale,.65*scale,-.11,0,0x0d0911);
-  for(const d of [-1,1]){
-   put('ObjCaveRock',x+d*.69*scale,z,.72*scale,1.08*scale,.85*scale,-.11,d*.38,0xc0ad7b);
-   ivy(x+d*.66*scale,z,.72*scale,d,.65*scale)
-  }
-  put('ObjCaveRock',x,z-.15,1.68*scale,.62*scale,.96*scale,.76*scale,0xe3ce96);
-  ivy(x,z-.14,1.07*scale,7,1.02*scale)
- }
  function slit(x,z){
   asset('RanchFieldHole',active,x,z,-.91,.042);
   for(const d of [-1,1])put('ObjCaveRock',x+d*.43,z-.04,.24,.18,.39,.01,d,0xc8b779);
   put('LAGrassSingle',x-.28,z-.31,.46,.29,.46,0,.4,0xb7d746)
  }
  function gates(id){
+  const style=id==='wilds'?'marsh':'ruins';
   for(const e of windROM.exits[id]){
    if(e.fusion||e.shape==='ARMOS'||!e.rx)continue;
-   if(e.minish)slit(e.x/16,e.y/16);
-   else if(e.to==='castorMinish'||e.to==='ruinsMinish')opening(e.x/16,e.y/16,.53);
-   else if(e.to!=='castorPassage')opening(e.x/16,e.y/16,.95)
+   // Ground slits and upright Minish caves have different ROM triggers.
+   if(e.minish){slit(e.x/16,e.y/16);continue}
+   const size=landTypes[(e.y>>4)*W+(e.x>>4)]===1002?.5:.95;
+   entrances.stone(active,e.x/16,0,e.y/16,size,style)
   }
  }
  function walls(){

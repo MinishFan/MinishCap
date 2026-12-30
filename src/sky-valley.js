@@ -233,9 +233,14 @@ const skyValley=(()=>{
    gate=model('ObjKanaletCastleGate',15,22.72,2.02,2.32,.42);
    if(s.lost)inhabit(record('DampeOuside'),'Dampé','NpcDanpei',1.42,58,keeper)
   }
+  // Keep the fairy entrance behind the blast actor. The explosion only
+  // removes the seal, so the open arch survives both the blast and reload.
+  const wall=R.tileEntities[room].find(e=>e.type===4);
+  const x=wall.x/16,z=wall.y/16;
+  entrances.stone(active,x,sky.ground(x,z),z,1,'valley');
   if(!s.wall){
-   const e=R.tileEntities[room].find(e=>e.type===4);
-   seal=model('ObjSplitCaveRock',e.x/16,e.y/16,1.39,1.5,1.07);seal.userData.rom=e.addr
+   seal=group(active,x,sky.ground(x,z),z);seal.userData.rom=wall.addr;
+   shrineModel('ObjSplitCaveRock',seal,0,.48,1.56,1.44,1.01,-.12,.04,0xead8ff,0x261731)
   }
   const brother=inhabit(record('GhostBrothers'),'Spookter','NpcGhost',1.25,69,ghost);
   // The USA tile at (136,280) is a pair of low stone posts.

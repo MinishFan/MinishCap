@@ -134,6 +134,7 @@ const dojoRooms=(()=>{
   const f=waterfall(id);
   if(f){
    const x=f.x/16,z=f.y/16,y=groundHeight(x,z),open=townFusion.done(f.fusion);
+   if(open)entrances.stone(active,x,0,z,.83,'falls');
    for(const dx of open?[-1,1]:[0]){
     const waterfall=roadModel('ObjAnglersWaterfall',x+dx,z-.18,open?.58:2.57,.086,2.1,y+.86);
     waterfall.rotation.x=1.38;

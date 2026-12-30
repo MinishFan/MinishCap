@@ -224,3 +224,5 @@ During a Pegasus Boots dash, keep Link’s equipped sword in his hand and leave 
 After Ezlo joins, show proximity sparkles on all five hidden Minish trees within 48 USA pixels on each axis. Stop spawning glints when the dash hits and remove them when the stump appears. Keep the exposed stump clear and free of sparkles on reload.
 
 In Minish Woods, keep the water, reflections and swimming effects at (54, 12) and (55, 12) level with the surrounding ford. Preserve both USA collision layers and the walking heights.
+
+Use the Trilby Highlands stone arch for outdoor caves. Fit the opening to the USA transfer and local slope. Keep cracked rock and digging soil separate from the arch so clearing a seal leaves a visible tunnel. Check side and rear openings at the 47° camera angle and keep stairs, logs and special gates distinct.

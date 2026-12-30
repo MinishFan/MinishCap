@@ -16,12 +16,22 @@ const outdoorBorders=(()=>{
   if(!areas.has(id))return;
   const town=inTown(id),tree=portalArt.treeRecord(id),banks=new Uint8Array(types.length);
   const ledges=new Uint8Array(4*types.length),pitch=W*2;
+  const waterfall=id==='returnTown'&&townFusion.done(66)?
+   townRoomsData.exits.returnTown.find(e=>e.to==='h50_11'):null;
   for(let i=0;i<types.length;i++){
    const x=i%W,z=Math.floor(i/W),t=types[i],m=tiles[i],c=groundCodes[i];
    if(!c)continue;
    // The LA portal roots and the unrevealed Pegasus tree already span
    // these corner cells. Extra masonry would seal the Minish opening.
    if(!town&&t>=395&&t<=402||treeCell(tree,x,z))continue;
+   // The Goron workers open a path through the original blocked tile.
+   // Leave the scripted collision override in charge of the threshold.
+   if(id==='ranch'&&t===175&&x===8&&z===53&&townFusion.done(41))continue;
+   // The fitted soil panel replaces the bank face on a digging door.
+   // Keep the side cells solid and leave the waterfall sill clear once
+   // the fusion opens both halves of the Town entrance.
+   if(t===618&&(['trilby','lake','east'].includes(id)||id==='returnTown'&&townRoute.active()))continue;
+   if(waterfall&&t===60&&z===(waterfall.y>>4)&&Math.abs(x+.5-waterfall.x/16)<1)continue;
    // Canopy soil and bluffs have a curved, shared crest. Foundations,
    // parapets and clipped corners instead use exact half-tile footprints.
    // The marsh diagonals are the foot of the raised walks. The layer
@@ -279,6 +289,8 @@ const outdoorBorders=(()=>{
     }
    }else if(t===357||t===358||t===359||t===1063||t===1002){
     if(id==='field'&&road&&t===1002&&entrances.omit(i))continue;
+    // The stone frame already surrounds the Minish opening by the pond.
+    if(id==='wilds'&&t===1002&&windROM.exits.wilds.some(e=>e.to==='castorMinish'&&e.x===x*16&&e.y===z*16))continue;
     // The tiny house owns this opening and its approach on the east shelf.
     if(id==='lake'&&t===358&&tunnelROM.exits.lake.some(e=>e.to==='h32_35'&&e.x===x*16&&e.y===z*16))continue;
     put('LATrunk',x,z,.99,-.06,turn,.67);

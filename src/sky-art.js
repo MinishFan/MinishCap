@@ -473,8 +473,11 @@ const skyArt=(()=>{
      water.traverse(m=>{if(m.isMesh)m.castShadow=false});
      quad('caustic',[x,a+.031,z],[x,b+.031,z+1],[x+w,b+.031,z+1],[x+w,a+.031,z],
        [0,z/4,0,(z+1)/4,1.7,(z+1)/4,1.7,z/4],0xe9ffff);
-     if(z+1<H&&type(x,z+1)!==t)for(let j=0;j<w*3;j++)
-      put('SkyBillow',x+j/3+.18,z+1,.54,.24+.12*sin(j*6.92),.51,b,j,0xcefdff,0x529cb6)
+     if(z+1<H&&type(x,z+1)!==t)for(let j=0;j<w*3;j++){
+      const foam=x+j/3+.18;
+      if(nearDoor(foam,z+1))continue;
+      put('SkyBillow',foam,z+1,.54,.24+.12*sin(j*6.92),.51,b,j,0xcefdff,0x529cb6)
+     }
     }
     continue
    }
@@ -525,7 +528,13 @@ const skyArt=(()=>{
   for(const e of paths){
    const x=e.x/16,z=e.y/16;
    if(e.x===200&&e.y===116)put('PanelDownstairs',x,z,1.47,.49,1.25,height(x,z)-.19);
-   else arch(x,z,height(x,z),.94)
+   else if(e.to==='h51_3')arch(x,z,height(x,z),.94); // Source of the Flow's sliding tablets
+   else{
+    // packScenery seats the arch at the transfer height. Follow the
+    // grade of the two sloping approaches without moving the trigger.
+    const cave=entrances.stone(active,x,0,z,.94,'falls');
+    cave.rotation.x=Math.atan(level(x,z-.5)-level(x,z+.5))
+   }
   }
  }
  // Crop the unpatterned cotton from the same LA pillow as the drifting

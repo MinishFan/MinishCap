@@ -581,10 +581,13 @@ const townRoute=(()=>{
     for(const n of [-1,1])place('LAGrassSingle',x+n*dz*.33-dx*.17,z+n*dx*.33-dz*.17,.25,.23,.21,y,n*.57);
     continue
    }
-   if(e.shape==='DIG'||e.shape==='HOLE')continue;
+   if(e.shape==='DIG'){entrances.digging(x,z,1,true);continue}
+   if(e.shape==='HOLE')continue;
    const [dx,dz]=D[(e.direction??0)/2];
    if(e.to==='h32_37')place('RanchFieldHole',x,z+.36,.79,0,.74,.01);
-   else if(e.to==='h65_0'||e.to==='h50_11'||e.to==='h36_16'){
+   else if(e.to==='h50_11'){
+    if(townFusion.done(66))entrances.stone(active,x,0,z,.88,'falls')
+   }else if(e.to==='h65_0'||e.to==='h36_16'){
     place('RanchFieldHole',x,z+.21,1.48,0,.89,.012);
    }else{
     // One timber sill across the foot of the facade. Even a side door

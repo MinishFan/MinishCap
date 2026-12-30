@@ -245,10 +245,13 @@ const wildArt=(()=>{
    rail(x+ox,z+oz,u+ox,v+oz,y+.29,.089).userData.bridge=true
   }
  }
- function opening(x,z,r,depth=1){
-  put('ObjCaveRock',x,z,r*1.41,1.08*r,.59*depth,-.14,0,0x0d0a0a);
-  for(const side of [-1,1])put('ObjCaveRock',x+side*.65*r,z,.64*r,r,.84*depth,-.1,side*.5,0xb8895f);
-  put('ObjCaveRock',x,z-.05,1.47*r,.43*r,.79*depth,.78*r,0,0xd1a679)
+ function foundationHole(x,z,r){
+  put('ObjCaveRock',x,z,r*1.41,1.08*r,.59*r,-.14,0,0x0d0a0a);
+  for(const side of [-1,1])put('ObjCaveRock',x+side*.65*r,z,.64*r,r,.84*r,-.1,side*.5,0xb8895f);
+  put('ObjCaveRock',x,z-.05,1.47*r,.43*r,.79*r,.78*r,0,0xd1a679)
+ }
+ function opening(x,z,size){
+  entrances.stone(active,x,0,z,size,'field')
  }
  // Only the blocked half of 992/993 belongs to the fence. The
  // adjoining half stays usable, including the tight lane by the stable.
@@ -359,7 +362,7 @@ const wildArt=(()=>{
   }
   // Both Minish holes fit into the blocked half of the foundation.
   // The active transfers stay at y=632 and Malon stands at y=640.
-  for(const x of [316/16,436/16])opening(x,39.25,.46,.46);
+  for(const x of [316/16,436/16])foundationHole(x,39.25,.46);
   for(const [x,z] of [[15,33],[15,35.45],[18.48,36.16],[15,40],[15,42],[33,36.5],[37,39],[36.4,41],[32,42],[34,42]]){
    const b=put('LAGrassSingle',x,z,1.97,1.55,1.92,-.06,.5*x,0xffdb71);
    b.traverse(o=>{if(o.isMesh)shrineTint(o,0xe3aa49,0x753403)});
@@ -367,7 +370,9 @@ const wildArt=(()=>{
   }
   for(const x of [16.79,19.21])post(x,43.49,2.52,.34);
   rail(16.49,43.49,19.51,43.49,2.46,.36);
-  opening(14.5,27.23,1.01);
+  // The two Ranch Cave exits share a destination. Only type 962 faces the field.
+  for(const e of wildROM.exits.ranch)if(e.to==='ranchCave'&&landTypes[(e.y>>4)*W+(e.x>>4)]===962)
+   opening(e.x/16,e.y/16,1);
   put('PanelDownstairs',11.5,20.55,1.51,.19,1.82,-.04);
   bridge(26,2.77,34,2.77,.52,.67)
  }
@@ -423,7 +428,7 @@ const wildArt=(()=>{
   for(const [a,b,c,d] of [[34,13,28,19],[40,13,46,19],[28,23,35,30],[15,32,21,38],[36,35,29,42],[51,44,45,50]])
    bridge(a+.5,b+.5,c+.5,d+.5,1.34,deckHeight);
   bridge(61,35.5,63,35.5,2.52);
-  opening(26.5,26.32,.93);windArt.gates('wilds');
+  windArt.gates('wilds');
   for(const [x,z] of [[21.5,8.48],[13.5,33.48],[57.5,45.48]])
    flameArt.dropArrow({x,z,dx:0,dz:1,size:.92},groundBase(x,z)+.06);
   put('PanelDownstairs',3.5,45.46,1.81,.16,1.88);

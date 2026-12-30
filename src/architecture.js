@@ -348,11 +348,9 @@ function buildArchitecture(id){
    case 'south':case 'trilby':span();break;
    case 'woods':
      if(typeof belariHut==='function')belariHut();
-     // Surface faces of the two Lake Woods Cave digging entrances.
+     // These tunnels use the Mitts on every visit.
      for(const e of townRoomsData.exits.woods||[])if(e.shape==='DIG'){
-       const x=e.x/16,z=(e.src>>6)+.5;
-       fit('ObjFilledWall',x,z,2.85,1.04,1.09,-.03);
-       for(const dx of [-1,1])fit('ObjCaveRock',x+dx*1.22,z+.28,.5,.5,.51,-.04)
+       entrances.digging(e.x/16,e.y/16,1,true,'marsh')
      }
      house('Ulrira',44,5.6,4.3,3.2,3.1);
      // The central shrine doorway is the only type 998 tile at (28,37).

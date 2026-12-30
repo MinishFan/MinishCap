@@ -11,11 +11,29 @@ The renderer reads exit coordinates, direction and target from the USA room reco
 | Summit | Both mouths of the rain passage and the recessed stairwell |
 | Cave of Flames approach | Six open cave mouths, the bombable merchant wall, the dungeon gate, the short Minish passage to the mines and the mine entrance |
 | Melari’s Mines | The Minish passage, west exit and three side-room doorways |
-| Other areas | Minish Woods village log, the Central Path wall in Eastern Hills, South Hyrule Field’s fountain and both Trilby Highlands walls |
+| Trilby Highlands | Keese Cave, the Fairy Fountain and both Digging Cave openings |
+| Fields, ranch and woods | North and South Hyrule Field, Eastern Hills, Lon Lon Ranch, Goron Cave, Lake Hylia and Minish Woods |
+| Castor Wilds and Wind Ruins | Full-size and Minish cave mouths, including the small opening by the pond |
+| Royal Valley, Veil Falls and Hyrule Town | Royal Valley’s Fairy Fountain, sloping caves, digging entrances and hidden waterfall routes |
+
+## Trilby Highlands
+
+The two bombable walls and the two digging sites share a stone arch. A cracked boulder calls for a bomb. Use the Mole Mitts on the flatter soil panel. Clearing either type exposes a dark path between the stones. The two digging entrances track their own state, including when Link opens one from inside.
+
+| Entrance | USA centre in pixels | Detail |
+|---|---|---|
+| Keese Cave | (136, 546) | The boulder sits in the arch at the edge of the bank. |
+| Fairy Fountain | (408, 690) | The entrance follows the slope down to the southern path. |
+| Digging Cave, west | (88, 227) | The arch stays in place after the soil clears. |
+| Digging Cave, east | (264, 227) | The exposed passage stays visible beside the water. |
+
+The stairs at (136, 148), (152, 644) and (280, 644) still lead down through the ground. They keep their recessed stairwells.
 
 ## Art and state
 
-The stone entrance uses a carved copy of the supplied LA `ObjCaveRock` mesh with the original UVs, recessed edges and a shaded floor. The stone cap uses `Lively_rock_01`. The Woods tunnel uses the LA wooden post mesh and end-grain texture. The smaller side passages in the Cave of Flames share the hollow stone variant. No ROM background is used in the scene.
+The [shared arch](../src/entrances.js) uses the supplied LA `ObjCaveRock` mesh with its original UVs, a recessed back and a floor that fades into shadow. Seven staggered `ObjRock` stones form the rim. Stone colour and ivy vary by region. Side and rear entrances have lower roofs so the path remains visible at the 47° gameplay angle. The paired mountain passages share a central `Lively_rock_01` cap. The Woods and Lake Hylia waterways keep their hollow logs. The Cave of Flames gate, Source of the Flow tablets, floor cracks and ladders retain their own designs.
+
+Digging entrances use a separate `ObjFilledWall` panel. On the five outdoor routes managed by [the Goron rooms](../src/goron-rooms.js), tile 618 shows the soil and tile 624 shows the open arch. The ranch tunnel starts open. The Woods, Town and Veil Falls routes that require the Mitts on every visit keep their panels. Waterfall caves and Goron Cave appear only after their respective fusions. Nearby banks, foam and plants leave the openings clear.
 
 Bombable entrances keep their `ObjSplitCaveRock` seal until the blast manager opens the relevant tile pair. The seal is removed immediately. The existing permanent route state restores the opening on return. The crack at USA pixel (344, 88) becomes visible when the Gust Jar removes the dust and stays visible on reload. It is separate from the shrinking stone at (280, 200).
 
@@ -31,8 +49,13 @@ West passage comparison (`proof/src/mine-passage.png`) · Run the comparison (`p
 
 ## Local checks
 
-- `node src/mine-passage-test.cjs` crosses the west exit, waits without input, resumes the save, revives Link, returns by keyboard and tap, walks to the resizing stone and checks the summit rain passage in both directions.
+The local tools live under `proof/src/`. In PowerShell, set `$env:PICORI_RELEASE = (Resolve-Path src).Path` before running them.
 
-- `node src/entrances-test.cjs` checks the camera sightline to 38 arch interiors, 13 bombable walls before and after a blast and reload, both mountain stairwells, and the live Gust Jar reveal.
-- `node src/crenel-borders-test.cjs` checks the ROM grids, vine states and height of each carved doorway against the remaining cliff cells.
+- `node proof/src/cave-frame-count.cjs` counted 78 distinct stone openings on 20 maps with their routes unlocked.
+- `node proof/src/cave-exterior-check.cjs` compared both USA layers on 23 maps, including 120 exterior transfer records. Across 39 saved states, 217,224 movement and height probes matched the build at `7543d82`.
+- `node proof/src/cave-entrances-camera.cjs` checks 47 thresholds from the gameplay camera, 13 bombable walls before and after a blast and reload, both mountain stairwells and the live Gust Jar reveal. `cave-special-arches.cjs` checks 52 more views of gated and regional entrances.
+- `node proof/src/dig-door-design-test.cjs` checks all ten digging records, both directions, reloads and the independent Trilby seals.
+- `node proof/src/mine-passage-test.cjs` crosses the west exit, waits without input, resumes the save, revives Link, returns by keyboard and tap, walks to the resizing stone and checks the summit rain passage in both directions.
+- `node proof/src/crenel-borders-test.cjs` checks the ROM grids, vine states and height of each carved doorway against the remaining cliff cells.
+- `node proof/src/cave-entry-review.cjs trilby` renders matching before and after views in `proof/src/cave-entry-trilby.png`. Other comparison sets are `mountain`, `minish`, `sides`, `field`, `east`, `falls`, `gate` and `concealed`.
 - Open the comparison page (`proof/src/test.html?entrances#road`) or the captured sheet (`proof/src/entrances.png`). The USA panels show static tiles, so live dust, actors, newly opened walls and other event changes appear only in the Three.js panels.
