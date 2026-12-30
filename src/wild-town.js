@@ -263,6 +263,10 @@ const wildTown=(()=>{
    npc(p,()=>speak(p,d.Ghost));return true
   }
   if(e.subtype===44||e.subtype===53){
+   // The garden's first cat moves to the west flower bed when Gorman
+   // builds the cottage. Leave the other cat and the bridge alone.
+   if(e.subtype===44&&e.x===360&&e.y===316&&townRent.thirdTenant())
+    e={...e,x:296,y:296,paramD:16};
    const cat=e.subtype===44,p=animal(e,cat?'Cat':'Dog');
    if(!cat&&e.type===2&&dungeon.wild?.dogPassed)placeAt(p,e.x+16,e.y);
    npc(p,cat?()=>speak(p,d.cats[e.type]):()=>dog(p,e,d));return true

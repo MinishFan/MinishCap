@@ -499,7 +499,27 @@ const backpack=(()=>{
   renderModels(icons);markQuickItem()
  }
 
+ // DLC events belong to the live adventure. They are never chapter
+ // checkpoints, so selecting an older chapter cannot warp to an event.
+ function dlcEvents(){
+  const panel=$('invDlc');
+  panel.hidden=!dungeon.dark?.gameClear;
+  panel.replaceChildren();
+  if(panel.hidden)return;
+  const events=[townRent.rentalEvent()];
+  for(const [i,event] of events.entries()){
+   const row=document.createElement('div'),id=document.createElement('b');
+   const title=document.createElement('strong'),status=document.createElement('small'),detail=document.createElement('span');
+   id.textContent='DLC '+String(i+1).padStart(2,'0');
+   title.textContent=event.title;
+   status.textContent=event.status;
+   detail.textContent=event.detail;
+   row.append(id,title,status,detail);
+   panel.append(row)
+  }
+ }
  function chapters(){
+  dlcEvents();
   const entries=inventoryChapters();
   const chapters=entries.filter(c=>c.id!=='resume');
   $('invCount').textContent=chapters.filter(c=>c.unlocked).length+' / '+chapters.length;

@@ -8,11 +8,39 @@ const townRent=(()=>{
  const charmModel=id=>leases[id]+'CharmBottle';
  const activeCharm=()=>dungeon.town?.charmFrames>0&&leases[dungeon.town.charm]?dungeon.town.charm:0;
  const order=[24,25,23]; // Message order in TEXT_GORMAN_ORACLES.
+ // DLC 01 uses the furnished, unused east-house variant. Keep the two
+ // retail door records and both original tenant choices intact.
+ const thirdDoor={...townRoomsData.exits.returnTown.find(e=>e.to==='h34_9'),
+  x:352,y:320,to:'h34_11'};
+ const thirdExit={...townRoomsData.exits[thirdDoor.to][0],tx:thirdDoor.x,ty:thirdDoor.y+16};
+ const garden=db.built.filter(t=>t.layer===1&&t.y>=25).map(t=>({...t,x:t.x+18,y:t.y-8}));
+ // Open the east end of the garden for full-size visitors. Preserve
+ // the Minish gate and the narrow passage along the south flower bed.
+ for(const y of [17,18])garden.push({layer:1,x:25,y,tile:0,type:11,collision:0});
+ function lastOracle(){
+  const {eastTenant:e,westTenant:w}=dungeon.town||{};
+  if(dungeon.dark?.gameClear&&order.includes(e)&&order.includes(w)&&e!==w)
+   return order.find(id=>id!==e&&id!==w);
+  return 0
+ }
+ const thirdTenant=()=>dungeon.dlc?.oracleHouse?lastOracle():0;
+ function resident(){
+  const id=thirdTenant();
+  if(id)return townRoomsData.entities.h34_9.find(e=>e.kind==='npc'&&e.subtype===id)
+ }
+ function rentalEvent(){
+  const id=lastOracle(),done=!!thirdTenant();
+  const detail=done?leases[id]+' lives in the garden south of the library.':
+   id?'Ask Gorman south of the library to build a home for '+leases[id]+'.':
+   'Find tenants for both of Gorman’s rentals first.';
+  return {title:'A Home for the Last Oracle',status:done?'✓ Complete':id?'Available':'Locked',detail}
+ }
  let patrol,marker,cutaway=false,returning=false;
  const materials=new Map();
  function lotTiles(){
   const s=dungeon.town;
-  return s?.westHouse?db.built:s?.workSite?db.site:[]
+  const west=s?.westHouse?db.built:s?.workSite?db.site:[];
+  return thirdTenant()?west.concat(garden):west
  }
  function prepare(id,upper,types){
   patrol=marker=null;
@@ -34,7 +62,7 @@ const townRent=(()=>{
   }
  }
  // The retail door records are invariant. The room's state callback
- // changes its NPC list. Unused maps 34/2,3,10,11 have no such callback.
+ // changes its NPC list. The DLC adds its own transfer for room 34/11.
  function roomFor(id){
   if(id==='h34_1'||id==='h34_9')return townRoomsData.exits.returnTown.find(e=>e.to===id&&!e.minish).to;
   return id
@@ -73,11 +101,12 @@ const townRent=(()=>{
  }
  function visible(e){
   const s=state(),east=s.eastTenant,west=s.westTenant;
-  if(e.script.endsWith('MovedIn'))return e.subtype===(room==='h34_1'?west:room==='h34_9'?east:null);
+  if(e.script.endsWith('MovedIn'))
+   return e.subtype===(room==='h34_1'?west:room==='h34_9'?east:room===thirdDoor.to?thirdTenant():null);
   if(townRoute.progress()<4||room!=='h33_8')return false;
   if(!east)return e.list===0xd6bf4;
   if(!west)return e.list===({23:0xd6c64,24:0xd6c94,25:0xd6c34})[east];
-  return e.script.endsWith('Alone')&&e.subtype!==east&&e.subtype!==west
+  return !thirdTenant()&&e.script.endsWith('Alone')&&e.subtype!==east&&e.subtype!==west
  }
  function gormanProp(){
   const s=state();
@@ -127,9 +156,34 @@ const townRent=(()=>{
   }
  }
  function* say(p,id){yield* townSpeech(p,id>>8,id&255)}
+ function* gardenHouse(p,id){
+  const name=leases[id],line={speaker:'Gorman',actor:p,id:'dlc:oracleHouse'};
+  if(thirdTenant()){
+   yield {...line,html:name+' lives in the garden now.<br>Take the path on the right.'};
+   return
+  }
+  yield {...line,html:name+' is still at the inn. The cats<br>might share their garden…'};
+  yield {...line,html:'Shall I build a house for '+name+'?',question:true};
+  if(!(yield* roadChoice('Build it','Not now')))return;
+  (dungeon.dlc??={}).oracleHouse=true;
+  yield* fadeTo('returnTown',thirdExit.tx+16,thirdExit.ty+6,()=>{
+   hero.rotation.y=-.78*pi;populateJourney()
+  });
+  sound(7);
+  yield* townPeople.housewarming(resident(),thirdDoor);
+  townRoute.settle();
+  saveGame();
+  note('DLC 01 · '+rentalEvent().title+' · Complete')
+ }
  function* landlord(p){
   const s=state(),angle=p.rotation.y;
   face(p,hero);
+  const id=lastOracle();
+  if(id&&!townCucco.playing){
+   yield* gardenHouse(p,id);
+   p.rotation.y=angle;
+   return
+  }
   let i;
   if(!s.eastOffer){s.eastOffer=true;i=0}
   else if(!s.eastTenant)i=1;
@@ -356,5 +410,6 @@ const townRent=(()=>{
   if(a.remaining<=0)a.turn=150;
   else if(d<=step+.001)a.remaining=0
  }
- return {stone,bagFor,preview:flag=>{cutaway=flag},get previewing(){return cutaway},lotTiles,prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
+ return {thirdTenant,thirdDoor,thirdExit,resident,rentalEvent,
+  stone,bagFor,preview:flag=>{cutaway=flag},get previewing(){return cutaway},lotTiles,prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
 })();

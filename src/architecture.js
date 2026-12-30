@@ -200,18 +200,15 @@ function buildArchitecture(id){
  // the raised west terrace. The stone foundations are .28 above grade.
  function rentals(){
    const s=dungeon.town||{},base=.27;
-   function cottage(west,tenant){
-     const x=west?4:43.5,z=west?27.46:53.67;
-     if(west)fit('BdUlrira',x,26.5,3.98,2.98,2.88,base);
-     else fit('BdBanana',x,52.585,4.99,3.13,2.94,base);
-     // Both native shells have open windows and archways. Recess the
+   function facade(x,z,tenant,wide=false){
+     // The native shells have open windows and archways. Recess the
      // panels inside the frames so the pavement cannot show through.
      function panel(u,v,y,w,h,tint,glow=0){
        shrineModel('ShrineBoard',active,u,v,w,.07,h,base+y,0,tint,glow).rotation.x=-half
      }
      panel(x,z-.24,.6,1.24,1.24,0x23152a);
      for(const side of [-1,1]){
-       const u=x+side*(west?1.13:1.48),y=base+(west?.54:.38);
+       const u=x+side*(wide?1.48:1.13),y=base+(wide?.38:.54);
        panel(u,z-.06,.82,.77,.93,0xffdf98,tenant?0xb76f29:0x754421);
        fit('WoodFenceSingle',u,z-.024,.058,.056,.91,y);
        fit('WoodFenceSingle',u-.35,z-.022,.052,.054,.7,y+.29).rotation.z=-half
@@ -220,12 +217,29 @@ function buildArchitecture(id){
        // Keep the rug on the flat part of the threshold. Tint it to
        // match the current tenant's charm, including after a reload.
        const color={23:0xa41f22,24:0x174eaa,25:0x107448}[tenant];
-       shrineModel('FairCarpet',active,x,west?27.68:53.92,.98,.016,.4,.335,0,color,color)
+       shrineModel('FairCarpet',active,x,z+(wide?.25:.22),.98,.016,.4,.335,0,color,color)
      }
    }
-   cottage(false,s.eastTenant);
-   if(s.westHouse)cottage(true,s.westTenant);
-   else if(s.workSite){
+   fit('BdBanana',43.5,52.585,4.99,3.13,2.94,base);
+   facade(43.5,53.67,s.eastTenant,true);
+   const tenant=townRent.thirdTenant();
+   if(tenant){
+     // The garden shares the west rental's four-tile foundation. Keep
+     // the roof low enough to see Gorman on the path behind the house.
+     const x=townRent.thirdDoor.x/16,z=townRent.thirdDoor.y/16;
+     fit('BdMarinTarin',x,z-1.5,3.98,2.98,2.52,base);
+     facade(x,z-.54,tenant);
+     fit('PanelUpstairs',x,z+.27,1.17,.73,.34,-.032);
+     for(const side of [-1,1]){
+       const u=x+side*1.3;
+       fit('ObjHousePot',u,z-.32,.45,.45,.38,base);
+       fit('FieldFlower1',u,z-.32,.57,.53,.32,base+.27)
+     }
+   }
+   if(s.westHouse){
+     fit('BdUlrira',4,26.5,3.98,2.98,2.88,base);
+     facade(4,27.46,s.westTenant)
+   }else if(s.workSite){
      for(const x of [2.28,5.72]){
        for(const z of [25.88,27.76])fit('WoodFenceSingle',x,z,.31,.31,2.03,base);
        fit('ShrineBoard',x,26.82,.33,2.28,.14,base+1.88)

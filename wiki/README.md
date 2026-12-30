@@ -6,6 +6,7 @@
 
 * [Controls and saves](Controls.md) covers equipment, gamepads, touch input, difficulty, speed and moving a save between devices.
 * [Illustrated walkthrough](https://minishfan.github.io/walkthrough/) follows all 161 story chapters and the postgame.
+* [Postgame DLC events](DLC.md) lists optional stories after Vaati, starting with Gorman’s third Oracle rental.
 * [Version 36 chest and dialogue guide](Completion36.md) covers 212 permanent chests, 213 answer choices, Pico Bloom research and the completed save.
 * [Version 35 route ledger](Route35.md) lists the story and postgame trips, Kinstone IDs and all 50 heart rewards in collection order.
 

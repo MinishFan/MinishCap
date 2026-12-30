@@ -824,8 +824,25 @@ const townPeople=(()=>{
    }
   }
  }
+ function* housewarming(e,door){
+  // The resident walks in once. Her normal conversation and charm are
+  // available inside, using the same actor record as the first two homes.
+  const [key,name]=recipe[townRent.leases[e.subtype]];
+  const guest=actor(name,key,door.x,door.y+3,1.5);
+  guest.position.y+=.223; // Second tread of the raised doorstep.
+  const {tx,ty}=townRent.thirdExit;
+  face(hero,guest);face(guest,hero);
+  yield {speaker:name,actor:guest,id:'dlc:welcome',html:'My own front door! Thank you, Link.<br>Come in and visit!'};
+  yield motion(guest,[door.x,door.y],.65);
+  guest.position.y+=.085; // Top tread is level with the door sill.
+  yield motion(guest,[door.x,door.y-9],.65);
+  guest.removeFromParent();people.splice(people.indexOf(guest),1);
+  yield motion(hero,[tx,ty]);
+  hero.rotation.y=pi
+ }
  function populate(id){
-  const entries=townRoomsData.entities[id]||[];
+  let entries=townRoomsData.entities[id]||[];
+  if(id===townRent.thirdDoor.to&&townRent.thirdTenant())entries=entries.concat(townRent.resident());
   townVisit.flags={};townVisit.actors.clear();
   walker=shop=rafters=looseBook=null;books=[];bindings=[];children=[];
   pen=id==='h34_12'?{frames:0,chicks:[],trigger:entries.find(e=>e.kind==='manager'&&e.subtype===30)}:null;
@@ -988,5 +1005,5 @@ const townPeople=(()=>{
  function pupilAt(x,y){
   return townRoomsData.entities.h33_12.some(e=>e.kind==='npc'&&e.x===x&&e.y===y&&enabled(e))
  }
- return {populate,tick,resize,denied,pupilAt,get carryingStock(){return !!shop?.selected}}
+ return {populate,tick,resize,denied,pupilAt,housewarming,get carryingStock(){return !!shop?.selected}}
 })();

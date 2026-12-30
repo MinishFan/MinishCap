@@ -244,6 +244,14 @@
 #invMap #invBack{position:absolute;left:0}
 #invMapView{display:grid;place-items:center;min-height:200px;width:100%}
 #invMapView img{image-rendering:pixelated;max-width:100%;max-height:min(350px,49dvh);border:1px solid #d4bc7a;border-radius:8px}
+#invDlc>div{
+ display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.12em .85em;
+ padding:.6em .8em;margin-bottom:.75em;border-block:1px solid var(--line);
+ background:linear-gradient(100deg,#24735b85,#3e40282b)
+}
+#invDlc b{grid-row:span 2;color:var(--gold);font-size:.92em;letter-spacing:.06em}
+#invDlc strong{font:700 1.08em/1.12 var(--soft-font)}
+#invDlc span{grid-column:2/-1;color:var(--dim);font:italic 1em/1.2 var(--soft-font)}
 #invChapters{margin-top:.72em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38em 1em}
 #invChapters button{
  display:grid;grid-template-columns:2.1em 1fr;align-content:center;gap:.1em .65em;text-align:left;
@@ -266,6 +274,9 @@
  #invFoot>div{display:block}
  #invQuest{display:block;font-size:1em}
  #invChapters{grid-template-columns:1fr}
+ #invDlc>div{gap:.32em .6em}
+ #invDlc b{grid-row:auto}
+ #invDlc span{grid-column:1/-1}
  #book [role=tabpanel]{padding-inline:1.5%}
  #invMap .invLabel{justify-content:space-between}
  #invMap .invLabel #invBack{position:static}

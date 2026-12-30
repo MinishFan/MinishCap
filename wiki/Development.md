@@ -4,6 +4,8 @@
 
 > These records describe earlier builds of The Minish Road. In historical commands, use the local `proof/` directory as the working directory for archived tools. The public repository includes the playable client and documentation. Screenshots, comparison pages, development tools and saved games remain local.
 
+[Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.
+
 **[Version 35](Release.md#version-35--29-december-2026)** · [Play](https://minishfan.github.io/MinishCap/) · Download (`proof/release/The-Minish-Road.zip`) · Completed save (`proof/release/The-Minish-Road-v35-complete.json`) · [Route ledger](Route35.md) · Verification (`proof/src/complete-v35.log`)
 
 [Characters, enemies and bosses](CastMotion.md) · Watch the motion clips (`proof/src/cast-motion-comparison.html#clip-4`) · Browse 131 paired views (`proof/src/cast-motion-comparison.html`) · USA map check (`proof/src/cast-design-rom.log`) · Easy ×5 replay (`proof/src/verified-v35-release.log`)

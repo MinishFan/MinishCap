@@ -230,3 +230,5 @@ Use the Trilby Highlands stone arch for outdoor caves. Fit the opening to the US
 In Percy’s Treehouse and other single-floor interiors, match solid furniture to the USA upper-layer masks and room object records. Keep partial tiles, doorways and paths under raised floors passable where intended. Check walking, rolling, dashing, taps and recovery of saves inside newly solid furniture.
 
 Keep the doorway to Carlov visible between the tree roots in Hyrule Town. Fit the stair room floor to the log walls and centre the descending steps on the USA transfer. Use the animated Cucco model at chick size for all ten chicks in Anju’s house and the chick in town.
+
+Track optional postgame DLC events separately from the 161 chapters and 100 Kinstone fusions. Unlock them on the active adventure after defeating Vaati. For DLC 01, let Gorman build a third rental in the cat garden for the last Oracle once the east and west houses have tenants. Keep the two original leases intact.

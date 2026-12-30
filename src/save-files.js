@@ -34,8 +34,15 @@ const saveFiles=(()=>{
    if(bloom.started!==undefined)check(count(bloom.started)&&bloom.harvests<3)
   }
   if(d.town?.librariHeart!==undefined)check(typeof d.town.librariHeart==='boolean');
-  for(const key of ['flags','cleared','visited','objects','road','flame','sanctuary','wild','wind','fort','town','temple','sky'])
+  for(const key of ['flags','cleared','visited','objects','road','flame','sanctuary','wild','wind','fort','town','temple','sky','dlc'])
    if(key in d)check(record(d[key]));
+  if(d.dlc?.oracleHouse!==undefined){
+   check(typeof d.dlc.oracleHouse==='boolean');
+   if(d.dlc.oracleHouse){
+    const east=d.town?.eastTenant,west=d.town?.westTenant;
+    check(d.dark?.gameClear===true&&east!==west&&[east,west].every(id=>Number.isInteger(id)&&Object.hasOwn(townRent.leases,id)))
+   }
+  }
   if(d.sky){
    const s=d.sky;
    if(s.room!==undefined)check(sky.here(s.room));

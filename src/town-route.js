@@ -11,7 +11,7 @@ const townRoute=(()=>{
   h33_8:'Inn · West Wing',h33_9:'Inn · East Wing',h33_10:'Inn · Minish Room',
   h33_11:'School · West',h33_12:'School · East',h34_0:'Stranger’s House',
   h34_4:'Dr. Left’s House',h34_6:'Romio’s House',h34_7:'Julietta’s House',
-  h34_12:'Cucco House',h35_0:'Stockwell’s Shop',h35_1:'Café',h35_3:'Bakery',h35_4:'Simon’s Simulation',
+  h34_11:'Garden Oracle House',h34_12:'Cucco House',h35_0:'Stockwell’s Shop',h35_1:'Café',h35_3:'Bakery',h35_4:'Simon’s Simulation',
   h35_6:'Borlov’s Lobby',h35_7:'Carlov’s Figurines',h35_8:'Borlov’s Game',
   h36_16:'Stairs to Carlov',h40_0:'Carpenter’s House',h40_5:'Mayor’s Lake Cabin',h17_4:'Lake Minish Path',h45_0:'Mayor’s House',
   h45_4:'Café',h45_16:'Library Bookshelf',h45_17:'Librari’s Book House',
@@ -73,6 +73,10 @@ const townRoute=(()=>{
   // A local flag reverses the pot's starting orientation (jarPortal.c).
   pots=props.filter(o=>o.subtype===56).map(o=>({...o,up:!!o.type2!==!!s.jars?.[o.addr]}));
   crossings=(R.exits[id]||[]).filter(e=>e.to==='returnTown'||e.to==='lake'||e.to==='woods'||here(e.to));
+  if(townRent.thirdTenant()){
+   if(id==='returnTown')crossings.push(townRent.thirdDoor);
+   if(id===townRent.thirdDoor.to)crossings=[townRent.thirdExit]
+  }
   links=R.seams[id]||[];
   // A tap searches four-pixel cells across the entire town. Index only
   // nearby thresholds, leaving their exact masks and conditions live.
@@ -559,6 +563,7 @@ const townRoute=(()=>{
    if(i%2&&upper[i]===66)place('FairCarpet',x,z+.19,.68,.014,.65,beamHeight-.33,0,0xe3bc76).rotation.x=pi/2
   }
   for(const e of crossings){
+   if(e===townRent.thirdDoor)continue; // The garden cottage has its own raised doorstep.
    if(ghostBlocks(e)||e.gate&&e.gate!==4||['h34_1','h32_37'].includes(e.to)&&locked(e))continue;
    const x=e.x/16,z=e.y/16;
    if(e.minish){
