@@ -216,7 +216,7 @@ const outdoorBorders=(()=>{
     // SE, SW, NE, NW. Keep the centre of the trail-side triangle free.
     const dx=c%2?-.23:.23,dz=c<18?.23:-.23;
     fit('LACanopy',x+dx,z+dz,.76,.76,.54,-.055,turn);
-    if(i%3===0)flower(x+dx,z+dz,.48,i,.43)
+    if(i%3===0&&(town||wildflowerAt(i)))flower(x+dx,z+dz,.48,i,.43)
    }
    if(town){
     if(t===358){
@@ -305,7 +305,7 @@ const outdoorBorders=(()=>{
     const h=forestBankRise(x,z)*.85;
     if((i*17)%11<4)put('ShrineIvy',x,z,.78,h-.135,turn,.26);
     else put('LAGrassSingle',x,z,.35+.21*Math.sin(turn)**2,h-.055,turn,.23);
-    if(i%7===1)flower(x,z,.46,i,h+.08)
+    if(i%7===1&&wildflowerAt(i))flower(x,z,.46,i,h+.08)
    }
   }
  }

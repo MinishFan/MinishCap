@@ -12,6 +12,14 @@ Version 32 gives the fields around Smith’s workshop spring-green crowns, the r
 
 [Nature rendering](../src/nature.js) reuses the supplied `Tree2`, `RiverTree`, `FieldFlower1`, `FieldFlower3`, `LivelyFlowersFl17_01` and `LivelyFlowersFl17_03` models. Five shared leaf tints keep bark, albedo, normal and surface maps intact. Tile coordinates determine patch boundaries and angles. Reloads reproduce the same plants without consuming gameplay randomness.
 
+### Fewer ground flowers
+
+The fields, woodland banks, [path edges](../src/borders.js) and [Fortress of Winds roof](../src/fort-art.js) show fewer decorative flowers. A separate seed selects which existing plots to keep, so the remaining flowers retain their positions, sizes and colours. Tall blue flowers on the banks no longer have a second cluster at their feet. Town planters, puzzle markers and [cuttable swamp plants](Boots.md#clearing-leaves-with-the-boots) keep their original placements.
+
+Across 23 layouts, the ground flower count fell from 538 groups to 260. South Hyrule Field went from 137 to 52, Minish Woods from 103 to 54 and Lon Lon Ranch from 34 to 12. Both town layouts stayed unchanged. The local check (`node proof/src/flower-density-test.cjs --base=13000a6`) compared 74,412 cells across both map layers, walking heights and 1,794 cuttable tiles. The surviving flowers stayed in place on reload. Six matching views are in `proof/src/flower-density-comparison.png`.
+
+### Earlier planting checks
+
 The six matched Edge views (`proof/src/nature-design-comparison.png`) hold version 31’s lighting, camera and game state constant and change only the nature renderer. To reproduce the comparisons, extract the version 31 archive (`proof/release/The-Minish-Road-v31.zip`) and set `PICORI_RELEASE` to the directory containing its `nature.js`. Run `node src/nature-design-review.cjs` to recreate the views.
 
 `node src/nature-design-test.cjs` compared both renderers in 13 outdoor layouts and checked both town layouts as unchanged controls. The room results (`proof/src/nature-design-test.log`) cover trunk positions and widths, flower plot centres, cuttable instance matrices, ground codes, terrain types and stable reloads. Every new tall flower was on a solid bank.

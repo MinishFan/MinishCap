@@ -198,3 +198,5 @@ In Cloud Tops, reuse Ezlo’s inflated bonnet and Link’s float animation on li
 On a completed save, replaying Vaati’s Wrath, The Wish or The End must preserve the earned Boomerang and other postgame progress when Link returns to bed. Keep each chapter’s original equipment during the replay. Check both credits choices and reload.
 
 In Veil Falls Hallway 2F, show the stone divider along the blocked tiles and seat the rocks on their supports. Keep the three pots, chest, stairs and both outdoor exits clear on first entry and after a completed save loads.
+
+Keep decorative wildflowers sparse on open ground and along banks. Use stable placements across visits. Preserve town planters, flowers that mark puzzles and cuttable plants, including the flowers attached to swamp grass.

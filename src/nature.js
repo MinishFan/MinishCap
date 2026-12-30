@@ -20,6 +20,10 @@ const groveTints={
  jade:[1,1.18,3.05], spring:[2,1.53,.61],
  fern:[.31,.84,1.7], honey:[1.68,.94,.62], moss:[.68,.78,1]
 };
+const natureVariation=i=>{const f=Math.sin(14.98*i+83.72)*2519;return f-Math.floor(f)};
+// Thin wildflowers at their existing tiles. Offset the seed so the
+// selection stays independent of the flower's size and colour.
+const wildflowerAt=i=>natureVariation(i+1)<.45;
 // Reference coordinates are in 16px metatiles. Index by both layer and area:
 // the house, town, hills and woods banks reuse numbers for different art.
 function buildNature(id){
@@ -31,7 +35,6 @@ function buildNature(id){
  // Neighbouring crowns and blooms share the same broad patches on every
  // visit. Use the tile index for finer variation without consuming game RNG.
  const grove=(x,z)=>Math.sin(x*.48+z*.22)+Math.sin(z*.61-x*.16);
- const variation=i=>{const f=Math.sin(14.98*i+83.72)*2519;return f-Math.floor(f)};
  const words=s=>new Uint16Array(raw64(s));
  const b=words(terrain.bottom.tiles),top=words(terrain.top.tiles),types=typeof landTypes==='undefined'?words(terrain.bottom.types):landTypes;
  const bases=[];
@@ -69,7 +72,8 @@ function buildNature(id){
  // Only existing ground-level flower plots. Keep the low walkable flowers
  // distinct from tall grass, loose loot and town planters.
  function meadow(x,z,size,n){
-  const patch=grove(x,z),s=variation(n),angle=n*2.39996;
+  if(!wildflowerAt(n))return;
+  const patch=grove(x,z),s=natureVariation(n),angle=n*2.39996;
   const orange=!shady&&patch>(id==='ranch'?0:.59)&&s>.22&&library.LivelyFlowersFl17_01;
   const key=orange?'LivelyFlowersFl17_01':patch+s*.68<(shady?.55:-.32)?'FieldFlower3':'FieldFlower1';
   put(key,x,z,size*(.82+.25*s),orange?.012:.035,angle,orange?.18+.08*s:.09+.05*s)
@@ -88,7 +92,7 @@ function buildNature(id){
   const key=woods||id==='field'||id==='north'?'Tree2':'RiverTree';
   const w=(town?3.77:woods?3.68:3.58)+.06*(seed%4);
   const patch=grove(x,z);
-  const h=town?2.72:(woods?2.91:2.72)+.16*patch+.35*(variation(seed)-.5);
+  const h=town?2.72:(woods?2.91:2.72)+.16*patch+.35*(natureVariation(seed)-.5);
   const crown=put(key,x,z,w,-.05,(seed%13)*.483,h);
   if(!town&&patch>.1)shadeCrown(crown,tint)
  }
@@ -228,8 +232,10 @@ function buildNature(id){
      // Keep the taller blue blooms back from the lip of the high bank.
      if(s>.58&&grove(x,z)>.25&&library.LivelyFlowersFl17_03)
       put('LivelyFlowersFl17_03',u-.1*dx,v-.1*dz,.42,h-.04,seed,.71);
-     else accent('LAGrassSingle',u,v,.5,.31,seed,h-.09);
-     flower(u-.25*dz,v+.24*dx,.39,i,h+.03)
+     else{
+      accent('LAGrassSingle',u,v,.5,.31,seed,h-.09);
+      if(wildflowerAt(i))flower(u-.25*dz,v+.24*dx,.39,i,h+.03)
+     }
     }else if(s<.88){
      accent('ShrineIvy',u,v,.73,.32,seed,h-.12)
     }

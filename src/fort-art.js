@@ -238,7 +238,8 @@ const fortArt=(()=>{
     model('ObjDungeonOwlStatue',x,5.5,.82,1,.71,1.28);
     shrineBeacon(x<10?9.21:10.79,5.46,1.81,false)
    }
-   for(let i=0;i<landTypes.length;i++)if(landTypes[i]===9&&i%5===1)model('FieldFlower3',i%W+.5,(i/W|0)+.5,.52,.33,.52,.02,i,0xffe2a5);
+   for(let i=0;i<landTypes.length;i++)if(landTypes[i]===9&&i%5===1&&wildflowerAt(i))
+    model('FieldFlower3',i%W+.5,(i/W|0)+.5,.52,.33,.52,.02,i,0xffe2a5);
    model('PanelDownstairs',10,25.79,2,.48,1.81,-.13)
   }
  }
