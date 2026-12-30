@@ -49,10 +49,18 @@ const replayInput=(()=>{
   const p=pickFloor(e);
   runReplay.record('tap',e.clientX,e.clientY,gameControls.modifier(e),innerWidth,innerHeight,p.x,p.y,p.z)
  }
+ // Once a tap has resolved to a walk, keep the exact world destination.
+ // Repeating screen hit tests at a different zoom can select a nearby actor.
+ function walk(point){
+  if(point)runReplay.record('walk',point.x,point.z,point.y??0,point.bridgeLayer??null);
+  else runReplay.record('walk');
+  dest=point
+ }
  function figure(id){
   if(figureButton(id))runReplay.record('figure',id)
  }
- function apply([event,a,b,c,width,height,x,y,z]){
+ function apply(command){
+  const [event,a,b,c]=command;
   switch(event){
    case 'down':
     if(commands.has(a)&&(a!=='j'||dungeon.palace?.cape))gameControls.replayPress(a,!!b,!!c&&directions.has(a));
@@ -79,7 +87,17 @@ const replayInput=(()=>{
     gameControls.pause();roadItems.cancel();cancelGust();keys={};dest=null;holding=false;
     break;
    case 'equip':backpack.replayEquip(a);break;
+   case 'walk':{
+    const [,u,v,elevation,layer]=command;
+    if(u===undefined)dest=null;
+    else if(Number.isFinite(u)&&Number.isFinite(v)){
+     dest=new V(u,Number.isFinite(elevation)?elevation:0,v);
+     if(layer===1||layer===2)dest.bridgeLayer=layer
+    }
+    break;
+   }
    case 'tap':{
+    const [,,,,width,height,x,y,z]=command;
     if(![a,b,x,y,z].every(Number.isFinite))break;
     const [clientX,clientY]=width===innerWidth&&height===innerHeight?[a,b]:project(x,y,z);
     renderer.domElement.onpointerdown({clientX,clientY,recordedModifier:!!c});
@@ -102,5 +120,5 @@ const replayInput=(()=>{
   }
  }
  reset();
- return {apply,reset,sample,down,up,cancel,tap,equip,figure}
+ return {apply,reset,sample,down,up,cancel,tap,walk,equip,figure}
 })();

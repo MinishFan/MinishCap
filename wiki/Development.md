@@ -214,6 +214,10 @@ The opening camera follows Zelda. Wait for the first dialogue box, then advance 
 
 The muted playback frame has separate game state and no save writes. It checks room, stage and safe coordinates at checkpoints and stops on a mismatch. A legacy tour displays the available chapter snapshots in order and ends at the active save.
 
+Walking taps record the destination in world coordinates, including the bridge layer. Actor taps keep their screen coordinates. When the original window changed size, the viewer resizes its frame before processing the next input. Transitions that release a held touch must record the cancellation even when it happens during a simulation step.
+
+The timer includes active time between simulation ticks on high-refresh screens. Checkpoints still use the time of the last completed tick. If a single replay frame crosses a reload boundary, the next session uses the remaining time from that frame.
+
 | Local check | Result |
 |---|---|
 | Chrome over HTTP and directly from `index.html` | Pause, resume, completion and exit preserved the live save, chapter archive, position and clock. |
@@ -221,8 +225,47 @@ The muted playback frame has separate game state and no save writes. It checks r
 | Speed change and reloads | The run changed from 5× to 1× and reached the hall at (88, 40) with 6.12 seconds on the clock. Playback reached the same checkpoint and time. |
 | Older and imported files | Both completed saves matched all 160 available snapshot positions in the CPU tour test. An imported file recorded a new 1.05-second segment back to the bedroom. |
 | Chapter 160, The Wish, through The End | A separate 5× run skipped the staff roll. Its 14.50-second clock stayed frozen after Continue, reload and replay. |
+| Touch release during the bedroom exit | `proof/src/replay-sync-audit.cjs` matched all 1,537 steps. Before the fix the viewer held Up for 36 extra steps. |
+| Rotate during play and during replay | `proof/src/replay-sync-audit-browser.cjs` verified the tap on Smith after changing from 1280 × 760 to 405 × 823. Chrome over HTTP and a local file both reached the same conversation and final clock. |
+| Clock and reloads | `proof/src/replay-clock-audit.cjs` checked 100 Hz updates, changes of game speed, slow frames and up to 24 short sessions. `proof/src/replay-clock-audit-browser.cjs` matched all 34 playback timestamps across two live reloads in Chrome. |
 
-These are separate recordings. A continuous recorded playthrough from the opening through the ending remains unverified.
+### Continuous Replay ×5 check
+
+The fresh run started with an empty archive, the opening scene and Link’s bedroom. It used Easy mode at game speed ×5. One recording followed all 161 chapters through the three Vaati fights, Zelda’s rescue, the ending and the save choice. The route included failed attempts and normal death recovery. It never selected a chapter or loaded a prepared save.
+
+Replay ×5 processed 52,850 recorded commands in 649,513 simulation steps. All 2,395 saves matched the original step, story stage, room and safe coordinates with **zero position drift**. The independent check also matched 970 room or stage changes across 370 rooms, 1,500 dialogue pages, all 25 staff cards, health, inventory and quest state. Pausing and hiding the viewer stopped playback. The replay made no writes to the live save. The only restore was the ending’s return to the bedroom.
+
+| Recorded milestone | Simulation step |
+|---|---:|
+| Chapter 01, first bedroom save | 1,471 |
+| Chapter 41, Fire Element | 144,979 |
+| Chapter 101, Temple cleared | 377,291 |
+| Chapter 155, Vaati Reborn | 618,877 |
+| Chapter 156, Vaati Transfigured | 620,500 |
+| Chapter 159, Vaati’s Wrath | 627,062 |
+| Chapter 160, The Wish | 632,781 |
+| Chapter 161, The End | 637,021 |
+| Credits complete, save accepted and home restored | 649,513 |
+
+The recorder used scripted controls and a simulated display clock. A second fresh game with the same random seed produced identical commands, saves and clock samples. The timer stopped at **00:36:05.04** at the save choice after all 25 staff cards. Summing active display intervals independently gave the same time within 0.001 ms. At ×5 this represents about **7 minutes 13 seconds** of playback on the simulated clock. The live test also pressed Continue and checked the bedroom at (93, 72). That extra step came after the last save.
+
+In a clean Chrome profile the playback frame received only the recording and its checkpoint markers. It ran every simulation step, reported the expected time on all 2,888 display updates and left browser storage empty. The harness rendered 15 selected scenes and put the chapter and timer above the game for review. These captures test the route and timing. They do not measure rendering performance. The browser report is in `proof/src/replay-live-browser-full.json`.
+
+The credits capture exposed a layout error. The credits inherited the dialogue box’s width and horizontal offset, leaving most of the title offscreen. The credits now use a separate full-screen region in live play and Replay. A separate Chrome check of the credits sequence at 1280 × 760, 700 × 415, 390 × 844 and 390 × 540 confirmed that the title and all 25 cards fit onscreen. The 72 timed holds still total 12,460 frames. See the before and after comparison in `proof/src/replay-clock-audit-credits-full.png`.
+
+Local tools and evidence stay under `proof/src/`. The repeat driver uses controller actions from `replay-live-controls.json`, including a timed Boots route through the castle garden and attacks on the moving eyes. The playback checks reject checkpoint tours and any session that starts with a save. Only the scripted return home after the credits may restore the completed state.
+
+| Local command | Purpose |
+|---|---|
+| `node proof/src/replay-live-repeat.cjs` | Start a new game and record the route to `replay-full-repeat.json`. |
+| `node proof/src/replay-full-audit.cjs` | Compare the original `replay-full-live.json` recording with the production player, including the clock, pauses, room changes and safe saves. |
+| `node proof/src/replay-live-browser-full.cjs` | Send the original recording’s input stream to the shipped playback frame in a fresh Chrome profile. |
+| `node proof/src/replay-clock-audit-credits.cjs --full` | Compare the credits layout and timing with the previous version at desktop and phone sizes. Omit `--full` to check the smaller windows. |
+| `node proof/src/replay-continuous-check.cjs --audit --repeat` | Compare the two fresh recordings and the completed playback report. Recompute the timer from the active display intervals up to the save choice. |
+
+Both playback commands also accept a path to the new recording as the first argument.
+
+### Inventory checks
 
 Choose **Dungeon map** under Link to check Small Keys, the Big Key, Map and Compass. Each dungeon keeps its own set. The Cave of Flames chart (`proof/src/menu-dungeon-cave.png`) has four floors. Seven chapter saves cover the compass through the Fire Element. Open routes stay open during chapter replay.
 

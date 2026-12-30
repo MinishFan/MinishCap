@@ -244,7 +244,7 @@ function resize(){
  camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;
  camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)
 }
-window.onresize=resize;
+window.onresize=()=>{runReplay.record('viewport',innerWidth,innerHeight);resize()};
 function distance(o){return hypot(hero.position.x-o.x,hero.position.z-o.z)}
 function project(x,y,z){let a=new V(x,y,z).project(camera);return [(a.x+1)*innerWidth/2,(1-a.y)*innerHeight/2]}
 // Undo the camera's north/south foreshortening for drags and taps.
@@ -1061,7 +1061,12 @@ window.onkeyup=gameControls.up;
 if(!runReplay.child)window.onblur=gameControls.blur;
 renderer.domElement.onpointerdown=e=>{
  if(demoScreen.active||!$('shade').hidden||rolling)return;
- if(!runReplay.child)replayInput.tap(e);
+ // Special controls and interactions need the original hit test. For a
+ // plain walking tap, record the destination after resolving the hit.
+ const special=flames.inPit||sequence||palaceMotion.fieldJump()||sky.busy()||
+  gust.active||inLily()||room==='h8_1'||palace.here()||darkCastle.here()||things.smithChest||townCucco.playing;
+ const recordHit=()=>{if(!runReplay.child)replayInput.tap(e)};
+ if(special)recordHit();
  if(flames.inPit)return flames.pitTap(pickFloor(e));
  if(sequence)return interact();
  if(palaceMotion.fieldJump())return palaceMotion.tap(pickFloor(e));
@@ -1073,10 +1078,11 @@ renderer.domElement.onpointerdown=e=>{
  if((room==='h8_1'||(palace.here()||darkCastle.here()))&&sky.tap(pickFloor(e)))return;
  if(things.smithChest&&tapSmithChest(e))return;
  if(townCucco.tap(e))return;
- if(flippers.swimming){dest=pickFloor(e);return}
+ if(flippers.swimming){if(special)dest=pickFloor(e);else replayInput.walk(pickFloor(e));return}
  if(!roadItems.holding&&!heldStone&&!rockBusy())for(const o of roomRocks.values()){
   const p=o.position,[x,y]=project(p.x,p.y+.36,p.z);
   if(hypot(e.clientX-x,e.clientY-y)<Math.min(33,innerWidth/(camera.right*3.35))){
+   if(!special)recordHit();
    if(reachableRock(o))liftRock(o);else dest=p.clone();
    return
   }
@@ -1088,6 +1094,7 @@ renderer.domElement.onpointerdown=e=>{
    if(d<best){chosen=o;best=d}
   }
   if(chosen){
+   if(!special)recordHit();
    if(reachableJar(chosen))useJar(chosen,e.recordedModifier??gameControls.modifier(e));
    else dest=chosen.position.clone();
    return
@@ -1097,9 +1104,10 @@ renderer.domElement.onpointerdown=e=>{
  if(!o.visible||(o.userData.ride&&!tiny)||!(o.userData.talk||(o===zelda&&stage===11)))continue;
  let [x,y]=project(o.position.x,o.position.y+1,o.position.z);
  if(hypot(e.clientX-x,e.clientY-y)<32){
+ if(!special)recordHit();
  if(withinReach(o)){if(o===zelda&&stage===11)begin(raffle());else begin(o.userData.talk());return}
  dest=o.position.clone();dest.z+=o.userData.stall&&!tiny?2.25:.84;return}}
- dest=pickFloor(e)
+ if(special)dest=pickFloor(e);else replayInput.walk(pickFloor(e))
 };
 function pickFloor(e){
  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera);

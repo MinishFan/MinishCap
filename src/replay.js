@@ -73,7 +73,9 @@ const runReplay=(()=>{
   showTime()
  }
  function record(...command){
-  if(!run||stepping||viewer)return;
+  // A scripted transition can cancel touch captures at the end of a tick.
+  // The viewer has no live pointers to release those holds on its own.
+  if(!run||viewer||stepping&&command[0]!=='cancel')return;
   if(command[0]==='options')sampleTime();
   run.events.push([run.frame,...command])
  }
@@ -118,7 +120,9 @@ const runReplay=(()=>{
   const timer=$('runTimer');
   if(timer.hidden===display)timer.hidden=!display;
   if(display){
-   const label=format(run.finish??run.ms);
+   // A high-refresh display can draw between two 60 Hz simulation ticks.
+   // Show the active time already spent waiting for that next tick.
+   const label=format(run.finish??(run.ms+run.pending));
    if(timer.textContent!==label)timer.textContent=label
   }
  }
@@ -187,8 +191,10 @@ const runReplay=(()=>{
  }
  function exit(){
   if(!viewer)return;
+  const rotated=viewer.liveWidth!==innerWidth||viewer.liveHeight!==innerHeight;
   clearTimeout(viewer.timeout);
   viewer.iframe.remove();viewer=null;
+  if(rotated)record('viewport',innerWidth,innerHeight);
   $('replayView').hidden=true;$('playfield').inert=false;
   last=null;gameControls.pause();
   $('replayWatch').focus({preventScroll:true});play()
@@ -200,7 +206,7 @@ const runReplay=(()=>{
  async function watch(){
   if(!lastCheckpoint||viewer)return;
   const iframe=document.createElement('iframe');
-  const current=viewer={iframe,paused:false,held:true};
+  const current=viewer={iframe,paused:false,held:true,liveWidth:innerWidth,liveHeight:innerHeight};
   gameControls.pause();music?.pause();
   $('playfield').inert=true;$('replayView').hidden=false;
   $('replayPause').disabled=true;$('replayPause').textContent='Pause';
@@ -231,6 +237,11 @@ const runReplay=(()=>{
    event.source.postMessage({type:'replayStart',data:viewer.data,paused:document.hidden},origin);
    viewer.partial=viewer.data.partial;viewer.data=null;
    $('replayPause').disabled=false;
+   return
+  }
+  if(m?.type==='replayViewport'){
+   viewer.width=m.width;viewer.height=m.height;resize();
+   event.source.postMessage({type:'replaySized'},origin);
    return
   }
   if(m?.type==='replayError')return error();
@@ -272,8 +283,17 @@ const runReplay=(()=>{
  function player(){
   let data,paused,prior=null,elapsed=0,index=0,frame,clock,events,ci,ei,marker,end,first,total,shown=-1;
   const post=message=>parent.postMessage(message,origin);
+  // NPC taps use a pixel radius. Patrols and incoming Cuccos also sample
+  // camera bounds. Match the recorded viewport before the next command.
+  let sizing=false;
+  function viewport(width,height){
+   if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1)return;
+   if(innerWidth===width&&innerHeight===height)return;
+   sizing=true;post({type:'replayViewport',width,height})
+  }
   function openSession(){
    const chunks=data.sessions[index],head=chunks[0].head;
+   viewport(head.width,head.height);
    for(const k of Object.keys(archive))delete archive[k];
    Object.assign(archive,{starts:{}},head.history);
    gameControls.pause();keys={};lastCheckpoint=head.save;
@@ -288,9 +308,10 @@ const runReplay=(()=>{
    hud()
   }
   function apply(){
-   while(ei<events.length&&events[ei][0]<=frame){
+   while(!sizing&&ei<events.length&&events[ei][0]<=frame){
     const [,kind,...args]=events[ei++];
     if(kind==='continue')demoScreen.key('enter');
+    else if(kind==='viewport')viewport(...args);
     else if(kind==='options')setGameOptions(...args);
     else replayInput.apply([kind,...args])
    }
@@ -305,23 +326,34 @@ const runReplay=(()=>{
    return saved&&saved.stage===expected.stage&&saved.room===expected.room&&
     Math.hypot(saved.x-expected.x,saved.y-expected.y)<=.05
   }
-  function advance(dt){
-   elapsed=Math.min(elapsed+dt,end.ms);
+  function advanceSession(targetTime){
+   elapsed=Math.min(targetTime,end.ms);
    while(ci+1<clock.length&&clock[ci+1][1]<=elapsed)ci++;
    const [f,t]=clock[ci],[next,until]=clock[ci+1]||clock[ci];
    const target=elapsed>=end.ms?end.frame:f+Math.floor((next-f)*(elapsed-t)/(until-t||1));
    for(;;){
     apply();
+    if(sizing)return;
     if(!aligned())return 'error';
     if(frame>=target)break;
     tick(1/60);frame++
    }
-   if(frame<end.frame)return;
-   if(index+1===data.sessions.length)return 'done';
-   index++;openSession();prior=null
+   if(frame>=end.frame)return 'done'
+  }
+  function advance(dt){
+   // Reloads share one clock. A display frame can cross one or more
+   // session boundaries, so carry its original target across each one.
+   const targetTime=elapsed+dt;
+   let state=advanceSession(targetTime);
+   while(state==='done'&&index+1<data.sessions.length){
+    index++;openSession();
+    state=advanceSession(targetTime)
+   }
+   return state
   }
   function draw(now){
    if(paused||document.hidden){prior=null;requestAnimationFrame(draw);return}
+   if(sizing){requestAnimationFrame(draw);return}
    try{
     const dt=prior===null?0:Math.min(150,now-prior)*5;
     prior=now;
@@ -335,6 +367,7 @@ const runReplay=(()=>{
      tour=(i+1)+' / '+data.tour.length;
      if(elapsed>=total)state='done'
     }else state=advance(dt);
+    if(sizing){requestAnimationFrame(draw);return}
     daylight.render();
     post({type:'replayProgress',stage,tour,ms:Math.min(elapsed,data.finish??Infinity),
      progress:state==='done'?1:(elapsed-first)/(total-first||1),error:state==='error',done:state==='done'});
@@ -345,6 +378,7 @@ const runReplay=(()=>{
   window.addEventListener('message',e=>{
    if(e.source!==parent||!sameOrigin(e))return;
    if(e.data?.type==='replayPause'){paused=e.data.paused;prior=null;return}
+   if(e.data?.type==='replaySized'&&sizing){window.onresize();sizing=false;return}
    if(data||e.data?.type!=='replayStart')return;
    data=e.data.data;paused=e.data.paused;
    try{

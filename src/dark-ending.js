@@ -415,7 +415,9 @@ const darkEnding=(()=>{
   }}
  }
  function* staff(){
-  skip=false;panel=document.createElement('section');
+  // A section inherits the dialogue box width and horizontal offset.
+  skip=false;panel=document.createElement('div');
+  panel.setAttribute('role','region');
   panel.className='ending-credits';panel.hidden=false;
   panel.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:15;pointer-events:auto;background:radial-gradient(ellipse at 50% 46%,#173055d8,#061425f5 77%);color:#fffce2';
   panel.setAttribute('aria-label','Credits');document.body.prepend(panel);

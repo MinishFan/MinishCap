@@ -65,6 +65,8 @@ Choose 1×, 2× or 5× in Settings. Movement, timers and encounters speed up tog
 
 After the first autosave, open **Inventory → Chapters → Replay ×5**. Watch your run from the opening through the last checkpoint. Any play since that checkpoint stays outside the replay. **Exit** returns to Chapters with your adventure still paused.
 
+Replay plays five seconds of recorded play per second. It preserves the game speed you chose while playing. For example, a minute on the speedrun timer takes about 12 seconds to watch, even if you changed speed during that minute. A slow device can take longer. If you rotated your phone during the run, the replay changes shape at the same point to keep taps lined up.
+
 | Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
 | Pause or resume | Space or P | A or Start | Pause or Resume |
@@ -73,7 +75,7 @@ After the first autosave, open **Inventory → Chapters → Replay ×5**. Watch 
 
 The replay clock shows your original time. Turn on **Settings → Speedrun timer** to see it during play too. Timing starts with the opening scene even if the clock is hidden. It counts real time in gameplay, conversations and cutscenes at every speed. Loading the game, opening the adventure menu, watching a replay or hiding the tab pauses the clock. The final save choice after the credits stops it.
 
-Reloading or selecting a recorded chapter restores the clock at that checkpoint. Choosing **01 · Link’s home** starts a fresh run at zero. **Start over** also clears saved chapters and recordings.
+Reloading or selecting a recorded chapter restores the clock at that checkpoint. The timer stays frozen at the finish time when you continue exploring after the credits. Choosing **01 · Link’s home** starts a fresh run at zero. **Start over** also clears saved chapters and recordings.
 
 Recordings stay in the browser profile where you played. Older saves and imported JSON files offer a **checkpoint tour** of available scenes. Their original moves and times are unavailable. After you play to another checkpoint, Replay shows the portion recorded since loading that save.
 
