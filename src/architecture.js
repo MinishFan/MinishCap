@@ -159,6 +159,47 @@ function buildArchitecture(id){
      for(const dx of [-1.13,-.39,.39,1.13])produce(dx<0?'ObjAppleGreen':'ObjAppleRed',dx,.75,.46,dx)
    }
  }
+ // Build the rental lots with the street, before packScenery samples
+ // the raised west terrace. The stone foundations are .28 above grade.
+ function rentals(){
+   const s=dungeon.town||{},base=.27;
+   function cottage(west,tenant){
+     const x=west?4:43.5,z=west?27.46:53.67;
+     if(west)fit('BdUlrira',x,26.5,3.98,2.98,2.88,base);
+     else fit('BdBanana',x,52.585,4.99,3.13,2.94,base);
+     // Both native shells have open windows and archways. Recess the
+     // panels inside the frames so the pavement cannot show through.
+     function panel(u,v,y,w,h,tint,glow=0){
+       shrineModel('ShrineBoard',active,u,v,w,.07,h,base+y,0,tint,glow).rotation.x=-half
+     }
+     panel(x,z-.24,.6,1.24,1.24,0x23152a);
+     for(const side of [-1,1]){
+       const u=x+side*(west?1.13:1.48),y=base+(west?.54:.38);
+       panel(u,z-.06,.82,.77,.93,0xffdf98,tenant?0xb76f29:0x754421);
+       fit('WoodFenceSingle',u,z-.024,.058,.056,.91,y);
+       fit('WoodFenceSingle',u-.35,z-.022,.052,.054,.7,y+.29).rotation.z=-half
+     }
+     if(tenant){
+       // Keep the rug on the flat part of the threshold. Tint it to
+       // match the current tenant's charm, including after a reload.
+       const color={23:0xa41f22,24:0x174eaa,25:0x107448}[tenant];
+       shrineModel('FairCarpet',active,x,west?27.68:53.92,.98,.016,.4,.335,0,color,color)
+     }
+   }
+   cottage(false,s.eastTenant);
+   if(s.westHouse)cottage(true,s.westTenant);
+   else if(s.workSite){
+     for(const x of [2.28,5.72]){
+       for(const z of [25.88,27.76])fit('WoodFenceSingle',x,z,.31,.31,2.03,base);
+       fit('ShrineBoard',x,26.82,.33,2.28,.14,base+1.88)
+     }
+     for(const z of [25.88,27.76]){
+       fit('ShrineBoard',4,z,3.88,.35,.18,base+1.91);
+       fit('ShrineBoard',4,z,3.89,.17,.16,base+.72)
+     }
+     for(const z of [26.13,26.84,27.55])fit('ShrineBoard',4,z,3.38,.67,.15,base)
+   }
+ }
  function city(festival){
    const shift=festival?0:19;
    square(shift,festival);
@@ -253,8 +294,9 @@ function buildArchitecture(id){
        // Its west wall leaves the Minish strip in column 17 open.
        ['Madam',20.04,56.98,3.94,4.08,2.89],
        ['Ulrira',46.5,47.39,4.96,3.33,2.97],['MarinTarin',52.5,47.83,4.94,3.77,3.07],
-       ['Banana',43.5,54.15,4.99,3.13,2.94],['Shop',59.5,53.27,4.89,3.21,3.05]
+       ['Shop',59.5,53.27,4.89,3.21,3.05]
      ])house(model,x,z,w,d,h);
+     rentals();
      for(const [x,w] of [[5,10],[17,8],[25.5,9],[38,10],[48,10],[58,10]])wall(x,1.45,w,2.85,3);
      plank(14.5,15,7,2);
      plank(13,50,5,2)

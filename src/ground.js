@@ -331,6 +331,14 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
  function outdoor(id){
   land.userData.daylight=true;
   const types=decode(terrain.bottom.types),tiles=decode(terrain.bottom.tiles);
+  // The original west lot contains a grassy bank. Use the same house
+  // tiles as the street manager so it cannot rise through the floor.
+  if(id==='returnTown'&&typeof townRent!=='undefined'){
+   for(const t of townRent.lotTiles())if(t.layer===1){
+    const i=t.x+t.y*W;
+    tiles[i]=t.tile;types[i]=t.type
+   }
+  }
   const dark=id==='woods',town=id==='town'||id==='returnTown';
   const spans=profile(id,types),beds=outdoorSteps(id,types,tiles);
   const cells=Array.from(types,(tp,i)=>{

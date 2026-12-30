@@ -577,6 +577,8 @@ const townRoute=(()=>{
      roofLanding(x,z,e.to==='h46_0'||e.to==='h34_6');
      continue
     }
+    // The west rental's crack continues up the stone foundation.
+    if(e.to==='h34_1')place('RanchFieldHole',x,z+.004,.54,0,.38,.106,0,0x38251f).rotation.x=pi/2;
     place('RanchFieldHole',x-.18*dx,z-.18*dz,.56,0,.48,y,-dir*pi/4);
     for(const n of [-1,1])place('LAGrassSingle',x+n*dz*.33-dx*.17,z+n*dx*.33-dz*.17,.25,.23,.21,y,n*.57);
     continue
@@ -589,7 +591,9 @@ const townRoute=(()=>{
    }else{
     // One timber sill across the foot of the facade. Even a side door
     // remains legible from the camera, without changing its entrance.
-    place('PanelUpstairs',x-dx*.55,z-dz*.55,1.17,.085,.73,-.032,-e.direction*pi/4);
+    const rental=e.to==='h34_1'||e.to==='h34_9';
+    const setback=e.to==='h34_9'?.45:.55;
+    place('PanelUpstairs',x-dx*setback,z-dz*setback,1.17,rental?.34:.085,.73,-.032,-e.direction*pi/4);
     if(locked(e)&&e.to!=='h34_4')place('ObjClosedDoor',x-.22*dx,z-.22*dz,1.08,1.38,.26,.02,-e.direction*pi/4)
    }
   }

@@ -10,19 +10,24 @@ const townRent=(()=>{
  const order=[24,25,23]; // Message order in TEXT_GORMAN_ORACLES.
  let patrol,marker,cutaway=false,returning=false;
  const materials=new Map();
+ function lotTiles(){
+  const s=dungeon.town;
+  return s?.westHouse?db.built:s?.workSite?db.site:[]
+ }
  function prepare(id,upper,types){
   patrol=marker=null;
-  if(cutaway)return;
-  const s=state(),entering=id!==s.rentalRoom;
-  s.rentalRoom=id;
-  if(id!=='returnTown')return;
-  // sub_unk3_HyruleTown_0 advances one stage per visit. Restoring
-  // a save on the street must not advance work on the house.
-  if(entering&&s.carpenterFused){
-   if(s.workSite)s.westHouse=true;
-   else s.workSite=true
+  // Show the current lot in cutaways and on reload. Only an actual
+  // street visit advances construction (sub_unk3_HyruleTown_0).
+  if(!cutaway){
+   const s=state();
+   if(id==='returnTown'&&s.rentalRoom!==id&&s.carpenterFused){
+    if(s.workSite)s.westHouse=true;
+    else s.workSite=true
+   }
+   s.rentalRoom=id
   }
-  for(const t of s.westHouse?db.built:s.workSite?db.site:[]){
+  if(id!=='returnTown')return;
+  for(const t of lotTiles()){
    const i=t.x+t.y*W;
    if(t.layer===1){groundCodes[i]=t.collision;landTypes[i]=t.type}
    else{upper[i]=t.collision;types[i]=t.type}
@@ -90,19 +95,6 @@ const townRent=(()=>{
  function populate(){
   if(room!=='returnTown'||cutaway)return;
   const s=state(),prop=gormanProp(),level=townRoute.progress();
-  // Same width and doorstep as the four columns written by the manager.
-  if(s.westHouse)roadModel('BdUlrira',4,26.50,3.98,2.88,2.98);
-  else if(s.workSite){
-   for(const x of [2.28,5.72]){
-    for(const z of [25.88,27.76])roadModel('WoodFenceSingle',x,z,.31,2.03,.31);
-    roadModel('ShrineBoard',x,26.82,.33,.14,2.28,1.88)
-   }
-   for(const z of [25.88,27.76]){
-    roadModel('ShrineBoard',4,z,3.88,.18,.35,1.91);
-    roadModel('ShrineBoard',4,z,3.89,.16,.17,.72)
-   }
-   for(const z of [26.13,26.84,27.55])roadModel('ShrineBoard',4,z,3.38,.22,.52,.06)
-  }
   if(prop){
    const e=street.find(e=>e.prop===prop),p=gorman(e.x,e.y);
    Object.assign(p.userData,{rom:e.addr,script:e.script});
@@ -364,5 +356,5 @@ const townRent=(()=>{
   if(a.remaining<=0)a.turn=150;
   else if(d<=step+.001)a.remaining=0
  }
- return {stone,bagFor,preview:flag=>{cutaway=flag},prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
+ return {stone,bagFor,preview:flag=>{cutaway=flag},lotTiles,prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
 })();

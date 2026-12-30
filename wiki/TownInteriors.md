@@ -21,6 +21,8 @@ Walk up to an entrance or tap its sill. Use **Interact** at a recessed stair, a 
 | Oracle houses | Fuse with Din, Nayru or Farore in the west wing for event 27. Talk to Gorman by the east house, then invite a tenant at the inn. Fuse with the carpenter at (128,136) for event 11. Leave and return to the street twice to finish construction. Speak to Gorman by the west house and invite a different tenant. |
 | Town well and digging passage | Push south into the well from (760,620). The northern ladder brings Link back above the opening. Use **Dig** with the Mole Mitts by the wall at (728,387). Clear the soil north of the landing, or face south and dig back out. |
 
+On the **first return** after the carpenter fusion, look for a timber frame on the raised street in western Hyrule Town. Leave the street and return again to see the finished purple-roofed cottage. Reloading on the street keeps the current stage. The Minish entrance is just right of the steps. Both rentals show a doormat when occupied, red for Din, blue for Nayru and green for Farore. The third guest stays at the inn.
+
 ## Late guests and fusion partners
 
 The USA room callbacks (`proof/assets/GBA-assets/tmc-master/src/roomInit.c`) select the inn, school, Simon's shop and the two pet owners' visitors by story progress. In the late game, look for the child in the inn lobby at (232,104) for event 34. The child upstairs at (72,152) offers 75, 87 and 62 in order. The teacher at (232,88) in the east classroom offers 94. If the fusion bubble is absent, leave by the classroom's south exit and return from the yard. Other children appear in Simon's shop and at Romio's and Julietta's houses.
@@ -60,6 +62,7 @@ The asset importer (`proof/src/town_art.py`) adds 17 LA components, including th
 | Underground (`proof/src/town-inside-5.png`) | Soil, well, waterfall and both Minish cave groups |
 | Street connections (`proof/src/town-inside-6.png`) | Roof lines, chimneys, well and entrances |
 | Rooftop comparison (`proof/src/town-roof-compare.png`) | Both crossings, Stockwell’s landing at Minish size and a side view of Romio’s chimneys |
+| Oracle rentals (`proof/src/town-rent-compare.png`) | Both facades, all three tenants’ doormats, the original west lot, the construction frame and the locked east house |
 | Lake Hylia (`proof/src/town-inside-7.png`) | Minish house, hidden stump before and after the dash, cabin |
 
 ## Verification
@@ -72,6 +75,8 @@ Run the following from the workspace root with Node. The comparison pages use `s
 | `node src/town-landings-test.cjs` | Check every decoded transfer destination for a valid standing position, a way to move and no instant return. Check all 24 directed seams. This groups arrivals by destination and size, independently of quest progression. |
 | `node src/town-travel-test.cjs` | Walk and tap through selected doors in both directions. Reload at the stairs, on the line, after using the Cane, at the well and after moving the shelf. Dash into the lake tree, reload, shrink and enter the cabin path from the bank. |
 | `node proof/src/town-roof-transfers.cjs` and `node proof/src/town-roof-seats.cjs` | Check both laundry lines in both directions with keyboard and tap input, reload on the lines and walk beneath them at both sizes. Verify that all ten braces meet the four roofs and that the chimney smoke and entrance follow the fireplace state. |
+| `node proof/src/town-rent-facades.cjs` and `node proof/src/town-rent-transfers.cjs` | All six tenant pairings passed the rental placement checks. Across nine street states, 56,141 wall samples cleared the walking lanes. Both doors and the west Minish crack passed keyboard and tap round trips with reloads. |
+| `node proof/src/town-rent-active.cjs` | Both fusions, construction timing during cutaways and reloads, all six tenant choices and all three charms passed with the playable scripts. |
 | `node src/town-people-test.cjs` | Check NPC records and opening messages, counter transactions, inn, games, shelf access, dual-Link path and ladder changes |
 | `node src/town-street-test.cjs` and `node src/town-rent-test.cjs` | Check town rosters, gate conditions, fusion scenes, the six tenant pairs, bottled charms and reloads |
 | `node src/town-art-test.cjs` and `node src/town-ice-test.cjs` | Build the 66 town records and Simon’s arena, check mesh transforms, stairs, ladders, soil and both one-way block pushes |
