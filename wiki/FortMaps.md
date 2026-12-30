@@ -69,18 +69,28 @@ The Mazaal clear flag is 49. The rooftop initializer sets `LV3_CLEAR` and update
 
 Link plays the [Ocarina tune](Music.md#ocarina-of-wind) with the instrument in his hands. Indoors, he finishes the performance facing his original direction and stays in the room. Outdoors, Zeffa flies in. The call uses Link’s three native Ocarina clips and the orange bird’s movement clip. The map uses the original Hyrule atlas, destination order and landing records at 0x128024.
 
-The first outdoor call unlocks Lake Hylia as in `object/bird.c`. A successful first landing triggers Ezlo group 11 entry 95 once. Other destinations depend on reading each Wind Crest. Veil Falls and Cloud Tops retain their USA records but have no playable arrival rooms in this chapter.
+The first outdoor call unlocks Lake Hylia as in `object/bird.c`. A successful first landing triggers Ezlo group 11 entry 95 once. Other destinations depend on reading each Wind Crest. Veil Falls and Cloud Tops become available later on the [Palace of Winds approach](PalaceApproach.md).
 
 | Destination | Room | Landing |
 |---|---|---|
 | Mt. Crenel | flameGate | (152, 248) |
+| Veil Falls | h10_0 | (248, 248) |
+| Cloud Tops | h8_0 | (488, 424) |
 | Hyrule Town | returnTown | (632, 88) |
 | Lake Hylia | lake | (168, 440) |
 | Castor Wilds | wilds | (552, 920) |
 | South Hyrule Field | field | (712, 296) |
 | Minish Woods | woods | (296, 680) |
 
+## Wind Crest clearings and teleport pads
+
+The eight Wind Crests have rounded borders that blend into the surrounding ground. The golden spirals follow the slopes near Smith’s house and on Mt. Crenel. Smaller spirals at Mt. Crenel and Veil Falls leave the gravel and ledge visible.
+
+The Wind Tribe portals and dungeon warp pads use a rounded copy of the LA warp rim. The centre plate, colour, animation and transfer point stay in place. Pools and pits keep their original mesh.
+
 ## Verification
+
+The local comparison (`proof/src/crest-edge-compare.png`) shows each Wind Crest and both ends of the Wind Tribe shortcut. The before-and-after check (`proof/src/crest-edge-test.cjs`) compared 17,424 movement and height samples across the eight landings and both layers. All matched, including the landing positions after reload. Travel checks also covered the Wind Tribe shortcut, the Temple of Droplets entrance and the green exits after Big Octorok and the Gyorg Pair.
 
 ```powershell
 python src/fort_rom.py

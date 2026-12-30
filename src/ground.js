@@ -17,7 +17,7 @@ function forestBankRise(x,z){
 // Walking height follows the rendered faces while collision stays in ROM space.
 const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
  const textures={}, meshes=[], batches=new Map(),stepMaterials=new Map();
- let water,magma;
+ let water,magma,windCrest;
  // Heights are in tile units. Separate placement from walkable overlays,
  // so a bridge never samples its own deck when being placed.
  let heights,overlays,interior,grid;
@@ -144,16 +144,47 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    light+=vec3(.46,.93,1.)*(lip*(.22+.46*gleam)+foam*gleam*.58);
    diffuseColor.rgb*=light;`)
  }
+ // Fit the nine-tile Wind Crest clearing to the same half-tile triangles
+ // as the ground, including the slopes at Smith's house and Mt. Crenel.
+ function crestBed({tx,ty,to}){
+  const [surface,tint]=to==='h8_0'?['shrineStone',0x91c5ff]:
+   to==='h10_0'||to==='flameGate'?['crenelOchre',0xe8a374]:
+   to==='wilds'?['paving',0xffe6b9]:['earth',0xe6b695];
+  const point=(u,v)=>{
+   const x=tx/16+u*.5-1.5,z=ty/16+v*.5-1.5;
+   return [x,base(x,z)+.004,z]
+  };
+  // Use the central three tiles of the six-tile textures. The outside
+  // of the Castor Wilds plank atlas contains a perpendicular end board.
+  for(let v=0;v<6;v++)for(let u=0;u<6;u++){
+   const a=.25+u/12,b=.25+v/12,c=a+1/12,d=b+1/12;
+   quad('crest_'+surface,point(u,v),point(u,v+1),point(u+1,v+1),point(u+1,v),
+    [a,b,a,d,c,d,c,b],tint)
+  }
+ }
+ function crestEdge(shader){
+  // Measure distance to a rounded rectangle in the clearing's own UVs.
+  // Feather the outer lip into the local turf, sandstone or cloud deck.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 corner=max(2.*abs(vMapUv-.5)-.225,vec2(0.));
+   float inset=.275-length(corner);
+   diffuseColor.a*=smoothstep(.002,.063,inset);
+   diffuseColor.rgb*=mix(.62,1.,smoothstep(.036,.103,inset));`)
+ }
  function finish(){
+  if(windCrest)crestBed(windCrest);
   for(const [style,b] of batches){
    const geo=new T.BufferGeometry();
    for(const [attr,array,size] of [['position',b.p,3],['uv',b.uv,2],['color',b.c,3]])geo.setAttribute(attr,new T.Float32BufferAttribute(array,size));
    geo.setIndex(b.i);geo.computeVertexNormals();
    if(style==='crenelStrata'||style==='crenelOchre')crenelScenery.smooth(geo);
-   const surface=style.replace(/^path_/,'');
+   const surface=style.replace(/^(path|crest)_/,'');
    const map=style==='shrinePaving'?shrineStoneMaterial().map:tex(surface);
    const mat=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.89,side:T.DoubleSide});
    if(land.userData.daylight&&typeof daylight!=='undefined')daylight.terrain(mat,surface);
+   if(style.startsWith('crest_')){
+    mat.transparent=true;mat.depthWrite=false;mat.onBeforeCompile=crestEdge
+   }
    if(b.a.length){
     mat.transparent=true;mat.depthWrite=false;
     const rgba=[];for(let i=0;i<b.a.length;i++)rgba.push(...b.c.slice(i*3,i*3+3),b.a[i]);
@@ -348,8 +379,10 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     return {k:'shallows',col:0x7dc7fc,y:-.18};
    if(id==='wilds'&&tp===62)return {k:'shallows',col:0x61bb62,y:-.09};
    if(id==='wilds'&&tp===9)return {k:'grass',col:0xbcda81,y:0};
-   // The three-by-three spiral is bare earth. Cottage footing tiles also
-   // use type 11, but the modeled cottage already includes a foundation.
+   // Continue the local turf through the rounded corners. Type 11 also
+   // occurs on unrelated paths and foundations, so use the travel record.
+   if(tp===11&&windCrest&&Math.abs(x+.5-windCrest.tx/16)<=1&&Math.abs(z+.5-windCrest.ty/16)<=1)
+    return {k:dark?'forest':'grass',col:dark?0xc1fffd:id==='wilds'?0xbcda81:0xffffff,y:0};
    if(id==='court'){
     if(room==='castleGarden'&&z>=2&&z<=6&&Math.abs(x-(x>31?48:14))<=2&&townFusion.done(x>31?24:53))
      return {k:'paving',col:0xe9e1d3,y:0};
@@ -731,6 +764,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   groundBase,groundHeight,
   buildGround(id){
    base=flat;overlays=[];interior=true;
+   windCrest=fortROM.travel.find(e=>e.to===id);
    if(typeof sky!=='undefined'&&sky.here(id)){
     interior=false;base=sky.ground;
     if(darkCastle.here(id))darkArt.build?.({top,put:block,skirt,block,quad});

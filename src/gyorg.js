@@ -637,7 +637,7 @@ const gyorg=(()=>{
   }
   const x=a.x/16,z=a.y/16,y=groundHeight(x,z);
   // WarpPoint_Init selects palette 2 for the green dungeon exit.
-  b.portal=shrineModel('ShrinePool',active,x,z,2.25,.13,2.25,y+.008,0,0x64e893,0x118437);
+  b.portal=warpPool(active,x,z,2.25,.13,2.25,y+.008,0x64e893,0x118437);
   b.glow=shrineModel('ShrinePlate',active,x,z,1.72,.092,1.72,y+.12,0,0xbaffb5,0x27ce65);
   b.portal.userData.rom=a.addr;
   b.warp=a;b.age=0;b.armed=range(a.x,a.y)>8

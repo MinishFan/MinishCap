@@ -281,7 +281,7 @@ const templeBoss=(()=>{
   const x=warp.x/16,z=warp.y/16,y=pivot(warp.x,warp.y);
   // WarpPoint type 2 uses the green exit palette, separate from the
   // two shortcuts (types 0 and 1).
-  b.portal=shrineModel('ShrinePool',active,x,z,2.25,.13,2.25,y+.008,0,0x64e893,0x118437);
+  b.portal=warpPool(active,x,z,2.25,.13,2.25,y+.008,0x64e893,0x118437);
   b.glow=shrineModel('ShrinePlate',active,x,z,1.72,.092,1.72,y+.12,0,0xbaffb5,0x27ce65);
   b.portal.userData.rom=warp.addr;
   b.armed=gap(warp.x,warp.y)>8;lock(false)

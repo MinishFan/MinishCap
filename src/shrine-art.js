@@ -189,6 +189,25 @@ function shrineModel(name,p,x,z,w,h,d,y=0,turn=0,tint=0,emission=0){
  if(tint||emission)o.traverse(m=>{if(m.isMesh)shrineTint(m,tint||0xffffff,emission)});
  return o
 }
+// Round the spinning warp rim around its circular plate. Other props
+// share the LA pool mesh, so keep its original geometry and UVs intact.
+let warpRim;
+function warpPool(parent,x,z,w,h,d,y,tint,emission){
+ const pool=shrineModel('ShrinePool',parent,x,z,w,h,d,y,0,tint,emission);
+ const mesh=pool.children[0];
+ if(!warpRim){
+  warpRim=mesh.geometry.clone();
+  const p=warpRim.attributes.position,size=cache.ShrinePool.size;
+  for(let i=0;i<p.count;i++){
+   const u=p.getX(i),v=p.getZ(i);
+   p.setX(i,u*Math.sqrt(1-2*(v/size.z)**2));
+   p.setZ(i,v*Math.sqrt(1-2*(u/size.x)**2))
+  }
+  warpRim.computeVertexNormals();warpRim.computeBoundingBox();warpRim.computeBoundingSphere()
+ }
+ mesh.geometry=warpRim;
+ return pool
+}
 // Set a small lamp on an existing stone post. FlameLantern carries the LA
 // stand lamp and the EOW brass loop together. The lit quartz sits inside
 // the loop. These fixtures are batched with the surrounding architecture.
@@ -801,7 +820,7 @@ function shrineProp(kind,x,z,options={}){
  }
  case 'warp':{
   const tint=red?0xff7466:0x5bbdff,light=red?0x9a2311:0x143cae;
-  const pool=make('ShrinePool',w||1.6,h||.19,d||1.6,.01,tint,light);
+  const pool=warpPool(p,0,0,w||1.6,h||.19,d||1.6,.01,tint,light);
   const middle=make('ShrinePlate',1.22,.06,1.22,.16,0xffffff,red?0xff7451:0x50cfff);
   const ring=group(p);
   for(let i=0;i<5;i++){

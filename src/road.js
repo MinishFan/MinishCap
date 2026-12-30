@@ -153,6 +153,7 @@ function* belariTalk(p){
 // inlay. Bend the middle bevel of LA's stone tile along that silhouette.
 // The source room PNG remains a comparison only.
 let crestInlay;
+const crestSlopes=new Map();
 function showWindCrest(e){
  if(!crestInlay){
   const tile=asset('ObjDungeonCollapseTileLv01',new T.Group()).children[0];
@@ -188,6 +189,21 @@ function showWindCrest(e){
  const x=e.x/16,z=e.y/16,mark=crestInlay.clone();
  mark.name='Wind Crest';mark.userData.rom=e.addr;mark.userData.warp=e.type2;
  mark.position.set(x,groundHeight(x,z),z);
+ if(room==='h10_0')mark.scale.set(.92,1,.92); // Clear the south ledge at Veil Falls.
+ // Bend only the two sloping inlays. Keep the shared flat mesh intact.
+ if(room==='flameGate'||room==='field'){
+  if(!crestSlopes.has(room)){
+   const g=crestInlay.geometry.clone(),p=g.attributes.position;
+   // The north and south half-tiles here carry raised Minish gravel.
+   if(room==='flameGate')g.scale(.79,1,.79);
+   for(let i=0;i<p.count;i++){
+    const h=groundHeight(x+p.getX(i),z+p.getZ(i));
+    p.setY(i,p.getY(i)+h-mark.position.y)
+   }
+   g.computeVertexNormals();crestSlopes.set(room,g)
+  }
+  mark.geometry=crestSlopes.get(room)
+ }
  active.add(mark)
 }
 function* windcrest(e,o){

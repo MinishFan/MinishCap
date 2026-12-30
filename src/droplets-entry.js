@@ -165,7 +165,7 @@ const dropletsEntry=(()=>{
   }
   // The shared Temple door controller owns the three-cell Big Key seal.
   const x=manager.x/16,z=manager.y/16;
-  pad=shrineModel('ShrinePool',active,x,z,2.72,.085,2.72,shrineStep+.003,0,0xa6e5ff,0x1f87cc);
+  pad=warpPool(active,x,z,2.72,.085,2.72,shrineStep+.003,0xa6e5ff,0x1f87cc);
   shrineModel('ShrinePlate',active,x,z,1.95,.067,1.95,shrineStep+.086,0,0xccf5ff,0x4083ea);
   if(!valid(p.x,p.z))placeAt(hero,manager.x,manager.y);
   dungeon.town.layer=layer(p);roadStart=[p.x*16,p.z*16];
