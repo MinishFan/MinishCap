@@ -14,9 +14,9 @@ For the shield, choose **Small Shield** or **Mirror Shield** and hold X to guard
 
 For an [empty bottle](BottleCatch.md), face a loose Fairy and press **H** or tap **X** to catch it. Use the same control again to release the Fairy. Each bottle keeps its own contents.
 
-The same tap or hold works as on the tool’s own control. Hold X to aim the Gust Jar and release it to blow. Select the Flame Lantern, resume and press X to toggle the light. To fly, equip the Ocarina of Wind, resume outdoors at full size and press X to call Zeffa. Choose a destination on the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel).
+The same tap or hold works as on the tool’s own control. Hold X to walk with the Gust Jar and release it to blow. Select the Flame Lantern, resume and press X to toggle the light. Play the Ocarina indoors to hear its tune, or play outdoors at full size to call Zeffa. Choose a destination on the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel).
 
-The browser remembers your choice. When the current chapter lacks that tool, X uses the shield first, then a usable sword. With neither available, X stays inactive. Your preferred tool returns to X when you have it again. Equipping a tool keeps its usual room, size and ammunition requirements.
+The browser remembers your choice. When the current chapter lacks that tool, X uses the shield first, then a usable sword. With neither available, X stays inactive. Your preferred tool returns to X when you have it again. [Indoor equipment](Controls.md#using-items-indoors) uses the same ammunition and size rules as elsewhere.
 
 ## Mode and speed
 
@@ -130,7 +130,7 @@ Settings shows the connection status. The game keeps the first controller it det
 | Use the [X item](#equip-an-item-on-x) | Tap or hold H | Tap or hold X |
 | Slash or charge the sword | Tap or hold Space | Tap or hold Y |
 | Raise the shield | Hold G | Hold LB |
-| [Gust Jar](Mushrooms.md#holding-the-jar-later-in-the-game) | Hold F to aim, release to blow | Hold LT and aim, release to blow |
+| [Gust Jar](Mushrooms.md#walking-with-the-jar) | Hold F while walking, release to blow | Hold LT, walk with the left stick and aim with the right |
 | Carry or throw a bomb | B | RT |
 | Set a bomb down | Shift + B | RB + RT |
 | Cane of Pacci | C | RB + X |
@@ -138,14 +138,16 @@ Settings shows the connection status. The game keeps the first controller it det
 | Ask Ezlo | Q | View |
 | Inventory | I | Start / Menu |
 | [Bow](WindCombat.md) | V | Left stick click (L3) |
-| [Boomerang](FortressWalkthrough.md) on the overworld, in the Fortress, library trials, Temple, Veil Falls cave 4, lower Cloud Tops and the [Palace of Winds](PalaceEnemies.md) before the boss. Hold and steer the [Magical Boomerang](FusionRewards.md#north-hyrule-field) | U | RB + LT |
+| [Boomerang](FortressWalkthrough.md) · Hold and steer the [Magical Boomerang](FusionRewards.md#north-hyrule-field) | U | RB + LT |
 | [Mole Mitts](FortressOfWinds.md) | N | RB + Y |
 | [Flame Lantern](TempleOfDroplets.md#controls-and-saves) | L | RB + L3 |
-| [Roc’s Cape](PalaceMotion.md) in the Palace and Dark Hyrule Castle | J | RB + B |
-| [Ocarina of Wind](FortMaps.md#rooftop-and-fast-travel) outdoors at full size | Equip on X, then press H | Equip on X, then press X |
+| [Roc’s Cape](PalaceMotion.md) | J | RB + B |
+| [Ocarina of Wind](FortMaps.md#rooftop-and-fast-travel) | Equip on X, then press H | Equip on X, then press X |
 | Toggle sound | M | Sound settings in Inventory |
 
 Hold **Space** on the keyboard or **Y** on the controller or touchscreen until the second chime. Keep holding while you cross the split panels. A [faded copy](Sanctuary.md#clone-previews) marks each selected position. With the [Four Sword](DarkHyruleCastle.md), three faded copies appear before you reach the fourth panel. Release once the copies turn solid. See [castle formations](DarkPuzzles.md).
+
+Keep the path of each copy clear. If a copy touches an obstacle or a living enemy on its floor, the [whole formation disappears](Sanctuary.md#keeping-a-formation-together).
 
 To send a beam in each cardinal direction, release the charged Four Sword while lined up with a statue.
 
@@ -153,11 +155,24 @@ Once Link has Roc’s Cape, **hold J** for wide gaps. You can jump first and the
 
 When upgrading an earlier keyboard layout, the game keeps your existing bindings. If **H** is already assigned, check **Settings → Keyboard → X item** for the available key chosen in its place.
 
-After the White Sword absorbs both elements, hold the same sword control and cross two glowing tiles to create a double. The right stick also aims the Gust Jar while Link is stationary. For a Kinstone match use the interact button or D-pad left at the Hurdy-Gurdy Man.
+After the White Sword absorbs both elements, hold the same sword control and cross two glowing tiles to create a double. For a Kinstone match use the interact button or D-pad left at the Hurdy-Gurdy Man.
 
 Menu navigation keeps the same gamepad buttons after remapping. **LB** and **RB** switch tabs. Use the left stick or D-pad to focus items, chapter entries and settings. Left and right change a focused volume slider. **A** selects, **B** goes back from the map or resumes play, and **Start** closes the menu. Hold a direction to repeat menu navigation.
 
 ## Implementation and checks
+
+The [game loop](../src/game.js) advances arrows, Boomerangs and Cane shots once per simulation step. A shop or house can run those actions without a combat script. The Cane flips small jars on the shot’s floor. Only registered launch sockets take a charge. The Mitts play the missed dig animation on solid floors. The [Cape](../src/palace-motion.js) checks the room’s movement mask and saves the takeoff position and bridge layer during ordinary jumps. Palace and Castle flights keep their dedicated height and gap checks.
+
+Local tests used in-memory copies of the completed save. The 22 rooms included Link’s home, Smith’s workshop, shops, Lon Lon Ranch, Mt. Crenel caves and three dungeons.
+
+| Check | Result |
+|---|---|
+| `proof/src/indoor-qa-items.cjs` | 154 of 154 actions passed at 1×. Each room covered the Cape, Cane, Gust Jar, Boomerang, Mitts, Bow and Remote Bombs. |
+| `proof/src/indoor-qa-controls.cjs` | 11 of 11 checks passed at Easy 5×, including Smith’s dialogue, the forge, stairs, returning merchandise in three shops, a thrown bomb, equipment ownership, touch, controller combinations and reloads. |
+| `proof/src/indoor-tools-surfaces.cjs` | Both ranch interiors kept flipped jars broken after reload. The key appeared in the ranch house. Cape jumps preserved the bridge deck and underpass. |
+| `proof/src/indoor-tools-ui.cjs` | Chrome at 1280×680, 390×844 and 844×390 exercised Settings, X and simultaneous touches in Smith’s workshop. Compare with v36 in `proof/src/indoor-tools-compare.html`. |
+
+These checks use simulated inputs. See [Gust Jar movement](Mushrooms.md#walking-with-the-jar) and [Ocarina audio](Music.md#ocarina-of-wind) for the corresponding animation and sound checks.
 
 The [touch controls](../src/handheld.js) capture each pointer separately. Movement and button presses have independent owners. Canceling a touch drops its hold without firing a charged attack. Connecting a controller clears old touches while preserving physical keyboard input.
 

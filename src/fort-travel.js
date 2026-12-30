@@ -32,7 +32,18 @@ const fortTravel=(()=>{
    if(yield* roadChoice(...line[1].trim().split(/\s+/)))return e
   }
  }
+ // This is a one-shot item sound. Leave the room track, including its loop
+ // position, alone whether the player flies, cancels or plays indoors.
+ let melody;
+ function updateVolume(){
+  if(melody)melody.volume=muted?0:.34*effectsVolume
+ }
  function* play(){
+  if(!muted){
+   melody??=new Audio('audio/music/'+songs[soundtrack.ocarina]+'.mp3');
+   melody.currentTime=0;
+   updateVolume();melody.play().catch(()=>{})
+  }
   hero.rotation.y=0;
   const horn=asset('ItemOcarina',hero,0,.42,-.49,.78);
   const hands=['hand_L','hand_R'].map(name=>hero.animation.bones.find(b=>b.name===name));
@@ -44,7 +55,9 @@ const fortTravel=(()=>{
    horn.rotation.set(-.27,-.28,.19)
   }
   for(const name of ['ocarina_st','ocarina_lp','ocarina_ed']){
-   cue(hero,name);grip();yield {duration:hero.animation.clip.frames/60,step:grip}
+   // The supplied short call decays at four seconds. Keep the playing
+   // motion looping between the quarter-second raise and lower clips.
+   cue(hero,name);grip();yield {duration:name==='ocarina_lp'?3.8:hero.animation.clip.frames/60,step:grip}
   }
   horn.removeFromParent();release(hero)
  }
@@ -72,6 +85,9 @@ const fortTravel=(()=>{
  function* call(){
   const heading=hero.rotation.y;
   yield* play();
+  if(!outside.has(rooms[room][0])){
+   hero.rotation.y=heading;note('Zeffa can only reach you outdoors.');return
+  }
   // Bird_Type8 grants the Lake Hylia bit before opening the map.
   yield* fly(false);
   dungeon.road.crests.lake=true;
@@ -95,12 +111,11 @@ const fortTravel=(()=>{
   journeyGoal()
  }
  function use(){
-  if(townCucco.playing||room==='h68_0')return;
+  if(!toolsAvailable()||room==='h68_0')return false;
   if(!dungeon.fort?.ocarina||sequence||dialog||rolling||windCap.active||hp<=0)return false;
-  if(tiny||!outside.has(rooms[room][0])||ride||heldStone||rockBusy()){
-   note('Play the Ocarina outdoors at full size.');return false
-  }
+  if(tiny){note('Play the Ocarina at full size.');return false}
+  if(ride||heldStone||rockBusy()||gust.active||roadItems.holding||flippers.falling)return false;
   begin(call());return true
  }
- return {use,destinations}
+ return {use,destinations,updateVolume}
 })();

@@ -360,9 +360,9 @@ function advanceActor(o,dt,speaker){
  a.fade=Math.max(0,a.fade-dt);
  sampleBones(a,a.frame,blend);
  // In Playerlink, waist and both legs are the final subtree. Retain the
- // carry pose and item socket above it while stepping with the walk cycle.
+ // carry pose or jar grip above it while stepping with the walk cycle.
  if(o===hero&&a.name.startsWith('ladder_'))o.rotation.y=pi;
- if(o===hero&&a.name==='idle_carry'&&speed>.05){
+ if(o===hero&&speed>.05&&(a.name==='idle_carry'||gust.active&&!a.cue&&a.name==='push'&&!jarBraced())){
   const walk=a.clips.walk;decodeMotion(walk);
   a.stride=((a.stride||0)+d*60/4.15)%walk.frames;
   a.waist??=a.bones.findIndex(b=>b.name==='waist');

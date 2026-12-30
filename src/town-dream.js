@@ -119,7 +119,6 @@ const townDream=(()=>{
   if(!sequence&&combat)syncDefeats()
  }
  function update(dt){
-  if(windCombat.available())windCombat.shootFrame(dt);
   const run=dungeon.town.dream;
   if(sequence||run.chest||combat.update(dt))return true;
   syncDefeats();

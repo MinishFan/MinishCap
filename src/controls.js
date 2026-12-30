@@ -262,6 +262,7 @@ const gameControls=(()=>{
  function release(source){
   const action=held.get(source)?.action;
   held.delete(source);
+  if(action==='f'&&source.startsWith('touch:'))gust.pointerAim=null;
   if(action&&!stillHeld(action))gameKeyUp(action)
  }
  // Use logical commands, independently of any keyboard rebindings.
@@ -290,6 +291,7 @@ const gameControls=(()=>{
   for(const [key,{action}] of held)if(key.startsWith(prefix)){
    lost.add(action);held.delete(key)
   }
+  if(lost.has('f')&&prefix.startsWith('touch:'))gust.pointerAim=null;
   for(const k of lost)if(!stillHeld(k)){
    if(k===' '){holding=false;roadItems.cancel()}
    if(k==='f')cancelGust();
@@ -351,11 +353,12 @@ const gameControls=(()=>{
  }
  function modified(base){
   const k=chordFor(base);
-  if(k==='u'&&fortEnemies.canThrow()||k==='j'&&(palace.here()||darkCastle.here())&&dungeon.palace?.cape||
-     k==='l'&&dungeon.temple?.lantern||k==='n'&&fortRoute.canDig()||k==='c'&&dungeon.flame?.cane)return k;
+  if(k==='u'&&fortEnemies.canThrow()||k==='j'&&canUseCape()||
+     k==='l'&&dungeon.temple?.lantern||k==='n'&&fortRoute.canDig()||k==='c'&&flames.caneAvailable())return k;
   return base
  }
  function poll(ms){
+  gust.stickAim=null;
   if(!focused)return;
   const pad=readPad();
   selectPad(pad);
@@ -408,7 +411,7 @@ const gameControls=(()=>{
     if(value>0&&held.has('pad:'+k))keys[k]=value
    }
   }
-  if((rx||rz)&&(gust.active||inLily()))hero.rotation.y=Math.atan2(rx,rz)
+  if((rx||rz)&&(gust.active||inLily()))gust.stickAim=hero.rotation.y=Math.atan2(rx,rz)
  }
  window.addEventListener('focus',()=>{focused=true;selectPad(readPad())});
  window.addEventListener('gamepadconnected',e=>{if(connected===null)selectPad(e.gamepad)});

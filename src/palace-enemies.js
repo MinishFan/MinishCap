@@ -624,7 +624,7 @@ function createDungeonCombat(R,route,options={}){
   }
   const p=hero.position,dx=a.p.x-p.x,dz=a.p.z-p.z,yaw=hero.rotation.y;
   const front=dx*sin(yaw)+dz*cos(yaw),side=abs(dx*cos(yaw)-dz*sin(yaw));
-  if(gust.active&&yMatch(a.p)&&front>=0&&front<5.8&&side<.68+front*.19){
+  if(gust.active&&yMatch(a.p)&&front>=0&&front<=gust.range&&side<.68+front*.19&&clearGustLine(a.p)){
    // Lakitu's jar tolerance is 0x3c. All three Palace clouds hover
    // over gaps, so a cloudless rider drops out of combat.
    a.pull=(a.pull||0)+dt*60;

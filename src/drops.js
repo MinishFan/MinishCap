@@ -182,8 +182,8 @@ const itemDrops=(()=>{
  function canBottle(){
   return hp>0&&(!tiny||townRoute.macro())&&!sequence&&$('shade').hidden&&!rolling&&!heldStone&&!rockBusy()&&
    !roadItems.holding&&!roadItems.spinning&&!roadItems.charging&&!gust.active&&!windCap.active&&
-   !flippers.swimming&&!flippers.falling&&!flames.inPit&&!flames.casting&&!palaceMotion.airborne()&&
-   !sky.busy()&&!windCombat.aiming&&!fortRoute.digging&&!townCucco.playing&&!bootsQuest.carrying&&
+   toolsAvailable()&&!flippers.falling&&!flames.inPit&&!flames.casting&&!palaceMotion.airborne()&&
+   !sky.busy()&&!windCombat.aiming&&!fortRoute.digging&&
    !dungeon.road.bean&&!darkEnemies.cursed()
  }
  // Interact turns Link to a nearby Fairy. X swings in the current direction.
@@ -291,7 +291,7 @@ const itemDrops=(()=>{
    actor.visible=shade.visible=permanent||age<expires-90||Math.floor(age/4)%2===0;
    const dx=q.x-p.x,dz=q.z-p.z,dist=hypot(dx,dz);
    const level=onHeroLevel(d.floor);
-   if(level&&sucking&&dist<4.5&&dx*sin(hero.rotation.y)+dz*cos(hero.rotation.y)>.83*dist){
+   if(level&&sucking&&dist<=gust.range&&dx*sin(hero.rotation.y)+dz*cos(hero.rotation.y)>.83*dist&&clearGustLine(q)){
     const f=Math.min(1,dt*7);q.x-=dx*f;q.z-=dz*f;
     shade.position.set(q.x,d.floor+.027,q.z)
    }

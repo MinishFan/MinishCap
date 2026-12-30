@@ -105,7 +105,7 @@ function* item(id,model,amount,display){
 }
 function begin(gen){
  if(sequence)return;
- roadItems.cancel();
+ roadItems.cancel();cancelGust();
  if(heldStone){launchRock(true);release(hero)}
  dest=null;keys={};sequence=gen;pump(0)
 }

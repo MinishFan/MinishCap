@@ -28,6 +28,14 @@ Two Links (`proof/src/clone-panels.png`) · Four Links (`proof/src/clone-review-
 
 The left column shows the USA floor and panel positions. The right column shows the live game before and after the last panel. The USA clone script (`proof/assets/GBA-assets/tmc-master/src/object/playerClone.c`) blinks pending copies. The 3D version uses steady transparency so the selected positions stay visible.
 
+## Keeping a formation together
+
+Leave a clear path for **every** copy. When one runs into a wall, solid object, resident or living enemy on its floor, all the copies disappear immediately. A moving enemy can break the formation even when Link stands still. Link keeps his health if only a copy was hit. Charge again to retry.
+
+A faded copy can wait on a panel safely. The game checks every spot when the last panel turns the copies solid, then checks each copy’s path in steps of at most one map pixel. This replaces the earlier half-second delay after contact. A dissolved copy cannot keep a switch pressed.
+
+The local `proof/src/clone-contact-test.cjs` checks the Sanctuary wall at ×1, ×2 and ×5, occupied previews, thin obstacles, residents and the castle Blade Trap. Compare the west wall before and after contact in `proof/src/clone-contact-comparison.png`. The [castle puzzles](DarkPuzzles.md) include routes around the trap and crystals.
+
 ## Story and checkpoints
 
 | Inventory chapter | Save stage ID | Saved point | Source or condition |

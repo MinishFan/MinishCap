@@ -91,7 +91,7 @@ const flames=(()=>{
  const type=(x,z)=>outdoor?landTypes[index(x,z)]:layers[layer(x,z)].types[index(x,z)];
  function height(x,z){
   if(!inBounds(x,z))return 0;
-  if(outdoor)return groundHeight(x,z);
+  if(!here())return groundHeight(x,z);
   if(room==='gleerok')return gleerok.height(x,z)??0;
   if(under(x,z))return 0;
   if(platformAt(x,z))return .03;
@@ -846,7 +846,7 @@ const flames=(()=>{
  // pull a pot through a closed door, a wall or a different floor.
  function inDraw(q,ignore){
   const p=hero.position,dx=q.x-p.x,dz=q.z-p.z,r=hypot(dx,dz),a=hero.rotation.y;
-  if(r>4.5||dx*sin(a)+dz*cos(a)<.89*r||!onHeroLevel(height(q.x,q.z)))return false;
+  if(r>gust.range||dx*sin(a)+dz*cos(a)<.89*r||!onHeroLevel(height(q.x,q.z)))return false;
   for(let n=.25;n<r-.26;n+=.25){
    const x=p.x+dx*n/r,z=p.z+dz*n/r,t=type(x,z);
    if(t!==793&&t!==113&&t!==114&&(!valid(x,z,ignore)||!onHeroLevel(height(x,z))))return false
@@ -859,7 +859,7 @@ const flames=(()=>{
   for(const g of vents.values())if(inDraw(g.position))douse(g.position.x,g.position.z)
  }
  function caneAvailable(){
-  return (!tiny||room==='h98_2')&&(outdoor?!!(dungeon.flame?.cane||dungeon.fire):here()&&!!data?.cane)
+  return !!(dungeon.flame?.cane||dungeon.fire)&&(!tiny||room==='h98_2')&&toolsAvailable()
  }
  function cast(){
   if(darkEnemies.cursed())return;
@@ -876,6 +876,7 @@ const flames=(()=>{
   if(charge.time<=0||!openHole(x,z)){charge.glow.removeFromParent();charge=null}
  }
  function fire(dt){
+  if(!casting&&!bolts.length)return;
   if(casting){
    casting.timer-=dt;casting.rotation.x=1.44-2.9*casting.timer;
    if(casting.timer<=0){casting.removeFromParent();casting=null}
@@ -905,7 +906,15 @@ const flames=(()=>{
    const o=palace.potAt(x,z);
    if(o&&abs(o.position.y-floor)<.56){flipJar(o);return true}
   }
-  if(outdoor&&(room==='h34_20'||townRoute.active())&&townRoute.hitJar(x,z))return true;
+  if(!here()){
+   if((room==='h34_20'||townRoute.active())&&townRoute.hitJar(x,z))return true;
+   const jar=fixtures.find(o=>o.kind==='pot'&&o.solid&&o.visible&&
+    abs(o.position.y-floor)<.56&&hypot(o.position.x-x,o.position.z-z)<.59);
+   if(jar){flipJar(jar);return true}
+   // Only installed Pacci targets interpret the local tiles as launch
+   // sockets. Ordinary rooms have no Cave of Flames layers or flags.
+   if(!outdoor)return groundCodes[index(x,z)]===15
+  }
   if(room==='gleerok')return gleerok.cane(x,z);
   if(!outdoor)flameEnemies.cane(x,z);
   for(const o of props){
@@ -1263,7 +1272,7 @@ const flames=(()=>{
   begin(jumpDown(...end));return true
  }
  function update(dt){
-  fire(dt);animate(dt);if(sequence)return;
+  animate(dt);if(sequence)return;
   const p=hero.position,x=p.x,z=p.z;
   shrineClock+=dt;
   if(gust.active)wind(dt);else if(jarVacuum.active)jarVacuum.release(false);
@@ -1337,7 +1346,7 @@ const flames=(()=>{
   },
   update(dt){
    if(!outdoor||sequence)return false;
-   animateCharge(dt);fire(dt);
+   animateCharge(dt);
    if(enteringHole()){begin(smallHole(dest));return true}
    if(!windCap.active)safePoint.copy(hero.position);
    return false
@@ -1348,6 +1357,6 @@ const flames=(()=>{
    safePoint=hero.position.clone();roadStart=[x*16,z*16];journeyGoal()
   }
  };
- return {here,nav,layers,state,reset,tiles,populate,objective,update,valid,height,hurt:hurtPlayer,victory,portal,target,cast,caneAvailable,outdoorPacci,animateCharge,strike,blast,layer,type,under,passage,clearRoom,shove,resize:resizeLink,wind,caneDrop,inCaneArena,tryDrop,openHole,enteringHole,pitKey,pitTap,savePosition,douse,extinguish,get inPit(){return !!pit},get drops(){return dropSites[room]||[]},get flying(){return here()&&windCap.active},get casting(){return !!casting},get props(){return props}}
+ return {here,nav,layers,state,reset,tiles,populate,objective,update,valid,height,hurt:hurtPlayer,victory,portal,target,cast,fire,caneAvailable,outdoorPacci,animateCharge,strike,blast,layer,type,under,passage,clearRoom,shove,resize:resizeLink,wind,caneDrop,inCaneArena,tryDrop,openHole,enteringHole,pitKey,pitTap,savePosition,douse,extinguish,get inPit(){return !!pit},get drops(){return dropSites[room]||[]},get flying(){return here()&&windCap.active},get casting(){return !!casting},get props(){return props}}
 })();
 

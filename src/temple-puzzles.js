@@ -422,7 +422,7 @@ const templePuzzles=(()=>{
  function motion(dt,dx,dz){
   const p=hero.position;
   const floor=type(p.x,p.z),ice=floor===61||n===14&&floor===56&&templeBoss.battle?.frozen;
-  if(dest||rolling||gust.active||hurt||sequence||!ice){
+  if(dest||rolling||hurt||sequence||!ice||gust.active&&jarBraced()){
    glideX=glideZ=0;return [dx,dz]
   }
   const speed=5.2*dt,len=hypot(dx,dz),a=1-Math.exp(-dt*(len?10:5));

@@ -382,7 +382,7 @@ const ascent=(()=>{
  // central rock, another pot, or a change of floor height.
  function acrossGap(q,o){
   const p=hero.position,x=q.x-p.x,z=q.z-p.z,r=hypot(x,z),a=hero.rotation.y;
-  if(r>4.5||x*sin(a)+z*cos(a)<.89*r||!onHeroLevel(groundHeight(q.x,q.z)))return false;
+  if(r>gust.range||x*sin(a)+z*cos(a)<.89*r||!onHeroLevel(groundHeight(q.x,q.z)))return false;
   for(let n=.25;n<r;n+=.25){
    const u=p.x+x*n/r,v=p.z+z*n/r,i=at(u*16,v*16);
    if(groundCodes[i]===33||blocks.get(i)===o)continue;
@@ -395,8 +395,10 @@ const ascent=(()=>{
   if(room==='cc0')return jarVacuum.draw(dt,fixtures,acrossGap);
   const r=R();
   for(const d of dust){
-   const q=d.g.position,x=q.x-hero.position.x,z=q.z-hero.position.z;
-   if(!d.g.visible||hypot(x,z)>4.8||x*sin(hero.rotation.y)+z*cos(hero.rotation.y)<hypot(x,z)*.62)continue;
+   const q=d.g.position,x=q.x-hero.position.x,z=q.z-hero.position.z,dist=hypot(x,z);
+   if(!d.g.visible||dist>gust.range||x*sin(hero.rotation.y)+z*cos(hero.rotation.y)<dist*.62)continue;
+   // The solid portal stone sits under the middle of its own dust patch.
+   if(!clearGustLine(q,d.e.x===344?-1:at(280,200)))continue;
    d.g.scale.multiplyScalar(Math.exp(-dt*10));
    if(d.g.scale.x<.11){
     d.g.visible=false;burst('leaf',...q.toArray());

@@ -276,7 +276,7 @@ const temple=(()=>{
  }
  function toggle(){
   const s=state();
-  if(!s.lantern||sequence||flippers.swimming||rolling||heldStone||!$('shade').hidden)return;
+  if(!s.lantern||sequence||!toolsAvailable()||rolling||heldStone||!$('shade').hidden)return;
   if(typeof dojoRooms!=='undefined'&&dojoRooms.light?.())return;
   s.lit=!s.lit;sound(s.lit?'lift':'block');hud();templeArt.lantern()
  }

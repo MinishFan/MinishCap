@@ -858,7 +858,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function inJarCone(e){
   const p=e.position,h=hero.position,a=hero.rotation.y;
   const x=p.x-h.x,z=p.z-h.z,d=hypot(x,z),front=x*sin(a)+z*cos(a);
-  return gust.active&&!gust.pull&&front>0&&front<5.8&&abs(x*cos(a)-z*sin(a))<.68+front*.19&&
+  return gust.active&&!gust.pull&&front>0&&front<=gust.range&&abs(x*cos(a)-z*sin(a))<.68+front*.19&&
    onHeroLevel(floorAt(p.x,p.z))&&(e.covered?clearLine(p,-x/d,-z/d,d,false,.75):clearLine(h,x/d,z/d,d))
  }
  // The native top mesh is only the cap. The four blades share the body

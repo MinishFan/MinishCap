@@ -2,7 +2,13 @@
 
 [Wiki](README.md) · Local track list (`proof/assets/LA-Assets/music/Tracks.csv`) · [Music selection](../src/game.js) · [Room transitions](../src/world.js)
 
-The game assigns 32 location and scene cues across 473 registered rooms. The download contains 54 music files in total, including the additional selections for the [town phonograph](TownGames.md#market-and-music-room). The USA area definitions (`proof/assets/GBA-assets/tmc-master/src/data/areaMetadata.c`) and scene scripts determine when the location or music role changes. The audio comes from the supplied Link’s Awakening WAV library. These are LA counterparts for the Minish Cap settings. The names below match the files exactly, including the spelling of `Dangeon`.
+The local client maps 32 location and scene cues across 540 registered rooms. Its 55 music files also include the Ocarina call and the additional selections for the [town phonograph](TownGames.md#market-and-music-room). The USA area definitions (`proof/assets/GBA-assets/tmc-master/src/data/areaMetadata.c`) and scene scripts determine when the location or music role changes. The audio comes from the supplied Link’s Awakening WAV library. These are LA counterparts for the Minish Cap settings. The names below match the files exactly, including the spelling of `Dangeon`.
+
+## Ocarina of Wind
+
+The [Ocarina](FortMaps.md#rooftop-and-fast-travel) plays the supplied `Ocarina_Sakana` recording once per performance. The tune uses the effects volume and responds to mute. It plays at normal speed even at 5×. The room theme keeps its position while Link plays. The Castor Wilds Digging Cave uses the same `22_Cave` theme as Mt. Crenel’s Digging Cave.
+
+The local `proof/src/v37-ocarina-test.cjs` covers all three game speeds, repeated use, mute, effects volume, indoor position and heading, outdoor travel and cancellation. In Chrome, `proof/src/v37-ocarina-ui.cjs` verified that the 4.592-second file started and playback time advanced in Smith’s workshop and Wind Ruins at 5×. The browser test checked media playback with speaker output muted.
 
 ## Themes
 
@@ -53,6 +59,6 @@ The game assigns 32 location and scene cues across 473 registered rooms. The dow
 
 Rooms with the same theme keep the current playback position. Changing location while muted selects the new theme for unmute. The intro plays once and the loop starts at the sample listed in the local catalog. Boss and ambush saves use the active encounter flags. Defeating a guardian returns to the location theme. Scripted silences take priority during the reunion.
 
-Run `node src/music-test.cjs` to check the file paths and loop samples, every room mapping, area changes, mute, volume, restored encounters and victories. The Node test simulates the audio player. Check the WAVs in the browser (`proof/src/test.html?musicCheck=1#road`) to load each file up to playable data without playing it. The tab title changes to **PASS** on success.
+With the local test tools available, set `PICORI_RELEASE` to the absolute path of the playable `src/` directory and run `node proof/src/music-test.cjs` from the repository root. The test simulates the audio player and checks file paths, loop samples, every room mapping, area changes, mute, volume, restored encounters and victories.
 
-The packaging script (`proof/src/release.py`) recognizes both named scene cues and names with loop samples. The local music test checks 28 named cues without creating a release.
+The [Pages workflow](../.github/workflows/pages.yml) includes each named cue in the playable files. The local music test checks all 33 cues, including the Ocarina, without creating a release.

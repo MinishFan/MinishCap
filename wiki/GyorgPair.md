@@ -16,7 +16,7 @@ These are the chapter numbers shown in Inventory.
 
 Look at the three open eyes. The four green panels on the back line up with the four possible eye positions. Hold **Space** until the split meter fills. Walk through the three matching panels while holding it. When two copies appear, release **Space**. Walk the formation three tiles toward the eyes and face forward. Strike with **Space** so each blade hits one open eye. The shell pushes Link back if only one or two connect.
 
-Keep striking while all eight eyes are open. At most twelve hits count per opening. The second and third red rounds each require at least two openings. Face incoming fireballs with the sword held out while charging. Cut down the small green Gyorg (`proof/src/palace-art-comparison-6.png`) as they fly back across the arena or draw them into the Gust Jar with **F**.
+Keep striking while all eight eyes are open. At most twelve hits count per opening. The second and third red rounds each require at least two openings. Face incoming fireballs with the sword held out while charging. Watch the returning small green Gyorg (`proof/src/palace-art-comparison-6.png`). If one touches a copy, the formation disappears. Clear them with the sword or the Gust Jar (**F**), then split and strike before the next group returns.
 
 ### Blue Gyorg
 

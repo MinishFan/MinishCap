@@ -229,7 +229,8 @@ const fortRoute=(()=>{
   if(typeof skyCloud!=='undefined'&&skyCloud.here()&&skyCloud.canDig())return skyCloud;
   if(typeof skyVeil!=='undefined'&&skyVeil.here()&&skyVeil.canDig())return skyVeil
  }
- const canDig=()=>!!skyDig()||!!heartRooms.dig()||!!townRoute.dig()||!!ascentLoot.dig()||!!dungeon.fort?.mitts&&inDungeon()&&(!tiny||room.startsWith('mazaal'));
+ const canDig=()=>toolsAvailable()&&(!!skyDig()||!!heartRooms.dig()||!!townRoute.dig()||!!ascentLoot.dig()||
+  !!dungeon.fort?.mitts&&(!tiny||room.startsWith('mazaal')));
  function dig(){
   if(!canDig()||sequence||!$('shade').hidden||heldStone||rockBusy()||rolling||slash||windCombat.aiming||gust.active||roadItems.holding)return;
   const skyArea=skyDig();
@@ -247,7 +248,7 @@ const fortRoute=(()=>{
   hero.rotation.y=a;
   const dx=Math.round(sin(a)),dz=Math.round(cos(a));
   const x=Math.floor(p.x)+dx+.5,z=Math.floor(p.z)+dz+.5;
-  const hit=soil(landTypes[index(x,z)]);
+  const hit=inDungeon()&&soil(landTypes[index(x,z)]);
   glove=asset('ItemMoleMitts',hero,0,0,.49);
   const rate=townButterfly.digRate();
   cue(hero,hit?'shovel':'shovel_miss',null,.41/rate);
@@ -259,7 +260,8 @@ const fortRoute=(()=>{
    }
    sound('crack')
   }else{sound('block');burst('chip',p.x+dx*.7,p.y+.13,p.z+dz*.7,.43)}
-  yield {duration:.24/rate};glove.removeFromParent();glove=null;release(hero);journeyGoal()
+  yield {duration:.24/rate};glove.removeFromParent();glove=null;release(hero);
+  if(inDungeon())journeyGoal()
  }
  function* warp(e){
   const to='fort'+(e.type2>>8&255),x=(e.pointer&63)*16+8,y=(e.pointer>>6&63)*16+8;
@@ -536,11 +538,11 @@ const fortRoute=(()=>{
   return fortPuzzles.arrow(x,z,y)||fortEnemies.arrow(x,y,z)
  }
  function animate(dt){
-  if(!here()&&room!=='fortress')return;
   if(glove){
    const hand=hero.getObjectByName('hand_R');
    if(hand){hand.getWorldPosition(glove.position);hero.worldToLocal(glove.position)}
   }
+  if(!inDungeon())return;
   if(room==='fortress')return fortPuzzles.animate(dt);
   if(drop?.visible&&!sequence){drop.rotation.y+=dt*2;drop.position.y=.23+.085*sin(time*4)}
   updateShrineArt(dt);fortArt.animate(dt);fortPuzzles.animate(dt);mazaal.animate(dt)

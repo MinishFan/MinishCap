@@ -14,7 +14,7 @@ function newDungeon(){
    training:false,guardTalk:false,fused:false,boughtBottle:false,progress:45,broken:{},crests:{}},miniboss:false,intro:false,shells:0,pieces:0,rupees:0,objects:{},lily:null}
 }
 let dungeon=newDungeon(),shrineLayer=1,upperCodes,entrance,entryBlock,shrineClock=0,spinPause=0;
-const gust={active:false,charge:0},fixtures=[],shrineBlocks=[864,865,866,867,868,869];
+const gust={active:false,charge:0,range:9},fixtures=[],shrineBlocks=[864,865,866,867,868,869];
 const flag=n=>!!dungeon.flags[n],setFlag=n=>dungeon.flags[n]=true;
 function isShrineRoom(id=room){return id!=='d19'&&!!shrineRooms[id]}
 function maxHearts(){
@@ -181,6 +181,8 @@ function dungeonValid(x,z,ignore=null,enterDeep=false){
  if(bridgeHere(x,z))return true;
  // The river requires the lily. Only an attempted step may trigger a
  // fall. Route searches, enemies and puzzle objects cannot use the water.
+ // Keep a sustained pull on the bank while the leaf comes into reach.
+ if(enterDeep&&gust.active&&(type===57||type===1224)&&drawingLily())return false;
  if(type===57)return enterDeep;
  if(type===1224)return enterDeep&&shrineMask(upper?upperCodes[i]:groundCodes[i],x,z);
  if(type===60)return false;

@@ -14,7 +14,7 @@
 | Use the equipped X item | H | X |
 | Slash or charge the sword | Tap or hold Space | Tap or hold Y |
 | Raise the shield | Hold G | Hold LB |
-| Gust Jar | Hold F to aim, release to blow | Hold LT to aim, release to blow |
+| Gust Jar | Hold F while walking, release to blow | Hold LT, walk with the left stick and aim with the right |
 | Carry or throw a bomb | B | RT |
 | Set a bomb down | Shift + B | RB + RT |
 | Cane of Pacci | C | RB + X |
@@ -40,6 +40,14 @@ Choose a tool in **Inventory** or **Settings → X item** and confirm with Enter
 Under **Settings**, choose **Keyboard** or **Gamepad**, select the action, then press the desired control. Reusing an assigned control exchanges the two bindings.
 
 Hold the Cape button to cross wider gaps and steer while airborne. For duplication, hold the sword button until charged and step on the glowing panels. The faded copies turn solid on the last panel.
+
+## Using items indoors
+
+You can use equipment in houses, shops, caves and dungeons. Try **J** to jump with Roc’s Cape or **C** to fire the Cane of Pacci. Put merchandise back or pay for it before using another item. Arrows and bombs consume ammunition indoors too.
+
+**Gust Jar** — Hold **F** and move with WASD or the arrow keys. On touchscreens, walk with the D-pad and drag the held Jar button to aim. Release the Jar to blow. [Mushroom and lily pad controls](Mushrooms.md)
+
+**Ocarina of Wind** — Equip it on X and press **H** or tap **X**. Indoors, Link plays the tune and stays put. Outdoors at full size, he calls Zeffa and opens the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel). Adjust the volume with **Settings → Sound effects**.
 
 ## Touch and gamepads
 

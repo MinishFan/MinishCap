@@ -105,7 +105,7 @@ const backpack=(()=>{
  function quickAction(){
   const id=quickItem();
   if(isBottle(id))return 'bottle';
-  // J is also a legacy shortcut for the menu outside Cape rooms.
+  // J is also a legacy menu shortcut when the Cape is unavailable.
   return !id||id==='cape'&&!canUseCape()?'':tools[id].key
  }
  function markQuickItem(){
@@ -295,7 +295,7 @@ const backpack=(()=>{
    {id:'ezlo',owned:cap,name:'Ezlo',detail:'Your traveling companion. Press Q to ask Ezlo for advice. Use R at a portal to change size.'},
    {id:'nut',owned:jabberNut,model:'ItemGuardianAcorn',name:'Jabber Nut',
     detail:'You ate the Jabber Nut. You can now understand the Minish.'},
-   {id:'jar',owned:dungeon.jar,model:'GustJar',name:'Gust Jar',detail:'Hold F and aim with the movement keys. Release to blow air or propel a lily pad in the opposite direction.'},
+   {id:'jar',owned:dungeon.jar,model:'GustJar',name:'Gust Jar',detail:'Hold F and walk to aim. Drag the Jar button or use the right stick to aim separately. Release to blow air or propel a lily pad backward.'},
    {id:'element',owned:dungeon.earth,model:'EarthElement',name:'Earth Element',detail:'The element recovered from Deepwood Shrine.'},
    {id:'wind',owned:dungeon.palace?.wind,model:'WindElement',name:'Wind Element',detail:'The element recovered from the Palace of Winds.'},
    {id:'cape',owned:dungeon.palace?.cape,model:'PalaceCape',name:'Roc’s Cape',
@@ -340,7 +340,7 @@ const backpack=(()=>{
     detail:'Return this overdue book to the librarian on the ground floor of Hyrule Town’s library.'})
   }
   if(dungeon.fort?.ocarina)items.push({id:'ocarina',owned:true,model:'ItemOcarina',name:'Ocarina of Wind',
-   detail:'Equip on X and play outdoors to call Zeffa. Choose an activated Wind Crest to fly there.'});
+   detail:'Equip on X to play a tune. Play outdoors at full size to call Zeffa and fly to an activated Wind Crest.'});
   if(wind?.bow)items.push({id:'bow',owned:true,model:'ItemBow',name:'Bow · '+wind.arrows+' / '+[30,50,70,99][wind.quiver||0],
    detail:'Face your target and press V to shoot. Aim for an Eyegore’s open eye.'});
   const gold=[106,107,108].filter(k=>wind?.pieces?.[k]),matches=[6,7,8].filter(k=>wind?.fused?.[k]);

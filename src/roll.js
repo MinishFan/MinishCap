@@ -99,19 +99,18 @@ function rollDust(p,r,splash=false){
   }
  }]})
 }
-// A roll stops at a living body, including a shielded or recently hit
-// enemy. Do not query the dash damage handlers: those also change fights.
+// Rolls and formed copies share the same living enemy footprints. Keep
+// these checks independent of the dash damage handlers that change fights.
 const nonphysicalRollStates=new Set(['dead','dying','caught','thrown','ceiling','buried','hidden','item','latched','burn']);
-function rollHitsEnemy(x,z){
- const from=hero.position;
+function rollHitsEnemy(x,z){return touchesEnemy(x,z,hero.position)}
+function touchesEnemy(x,z,from){
  function touches(p,radius=.75){
   const u=x-p.x,v=z-p.z;
   if(abs(u)>=radius||abs(v)>=radius)return false;
   // A moving enemy can already overlap Link at takeoff. Let him roll
   // away, but never farther into or through the enemy.
   if(u*u+v*v>=radius*radius)return false;
-  const approach=(p.x-from.x)*(x-from.x)+(p.z-from.z)*(z-from.z);
-  if(approach<=0)return false;
+  if(from&&(p.x-from.x)*(x-from.x)+(p.z-from.z)*(z-from.z)<=0)return false;
   const floor=groundHeight(x,z);
   return abs(groundHeight(p.x,p.z,1)-floor)<.55&&p.y>=floor-.55&&p.y<=floor+1.12
  }

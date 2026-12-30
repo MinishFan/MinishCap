@@ -22,7 +22,7 @@ const palaceMotion=(()=>{
  const platforms=[],fans=[],stairs=[],hatches=[],winds=[],drops=[];
  let codes,tiles,air,cloth,acc=0,standing;
  const airborne=()=>!!air;
- const fieldJump=()=>!!air?.town;
+ const fieldJump=()=>!!air?.origin;
  const jumpOrigin=()=>air?.origin;
  const height=()=>air?air.h/16:0;
  const gliding=()=>!!air?.wind;
@@ -123,6 +123,7 @@ const palaceMotion=(()=>{
    const x=pos.x+dx/d/16,z=pos.z+dy/d/16;
    if(dx&&(air?canFly(x,pos.z):playerStep(x,pos.z)))pos.x=x;
    if(dy&&(air?canFly(pos.x,z):playerStep(pos.x,z)))pos.z=z
+   if(fieldJump()&&townBridge.present())townBridge.sync()
   }
  }
 
@@ -325,15 +326,19 @@ const palaceMotion=(()=>{
   if(!canUseCape()||rolling||sequence||heldStone||rockBusy()||slash||
    roadItems.holding||roadItems.charging||roadItems.spinning||gust.active||!$('shade').hidden)return false;
   if(air){if(gliding())land();return true}
-  const town=room==='returnTown'||room==='dojo'||room==='lake'||room==='h53_8';
-  if(town?flippers.swimming||wildRoute.dashing:!boss()&&pit(p().x,p().z))return false;
+  // Only the Palace and Castle have dedicated airborne collision tables.
+  // Elsewhere use the room's ordinary mask and save the takeoff floor.
+  const field=!palace.here()&&!darkCastle.here();
+  if(field){
+   if(sky.busy()||windCap.active||flames.inPit||inLily()||ride||wildRoute.dashing||wildRoute.sinking)return false
+  }else if(!boss()&&pit(p().x,p().z))return false;
   const [dx,dz]=direction(),d=hypot(dx,dz)||1;
-  const level=town?1:host.layer(),base=town?groundHeight(p().x,p().z):host.ground(p().x,p().z);
+  const level=field?1:host.layer(),base=field?groundHeight(p().x,p().z):host.ground(p().x,p().z);
   air={h:0,v:2,vx:Math.round(256*dx/d),vz:Math.round(256*dz/d),
-   steer:!dx&&!dz,level,base,town,target:dest?{x:dest.x,z:dest.z}:null};
-  if(room==='h53_8'||room==='lake')air.origin=p().clone();
+   steer:!dx&&!dz,level,base,target:dest?{x:dest.x,z:dest.z}:null};
+  if(field){air.origin=p().clone();air.origin.layer=townBridge.current()}
   dest=null;
-  const door=!town&&!boss()&&level===1&&hatchAt(X(),Y()-12);
+  const door=!field&&!boss()&&level===1&&hatchAt(X(),Y()-12);
   if(door){
    turn(door);air.trap=true;air.level=2;sky.layerTo(2);p().z-=12/16
   }
@@ -353,7 +358,7 @@ const palaceMotion=(()=>{
  }
  function canFly(x,z){
   if(room==='h53_8'&&inside(x,z)&&groundCodes[idx(x,z)]===33)return true;
-  if(air.town)return playerStep(x,z);
+  if(fieldJump())return playerStep(x,z);
   if(!inside(x,z)||x<.12||z<.12||x>W-.12||z>H-.12)return false;
   if(boss())return gyorg.canFly(x,z);
   if(standing&&onStep(x,z))return true;
@@ -430,11 +435,11 @@ const palaceMotion=(()=>{
  }
  function touch(){
   const strike=air.thrust;
-  if(air.town){
+  if(fieldJump()){
    const origin=air.origin;
    clearAir();p().y=groundHeight(p().x,p().z)+.04;cue(hero,'land');
    if(room==='h53_8'&&groundCodes[idx(p().x,p().z)]===33){begin(tunnelFall(origin));return}
-   if(origin)flippers.sync();
+   flippers.sync();
    if(strike)swordSkills.landing();
    return
   }
@@ -453,7 +458,7 @@ const palaceMotion=(()=>{
   if(!air.thrust)moveAir();
   if(standing&&!onStep(p().x,p().z))leaveStep();
   if(!gliding()){
-   const low=!air.town&&air.level===1&&air.h>0&&ceiling.has(tiles[idx(p().x,p().z-.75)]);
+   const low=!fieldJump()&&air.level===1&&air.h>0&&ceiling.has(tiles[idx(p().x,p().z-.75)]);
    if(low)air.trap=true;
    // ItemRocsCape kicks a second time at the apex. A release removes
    // reduced gravity without granting another jump on the way down.

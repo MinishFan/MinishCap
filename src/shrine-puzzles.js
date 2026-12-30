@@ -464,14 +464,34 @@ function rotateBarrel(dt){
  dungeon.angle=(a+512)%512;barrelView()
 }
 function jarRoom(){
+ if(!toolsAvailable())return false;
  if(fortRoute.here())return !tiny&&!mazaal.here();
+ if(!tiny)return true;
  if(room==='returnTown'&&townRoute.active()&&!dungeon.wild?.carpetClean)return true;
  return sky.here()||temple.here()||room==='h46_2'||room==='h98_20'||room==='castorPath'||room==='h17_4'||isShrineRoom()||ascent.mountain()||flames.here()||(room==='south'||room==='center')&&onCrenelRoad()||
   typeof townButterfly!=='undefined'&&townButterfly.present()
 }
+// Air can cross a gap or water. Stop the visible stream at solid walls.
+function gustReach(ux,uz,limit,ignore=-1){
+ const p=hero.position;
+ for(let d=.5;d<limit;d+=.25){
+  const x=Math.floor(p.x+ux*d),z=Math.floor(p.z+uz*d),i=x+W*z;
+  if(x<0||x>=W||z<0||z>=H||i!==ignore&&groundCodes[i]===15)return d
+ }
+ return limit
+}
+function clearGustLine(q,ignore){
+ const p=hero.position,dx=q.x-p.x,dz=q.z-p.z,n=hypot(dx,dz);
+ return n<=1.05||gustReach(dx/n,dz/n,n-.55,ignore)===n-.55
+}
+function jarBraced(){
+ const p=hero.position;
+ return mushroomJar.braced||inLily()||temple.here()&&room!=='h96_3'&&templePuzzles.riding(p.x,p.z)
+}
 function startGust(){
  if(darkEnemies.cursed())return;
- if(windCap.active||!jarRoom()||!dungeon.jar||sequence||rolling||heldStone||rockBusy()||slash>0||gust.active||!$('shade').hidden)return;
+ if(windCap.active||!jarRoom()||!dungeon.jar||sequence||rolling||heldStone||rockBusy()||slash>0||gust.active||
+  roadItems.holding||roadItems.spinning||roadItems.charging||palaceMotion.airborne()||!$('shade').hidden)return;
  dest=null;gust.active=true;gust.charge=0;
  if(!gust.tool){
   gust.tool=asset('GustJar',hero,0,.49,.78,.585);gust.tool.rotation.x=pi/2;
@@ -489,6 +509,7 @@ function startGust(){
 function cancelGust(){
  if(!gust.active)return;
  mushroomJar.detach();gust.active=false;gust.tool.visible=false;
+ gust.pointerAim=gust.stickAim=null;
  gust.sound?.pause();
  for(const s of gust.trails)s.visible=false
 }
@@ -496,11 +517,15 @@ function cancelGust(){
 // change reach or end a pull, but never need to advance the charge.
 function advanceGust(dt){
  const age=gust.charge+=dt;
- const reach=gust.pull?Math.max(.09,gust.pull.length*(1-gust.pull.progress)):3.41;
+ const p=gust.pull,yaw=hero.rotation.y;
+ // Follow an offset cap all the way to the nozzle as its stalk stretches.
+ const reach=Math.max(.09,p?-(p.dx*p.ux+p.dz*p.uz)*(1-p.progress):
+  gustReach(sin(yaw),cos(yaw),gust.range)-1.27);
+ const side=p?(p.dz*p.ux-p.dx*p.uz)*(1-p.progress):0;
  gust.trails.forEach((s,i)=>{
   const t=1-(age*1.7+i/gust.trails.length)%1,r=.09+.6*t,a=age*6+i*2.4;
   s.visible=!gust.pull||gust.pull.progress<.99;
-  s.position.set(r*cos(a),.585+r*sin(a),1.27+reach*t);s.rotation.x=.1*sin(a)
+  s.position.set(r*cos(a)+side*t,.585+r*sin(a),1.27+reach*t);s.rotation.x=.1*sin(a)
  })
 }
 function releaseGust(){
@@ -517,20 +542,25 @@ function releaseGust(){
  if(room==='castorPath'||room==='h17_4'){castorPads.blow(power);sound('spit');return}
  if(flames.here()){flames.wind();sound('spit');return}
  if(room==='cc0')jarVacuum.release(true);
- if(ascent.mountain()||room==='south'||room==='center'||room==='returnTown'||room==='h46_2'||room==='h98_20'||townButterfly.present()){sound('spit');return}
+ if(!isShrineRoom()){sound('spit');return}
  shrineFight.blast(power);sound('spit');
  if(inLily()){
   const b=propAt('lily'),a=hero.rotation.y;
   b.vx=-6*power*sin(a);b.vz=-6*power*cos(a)
  }
 }
+function drawingLily(o=propAt('lily')){
+ if(!o||inLily())return false;
+ const p=hero.position,a=hero.rotation.y,dx=o.position.x-p.x,dz=o.position.z-p.z,r=hypot(dx,dz);
+ return r<=gust.range&&dx*sin(a)+dz*cos(a)>r*.87&&clearGustLine(o.position)
+}
 function vacuum(dt){
  if(mushroomJar.pull(dt))return;
  const p=hero.position,a=hero.rotation.y;
  for(const o of fixtures){
-  if(o.kind==='lily'&&!inLily()){
+  if(o.kind==='lily'&&drawingLily(o)){
    const q=o.position,dx=p.x-q.x,dz=p.z-q.z,r=hypot(dx,dz);
-   if(r>1.3&&r<7&&-dx*sin(a)-dz*cos(a)>r*.87){
+   if(r>1.3){
     const l=dungeon.lily,move=dt*3.2/r;
     if(waterAt(l.x+dx*move,l.z))l.x+=dx*move;
     if(waterAt(l.x,l.z+dz*move))l.z+=dz*move;
@@ -539,7 +569,7 @@ function vacuum(dt){
   }
   if(!o.visible||!['cobweb','web','dust'].includes(o.kind))continue;
   const q=o.position,dx=q.x-p.x,dz=q.z-p.z,front=dx*sin(a)+dz*cos(a),side=abs(dx*cos(a)-dz*sin(a));
-  if(front<-.05||front>5.8||side>.68+front*.19)continue;
+  if(front<-.05||front>gust.range||side>.68+front*.19||!clearGustLine(q))continue;
   if(room==='d32'&&abs(dungeon.angle-286)>6)continue;
   o.sucked=(o.sucked||0)+dt/(o.kind==='dust'?.19:room==='d32'?2:.65);
   o.scale.setScalar(Math.max(.04,1-.93*o.sucked));

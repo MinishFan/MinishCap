@@ -104,7 +104,7 @@ function hit(){
  if(shield&&!blade){blocking=.75;return}
  if(!blade||slash>0||darkEnemies.cursed())return;
  if(palaceMotion.airborne()&&palaceMotion.thrust())return;
- slash=.32;cue(hero,'slash',null,slash,.035);sound(4);if(onCrenelRoad()&&!palaceMotion.airborne())roadItems.charge()
+ slash=.32;cue(hero,'slash',null,slash,.035);sound(4);if(!palaceMotion.airborne())roadItems.charge()
 }
 function advanceSword(dt){
  // itemA_L_top passes in front of Link at frame 4 of the 30-frame slash.

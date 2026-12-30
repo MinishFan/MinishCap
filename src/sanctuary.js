@@ -458,7 +458,11 @@ const sanctuary=(()=>{
   previews.length=0;
   twin=clones[0];
   remaining=800;placeAt(hero,(b%W)*16+8,Math.floor(b/W)*16+8);
-  state().lit=[];roadItems.cancel();flash=.18;sound(3);
+  state().lit=[];roadItems.cancel();
+  // A roaming actor may have stepped onto an earlier panel while
+  // the faded copy was waiting. Never activate it inside that actor.
+  if(clones.some(blockedCopy)){dispel();journeyGoal(false);return}
+  flash=.18;sound(3);
   sync(0);journeyGoal(false);
   if(!state().cloned)begin(firstSplit())
  }
@@ -495,18 +499,24 @@ const sanctuary=(()=>{
   dispel();s.pressed=[false,false];journeyGoal();
   yield wait(32)
  }
+ function blockedCopy({root,dx,dz}){
+  // The rig is still at the last synchronized position. Walk its own
+  // path, including thin masks crossed during a long frame or dash.
+  const p=hero.position,x=p.x+dx,z=p.z+dz,start=root.position;
+  const steps=Math.max(1,Math.ceil(hypot(x-start.x,z-start.z)*16));
+  let u=start.x,v=start.z;
+  for(let i=1;i<=steps;i++){
+   const a=start.x+(x-start.x)*i/steps,b=start.z+(z-start.z)*i/steps;
+   if(!playerStep(a,b,undefined,u,v)||touchesEnemy(a,b))return true;
+   u=a;v=b
+  }
+  return abs(groundHeight(x,z)-groundHeight(p.x,p.z))>.6
+ }
  function panels(dt,outside=false){
   const s=state(),p=hero.position,i=index(p.x,p.z);
   if(twin){
    remaining-=dt*60;
-   for(const c of clones){
-    const x=p.x+c.dx,z=p.z+c.dz;
-    // PlayerClone_Action2 allows 30 frames to step away from a wall.
-    const blocked=!(outside?playerStep(x,z):valid(x,z))||abs(groundHeight(x,z)-groundHeight(p.x,p.z))>.6;
-    c.contact=blocked?(c.contact||0)+dt*60:0;
-    c.root.visible=c.shade.visible=!blocked||Math.floor(c.contact/2)%2===0
-   }
-   if(remaining<0||hurt||rolling||clones.some(c=>c.contact>=30)){
+   if(remaining<0||hurt||rolling||clones.some(blockedCopy)){
     dispel();journeyGoal(false)
    }
   }else if(!roadItems.ready||hurt)cancelPreviews();
@@ -521,7 +531,7 @@ const sanctuary=(()=>{
    return
   }
   const hit=e=>abs(X()-e.x)<8&&abs(Y()-e.y)<8||
-    clones.some(c=>!c.contact&&abs(X()+16*c.dx-e.x)<8&&abs(Y()+16*c.dz-e.y)<8);
+    clones.some(c=>abs(X()+16*c.dx-e.x)<8&&abs(Y()+16*c.dz-e.y)<8);
   s.pressed=R.entities[room].filter(e=>e.kind==='object'&&e.subtype===3).map(hit);
   if((!s.door||s.returnGate)&&s.pressed.length===2&&s.pressed.every(Boolean))begin(openDoor())
  }

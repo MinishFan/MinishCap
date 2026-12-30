@@ -222,7 +222,7 @@ const shrineFight=(()=>{
   if(e.turn<=0){e.dir=Math.random()*2*pi;e.turn=.65+1.3*Math.random()}
   if(!move(e,speed*dt)){e.turn=.22;e.dir+=pi*.53}
  }
- function aimAt(e,range=5.5,width=.64){
+ function aimAt(e,range=gust.range,width=.64){
   const h=hero.position,d=gap(e,h);
   return d<range&&abs(base(e)-h.y)<.8&&
    ((e.x-h.x)*sin(hero.rotation.y)+(e.z-h.z)*cos(hero.rotation.y)>=width*d||d<.62)
@@ -617,7 +617,7 @@ const shrineFight=(()=>{
   if(e.parts)worm(e,dt);
   else if(e.kind==='Chuchu')jelly(e,dt,sucking);
   else {
-   const suck=sucking&&aimAt(p);
+   const suck=sucking&&aimAt(p)&&clearGustLine(p);
    if(e.state==='thrown')eject(e,dt);
    else if(e.kind==='Pesto'&&suck&&!captive)inhale(e,dt);
    else if(e.state==='stun'){

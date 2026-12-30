@@ -4,7 +4,7 @@
 // same world-space contact point, even when the banks have different heights.
 const mushroomJar=(()=>{
  const pullSpeed=60*.25/16,returnSpeed=60*4/16;
- let recoil=null;
+ let recoil=null,bracing=false;
  function clear(){
   if(recoil)recoil.o.stretch(0,0);
   recoil=null
@@ -13,6 +13,7 @@ const mushroomJar=(()=>{
   p.o.stretch(p.dx*k,p.dz*k,p.dy*k)
  }
  function detach(){
+  bracing=false;
   const p=gust.pull;if(!p)return;
   clear();recoil=p;gust.pull=null
  }
@@ -31,20 +32,27 @@ const mushroomJar=(()=>{
    if(to&&(to[0]-p.x)*ux+(to[1]-p.z)*uz>0)return to;
    return
   }
-  // Opposite banks have their own launchers. Travel along the aimed
-  // axis, avoiding the sideways drift toward the other launcher.
+  // Keep the landing lane alongside the opposite launcher's base.
   switch(room){
-   case 'cc11':case 'cc0':{
-    const north=room==='cc11'?9.5:17.5,south=north+6;
-    if(uz===(q.z===south?-1:1))return [q.x,uz<0?north:south];
-    break
-   }
+   case 'cc11':
+    if(uz===-1&&p.z>=14)return [4.5,9.5];
+    if(uz===1&&p.z<11)return [5.5,15.5];
+    break;
+   case 'cc0':
+    // The rock and pot lanes in this cave have separate launchers.
+    if(uz===(q.z===23.5?-1:1))return [q.x,uz<0?17.5:23.5];
+    break;
    case 'h104_7':return skyCrypt.destination(o,ux,uz);
    case 'h96_13':if(ux===1&&p.x<=6)return [11.5,q.z];break;
    case 'h98_20':if(ux===-1&&p.x>=9)return [4.5,q.z];break;
    case 'summit':if(ux===(q.x<30?1:-1))return [ux>0?36.5:25.5,q.z];break;
    case 'ridge':if(ux===-1)return [49.5,q.z];break;
-   case 'south':if(ux===(q.x<15?1:-1))return [ux>0?19.5:11.5,q.z];break
+   case 'south':
+    // Both launchers serve the same crossing. Land alongside the far
+    // mushroom in the outbound lane, whichever cap reached the jar.
+    if(ux===1&&p.x<13)return [19.5,10.5];
+    if(ux===-1&&p.x>=18)return [11.5,9.5];
+    break
   }
  }
  function acquire(){
@@ -56,20 +64,22 @@ const mushroomJar=(()=>{
   for(const o of fixtures){
    if(o.kind!=='mushroom'||!o.visible)continue;
    const q=o.position,dx=q.x-p.x,dz=q.z-p.z,front=dx*ux+dz*uz,side=abs(dx*uz-dz*ux);
-   if(front<-.085||front>5.8||side>.53||abs(q.y-p.y)>1.05||best&&front>=best.front)continue;
+   if(front<-.085||front>gust.range||abs(q.y-p.y)>1.05)continue;
    const target=destination(o,ux,uz);
    if(!target)continue;
-   // Do not grab through a wall. Open pits and water are valid gaps.
-   let clearLine=true;
-   for(let d=.5;d<front-.55;d+=.25){
-    const i=Math.floor(p.x+ux*d)+W*Math.floor(p.z+uz*d);
-    if(room!=='h96_13'&&groundCodes[i]===15){clearLine=false;break}
-   }
-   if(clearLine)best={o,ux,uz,front,target}
+   // The Southern Path and ladder cave each have a two-tile opening
+   // with staggered caps. At the lip, reach across from either lane.
+   const across=room==='south'&&q.x===target[0]&&p.z>=9&&p.z<11||
+    room==='cc11'&&q.z===target[1]&&p.x>=4&&p.x<6&&p.z>=9&&p.z<16;
+   if(!across&&(side>.53||best&&front>=best.front))continue;
+   if(room!=='h96_13'&&!clearGustLine(q))continue;
+   best={o,ux,uz,front,target};
+   if(across)return best
   }
   return best
  }
  function pull(dt){
+  bracing=false;
   const hit=acquire();
   let s=gust.pull;
   if(s&&(!hit||hit.o!==s.o||hit.ux!==s.ux||hit.uz!==s.uz)){detach();return false}
@@ -81,7 +91,7 @@ const mushroomJar=(()=>{
   if(!s&&front<2.22-1e-5){
    const step=Math.min(2.22-front,dt*5.7),x=p.x-step*ux,z=p.z-step*uz;
    if(valid(x,z)&&abs(groundHeight(x,z)-q.y)<.6){
-    p.set(x,groundHeight(x,z)+.04,z);return true
+    bracing=true;p.set(x,groundHeight(x,z)+.04,z);return true
    }
    if(front<1.88)return false
   }
@@ -91,14 +101,15 @@ const mushroomJar=(()=>{
    const lip=gust.tool.localToWorld(new V(0,cache.GustJar.size.y,0));
    const dx=lip.x+.4*ux-q.x,dz=lip.z+.4*uz-q.z,dy=lip.y-.81-q.y;
    const length=hypot(dx,dz);
-   if(length>4||length<.02)return false;
+   if(length<.02)return false;
    const progress=recoil?.o===o?recoil.progress:0;
    clear();
    s=gust.pull={...hit,dx,dy,dz,length,progress,contact:0};
    sound('lift')
   }
   if(s.progress<1){
-   s.progress=Math.min(1,s.progress+dt*pullSpeed/s.length);
+   // Longer reaches take at most as long as a full 64-pixel pull.
+   s.progress=Math.min(1,s.progress+dt*pullSpeed/Math.min(s.length,4));
    pose(s,s.progress)
   }else if((s.contact+=dt)>=4/60-1e-6)launch();
   return true
@@ -132,5 +143,5 @@ const mushroomJar=(()=>{
   cue(hero,'land');
   if(isShrineRoom())dungeonGoal();else journeyGoal()
  }
- return {pull,detach,tick,clear,launch}
+ return {pull,detach,tick,clear,launch,get braced(){return bracing||!!gust.pull}}
 })();

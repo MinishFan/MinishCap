@@ -12,20 +12,15 @@ const fortEnemies=(()=>{
   67:['Flying Skull','ObjSkullStone',.69,1]
  };
  let wave,movingHand,boomerang,throwPose=false;
- // Stockwell sells the regular Boomerang as soon as the wallet is bought.
- // Share its flight with the road back to the woods and up Mt. Crenel.
+ // Minish combat rooms and boss arenas retain their own rules.
  function canThrow(){
-  if(!dungeon.town?.boomerang||flippers.swimming)return false;
+  if(!dungeon.town?.boomerang||!toolsAvailable())return false;
   if(temple.here())return !inLily()&&room!=='h96_14';
-  if(room==='h22_0'||room==='h51_4'||room==='h8_2'||room==='h25_1')return !tiny;
   if(palace.here())return !tiny&&!gyorg.here();
   // The town and Castor caves use Minish-scale combat.
   if(tiny)return terrain?.area===98&&townRoute.macro()||room==='castorMinish2'||room==='h17_2';
   if(fortRoute.here())return !mazaal.here();
-  return onCrenelRoad()&&!townCucco.playing&&(
-   Object.hasOwn(crenelROM.rooms,room)||bombCaves.interior(room)||wildRoute.outside(room)||
-   ['woods','south','center','east','field','returnTown'].includes(room)||
-   room==='h35_0'&&!townPeople.carryingStock)
+  return true
  }
  function reset(){
   for(const s of skulls)s.o.geometry.dispose();
@@ -325,8 +320,14 @@ const fortEnemies=(()=>{
  }
  function pulling(a,d){
   const p=hero.position,dx=a.p.x-p.x,dz=a.p.z-p.z,angle=hero.rotation.y;
-  if(!gust.active||a.air>.5||d>4.5||dx*sin(angle)+dz*cos(angle)<d*.88||
+  if(!gust.active||a.air>.5||d>gust.range||dx*sin(angle)+dz*cos(angle)<d*.88||
      !onHeroLevel(groundHeight(a.p.x,a.p.z)))return false;
+  // When two skulls line up, the nearer one catches the stream first.
+  for(const b of actors){
+   if(b===a||b.id!==66||!b.hp||b.headless||b.air>.5||!onHeroLevel(groundHeight(b.p.x,b.p.z)))continue;
+   const u=b.p.x-p.x,v=b.p.z-p.z,along=dx*u+dz*v;
+   if(along>0&&along<d*d&&abs(dx*v-dz*u)<.56*d)return false
+  }
   for(let n=.25;n<d;n+=.25){
    const x=p.x+dx*n/d,z=p.z+dz*n/d;
    if(groundCodes[(z|0)*W+(x|0)]===15||fortRoute.blocked(x,z))return false
@@ -435,7 +436,6 @@ const fortEnemies=(()=>{
   checkWave();
   flames.outdoorPacci.update(dt);looseSkulls(dt);
   for(const a of actors)if(a.fairy>0&&(a.fairy-=dt*60)<=0)itemDrops.spawn(96,a.p.x,a.p.z);
-  boomerangFrame(dt);
   if(room==='fort25'&&wave)for(const e of wave)if(enemyLife.defeated(e))dungeon.fort.flags[e.x===48?53:56]=true;
   for(const a of actors){
    if(!a.hp||a.carry)continue;

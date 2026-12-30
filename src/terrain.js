@@ -116,6 +116,9 @@ function valid(x,z,bridgeLayer=townBridge.current(),throughGrass=false,enterDeep
  // rescue ends, before Link starts walking away from the grounded cap.
  if(room==='woods'&&stage===25&&!dungeon.rescued&&rescueBarriers.has((z|0)*64+(x|0)))return false;
  const i=Math.floor(z)*W+Math.floor(x),c=townBridge.code(x,z,i,bridgeLayer),u=(x*16)&15,v=(z*16)&15;
+ // The Southern Path chasm uses an open mask with the pit terrain code.
+ // Suction and flight cross it, but a walking step needs a bank.
+ if(room==='south'&&c===33)return false;
  if(homeMasks){
   if(homeMasks[i]&(8>>((u>>3)+2*(v>>3))))return false;
   // The stair tile itself is solid in the base layer. Its area warp

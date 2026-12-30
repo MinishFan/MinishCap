@@ -211,8 +211,9 @@ const templeArt=(()=>{
   lamp.visible=true;lamp.rotation.y=a;
   const scale=hero.scale.x;
   lamp.scale.setScalar(scale);
-  // Keep the flame clear of the Gust Jar and the bottle's sweep.
-  const hip=gust.active||action?.kind==='bottle';
+  // Free Link's hands while using another tool or opening the Cape.
+  const hip=gust.active||action?.kind==='bottle'||flames.casting||palaceMotion.airborne()||
+   windCombat.aiming||fortRoute.digging||hero.animation.name.startsWith('ocarina_');
   const forward=hip?-.12:.65,side=hip?-.41:.21;
   lamp.position.set(p.x+scale*(forward*sin(a)+side*cos(a)),p.y+(hip?.24:.39)*scale,
    p.z+scale*(forward*cos(a)-side*sin(a)))

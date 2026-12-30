@@ -597,7 +597,6 @@ function populateRoadActors(){
  if(typeof roadEnemies!=='undefined')roadEnemies.spawn(room==='east'&&!eastRepairs()?crenelROM.firstEastEnemies:undefined)
 }
 function updateRoad(dt){
- if(fortEnemies.throwing&&!fortRoute.here())fortEnemies.boomerangFrame(dt);
  if((room==='field'||room==='east')&&ranchCane.update(dt))return;
  if(heartRooms.update(dt)||sequence)return;
  if(!rolling&&!heldStone&&!rockBusy()&&!roadItems.holding&&!roadItems.spinning&&!gust.active){
@@ -617,8 +616,6 @@ function updateRoad(dt){
  if(townRoute.active()&&(townRoute.update(dt)||townRoute.here()))return;
  if(fortRoute.here())return fortRoute.update(dt);
  if(room==='ruins4'&&fortRoute.returnHint())return;
- // Keep the Bow usable when Link backtracks to an earlier road.
- if(!windRoute.here()&&windCombat.available())windCombat.shootFrame(dt);
  if(flames.here())return flames.update(dt);
  if(wildRoute.here()){
   if(wildRoute.update(dt))return;

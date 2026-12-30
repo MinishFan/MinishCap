@@ -7,7 +7,7 @@ const windCombat=(()=>{
  const lakeCave=(id=room)=>id==='h12_0'||id==='h98_16'||id==='h23_0'||id==='h19_0'||id==='h17_2'||id==='h25_1';
  const here=(id=room)=>lakeCave(id)||id.startsWith('h96_')||id==='wilds'||Object.hasOwn(windROM.rooms,id)||fortRoute.here(id);
  const records=(id=room)=>windROM.entities[id]||fortROM.entities[id]||[];
- const available=()=>!!dungeon.wind?.bow&&!tiny&&onCrenelRoad()&&!flames.here()&&!sanctuary.here();
+ const available=()=>!!dungeon.wind?.bow&&!tiny&&toolsAvailable();
  const armed=id=>dungeon.wind?.armos?.[id]??!!(0x47d>>id&1);
  const darknutCleared=()=>dungeon.wind?.darknut==='done';
  // USA gCollisionMtx, hurt types 4/5/6 (normal) and 8/9/10 (spin).
@@ -753,7 +753,7 @@ const windCombat=(()=>{
  }
  function update(dt){
   if(sequence||!here())return false;
-  lock=Math.max(0,lock-dt);shootFrame(dt);
+  lock=Math.max(0,lock-dt);
   if(likes&&dungeon.road.caveChests?.[likes])spawnLikes();
   for(const e of targets){
    if(!e.hp||tiny&&!windRoute.large(room)&&!townRoute.macro())continue;

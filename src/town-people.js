@@ -591,7 +591,7 @@ const townPeople=(()=>{
  function putBack(){
   const {o,start,name}=shop.selected;
   o.userData.name=name;o.display.position.copy(start);
-  shop.selected=null;release(hero)
+  shop.selected=null;release(hero);hud()
  }
  function heldPosition(o){
   o.display.position.copy(hero.position).sub(o.position);
@@ -608,7 +608,7 @@ const townPeople=(()=>{
   yield {...wait(24),step(t){
    heldPosition(o);o.display.position.lerp(start,1-t)
   }};
-  o.userData.name='Put back '+name.toLowerCase()
+  o.userData.name='Put back '+name.toLowerCase();hud()
  }
  function* checkout(){
   const {e}=shop.selected;

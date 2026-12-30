@@ -164,7 +164,6 @@ const sky=(()=>{
  }
  function update(dt){
   layerTo(layer());
-  if(windCombat.available())windCombat.shootFrame(dt);
   if(gust.active)vacuum(dt);
   if(splitRoom())sanctuary.outdoorSplit(dt);
   if(sequence||region.update?.(dt)||sequence)return true;

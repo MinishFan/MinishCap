@@ -10,9 +10,9 @@ const templeEnemies=(()=>{
  const state=()=>temple.state(),ground=(x,z)=>temple.ground(x,z);
  const gap=(a,b)=>hypot(a.x-b.x,a.z-b.z);
  const canHit=(p,r)=>!hurt&&!rolling&&!flippers.diving&&distance(p)<r&&onHeroLevel(ground(p.x,p.z));
- const facing=(p,r=5.55)=>{
+ const facing=(p,r=gust.range)=>{
   const h=hero.position,d=gap(h,p),a=hero.rotation.y;
-  return gust.active&&d<r&&onHeroLevel(ground(p.x,p.z))&&
+  return gust.active&&d<=r&&onHeroLevel(ground(p.x,p.z))&&clearGustLine(p)&&
    (d<.62||(p.x-h.x)*sin(a)+(p.z-h.z)*cos(a)>.76*d)
  };
  function action(e,mode,seconds=0){e.mode=mode;e.timer=seconds;e.age=0}

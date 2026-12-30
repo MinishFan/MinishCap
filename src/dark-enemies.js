@@ -343,7 +343,7 @@ const darkEnemies=(()=>{
  function inDraw(a){
   const p=a.p,h=hero.position,dx=p.x-h.x,dz=p.z-h.z,r=hero.rotation.y;
   const front=dx*sin(r)+dz*cos(r);
-  if(front<=0||front>5.8||abs(dx*cos(r)-dz*sin(r))>.68+front*.19||
+  if(front<=0||front>gust.range||abs(dx*cos(r)-dz*sin(r))>.68+front*.19||
     abs(ground(p.x,p.z)-h.y)>.58)return false;
   const len=hypot(dx,dz);
   for(let d=.25;d<len;d+=.25){

@@ -24,6 +24,7 @@ function persist(key,value){
 }
 function applyVolume(){
  if(music)music.volume=.27*musicVolume;
+ fortTravel.updateVolume();
  saveSettings()
 }
 // The USA area headers choose the role. The exact WAV stems and loop
@@ -53,7 +54,7 @@ const soundtrack=(()=>{
  const credits=tune('82_Ending',0),wish=tune('80_Demo_AfterLastBoss',602112),beat=tune('79_LastBossWin',587776);
  const finalBoss=tune('LastBossFinal',1376256);
  const areas={
-  Beanstalks:gate,Dojos:dojo,GardenFountains:fairy,GoronCave:cave,17:field,19:cave,20:cave,25:cave,32:house,36:house,37:dojo,39:cave,41:fairy,47:cave,50:cave,53:cave,66:fairy,
+  Beanstalks:gate,Dojos:dojo,GardenFountains:fairy,GoronCave:cave,17:field,19:cave,20:cave,23:cave,25:cave,32:house,36:house,37:dojo,39:cave,41:fairy,47:cave,50:cave,53:cave,66:fairy,
   DarkHyruleCastle:castle,DarkHyruleCastleOutside:castle,DarkHyruleCastleBridge:castle,
   Vaati2:boss,Vaati3:finalBoss,VaatisArms:boss,
   CastleUnderground:cave,RoyalValley:woods,RoyalCrypt:ruins,Graves:cave,VeilFalls:mountain,VeilFallsTop:mountain,
@@ -127,7 +128,7 @@ const soundtrack=(()=>{
   const next=track(room);
   if(zone!==next)cue(next)
  }
- return {track,update,cue,loopStart,fight,cave,vaati}
+ return {track,update,cue,loopStart,fight,cave,vaati,ocarina:tune('Ocarina_Sakana',0)}
 })();
 const effects=['0004_SE_SY_MESSAGE_PASS','0005_SE_SY_MESSAGE_END','0007_SE_SY_GET_ITEM','0009_SE_SY_GET_RUPY'].map(n=>'SE_SYSTEM/007_'+n);
 effects.push('SE_PLAYER/005_0015_SE_PL_SWORD_SWING','SE_PLAYER/005_0019_SE_PL_SWORD_HIT');
@@ -191,9 +192,14 @@ function refreshTask(){
 function payFallDamage(){
  takeHeartDamage(2/8);hurt=32/60;hud()
 }
+// Equipment belongs to Link even in rooms without a puzzle for it.
+// Keep activities that need his hands separate from room-specific targets.
+function toolsAvailable(){
+ return !townCucco.playing&&!flippers.swimming&&!bootsQuest.carrying&&
+  !(room==='pm0'&&dungeon.road.bean)&&!(townRoute.here()&&townPeople.carryingStock)
+}
 function canUseCape(){
- return !!dungeon.palace?.cape&&(tiny?room==='h53_8':
-  palace.here()||darkCastle.here()||room==='lake'||room==='dojo'||room==='returnTown'&&!townCucco.playing)
+ return !!dungeon.palace?.cape&&(!tiny||room==='h53_8')&&toolsAvailable()
 }
 function hud(){
  const outline='M18 31C15 29 1.7 19 1.7 10.8A8.8 8.8 0 0 1 18 6 8.8 8.8 0 0 1 34.3 10.8C34.3 19 21 29 18 31Z';
@@ -210,12 +216,12 @@ function hud(){
  $('bow').hidden=!windCombat.available();
  $('boomerang').hidden=!fortEnemies.canThrow();
  $('cape').hidden=!canUseCape();
- $('lantern').hidden=!dungeon.temple?.lantern;
+ $('lantern').hidden=!dungeon.temple?.lantern||!toolsAvailable();
  $('lantern').innerHTML=gameControls.tag('l')+(dungeon.temple?.lit?' Extinguish':' Lantern');
  $('dig').hidden=!fortRoute.canDig();
  $('bow').innerHTML=gameControls.tag('v')+' Bow × '+Number(dungeon.wind?.arrows||0);
  $('cane').hidden=!flames.caneAvailable();
- $('bomb').hidden=!onCrenelRoad()||!dungeon.road.bag||tiny;
+ $('bomb').hidden=!dungeon.road.bag||tiny||!toolsAvailable();
  $('bomb').innerHTML=gameControls.tag('b')+' '+(roadItems.holding?'Throw':'Bomb × '+Number(dungeon.road.bombs));
  refreshTask();
  $('swing').hidden=!shield&&!blade;$('swing').innerHTML=gameControls.tag(' ')+' '+(blade?'Slash':'Shield')
@@ -458,7 +464,7 @@ function inventoryChapters(){
 function gameSnapshot(){
  const bank=flippers.savePosition(),p=palaceMotion.jumpOrigin()||bank||flames.savePosition();
  return {stage,goal:{...goal},tiny,maidVisits,room,x:p.x*16,y:p.z*16,
-  townLayer:bank?.layer??townBridge.current(),
+  townLayer:p.layer??townBridge.current(),
   ...journeyFlags(),escort:castlePassenger(),dungeon:structuredClone(dungeon),shrineLayer:bank?.shrineLayer??shrineLayer,hp}
 }
 function saveGame(){
@@ -528,6 +534,13 @@ function restoreRoom(s){
  // Old saves used the festival version of the same North Field grid.
  if(n===19&&s.room==='north')s={...s,room:'castleNorth'};
  sceneFor(s.room,s.x,s.y);
+ // Old saves could stand over the Southern Path pit. Start on the
+ // closer bank, facing the mushroom in the opposite lane.
+ if(room==='south'&&groundCodes[(s.y>>4)*W+(s.x>>4)]===33){
+  const west=s.x<248;
+  placeAt(hero,west?200:296,west?152:168);
+  hero.rotation.y=west?pi/2:-pi/2;focus.copy(hero.position)
+ }
  if(townBridge.present()){
   townBridge.sync(s.townLayer||1);
   hero.position.y=groundHeight(hero.position.x,hero.position.z)+.04
@@ -564,13 +577,19 @@ function restoreRoom(s){
  goal=s.goal;equip();hud()
 }
 function update(dt){
+ // Advance each shot once, even in homes and shops that have no combat
+ // update, and when a room-specific movement handler takes over.
+ if(windCombat.aiming||windCombat.arrows.length)windCombat.shootFrame(dt);
+ if(fortEnemies.throwing)fortEnemies.boomerangFrame(dt);
+ flames.fire(dt);
+ if(sequence)return;
  if(room==='h40_5'&&townRoute.cabinRide(dt))return;
- if((room==='dojo'||room==='lake'||room==='h53_8')&&palaceMotion.airborne()){
+ if(palaceMotion.fieldJump()){
+  if(room==='returnTown')return townGames.fly(dt);
   palaceMotion.update(dt);palaceMotion.animate(dt);
   if(room==='h53_8')heartRooms.update(dt);
   return
  }
- if(room==='returnTown'&&palaceMotion.airborne())return townGames.fly(dt);
  if(sky.busy())return sky.update(dt);
  let p=hero.position,dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);
  if(fortEnemies.steering){dest=null;dx=dz=0}
@@ -597,16 +616,19 @@ function update(dt){
  let length=hypot(dx,dz);
  const swim=flippers.advance(dt,length>.001);
  const dash=wildRoute.speed(dt,length>.001&&!flippers.swimming&&!roadItems.great);
+ // A stick or finger can aim the nozzle independently while walking.
+ // On a leaf or braced at a mushroom, directions only turn the jar.
+ if(gust.active&&length>.001)hero.rotation.y=gust.stickAim??gust.pointerAim??Math.atan2(dx,dz);
  if(roadItems.spinning&&!roadItems.great){dest=null}
- else if(inLily()||gust.active&&!darkEnemies.holdingBomb()){
-  if(length>.001)hero.rotation.y=Math.atan2(dx,dz)
+ else if(gust.active?jarBraced():inLily()){
+  if(!gust.active&&length>.001)hero.rotation.y=Math.atan2(dx,dz)
  }else if(rolling)advanceRoll(dt);
  else if(length>.001&&!rockBusy()){
  let step=Math.min(length,dt*(dest?1:gameControls.speed)*(roadItems.great?1.5*60/16:swim??dash??(wildRoute.sinking?.68:tiny&&!townRoute.macro()&&!windRoute.large(room)&&room!=='shoeBench'?2.8125:flames.flying?6.6:heldStone?3.9:keys.shift?8:5.2)));
  if(room==='h68_0'||room==='h15_0'||room==='h19_0')step*=townDream.mobility();
  if(burn)step=Math.min(length,dt*burn[2]);
  let x=p.x+dx/length*step,z=p.z+dz/length*step;
- if(room==='barrel'&&!dest&&abs(dx)>.01&&!dz){
+ if(room==='barrel'&&!gust.active&&!dest&&abs(dx)>.01&&!dz){
   const box=boxes.find(o=>abs(o.position.z-p.z)<.47&&abs(o.position.x-p.x)<.84&&
     (o.position.x-p.x)*dx>0&&valid(o.position.x+Math.sign(dx),o.position.z));
   if(box)return begin(pushBox(box))
@@ -650,7 +672,7 @@ function update(dt){
   if(heroStep(x,p.z)){p.x=x;if(townBridge.present())townBridge.sync()}
   if(!flippers.unsafe(p.x,p.z)&&heroStep(p.x,z))p.z=z
  }
- hero.rotation.y=Math.atan2(dx,dz)
+ if(!gust.active)hero.rotation.y=Math.atan2(dx,dz)
  }
  if(townBridge.present())townBridge.sync();
  hero.position.y=footing(p.x,p.z)+.04;
@@ -715,7 +737,7 @@ function withinReach(o){
 }
 function nearest(){
  if(flippers.swimming){near=null;return}
- if(rolling||heldStone||roadItems.holding||roadItems.spinning||rockBusy()){near=null;return}
+ if(rolling||gust.active||heldStone||roadItems.holding||roadItems.spinning||rockBusy()){near=null;return}
  if(things.smithChest&&smithChestFront()&&cos(hero.rotation.y)<-Math.SQRT1_2){near=things.smithChest;return}
  if(townCucco.playing){near=townCucco.near();return}
  if((near=itemDrops.fairyTarget()))return;
@@ -923,8 +945,9 @@ $('gust').onpointerdown=e=>{
 };
 $('gust').onpointermove=e=>{
  const x=e.clientX-gust.x,y=e.clientY-gust.y;
- if(gust.active&&e.currentTarget.hasPointerCapture(e.pointerId)&&hypot(x,y)>9){
-  hero.rotation.y=pointerYaw(x,y)
+ if(gust.active&&e.currentTarget.hasPointerCapture(e.pointerId)){
+  gust.pointerAim=hypot(x,y)>9?pointerYaw(x,y):null;
+  if(gust.pointerAim!=null)hero.rotation.y=gust.pointerAim
  }
 };
 $('gust').onlostpointercapture=()=>{if(!gameControls.stillHeld('f'))releaseGust()};
@@ -938,7 +961,7 @@ function gameKeyDown(e){
  unlock();
  if(demoScreen.active)return demoScreen.key(k);
  if(dialog?.cancel&&['x','i','escape'].includes(k))return dialog.cancel();
- if(['escape','i','start'].includes(k)||k==='j'&&(!canUseCape()||!$('shade').hidden)){e.preventDefault();if(!e.repeat)journal();return}
+ if(['escape','i','start'].includes(k)||k==='j'&&(!dungeon.palace?.cape||!$('shade').hidden)){e.preventDefault();if(!e.repeat)journal();return}
  if(k==='m'){if(!e.repeat)mute();return}
  if(!$('shade').hidden)return inventoryKey(e);
  if(k===' '||k.startsWith('arrow'))e.preventDefault();
@@ -947,11 +970,11 @@ function gameKeyDown(e){
  if(flames.inPit)return flames.pitKey(k);
  if(dialog?.select&&['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return dialog.select(['a','w','arrowleft','arrowup'].includes(k),k,e.shiftKey);
  if(flippers.key(k))return;
- if(!sequence&&!flippers.swimming&&!townCucco.playing&&k==='arrowleft'&&
+ if(!sequence&&!gust.active&&!flippers.swimming&&!townCucco.playing&&k==='arrowleft'&&
     (onCrenelRoad()&&(tryCrenelFusion()||typeof townRent!=='undefined'&&townRent.fuse())||
      (onCrenelRoad()||room==='smith'||room==='elder'||room==='sideHouse'||room==='village'||room==='side')&&townFusion.fuse()))return;
  if(portalFilm.state&&(k==='b'||k==='r'))return portalFilm.skip();
- if(k==='j'&&canUseCape()&&!sequence){keys.j=true;palaceMotion.jump();return}
+ if(k==='j'){if(canUseCape()&&!sequence){keys.j=true;palaceMotion.jump()}return}
  if(!sequence&&palaceMotion.fieldJump()){
   if(['e','enter'].includes(k))return palaceMotion.land();
   if(!['a','w','s','d','arrowleft','arrowup','arrowright','arrowdown',' '].includes(k))return
@@ -996,6 +1019,10 @@ renderer.domElement.onpointerdown=e=>{
  if(sequence)return interact();
  if(palaceMotion.fieldJump())return palaceMotion.tap(pickFloor(e));
  if(sky.busy())return sky.tap(pickFloor(e));
+ if(gust.active||inLily()){
+  const [x,y]=project(hero.position.x,hero.position.y+.45,hero.position.z);
+  hero.rotation.y=pointerYaw(e.clientX-x,e.clientY-y);return
+ }
  if((room==='h8_1'||(palace.here()||darkCastle.here()))&&sky.tap(pickFloor(e)))return;
  if(things.smithChest&&tapSmithChest(e))return;
  if(townCucco.tap(e))return;
@@ -1006,10 +1033,6 @@ renderer.domElement.onpointerdown=e=>{
    if(reachableRock(o))liftRock(o);else dest=p.clone();
    return
   }
- }
- if(gust.active||inLily()){
-  const [x,y]=project(hero.position.x,hero.position.y+.45,hero.position.z);
-  hero.rotation.y=pointerYaw(e.clientX-x,e.clientY-y);return
  }
  if((isShrineRoom()||ascent.here()||room==='ranchHouse'||room==='ranchEast'||room==='castorPassage'||sky.here()||temple.here()||fortRoute.here()||dropletsTraps.hasJars())&&!heldStone&&!rockBusy()){
   let chosen=null,best=Math.min(32,innerWidth/(camera.right*3.35));

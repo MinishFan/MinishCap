@@ -14,7 +14,7 @@ const roadItems=(()=>{
  };
  function playFx(id){effects[id]=sounds[id];sound(id)}
  function busy(swordInput=false){
-  return sequence||windCap.active||!$('shade').hidden||!onCrenelRoad()||rolling||gust.active||inLily()||heldStone||rockBusy()||hurt||tiny&&!(swordInput&&(room==='h46_2'||room==='h17_2'))
+  return sequence||windCap.active||!$('shade').hidden||!toolsAvailable()||rolling||gust.active||inLily()||heldStone||rockBusy()||hurt||tiny&&!(swordInput&&(room==='h46_2'||room==='h17_2'))
  }
  function spark(parent){
   const m=impactModels??=buildImpactModels(),root=group(parent);
