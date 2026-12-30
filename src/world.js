@@ -18,6 +18,7 @@ const viewOffset=viewAxis.clone().multiplyScalar(28);
 const viewHalfDepth=()=>camera.top/(viewAxis.y*camera.zoom);
 const cube=new T.BoxGeometry(),round=new T.SphereGeometry(1,12,8),leaf=new T.IcosahedronGeometry(1,1),cylinder=new T.CylinderGeometry(1,1,1,12),cone=new T.ConeGeometry(1,1,9),dress=new T.CylinderGeometry(.56,1,1,16),mats=new Map();
 const gem=new T.BufferGeometry();gem.setAttribute('position',new T.Float32BufferAttribute(gemData[0],3));gem.setIndex(gemData[1]);gem.computeVertexNormals();gem.center();
+// eslint-disable-next-line no-unassigned-vars -- game.js creates hero after the scene is ready.
 let land,zone,active,hero,companion;
 function group(parent,x=0,y=0,z=0){let o=new T.Group();parent.add(o);o.position.set(x,y,z);return o}
 function mesh(p,g,c,x,y,z,w=1,h=1,d=1){

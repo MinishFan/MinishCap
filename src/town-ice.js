@@ -57,7 +57,7 @@ const townIce=(()=>{
    const [dx,dz]=offsets[t],b={o,dx,dz,i,j:i+dx+dz*W};
    o.userData.name='Push block';o.userData.reach=1.38;
    Object.defineProperty(o.userData,'talk',{configurable:true,get(){
-    if(permitted(b))return ()=>slide(b)
+    return permitted(b)?()=>slide(b):undefined
    }});
    blocks.push(b);people.push(o)
   }
@@ -140,7 +140,7 @@ const townUnderground=(()=>{
    o.userData.reach=1.38;
    Object.defineProperty(o.userData,'talk',{get(){
     const m=motion(b);
-    if(!m)return;
+    if(!m)return undefined;
     o.userData.name=(m.pull?'Pull ':'Push ')+b.kind;
     return ()=>slide(b,m)
    }});

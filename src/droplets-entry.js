@@ -5,7 +5,6 @@ const dropletsEntry=(()=>{
  const R=dropletsEntryData,id=R.enter.to,m=R.room;
  const manager=R.actors.find(e=>e.kind==='manager'&&e.subtype===21&&e.type===6);
  const hints=R.actors.filter(e=>e.kind==='ezlo_hint');
- const door=R.actors.find(e=>e.kind==='object'&&e.subtype===57);
  const blocks=R.actors.filter(e=>e.kind==='object'&&e.subtype===132);
  const topCodes=new Uint8Array(raw64(m.top.collision));
  const state=()=>dungeon.town.dropletsEntry??={hints:{},blocks:{}};

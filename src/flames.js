@@ -1129,6 +1129,7 @@ const flames=(()=>{
   o.moving={start,tx,tz,base,hole,age:0,carry,dx,dz,span,curl,duration:jar?span*16/240:carry?.29+span*.064:.21};
   if(carry&&!drop)sound('throwStone')
  }
+ // eslint-disable-next-line require-yield -- The interaction runner expects an iterator even when the roller starts moving immediately.
  function* pushRoller(o){
   if(o.moving||o.plug||o.suction||gust.active||slash||heldStone||rockBusy())return;
   if(!o.stun){roll(o,hero.position.x,hero.position.z,null,false,'push');return}

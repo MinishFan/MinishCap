@@ -602,7 +602,7 @@ const townRoute=(()=>{
  function potArt(e){
   const u=e.x/16,v=e.y/16;
   const root=group(active,u,groundBase(u,v)+.56,v);
-  const p=shrineModel('ObjBigPot',root,0,0,1.36,1.12,1.34,-.56,0,0x67999b);
+  shrineModel('ObjBigPot',root,0,0,1.36,1.12,1.34,-.56,0,0x67999b);
   root.name='Town portal pot';
   const leaves=shrineModel('LAGrassSingle',root,0,0,.79,.31,.74,.45,.56,0x88df58);
   const shine=shrineModel('ObjBlueQuartz',root,0,0,.2,.26,.2,.86,0,0xffdb71,0xffa933);

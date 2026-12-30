@@ -122,14 +122,14 @@ footer #controls,footer #controls:has(button:not([hidden])){
  background:var(--item) center/contain no-repeat;filter:drop-shadow(0 1px 1px #0a1a1bac)
 }
 #controls #padTools kbd{
- display:block;position:absolute;z-index:1;top:-5px;left:-4px;line-height:1;
+ display:block;position:absolute;z-index:1;top:-5px;left:-4px;
  background:#153b34;color:#fff0b4;font:bold 10px Arial,sans-serif;
  border:1px solid #cfb67e;border-radius:6px;box-shadow:0 1px 2px #082a28a0;padding:1px 4px
 }
 #controls #padTools #pull kbd{position:static;margin-bottom:3px}
 #padTools #fuseTown{animation:padPulse 1.4s ease-in-out infinite alternate}
 @keyframes padPulse{to{filter:brightness(1.38)}}
-#heldKeys{display:inline-flex;margin-left:6px;padding:4px 9px;border-radius:18px;border:1.5px solid #e5bf74;background:#102f2de8;color:#ffe8a4;font:bold 18px Georgia}
+#heldKeys{display:inline-flex;margin-left:6px;padding:4px 9px;border-radius:18px;border:1.5px solid #e5bf74;background:#102f2de8;color:#ffe8a4;font:bold 18px Georgia,serif}
 #playfield #wallet{display:inline-flex}
 #hearts{
  --heart:clamp(16px,2.7vw,37px);--space:clamp(1px,.24vw,4px);

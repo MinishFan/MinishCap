@@ -8,6 +8,7 @@ const lines=name=>source.commands[name].filter(a=>/Message/.test(a[0])&&String(a
 const fromCast=name=>{let e=cartridge.actors.find(o=>o.script===name)||source.cast.find(o=>o.script===name);return [e.x,e.y]};
 const chase=spots('ZeldaOutsideLinksHouse'),stops=spots('ZeldaIntroTown'),townMoves=moves('ZeldaIntroTown'),ezRegions=regions('Npc4EEzloCutscene');
 let tiny=false,inputSerial=0,maidVisits=0;
+// eslint-disable-next-line no-unassigned-vars -- castle-road.js and castle.js assign minister when staging the court.
 let zelda,smith,ezlo,capGround,prince,minister,vaati,scrub,nut,stage=0,sequence=null,action=null,dialog=null,ack=false,shield=false,blade=false,cap=false,phase=0,flash=0;
 function placeAt(o,x,y,h=.04){o.position.set(x/16,h+groundHeight(x/16,y/16),y/16);return o}
 function face(o,other){o.rotation.y=Math.atan2(other.position.x-o.position.x,other.position.z-o.position.z)}

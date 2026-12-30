@@ -15,11 +15,11 @@ const fortRoute=(()=>{
   roadRooms[id]=[title,sub,id==='fortTop'?3:2];rooms[id]=[m.area,m.index,...roadRooms[id]]
  }
  const soil=t=>t>=663&&t<=677;
- let levels,stepTypes,arrival,cell,anchor,glove,drop,warps=[],busy=false;
+ let levels,stepTypes,arrival,cell,anchor,glove,drop,warps=[];
  const dirt=new Map(),drops=[];
  function reset(){
   if(glove)glove.removeFromParent();
-  levels=stepTypes=arrival=anchor=glove=drop=null;cell=-1;busy=false;
+  levels=stepTypes=arrival=anchor=glove=drop=null;cell=-1;
   dirt.clear();warps.length=drops.length=0;fortPuzzles.reset();mazaal.reset();fortEnemies.reset();fortArt.reset()
  }
  function layerAt(x,z){return levels?.[index(x,z)]||1}

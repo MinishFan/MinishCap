@@ -56,6 +56,16 @@ Download version 28 (`proof/release/The-Minish-Road.zip`) · [Play](https://mini
 
 [Version 8](Release.md#version-8--27-december-2026) introduced the 47° camera, outdoor lighting and more of Hyrule Town, including the inn, the shops and the Minish route across the clothesline. Download the version 8 archive (`proof/release/The-Minish-Road-v8.zip`).
 
+## Lint coverage
+
+Follow the [lint setup](../README.md#linting) from the repository root. The [pull request check](../.github/workflows/lint.yml) installs the locked development dependencies and runs the same lint command. These tools stay outside the playable site.
+
+* [ESLint](../eslint.config.mjs) checks the game scripts, the HTML entry point and both lint configurations. The game uses classic browser scripts. The configuration parses the scripts listed in `src/index.html` without executing them, so it recognises shared globals and catches duplicate declarations across files. Register new game scripts in the page and keep unrelated helpers local.
+* Generated data scripts still contribute their syntax and global names. Detailed lint rules skip generated payloads and vendor code. The handwritten route setup in `ascent-data.js` gets the full checks.
+* [Stylelint](../stylelint.config.mjs) checks the authored stylesheets. The generated title artwork in `title-art.css` is excluded. Selectors in separate HUD and menu components can target the same tag, so the check allows their specificity to vary.
+
+The initial clean install passed with 156 game scripts, one HTML page, two configuration files and eight stylesheets. Test failures included a misspelled game variable, an assignment to a shared constant, a duplicate HTML ID and an unknown CSS property. Chrome comparisons of the HUD and inventory matched before and after the CSS cleanup at 1440×900, 390×844, 844×390 and 740×515.
+
 ## Play locally
 
 [Inventory and dungeon maps](ControlsReference.md#inventory-and-dungeon-maps) · Equipment and heart progress (`proof/src/menu-inventory.png`) · Deepwood Shrine (`proof/src/menu-dungeon.png`) · Cave of Flames (`proof/src/menu-dungeon-cave.png`) · Fortress of Winds (`proof/src/menu-dungeon-fort.png`)

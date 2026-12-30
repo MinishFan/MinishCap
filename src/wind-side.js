@@ -28,6 +28,7 @@ const windSide=(()=>{
   Object.defineProperty(o.userData,'talk',{configurable:true,get(){
    const dx=q.x-hero.position.x,dz=q.z-hero.position.z;
    if(dx*u+dz*v>.35&&abs(dx*v-dz*u)<.59&&distance(q)<=1.44)return ()=>shove(o,u,v)
+   return undefined
   }});
   people.push(o)
  }

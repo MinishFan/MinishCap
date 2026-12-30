@@ -81,12 +81,11 @@
 #invTabs button[aria-selected=true]:focus-visible,#book.usingPad #invTabs button:focus{color:#fff8c2;text-shadow:0 2px 3px #241304,0 0 .5em #ffdd688c}
 #invFoot{background-position:center top;padding:0 .35em}
 #invFoot:before,#invFoot:after{top:-.36em;bottom:auto}
-#invFoot>div{display:flex;align-items:baseline;gap:.75em;min-width:0}
+#invFoot>div{display:flex;flex:1;align-items:baseline;gap:.75em;min-width:0}
 #invFoot small{flex:none}
 #invQuest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 1.08em var(--soft-font)}
 #book #resume{flex-shrink:0;padding:.52em .3em .52em 1em;font:italic 1.2em var(--soft-font)}
 #book #resume kbd{font-size:.77em;border-radius:1em;min-width:1.38em;min-height:1.38em}
-#invFoot>div{flex:1}
 #saveActions{display:flex;align-items:center;gap:.45em;margin-inline:.6em}
 #saveActions button,#savePrompt button{
  color:var(--gold);font:700 1em var(--soft-font);gap:.32em;white-space:nowrap;

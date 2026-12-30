@@ -217,7 +217,7 @@ const sanctuaryArt=(()=>{
    }
   }
   for(const [type,span] of runs){
-   const [axis,c,dx,dz,y]=type.split(',').map(Number);
+   const [axis,c,,dz,y]=type.split(',').map(Number);
    const h=dz>0?.69:axis?1.27:1.88;
    for(let p=0;p<span.length;){
     const a=span[p++];

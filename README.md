@@ -29,7 +29,7 @@ Everyone is welcome to contribute, even if you've never written code.
 ### Submit a change
 
 1. Read the [project instructions](AGENTS.md) and [license](LICENSE). Fork the repository on GitHub and make a branch for your change.
-2. Edit the game in [src/](src/) or the documentation in [wiki/](wiki/). For game changes, [run locally](#run-locally), test the affected scene and record any new verification steps in the wiki.
+2. Edit the game in [src/](src/) or the documentation in [wiki/](wiki/). For game changes, [run the linter](#linting), [play locally](#run-locally), test the affected scene and record any new verification steps in the wiki.
 3. [Open a pull request](https://github.com/MinishFan/MinishCap/compare) describing the change, how you tested it and any remaining issues. Keep local comparisons, saves and builds in the ignored `proof/` folder.
 
 Submit only work you have the right to contribute. Leave out ROMs, extracted game assets and other material you lack permission to share. You keep ownership of your original contributions and license them under the [project terms](LICENSE).
@@ -45,6 +45,17 @@ python -m http.server 8000 --bind 127.0.0.1 --directory src
 Visit [localhost:8000](http://127.0.0.1:8000/). The playable files are self-contained. No dependency installation or separate asset extraction is required.
 
 Keep playable builds of contributor forks local.
+
+## Linting
+
+Use Node.js 24 (24.15 or newer) with npm. From the repository root, install the development tools once and repeat the install when `package-lock.json` changes.
+
+```sh
+npm ci --ignore-scripts
+npm run lint
+```
+
+After editing, run `npm run lint` or `node --run lint`. ESLint checks JavaScript and HTML, and Stylelint checks CSS. The [Lint workflow](.github/workflows/lint.yml) runs the two npm commands above on pull requests and merge queue entries. Warnings and errors fail the check. See [lint coverage](wiki/Development.md#lint-coverage) for the shared browser scripts and generated assets.
 
 ## License and Nintendo rights
 

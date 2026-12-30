@@ -5,6 +5,10 @@
 !/README.md
 !/LICENSE
 !/AGENTS.md
+!/package.json
+!/package-lock.json
+!/eslint.config.mjs
+!/stylelint.config.mjs
 !/.github/
 !/src/
 !/wiki/
@@ -15,6 +19,7 @@
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/pages.yml
+!/.github/workflows/lint.yml
 /src/*
 !/src/index.html
 !/src/social-preview.jpg

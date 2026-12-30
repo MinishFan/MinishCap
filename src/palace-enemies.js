@@ -690,7 +690,7 @@ function createDungeonCombat(R,route,options={}){
    if(a.fairy>0&&a.fairyStart!==time&&(a.fairy-=dt*60)<=0)itemDrops.spawn(96,a.p.x,a.p.z);
    if(!a.hp||a.carry)continue;
    if(a.stun>0){lateFoeMotion.paused(a);a.stun-=dt;continue}
-   const {id,p,o}=a,d=distance(p);
+   const {id,p}=a,d=distance(p);
    a.life+=dt;a.age+=dt;a.timer-=dt;a.hit=Math.max(0,a.hit-dt);
    if(a.mode==='hurt'){
     if(a.timer<=0){

@@ -425,7 +425,7 @@ const mazaal=(()=>{
   b.mode=mode;b.remaining=ticks;b.elapsed=0
  }
  function startPattern(){
-  const s=status(),row=R.patterns[phase()];
+  const row=R.patterns[phase()];
   const hands=b.hands.filter(h=>h.state==='guard');
   if(!hands.length)return;
   const move=row[b.anim++%8],hand=hands[Math.floor(gameRandom()*hands.length)];

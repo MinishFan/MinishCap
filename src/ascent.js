@@ -682,7 +682,7 @@ const ascentTravel=(()=>{
   windCap.reset();cue(hero,'land');airborne=false;journeyGoal()
  }
  function update(dt,x,y){
-  for(const {g,e} of currents){
+  for(const {e} of currents){
    if(!tiny&&!airborne&&!gust.active&&!roadItems.holding&&hypot(x-e.x,y-e.y)<14){
     const path=room==='crenel'?(e.x===376?[[296,352],[200,312]]:[[200,312]]):
       e.x===680?[[600,120],[536,104]]:[[536,104]];

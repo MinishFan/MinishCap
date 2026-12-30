@@ -166,12 +166,13 @@ const flameProps=(()=>{
     pivot();fit('OreCart',1.45,1.08,1.62,-.54,0xffcb98,0,g.pivot);
     g.pivot.position.y=.6;g.pivot.rotation.z=e.flipped?pi:0;
     g.rotation.y=pi*e.dir/2;shadow(g,0,0,.95);break;
-   case 'platform':
+   case 'platform':{
     pivot();fit('ObjHeavyRock',1.96,.29,1.96,-.17,0x927276,0x402121,g.pivot);
     fit('ObjFloorTipTurtle',1.81,.045,1.81,.111,0xffdb8b,0x502808,g.pivot);
     const spikes=fit('ObjBladeTrap',1.66,.47,1.66,-.56,0xff835e,0x9a280d,g.pivot);
     spikes.rotation.x=pi;spikes.position.y=-.12;
     g.pivot.rotation.x=e.type2?pi:0;break;
+   }
    case 'pillar':
     fit('ObjHeavyRock',1.1,1.05,1.1,0,0xfcb975);
     fit('ShrinePool',1.08,.14,1.08,1,0xffab5b);break;

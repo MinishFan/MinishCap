@@ -2,6 +2,10 @@
 
 > These notes cover the original development workspace. Test tools, builds and visual references under `proof/` are local only. See the [current setup](../README.md#run-locally) and [wiki](README.md) for a fresh clone.
 
+## Linting and regression checks
+
+The [local and pull request checks](Development.md#lint-coverage) passed on a clean local install. After the JavaScript and CSS cleanup, the full ×5 replay matched all 2,395 checkpoints across 370 rooms, 1,500 dialogue pages and 25 credit cards. It returned to the bedroom at `00:36:05.04` with no position differences. The local report is `proof/src/lint-replay-audit.json`.
+
 ## Version 36 · 29 December 2026
 
 The [optional chest and dialogue audit](Completion36.md) continued the previous save through all 111 outstanding permanent chests. It also checked 213 dialogue answers in separate branches. The fixes cover inaccessible boxes, the return minecart, Kinstone displays, inventory limits, missing replies, the bedroom rest and three Pico Bloom handoffs.

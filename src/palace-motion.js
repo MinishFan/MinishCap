@@ -17,7 +17,6 @@ const palaceMotion=(()=>{
  const nearby=(x,y,r=15)=>abs(X()-x)<=r&&abs(Y()-y)<=r;
  const objects=n=>R.entities[room].filter(e=>e.kind==='object'&&e.subtype===n);
  const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
- const trap=t=>t>=835&&t<=838;
  const airspace=new Set(motionTables.passable),ceiling=new Set(motionTables.ceiling);
  const platforms=[],fans=[],stairs=[],hatches=[],winds=[],drops=[];
  let codes,tiles,air,cloth,acc=0,standing;

@@ -11,7 +11,7 @@ const skyValley=(()=>{
  const u16=(a,i)=>a[i]|a[i+1]<<8,s16=(a,i)=>u16(a,i)<<16>>16;
  const center=i=>[(i%64)+.5,(i>>6)+.5];
  const inRect=(x,y,w,h)=>sky.X()>=x-w&&sky.X()<x+w&&sky.Y()>=y-h&&sky.Y()<y+h;
- const crown=0x56,guest=0x57,heart=0x58,passage=0x59;
+ const crown=0x56,guest=0x57,heart=0x58;
  const isOpen=f=>!!(f===crown?state().crypt:f===guest?townFusion.done(48):f&&state().graves?.[f]);
  const rockCells=[],panels=[],switches=[],graves=[],solid=[];
  let block,sign,gate,seal,thief,key,loose,fountain,piece,hint,hutMask,light=0,timer=0;

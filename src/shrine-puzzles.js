@@ -220,6 +220,7 @@ function syncFixtures(){
    case 'heart':o.visible=dungeon.earth&&!flag(71);break;
    case 'element':o.visible=dungeon.boss&&!dungeon.earth;break;
    case 'cobweb':if(room==='d32')break;
+   // Falls through to the shared visibility flag in all other rooms.
    case 'web':case 'dust':o.visible=!flag(o.slot);break
   }
  }

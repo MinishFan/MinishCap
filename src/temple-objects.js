@@ -6,7 +6,6 @@ const templeObjects=(()=>{
  const f=i=>temple.flag(i),set=(i,v)=>temple.set(i,v);
  const high=e=>e.pointer>>>16,low=e=>e.pointer&65535;
  const at=(p,x,z,u,v=u)=>abs(p.x-x)<u&&abs(p.z-z)<v;
- const index=(x,z)=>Math.floor(x)+W*Math.floor(z);
  const floor=(x,z)=>temple.ground(x,z);
  let n,watch;
  function reset(){

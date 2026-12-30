@@ -346,7 +346,7 @@ function buildArchitecture(id){
    case 'returnTown':city(false);break;
    case 'east':house('RapidsRide',4,5,4.25);span();break;
    case 'south':case 'trilby':span();break;
-   case 'woods':
+   case 'woods':{
      if(typeof belariHut==='function')belariHut();
      // These tunnels use the Mitts on every visit.
      for(const e of townRoomsData.exits.woods||[])if(e.shape==='DIG'){
@@ -370,5 +370,6 @@ function buildArchitecture(id){
      for(const x of [26.25,27.75,29.25,30.75])
        for(const z of [34.85,36.1])fit('LACanopy',x,z,2.1,1.95,1.22,3.16);
      span();break;
+   }
  }
 }

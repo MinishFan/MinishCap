@@ -228,6 +228,7 @@ const townCucco=(()=>{
   }
   return found||(withinReach(anju)?anju:null)
  }
+ // eslint-disable-next-line require-yield -- begin() runs the pickup as a single synchronous step.
  function* pickUp(bird){
   if(!run||!reachable(bird)||heldStone||rockBusy()||slash>0||gust.active||hurt>0||rolling)return;
   const {p,shade,b}=bird;

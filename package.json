@@ -1,0 +1,17 @@
+{
+  "name": "minish-cap",
+  "private": true,
+  "scripts": {
+    "lint": "eslint src eslint.config.mjs stylelint.config.mjs --max-warnings 0 && stylelint \"src/**/*.css\" --max-warnings 0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@html-eslint/eslint-plugin": "0.70.0",
+    "acorn": "8.19.2",
+    "eslint": "10.17.0",
+    "eslint-scope": "9.1.3",
+    "globals": "17.15.1",
+    "stylelint": "18.3.0",
+    "stylelint-config-recommended": "19.1.0"
+  }
+}

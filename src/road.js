@@ -509,6 +509,7 @@ function bottleTarget(o,accepts){
  const data=o.userData;
  data.accepts=accepts;data.pour=data.talk;
  data.equip='Equip '+({water:'water',mineral:'mineral water',either:'water',food:'dog food'})[accepts];
+ // eslint-disable-next-line require-yield -- Talk handlers return iterators, including instant hints.
  data.talk=function*(){note(data.equip+' and press H.')};
  return o
 }
