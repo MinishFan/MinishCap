@@ -43,7 +43,9 @@ const outdoorBorders=(()=>{
    else if(town&&(t===428||cliff(t)||t===991||t===370||t===454||t===1123))level=.62;
    else if(town&&(c===15||c>=66&&c<=69||c===96||c===97)&&t!==374)level=t===112?.15:.34;
    if(!level)continue;
-   const mask=c<16?c:c===36&&typeof stage!=='undefined'&&stage>=28?3:15;
+   // In town's type 454 alleys only the west half is masonry. Code
+   // 97 leaves the eastern eight pixels open at Minish size.
+   const mask=c<16?c:town&&t===454&&c===97?10:c===36&&typeof stage!=='undefined'&&stage>=28?3:15;
    for(let q=0;q<4;q++)if(mask&(8>>q)){
     ledges[(z*2+(q>>1))*pitch+2*x+(q&1)]=Math.round(level*100)
    }

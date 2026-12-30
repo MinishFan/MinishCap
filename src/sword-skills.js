@@ -89,7 +89,8 @@ const swordSkills=(()=>{
   const o=beamArt(active,skill===6);o.rotation.y=a;
   const h=groundHeight(p.x,p.z);
   beam={o,x:p.x+x/16,z:p.z+y/16,y:h,dx:sin(a),dz:cos(a),left:60,skill};
-  o.position.set(beam.x,h+.74,beam.z);dojoRooms.performed(skill)
+  o.position.set(beam.x,h+.74,beam.z);dojoRooms.performed(skill);
+  return beam
  }
  // The Mirror Shield spawns a separate shot on projectile contact. Its
  // six flash durations lock out another return for 1+2+4+2+3+2 frames.
@@ -112,7 +113,10 @@ const swordSkills=(()=>{
   for(let i=0;i<steps;i++){
    b.x+=b.dx*d/steps;b.z+=b.dz*d/steps;
    const x=b.x,z=b.z,h=groundHeight(x,z);
-   if(x<0||x>=W||z<0||z>=H||abs(h-b.y)>.56||!valid(x,z)&&!flippers.water(x,z)||impact(b)){
+   // Match the Cucco's 12-pixel contact radius before valid() stops the beam.
+   if(x<0||x>=W||z<0||z>=H||abs(h-b.y)>.56||
+      room==='returnTown'&&!b.hitCucco&&townCucco.strike(x,z,12/16,true,b.y)||
+      !valid(x,z)&&!flippers.water(x,z)||impact(b)){
     burst('chip',x,b.y+.68,z,.26);return false
    }
    b.o.position.set(x,h+.74,z)

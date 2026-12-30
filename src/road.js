@@ -388,7 +388,9 @@ function roadHurt(amount=1,duration=1.5){
  hud()
 }
 
-function roadStrike(x,z,radius,radial=false){
+function roadStrike(x,z,radius,radial=false,beam){
+ // A slash and its sword beam count as one attack.
+ if(room==='returnTown'&&townCucco.strike(x,z,radius,radial)&&beam)beam.hitCucco=true;
  if(heartRooms.strike(x,z,radius,radial))return;
  if(temple.here())return temple.strike(x,z,radius,radial?'spin':'sword');
  if(sky.here())return sky.strike(x,z,radius,radial?'spin':'sword');
@@ -409,6 +411,7 @@ function roadStrike(x,z,radius,radial=false){
  if(typeof roadEnemies!=='undefined')roadEnemies.strike(x,z,radius,radial)
 }
 function roadBlast(x,z,radius){
+ if(room==='returnTown')townCucco.strike(x,z,radius,true,groundHeight(x,z));
  if(temple.here())return temple.strike(x,z,radius,'bomb');
  if(sky.here())return sky.strike(x,z,radius,'bomb');
  if(townRoute.here())dropletsTraps.strike(x,z,radius,true);

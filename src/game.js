@@ -295,6 +295,7 @@ const enemyLife=(()=>{
   persist('minishArchive',archive)
  }
  function revive(){
+  townCucco.calm();
   if(!archive.defeats)return;
   delete archive.defeats;persist('minishArchive',archive)
  }
@@ -882,6 +883,7 @@ function tick(dt){
  if(rolling&&(sequence||!hero.visible||hero.animation.name!=='jump'))stopRoll();
  nearest();animateCast(dt);ascent.afterAnimation();updateCarry();roadItems.update(dt);
  if(!sequence&&(firstRoadFight()||onCrenelRoad())&&!flames.here()&&typeof roadEnemies!=='undefined')roadEnemies.update(dt);
+ if(!sequence)townCucco.retaliate(dt);
   equip();animateEzlo(dt);sanctuary.animate(dt);wildRoute.animate(dt);fortRoute.animate(dt);temple.animate(dt);sky.animate(dt);
  flippers.pose();
  if(rolling){

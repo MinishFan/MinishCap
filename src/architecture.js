@@ -2,8 +2,41 @@
 // Visual instances only. Coordinates are local 16 px tile boundaries. Keep
 // collisions, room exits, script anchors and delayed entities in ROM space.
 let stairGateGeometry;
-const townWing=new WeakMap();
+const townDoorways=new WeakMap(),townWing=new WeakMap();
 const townReliefs=new WeakMap();
+// The school and inn share an EOW arched entrance. Its curved sides
+// narrow into the USA door tile below head height. Lift the arch in
+// model space, keeping the threshold, roof ridge and rear wall in place.
+function fitTownDoorway(house,front,corner=false){
+ const x=house.position.x;
+ // The inn's east door is reached from outside a solid wall tile.
+ if(landTypes[(front-1)*W+Math.floor(x)]===160)return;
+ const fitted=corner?townWing:townDoorways;
+ for(const m of house.children){
+  const arch=m.name.startsWith('bace__');
+  if(!arch&&!corner)continue;
+  const source=m.geometry;
+  if(!fitted.has(source)){
+   const g=source.clone(),p=g.attributes.position;
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i);
+    // Both meshes have the same front jambs above the .027 sill.
+    // Extend the posts, carry the arch up and taper into the gable.
+    if(arch&&Math.abs(x)<.85&&p.getZ(i)>1&&y>.05&&y<2.68){
+     p.setY(i,y+Math.min(y*1.04,1.06,(2.68-y)*.79))
+    }
+    // Only the east classroom borders the narrow Minish alley.
+    if(corner&&x<-.75)p.setX(i,-.75+(x+.75)*.4)
+   }
+   g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+   fitted.set(source,g)
+  }
+  m.geometry=fitted.get(source)
+ }
+ // Hide the stone curb at the back of the opening. The board faces
+ // south from the blocked row and leaves the entire door tile clear.
+ shrineModel('ShrineBoard',active,x,front-1,1.12,.08,2,1,0,0x23152a).rotation.x=-Math.PI/2
+}
 // Mount the shop's carved board and flowers above the eaves. Face side
 // doors partly towards the camera so the mark reads from the street.
 // The mount uses the building's ground sample, independent of walk height.
@@ -255,23 +288,8 @@ function buildArchitecture(id){
      // Pool water is about 58% of the way up the Fairy Fountain mesh.
      fit('TownFountain',22,25.6,4.4,2.7,3.8,-1.92);
      fit('TownWell',47.55,39.7,1.95,1.95,2.35,-1.1);
-     // The west wing of the north-east house shares a tile with the
-     // Minish alley (type 454). Shorten that wing in local space, leaving
-     // the door centred on column 50 and the other library meshes alone.
      const corner=house('HyruleHouse00',50.5,7,4.92,1.98,2.79);
-     for(const m of corner.children){
-       const source=m.geometry;
-       if(!townWing.has(source)){
-         const g=source.clone(),p=g.attributes.position;
-         for(let i=0;i<p.count;i++){
-           const x=p.getX(i);
-           if(x<-.75)p.setX(i,-.75+(x+.75)*.4)
-         }
-         g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
-         townWing.set(source,g)
-       }
-       m.geometry=townWing.get(source)
-     }
+     fitTownDoorway(corner,7,true);
      // Pair the school bells and inn beds across their separate lots.
      // Keep the walk-behind cells north of the shallow roofs exposed.
      townSign(corner,'DarkBell',0,2.38,.65,0,.85);
@@ -285,6 +303,7 @@ function buildArchitecture(id){
        const model=item==='TownEnvelope'?'HyruleHouse05':
         item==='DarkBell'?'HyruleHouse00':'HyruleHouse01';
        const building=house(model,x,z,w,d,h);
+       if(model==='HyruleHouse00'||model==='HyruleHouse01')fitTownDoorway(building,z);
        townSign(building,item,0,h*.85,d/2-.35,0,.85)
      }
      for(const [model,x,z,w,d,h] of [

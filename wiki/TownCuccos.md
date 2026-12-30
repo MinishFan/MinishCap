@@ -25,6 +25,14 @@ On round 9, look east of the canal at (282,583). The [guard now steps aside](Str
 
 Pen, birds and throws compared with the ROM (`proof/src/town-cucco-comparison.png`) · [Town games](TownGames.md) · [Kinstone rewards](TownFusions.md)
 
+## Escaping a Cucco swarm
+
+The **third hit** against outdoor Cuccos calls a flock. Hits on the street chick, the rooftop Cucco and Anju’s loose white or golden birds add up together. A sword swing and its beam count once. Carrying or throwing a bird into the pen is safe.
+
+Cuccos fly in from every direction. Step sideways as one dives to avoid losing **a quarter heart**. Enter a house, shop or other town building to end the attack. The flock keeps coming outdoors until Link takes shelter or dies. Entering a cave pauses the pursuit. Leaving town or reloading a save keeps the hit count.
+
+If the third hit happens during Anju’s challenge, the timer stops and the doors reopen immediately. The round pays no prize. You can try the same round again after escaping.
+
 ## The rooftop Cucco
 
 After visiting King Gustaf, complete [Spookter’s second match](RoyalValley.md) **40**. The town ghost leaves the small opening in the west wall of Anju’s house. The full-size front door at (952,856) stays available. It leads to the floor below the rooftop bird.
@@ -39,13 +47,15 @@ Compare the jar, opening, chicks and roof (`proof/src/town-palace-comparison.png
 
 ## USA data and presentation
 
-- `src/town-cucco.py` checks the supplied USA ROM against `tmc.sha1` and rebuilds `src/town-cucco-data.js`. It reads the ten targets at `0x124C20`, type and coordinate triples at `0x124C48`, prize records at `0x124EA0` and Rupee values at `0x124ECC`.
+- `proof/src/town-cucco.py` checks the supplied USA ROM against `tmc.sha1` and exports the Cucco data. It reads the ten targets at `0x124C20`, type and coordinate triples at `0x124C48`, prize records at `0x124EA0` and Rupee values at `0x124ECC`.
 - `script_Anju.inc` and `cuccoMinigame.c` supply the sequence. USA message group 48 supplies Anju’s choice, objective, reminder, timeout, result and Rupee text. Birds count once they reach **x ≥ 864, y ≥ 848**. The five temporary fence cells use the USA masks from `sub_080A1648`. At timeout, Link returns to **(832,888)** on layer 1 and the original masks are restored.
 - Anju uses the existing EOW town actor. The supplied LA `NpcCucco` mesh, skin and textures use native movement, pickup, flight and landing clips. Only the golden variant’s feather material is tinted. The web game uses the existing hand socket, 3D terrain and its own saved random stream for wandering. Wild bird movement and animation timing can differ from a handheld playthrough.
 
 ## Verification
 
-Run `node src/town-cucco-test.cjs` to compare all 100 spawn slots, timers, prizes and temporary masks against the USA ROM. It exercises acceptance, refusal, reminders, a timed loss, keyboard and touch pickup, throwing, golden escape, reload during carry, victory and final-round replay. A full first round uses the tap pathfinder to catch and return two birds before timeout. The remaining prize checks place the required birds in the pen to isolate scoring. The test does not time a continuous route through all ten challenges.
+The swarm is a gameplay addition using the LA Cucco’s looping `fly_attack` animation. The local check (`proof/src/town-swarm-test.cjs`) verified the third strike, attacks from all four quadrants, damage immunity, reloads, house entry and death at ×1 and ×5. It also checked the rooftop, travel to South Hyrule Field, cave and shop visits, and the return of Anju’s original fence and exits. The test starts from saved positions. See `proof/src/town-swarm-compare.png` for the same street before and during the attack.
+
+The local challenge test (`proof/src/town-cucco-test.cjs`) compares all 100 spawn slots, timers, prizes and temporary masks against the USA ROM. It exercises acceptance, refusal, reminders, a timed loss, keyboard and touch pickup, throwing, golden escape, reload during carry, victory and final-round replay. A full first round uses the tap pathfinder to catch and return two birds before timeout. The remaining prize checks place the required birds in the pen to isolate scoring. The test does not time a continuous route through all ten challenges.
 
 Open `src/test.html?cucco#road` for the four same-position comparisons of the pen, both bird variants, pickup and return against the USA background.
 

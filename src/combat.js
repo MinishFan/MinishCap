@@ -112,10 +112,10 @@ function advanceSword(dt){
  const t=slash,contact=.32*(1-4/30);
  slash=Math.max(0,slash-dt);
  if(t<=contact||slash>contact||sequence||hero.animation.name!=='slash')return;
- swordSkills.fire();
+ const beam=swordSkills.fire();
  if(isShrineRoom()){shrineStrike();return}
  cutNearby();
- if(onCrenelRoad())roadStrike(hero.position.x,hero.position.z,2.06);
+ if(onCrenelRoad())roadStrike(hero.position.x,hero.position.z,2.06,false,beam);
  else if(firstRoadFight())roadEnemies.strike(hero.position.x,hero.position.z,2.06);
  if(stage!==25)return;
  for(const m of [...mobs])if(inSwordReach(m.position.x,m.position.z,2.06))defeatEnemy(m)

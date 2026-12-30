@@ -85,7 +85,7 @@ const fortTravel=(()=>{
  function* call(){
   const heading=hero.rotation.y;
   yield* play();
-  if(!outside.has(rooms[room][0])){
+  if(!outdoors(room)){
    hero.rotation.y=heading;note('Zeffa can only reach you outdoors.');return
   }
   // Bird_Type8 grants the Lake Hylia bit before opening the map.
@@ -117,5 +117,6 @@ const fortTravel=(()=>{
   if(ride||heldStone||rockBusy()||gust.active||roadItems.holding||flippers.falling)return false;
   begin(call());return true
  }
- return {use,destinations,updateVolume}
+ function outdoors(id){return outside.has(rooms[id][0])}
+ return {use,destinations,updateVolume,outdoors}
 })();

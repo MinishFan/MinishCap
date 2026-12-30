@@ -41,3 +41,11 @@ The same-view comparison (`proof/src/eow-town-facades-2.png`) places the previou
 *Café, Stockwell, bakery, Rem, Simon, Figurine House and Borlov before and after* (`proof/src/town-design-1.png`)
 
 *Both library entries, post office, school, inn and Picori Festival before and after* (`proof/src/town-design-2.png`)
+
+## School entrances and Minish alley
+
+The northeast classroom opens onto the street at (808,104). At Minish size, look for the narrow lane just west of the classroom. Walk north between the low stone wall and the school to reach the path behind the building. The two [classroom cracks](TownDoorways.md) at (760,112) and (836,112) still lead inside.
+
+The [exterior renderer](../src/architecture.js) raises the low arches over both school entrances and the Happy Hearth Inn’s lobby and west wing. The doorsteps, roofs, signs and USA transfer coordinates stay in place. The [street borders](../src/borders.js) leave the eastern eight pixels of each type 454 alley tile visible beside the school and library. The original size-dependent masks still stop full-size Link.
+
+The local comparison is in `proof/src/town-school-compare.png`. With the playable client, `proof/src/town-school-clearance.cjs` measured 1.71 tiles of clearance across the northeast door and at least 1.60 at each of the four entrances. The town facade test passed 91,933 wall samples in each of the two regular-town runs. Keyboard and tap checks in `proof/src/town-school-transfers.cjs` and `proof/src/town-school-neighbors.cjs` covered both school doors, both classroom cracks, both inn entrances, the path behind the school, and saving and reloading in the alley.

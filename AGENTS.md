@@ -210,3 +210,7 @@ Keep Ezlo’s farewell and the green cap gift in the ending. When the player cho
 Anchor both Hyrule Town laundry lines to the rooftops at their original Minish openings. Check the café and Stockwell’s shop, Romio’s two chimneys and Julietta’s house. Keep the street below open and preserve the fireplace conditions, both walking layers and the crossing heights.
 
 Seat the Oracle rentals on their stone foundations, including the raised west terrace in Hyrule Town. Keep the west construction frame visible for its one street visit. Show the complete cottage, windows, doorstep and Minish crack when the carpenter finishes, whichever of Din, Nayru or Farore moves in.
+
+Keep the school and inn arches above the open door tiles in Hyrule Town. Leave the narrow lane beside the northeast classroom visible for Minish Link, with stonework on the blocked half. Preserve both classroom cracks, the normal-size barriers and the walk behind the school.
+
+On the third hit against outdoor Cuccos, send a swarm diving at Link from every direction. Keep it pursuing him across outdoor transfers and reloads until he takes shelter in a house or dies. Count each attack once and keep the escape doors usable.

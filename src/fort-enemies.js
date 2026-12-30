@@ -168,7 +168,8 @@ const fortEnemies=(()=>{
     continue
    }
    if(!fortRoute.here()){
-    if(windCombat.boomerang(p,b.seen)||roadEnemies.boomerang(p,b.seen)||
+    if(room==='returnTown'&&townCucco.missile(p,b.seen)||
+       windCombat.boomerang(p,b.seen)||roadEnemies.boomerang(p,b.seen)||
        (temple.here()?templeEnemies.boomerang(p,b.seen):bombCaves.boomerang(p)))b.time=0;
     continue
    }

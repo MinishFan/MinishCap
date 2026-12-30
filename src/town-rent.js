@@ -356,5 +356,5 @@ const townRent=(()=>{
   if(a.remaining<=0)a.turn=150;
   else if(d<=step+.001)a.remaining=0
  }
- return {stone,bagFor,preview:flag=>{cutaway=flag},lotTiles,prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
+ return {stone,bagFor,preview:flag=>{cutaway=flag},get previewing(){return cutaway},lotTiles,prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
 })();

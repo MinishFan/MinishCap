@@ -5,10 +5,12 @@ const townCucco=(()=>{
  const db=cuccoData,penX=0x360,penY=0x350;
  let run,anju,flock=[],changed=[],chase,previousFlag;
  const town=()=>dungeon.town??={};
+ const angry=()=>dungeon.town?.cuccoHits>=3;
  const level=()=>Math.min(9,Math.max(0,town().cuccoLevel|0));
  const returned=()=>run.birds.filter(b=>b.home).length;
  const inPen=(x,y)=>x>=penX&&y>=penY;
  function* offer(p){
+  if(angry()){note('Get inside a house to escape the Cuccos!');return}
   const round=db.rounds[level()];
   if(run){yield* townSpeech(p,48,6,round.seconds,round.goal);return}
   yield* townSpeech(p,48,1);
@@ -78,12 +80,124 @@ const townCucco=(()=>{
   }
   flock=[];chase=null
  }
- function reset(){
+ function reset(id){
+  // Scene changes discard the flying models, not the outdoor pursuit.
+  // A Kinstone preview of a house is not an actual visit.
+  if(id&&dungeon.town?.cuccoHits&&!townRent.previewing&&
+     /^(HouseInteriors[1-4]|MinishHouseInteriors|MinishRafters|TreeInteriors|TownMinishHoles|Dojos)$/.test(rooms[id][0]))calm();
+  else clearFlight();
   if(!run)return;
   clearBirds();
   for(const [i,t,c] of changed){landTypes[i]=t;groundCodes[i]=c}
   if(previousFlag===undefined)delete townVisit.flags[1];else townVisit.flags[1]=previousFlag;
   run=anju=null;changed=[]
+ }
+ // Retaliation is separate from the catchable flock. Only the strike
+ // count belongs in a save. Flying birds never enter the NPC or pen lists.
+ const attackers=[];
+ let delay=0,heading=0,cry=0;
+ function clearFlight(){
+  for(const {p,shade} of attackers){
+   p.removeFromParent();shade.removeFromParent();p.animation.skeleton.dispose()
+  }
+  attackers.length=0;delay=cry=0
+ }
+ function calm(){
+  if(dungeon.town)delete dungeon.town.cuccoHits;
+  clearFlight()
+ }
+ function strike(x,z,radius,radial=false,floor=hero.position.y-.04,seen){
+  if(room!=='returnTown'||sequence||angry())return false;
+  function connects(p,height){
+   if(!p.visible||p.userData.airborne||seen?.has(p)||abs(height-floor)>.55)return false;
+   const dx=p.position.x-x,dz=p.position.z-z;
+   return hypot(dx,dz)<=radius&&(radial||dx*sin(hero.rotation.y)+dz*cos(hero.rotation.y)>-.57)
+  }
+  // The rooster stands at the edge of the roof, outside the beam mask.
+  // Use its recorded deck height even when the street lies directly below.
+  const resident=townVisit.birds.find(({p,height})=>connects(p,height-.04));
+  const loose=!resident&&flock.find(({p,b})=>!b.home&&!b.carried&&!b.flight&&
+    connects(p,groundHeight(p.position.x,p.position.z,1)));
+  if(!resident&&!loose)return false;
+  const {p}=resident||loose;
+  seen?.add(p);
+  if(resident){
+   resident.wait=resident.frame=0;resident.hops=1;
+   p.rotation.y=Math.atan2(p.position.x-x,p.position.z-z)
+  }else flee(loose);
+  const s=town();
+  s.cuccoHits=(s.cuccoHits||0)+1;
+  sound(angry()?'cuccoGold':'cuccoCry');
+  if(angry()){
+   // Anju's normal timer locks the town exits. Restore them immediately
+   // without advancing the round, paying a prize or moving the player.
+   if(run){
+    delete s.cuccoRound;reset();soundtrack.cue(soundtrack.track(room));journeyGoal(false)
+   }
+   heading=Math.random()*2*pi;
+   note('Cucco swarm! Take shelter in a house!')
+  }
+  saveGame();
+  return true
+ }
+ function missile(p,seen){
+  return strike(p.x,p.z,.57,true,p.y-.77,seen)
+ }
+ function sendBird(){
+  const p=asset('NpcCucco',active,0,0,.86);
+  cue(p,'fly_attack',null,0,0);
+  const bird={p,shade:shadow(active,0,0,.39)};
+  attackers.push(bird);return bird
+ }
+ function dive(bird){
+  // Start just past a different edge of the projected view each time.
+  // Compensate for the bird's altitude in the tilted camera.
+  heading+=3*pi/4;
+  const dx=sin(heading),dz=cos(heading),high=3.6+Math.random();
+  const span=1/Math.max(abs(dx)/(camera.right/camera.zoom+1),abs(dz)/(viewHalfDepth()+1));
+  const q=bird.p.position;
+  q.set(focus.x+dx*span,focus.y+high,focus.z+dz*span+high*viewAxis.z/viewAxis.y);
+  bird.p.visible=true;bird.p.animation.frame=Math.random()*bird.p.animation.clip.frames;
+  bird.start=q.y;bird.age=0;bird.hit=bird.called=false;
+  bird.duration=Math.max(.85,distance(q)/(9+Math.random()*2))
+ }
+ function retaliate(dt){
+  // Link blinks during damage immunity. The flock keeps moving throughout.
+  if(!angry()||!roadStart||!fortTravel.outdoors(room)||(!hero.visible&&!hurt)||hp<=0)return;
+  delay-=dt;cry-=dt;
+  if(delay<=0){
+   const free=attackers.find(b=>!b.p.visible);
+   if(free||attackers.length<10)dive(free||sendBird());
+   delay=.27+Math.random()*.11
+  }
+  const h=hero.position;
+  for(const b of attackers){
+   const {p,shade}=b;
+   if(!p.visible)continue;
+   const q=p.position,left=b.duration-b.age;
+   // Commit to a straight pass before impact so a sidestep can dodge it.
+   if(left>.32){
+    b.vx=(h.x-q.x)/left;b.vz=(h.z-q.z)/left;
+    b.low=groundHeight(h.x,h.z,townBridge.current())+(tiny?.08:.36)
+   }
+   b.age+=dt;
+   const t=b.age/b.duration,out=b.age-b.duration;
+   if(out>1.3){p.visible=shade.visible=false;continue}
+   q.x+=b.vx*dt;q.z+=b.vz*dt;
+   const lift=sin(Math.min(1,abs(t-1))*pi/2);
+   q.y=b.low+(b.start-b.low)*lift*lift;
+   p.rotation.set(.32*sin(pi*t),Math.atan2(b.vx,b.vz),.15*sin(2*pi*t),'YXZ');
+   shade.visible=q.x>=0&&q.z>=0&&q.x<W&&q.z<H;
+   if(shade.visible)shade.position.set(q.x,groundHeight(q.x,q.z)+.032,q.z);
+   if(out>=-.32&&!b.called){
+    b.called=true;
+    if(cry<=0){sound('cuccoCry');cry=1.12}
+   }
+   if(!b.hit&&distance(q)<(tiny?.47:.77)&&abs(q.y-h.y)<(tiny?.4:.85)){
+    b.hit=true;roadHurt(.25,.8);
+    if(sequence)return
+   }
+  }
  }
  function place({p,shade,b}){
   p.userData.airborne=!!(b.carried||b.flight);
@@ -204,7 +318,7 @@ const townCucco=(()=>{
   }else{b.time=0;b.dx=b.dy=b.hop=0}
  }
  function step(bird){
-  const {b,p}=bird;
+  const {b}=bird;
   if(b.carried){
    b.x=hero.position.x*16;b.y=hero.position.z*16;
    if(b.hold>0&&heldStone?.phase==='hold'&&!--b.hold){
@@ -214,10 +328,6 @@ const townCucco=(()=>{
   else wander(bird);
   if(!b.home&&inPen(b.x,b.y))caught(bird);
   if(b.home){b.x=Math.max(penX+4,b.x);b.y=Math.max(penY+4,b.y)}
-  if(!b.home&&!b.carried&&!b.flight&&!b.flee&&slash>.15&&slash<.28&&distance(p.position)<1.9){
-   const d=p.position.clone().sub(hero.position);
-   if(d.x*sin(hero.rotation.y)+d.z*cos(hero.rotation.y)>0)flee(bird)
-  }
  }
  function tap(e){
   if(!run)return false;
@@ -306,5 +416,5 @@ const townCucco=(()=>{
   }
   delete s.cuccoRound;reset();journeyGoal()
  }
- return {offer,reset,restore,tick,tap,near,get playing(){return !!run}}
+ return {offer,reset,restore,tick,tap,near,strike,missile,retaliate,calm,get playing(){return !!run}}
 })();

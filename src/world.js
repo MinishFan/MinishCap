@@ -56,7 +56,7 @@ function actor(name,key,x,y,height=1.54){
 }
 function sceneFor(id,x,y){
  flippers.reset();
- townCucco.reset();
+ townCucco.reset(id);
  if(typeof leaveDungeonRoom==='function')leaveDungeonRoom();
  if(typeof resetRoad==='function')resetRoad();
  resetMotion();resetEffects();resetRocks();

@@ -255,6 +255,7 @@ const windCombat=(()=>{
    for(let left=dt*(a.light?15:11.25);!stop&&left>0;left-=.125){
     const n=Math.min(left,.125);p.x+=a.dx*n;p.z+=a.dz*n;
     if(p.x<0||p.z<0||p.x>=W||p.z>=H){stop=true;break}
+    if(room==='returnTown'&&townCucco.missile(p)){stop=true;break}
     if(fortRoute.here()&&fortRoute.arrow(p.x,p.y,p.z,a.dx,a.dz)){stop=true;break}
     if(sky.here()&&sky.arrow(p.x,p.z,a.dx,a.dz)){stop=true;break}
     if(room.startsWith('h96_')&&temple.arrow(p.x,p.z)){stop=true;break}
