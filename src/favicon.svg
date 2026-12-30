@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>The Minish Road</title>
+  <defs>
+    <linearGradient id="forest" x2=".35" y2="1">
+      <stop stop-color="#12845c"/>
+      <stop offset=".6" stop-color="#07503e"/>
+      <stop offset="1" stop-color="#042b29"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".25" y2="1">
+      <stop stop-color="#fffad1"/>
+      <stop offset=".5" stop-color="#ffe677"/>
+      <stop offset="1" stop-color="#ffb629"/>
+    </linearGradient>
+    <g id="triangle">
+      <path fill="url(#sun)" d="M14 0 28 24H0Z"/>
+      <path fill="#ffffcd" d="M14 0 0 24 5 21 14 6Z"/>
+      <path fill="#e99720" d="M14 0 28 24 23 21 14 6Z"/>
+      <path fill="#b56119" d="M0 24H28L23 21H5Z"/>
+    </g>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#forest)"/>
+  <use href="#triangle" x="18" y="5"/>
+  <use href="#triangle" x="4" y="29"/>
+  <use href="#triangle" x="32" y="29"/>
+</svg>

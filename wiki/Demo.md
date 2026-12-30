@@ -12,6 +12,8 @@ After you finish the game once, a gold **Triforce** appears in the upper-right c
 
 Desktop comparison (`proof/src/triforce-desktop.png`) · Phone comparison (`proof/src/triforce-phone.png`) · Landscape comparison (`proof/src/triforce-landscape.png`)
 
+The [browser tab icon](../src/favicon.svg) uses the gold Triforce on a green background from the first visit. Only the emblem inside the loading screen signals a completed game. Chrome loaded the SVG under the local `/MinishCap/` path. The 32×32 PNG fallback and 180×180 Apple touch icon also loaded at their intended sizes.
+
 The progress bar tracks the deferred scripts through 95%. It reaches 100% when the bonnet and initial textures are ready. Gameplay waits behind the title so the first scene starts in view. The title stays for at least 3.2 seconds by default. Tap, press **Enter**, use the interact button or press **A** on a standard gamepad to skip the extra time. An early tap still waits for the assets. Reduced motion disables the animation and skips the extra time.
 
 The art exporter (`proof/src/title-art.html`) renders the local LA `ItemSwordLv2`, the game’s `EarthElement` and `FireElement` meshes and the supplied Exelo clip. Each animation has 24 frames. The forest uses the LA trees, grass, rocks and flowers. The exported [WebP strips and backdrop](../src/title-art.css) let the browser start drawing before the gameplay renderer is available. To regenerate them, open the exporter, use **Download title-art.css** and replace the file in `src/`. The [layout](../src/demo.css) and [loading logic](../src/demo.js) are separate from the artwork.

@@ -18,6 +18,9 @@
 /src/*
 !/src/index.html
 !/src/social-preview.jpg
+!/src/favicon.svg
+!/src/favicon.png
+!/src/apple-touch-icon.png
 !/src/*.js
 !/src/*.css
 !/src/vendor/
