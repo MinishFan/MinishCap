@@ -1,5 +1,58 @@
 'use strict';
 let terrain,groundCodes,landTypes,homeMasks;
+// In these single-floor interiors the top layer describes the feet of
+// furniture. Keep it separate from the floor's diagonal and doorway codes.
+// Other rooms can have walkable bridges, rafters or roofs on that layer.
+const indoorFurniture=(()=>{
+ // FurnitureInit (08121EF8). These objects occupy one row, in 8px halves.
+ // A ladder has no footprint. Its own room handles the transfer.
+ const widths={0:48,1:16,3:24,8:32,12:16,13:16,14:24,15:48,16:32,17:24,18:16,19:32};
+ // Fixed 24px cabinets in manager 38, properties 8 and 9. These entries
+ // have zero travel, unlike the moving bookcases handled by libraryBooks.
+ const cabinets={h34_8:[140,164],h34_20:[100],ranchHouse:[124,148]};
+ let masks;
+ function load(id){
+  masks=null;
+  let objects;
+  if(fuserRoomsROM.rooms[id])objects=fuserRoomsROM.entities[id];
+  else if(id==='ranchHouse'||id==='ranchEast'||id==='syrup')objects=wildROM.entities[id];
+  else if(id==='rockCrack')objects=ascentROM.entities[id];
+  else if(id==='ruinsCrack')objects=windROM.entities[id];
+  else if(id==='h39_0')objects=bootsBranchesROM.entities[id];
+  else if(id.startsWith('fuseCrack'))objects=fuserMinishROM.entities[id];
+  else if(id!=='h36_26'&&!/^dojo(?:[12346]|1[0-3])$/.test(id))return;
+  masks=terrain.top?new Uint8Array(raw64(terrain.top.collision)):new Uint8Array(W*H);
+  for(let i=0;i<masks.length;i++)if(masks[i]>15)masks[i]=0;
+  function stamp(x,y,width){
+   const row=(y>>4)*W,first=(x-width/2)>>3;
+   for(let j=first;j<first+width/8;j++)masks[row+(j>>1)]|=j&1?5:10
+  }
+  for(const o of objects||[])if(o.kind==='object'&&o.subtype===77&&widths[o.type])
+   stamp(o.x,o.y,widths[o.type]);
+  for(const x of cabinets[id]||[])stamp(x,40,24);
+  if(id==='syrup'&&townFusion.done(20)){
+   const e=fuserRoomsROM.potion[0];
+   stamp(e.x,e.y,widths[e.type])
+  }
+ }
+ function blocked(x,z){
+  return masks&&(masks[(z|0)*W+(x|0)]&(8>>(((x*2)&1)+2*((z*2)&1))))
+ }
+ function recover(){
+  const {x,z}=hero.position;
+  if(!blocked(x,z))return;
+  // Old saves can be inside a table. Use clear floor in the same room
+  // before populateRoad records the respawn point. Keep valid saves exact.
+  if(room==='rockCrack'||room==='ruinsCrack'||room.startsWith('fuseCrack'))
+   placeAt(hero,room==='fuseCrack4'?88:152,48);
+  else if(room==='h39_0')placeAt(hero,120,56);
+  // The door mats in these houses are solid to Minish Link.
+  else if(room==='h34_20'&&tiny)placeAt(hero,176,80);
+  else if(room==='ranchHouse'||room==='ranchEast')placeAt(hero,room==='ranchHouse'?104:120,104);
+  else placeAt(hero,120,room==='h34_8'?136:120)
+ }
+ return {load,blocked,recover,cabinets}
+})();
 function homeDoorClosed(){return room==='hall'&&stage<3}
 // HouseInteriors2 stores beds, tables, stools and cabinets in the upper
 // layer. The room's object list contributes the remaining masks at load.
@@ -27,6 +80,7 @@ function loadTerrain(id){
  const key=id;
  landTypes=new Uint16Array(raw64(terrain.bottom.types));
  homeMasks=homeCollision(id);
+ indoorFurniture.load(id);
  if(typeof applyRoadTiles==='function')applyRoadTiles(id);
  if(typeof townRoute!=='undefined')townRoute.prepare(id);
  if(typeof townFusion!=='undefined')townFusion.tiles(id);
@@ -99,6 +153,7 @@ function playerStep(x,z,bridgeLayer,fromX=hero.position.x,fromZ=hero.position.z,
 // probes without an origin still return false inside an occupied footprint.
 function valid(x,z,bridgeLayer=townBridge.current(),throughGrass=false,enterDeep=false,ignore,fromX,fromZ){
  if(x<.15||z<.15||x>W-.15||z>H-.15)return false;
+ if(indoorFurniture.blocked(x,z))return false;
  // Apply the equipment gate before room overrides can admit a swimmer.
  if(flippers.blocked(x,z,bridgeLayer,enterDeep))return false;
  if(heartRooms.blocked(x,z))return false;

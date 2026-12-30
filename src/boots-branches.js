@@ -42,8 +42,7 @@ heartRooms.register((()=>{
    const e=R.exits.ranch[0];
    asset('RanchFieldHole',active,e.x/16,e.y/16,-.84,groundHeight(e.x/16,e.y/16)+.04).userData.rom=e.manager
   }else if(id===crack){
-   windArt.build(id);
-   roadModel('TownLadder',slit.x/16,slit.y/16-.24,1.05,1.52,.47).userData.rom=slit.addr
+   windArt.build(id)
   }else if(id===tree){
    buildRoadArt('heartTree');
    const e=R.exits[tree][0];

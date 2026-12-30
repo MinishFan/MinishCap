@@ -1051,7 +1051,7 @@ const townArt=(()=>{
     const x=o.x/16,z=o.y/16;
     if(nearPortal(x,z))continue;
     switch(o.subtype){
-     case 5:if(a!==98)put('ObjHousePot',x,z,.87,.96,.87);break;
+     case 5:if(a!==98&&!dropletsTraps.hasJars(id))put('ObjHousePot',x,z,.87,.96,.87);break;
      case 12:case 133:chest(x,z);break;
      case 34:if(id!=='h35_7')board(x,z,1.66,1.3);break;
      case 39:if(id!=='h65_0')put('ObjDungeonOwlStatue',x,z,.96,1.5,.91);break;

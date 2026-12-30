@@ -20,8 +20,8 @@ function finishHouse(id){
   const dye=[0xf49356,0x4adbba,0xb8a0ed,0x6fcd91,0xf6a37c,0xdc634d,0x80beff];
   for(const s of [-1,1]){
    roadModel('SanctuaryBanner',7.5+s*1.41,1.724,.90,1.87,.14,.4,0,dye[id.slice(4)]||0xffc369);
-   // Grimblade's only lights are the two working puzzle torches.
-   if(id!=='dojo'&&id!=='dojo5')shrineModel('WallSconce',active,7.5+s*4.68,1.73,.79,.8,.5,1.38,0,0xffdda1,0x7b3512)
+   // Grayblade has chests at the floor lamp sites. His lights stay on the wall.
+   if(id==='dojo0')shrineModel('WallSconce',active,7.5+s*4.68,1.73,.79,.8,.5,1.38,0,0xffdda1,0x7b3512)
   }
  }
  const sources=[];

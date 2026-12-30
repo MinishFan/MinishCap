@@ -8,9 +8,9 @@ Compare nine views (`proof/src/ranch-shop-design.png`) · [Pegasus Boots quest](
 | --- | --- |
 | Rem’s shop | Blue woven flooring sets off the red work area. A ledger and plant sit beside the sample boot. The bench on the left holds tools and a book. The resize pot, the ladder at the front of the desk and Rem’s hands remain clear. |
 | Minish workbench | The pale pattern sheet stands out against darker leather. A letter and the small open ledger sit along the left edge, away from the three helpers. The same shoes and ladder connect the two scales. |
-| Lon Lon Ranch | Warm light falls from the timber posts onto the floorboards. The bedroom keeps its red rug. In the east room a shelf holds feed sacks and a pail above the golden stall floor. The cow and Talon retain the paths across the stable. |
-| Syrup’s hut | A purple rug links the two sales tables. Flames light the entrance and a cauldron stands among the potion ingredients on the back shelf. The potion remains on the left and the Wake-Up Mushroom on the right. |
-| Percy’s house and treehouse | Letters, an open book and a candle mark the writer’s desks. The two puzzle lamps in the house keep their own lit and unlit states. The decorative lamp sits on the rear cabinet. |
+| Lon Lon Ranch | Two cabinets stand beside the beds. In the stable, milk bottles and feed occupy the back of the stall. The aisle stays open for Talon and the cow. |
+| Syrup’s hut | Blue Potion sits on the left counter. The Wake-Up Mushroom rests on the rug to the right. Refusing the sale puts it back. Fusion 20 adds the right counter and Red Potion. |
+| Percy’s house and treehouse | The treehouse bookcase stands between two lamps. An open book and letter rest on the solid desk. At the house, the puzzle lamps retain their lit or unlit states. |
 | Stockwell’s lake house | A patterned rug marks the sleeping area. The dog runs from (104, 72) toward (138, 90). A low bowl makes that approach visible. The jar beside the shelf is still the way to shrink. |
 
 ## Walkthrough references
@@ -20,6 +20,8 @@ Compare nine views (`proof/src/ranch-shop-design.png`) · [Pegasus Boots quest](
 * The first visit and return to Richard’s Villa in [Zelda Dungeon’s Key Cavern walkthrough](https://www.zeldadungeon.net/links-awakening-walkthrough/key-cavern/) show how an animal and a route to another level can share one interior. The shop ladder, the ranch crossing and the dog’s approach stay unobstructed. The review used the indexed sections for Zelda Dungeon and the full Puissance-Zelda chapters.
 
 ## Materials and checks
+
+See [furniture collisions and old saves](InteriorDesign.md#furniture-collisions-and-old-saves) for the current movement checks. The local comparisons are in `proof/src/percy-visual-rooms-comparison.png` and `proof/src/percy-visual-syrup-comparison.png`. The stable uses the existing milk bottle, sack, bucket and grass models for the seven storage objects.
 
 The [shop and ranch renderer](../src/wild-art.js) and [country house renderer](../src/fuser-rooms.js) use the supplied Marin and Tarin wood and rug, Kanalet weave (`proof/src/ground.py`), house furniture (`proof/src/interiors.py`) and town props (`proof/src/town_art.py`). The cauldron comes from the Magic Powder House. The book and plant come from Dr. Wright’s house and the shop. The lanterns reuse the LA dungeon lamp and EOW brass fitting (`proof/src/temple_rom.py`). The colour gradient follows the board corners. The original ground planes and walking heights remain in place.
 

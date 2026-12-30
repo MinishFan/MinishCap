@@ -114,7 +114,7 @@ const wildArt=(()=>{
   }
   const right=id==='ranchHouse'?11.42:13.33;
   boards(top,id,0,0,W,H,id==='syrup'?0xa5776e:0xfedcaf,
-   id==='syrup'?[[3.6,6.57],[11.4,6.57]]:[[1.67,4.54],[right,4.54]]);
+   id==='syrup'?[[3.5,5.5],[11.5,5.5]]:[[1.67,4.54],[right,4.54]]);
   if(id==='syrup'){
    rug(3.2,3.2,8.6,3.52,0xbd6ee4,0xffdc89);
    rug(6,1.25,3,2.4,0x8cdfa9,0xecd36c)
@@ -149,8 +149,8 @@ const wildArt=(()=>{
    put('ObjCaveRock',v,8.13,1.05,.42,.55,-.03,0,0x291e21)
   }
   if(!east){
-   const z=shop?46/16:94/16;
-   put('ObjBigPot',3,z,1.35,1.11,1.35,0,0,0x68979a);
+   const z=shop?46/16:6,width=shop?1.35:1;
+   put('ObjBigPot',3,z,width,1.11,width,0,0,0x68979a);
    put('LAGrassSingle',3,z,.72,.28,.7,1.01,0,0x99ff66)
   }
  }
@@ -183,20 +183,23 @@ const wildArt=(()=>{
   if(id==='syrup'){
    for(let i=0;i<30;i++){
     const a=2*pi*i/30,x=7.5+5*cos(a),z=5+3.99*sin(a);
-    if(z>7.72&&abs(x-7.5)<1.3)continue;
+    if(z>7.72&&abs(x-7.5)<1.3||z<2&&abs(x-7.5)<2)continue;
     const h=1.3+.38*cos(i);
     post(x,z,h,1.47);
     if(i%3===0)put('ShrineIvy',x,z,1.29,.57,1.17,h-.19,i,0x92e4b7)
    }
-   for(const x of [3.6,11.4]){
-    lamp(x,6.57);shrineFire(active,x,1.64,6.57,.79)
+   for(const x of [3.5,11.5]){
+    lamp(x,5.5);shrineFire(active,x,1.64,5.5,.79)
    }
-   put('Drawer',7.5,1.47,5.42,1.27,.85);
+   put('Drawer',7.5,1.47,3.54,1.27,.85);
    for(const [i,t] of ['WaterBottle','TownPowder','ItemSleepyMushroom','MineralWaterBottle'].entries())
-    put(t,5.42+i*.82,1.52,.48,.61,.45,1.27,.5*i);
-   put('TownCauldron',9.27,1.52,1.16,.93,.94,1.27);
-   for(const x of [5.5,9.5])put('MarketTable',x,4.51,1.72,.84,1.2);
-   put('WaterBottle',5.5,4.51,.64,.78,.68,.84);
+    put(t,6.01+i*.61,1.52,.44,.58,.41,1.27,.5*i);
+   put('TownCauldron',8.73,1.51,.92,.79,.78,1.27);
+   // Before fusion 20 the mushroom sits on the rug. Only the red
+   // potion's furniture record adds a second solid counter.
+   put('MarketTable',5.5,4.5,1.94,.84,.96);
+   if(townFusion.done(20))put('MarketTable',9.5,4.5,1.94,.84,.96);
+   put('WaterBottle',5.5,4.5,.64,.78,.68,.84);
    put('PanelUpstairs',7.5,8.7,1.45,.07,2,-.01);return
   }
   frame(id);
@@ -221,13 +224,26 @@ const wildArt=(()=>{
    put('ObjBook',5.49,5.1,.76,.15,.58,.78,.24);
    put('PanelUpstairs',7.25,5.69,.61,.49,.62);
   }else if(id==='ranchHouse'){
-   for(const x of [3,6])put('ObjBed',x,2.9,1.96,.97,2.67);
-   put('HomeSeat',4.49,2.16,.7,.71,.64);
-   put('PotFlowers',4.49,2.16,.72,.59,.65,.71)
+   for(const x of [3,6])put('ObjBed',x,3.25,1.96,.97,2.48);
+   for(const x of indoorFurniture.cabinets[id])put('HomeShelf',x/16,2.5,1.46,1.18,.92);
+   put('PotFlowers',7.75,2.5,.72,.59,.65,1.18)
   }else{
    for(let i=0;i<5;i++)post(8.5+i,5.55,.69,.37);
    rail(8.5,5.55,12.5,5.55,.45);
-   for(let i=0;i<16;i++)put('LAGrassSingle',6.3+i%6,2.34+.85*Math.floor(i/6),.84,.22,.85,0,i,0xffb027);
+   // Match the milk and feed stores to the stable's seven object records.
+   // The open aisle in front stays clear for Talon and the cow.
+   for(const e of wildROM.entities[id])if(e.kind==='object'&&e.subtype===77){
+    const x=e.x/16,z=e.y/16;
+    if(e.type===18)put('MilkBottle',(e.x>>4)+.5,z,.76,1.06,.74);
+    if(e.type===19){
+     put('TownSack',x,z,1.91,.79,.91,0,0,0xffd681);
+     for(const dx of [-.47,.47])put('LAGrassSingle',x+dx,z,.78,.26,.7,.55,dx,0xffb027)
+    }
+    if(e.type===17){
+     put('HomeBucket',x,z,1.41,.48,.92);
+     put('LAGrassSingle',x,z,1.37,.41,.8,.36,0,0xffc15a)
+    }
+   }
    // A narrow serving board on the south face of the rear rail keeps
    // the feed sacks clear of the cow and the cross-room path.
    put('MarketTable',9.5,1.52,5.63,.18,.81,1.25);

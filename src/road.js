@@ -280,9 +280,17 @@ function roadPassable(i){
  // The interior threshold triggers a south transfer at the map edge.
  const c=groundCodes[i];
  if((room==='belari'||room==='dojo'||room==='heartTree'||heartRooms.here())&&c===39)return true;
- if(room==='field'&&dungeon.road.fused&&Math.floor(i/W)===34&&[57,58].includes(i%W))return true;
  if(room==='center'&&landTypes[i]===135)return true;
  return false
+}
+function recoverTreeEntrance(){
+ // Old saves could stand inside either root after the first fusion.
+ // Only repair the blocked halves of the two tiles that held the thorns.
+ if(room!=='field'||!dungeon.road.fused)return;
+ const {x,z}=hero.position;
+ if(!crenelROM.fusionTree.closed.some(e=>e.x===(x|0)&&e.y===(z|0))||valid(x,z))return;
+ const {tx,ty}=crenelROM.exits.heartTree[0];
+ placeAt(hero,tx,ty);focus.copy(hero.position)
 }
 function roadBorder(shape,x,y){
  const [,side,part]=shape.split('_');

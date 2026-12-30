@@ -23,6 +23,10 @@ Walk up to an entrance or tap its sill. Use **Interact** at a recessed stair, a 
 
 On the **first return** after the carpenter fusion, look for a timber frame on the raised street in western Hyrule Town. Leave the street and return again to see the finished purple-roofed cottage. Reloading on the street keeps the current stage. The Minish entrance is just right of the steps. Both rentals show a doormat when occupied, red for Din, blue for Nayru and green for Farore. The third guest stays at the inn.
 
+In the **west rental**, break both jars against the back wall at normal size. Return through the street crack as Minish Link with the Power Bracelets. Stand between the bookcases, push the left one all the way left, then push the right one left until the ladder is clear. The shelves keep their positions across saves. At the **carpenter’s house**, use the narrow gap just right of the cabinet to reach the ladder.
+
+The [furniture checks](InteriorDesign.md#furniture-collisions-and-old-saves) include both rooms. The local route test (`proof/src/percy-rom-town-check.cjs`) checked all three tenants, the four carpenters, both upper paths, nine pushes and saves inside the original and shifted shelf positions.
+
 ## Late guests and fusion partners
 
 The USA room callbacks (`proof/assets/GBA-assets/tmc-master/src/roomInit.c`) select the inn, school, Simon's shop and the two pet owners' visitors by story progress. In the late game, look for the child in the inn lobby at (232,104) for event 34. The child upstairs at (72,152) offers 75, 87 and 62 in order. The teacher at (232,88) in the east classroom offers 94. If the fusion bubble is absent, leave by the classroom's south exit and return from the yard. Other children appear in Simon's shop and at Romio's and Julietta's houses.

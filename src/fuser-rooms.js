@@ -212,9 +212,6 @@ const fuserRooms=(()=>{
    if(cos(hero.rotation.y)<0&&y>=e.y+8&&roadContact(e,x,y-8))return e
   }else if(roadContact(e,x,y))return e
  }
- function blocked(x,z){
-  if(room==='h34_8')return lamps.some(t=>abs(t.x-x)<.5&&abs(t.z-z)<.5)
- }
  function objective(save){
   let x=120,y=H*16-4,label='Return to the entrance';
   if(room==='h34_20'){
@@ -276,13 +273,23 @@ const fuserRooms=(()=>{
    put('PanelUpstairs',x,z+.65,1.55,.085,.73,-.032);
    return
   }
+  // Both writers' bookcases and Stockwell's crates sit on the same
+  // object anchors as their footprints. The cabinets fill the gaps.
+  if(id==='h36_17')buildRoadArt('heartTree');
+  for(const e of R.entities[id])if(e.kind==='object'&&e.subtype===77){
+   const x=e.x/16,z=e.y/16;
+   if(e.type===0)put('TownLibrary',x,z,2.95,1.94,.94);
+   if(e.type===1)put('ObjWoodenBox',x,z,.94,.92,.94);
+   if(e.type===3)put('HomeShelf',x,z,1.45,1.08,.94)
+  }
+  for(const x of indoorFurniture.cabinets[id]||[])put('TownLibrary',x/16,2.5,1.46,1.56,.94);
   if(id==='h36_17'){
-   buildRoadArt('heartTree');
-   put('HomeTable',7.5,3.83,2.92,1.1,1.64);
-   put('TownLedger',6.82,3.86,.89,.16,.68,1.1,-.23);
-   put('TownEnvelope',7,3.84,.39,.04,.3,1.26,.14);
+   put('HomeTable',7.5,4,2.92,1.1,1.9);
+   // The supplied table includes a tea set above the wooden surface.
+   put('TownLedger',6.82,4.03,.89,.16,.68,.617,-.23);
+   put('TownEnvelope',7,4.01,.39,.04,.3,.777,.14);
    for(const x of [5.5,9.5]){
-    put('HomeSeat',x,3.88,.91,.53,.91);
+    put('HomeSeat',x,4,.91,.53,.91);
     put('ObjDungeonStandLamp',x,2.5,.74,.98,.74);
     shrineFire(active,x,.95,2.5,.89)
    }
@@ -301,16 +308,16 @@ const fuserRooms=(()=>{
    put('TownCandle',3.13,2.43,.33,.62,.32,1.04);
    put('TownEnvelope',11.99,2.34,.45,.06,.39,1.26,.27);
    put('TownLedger',4.2,2.41,.7,.25,.49,1);
-   put('HomeTable',11.49,5.83,2.95,1.13,1.71);
-   for(const z of [4.5,7.48])put('HomeSeat',11.5,z,.91,.53,.91);
-   for(const i of [0,1,2,3]){
-    put('WoodFenceSingle',2.36+i*.76,5.52,.76,.61,.27);
-    put('WoodFenceSingle',5.09,5.79+i*.85,.24,.68,.83)
-   }
+   put('HomeTable',11.5,6,2.95,1.13,1.9);
+   put('HomeSeat',11.5,4.5,.91,.53,.91);
+   put('HomeSeat',12,7.5,.91,.53,.91);
+   // The two end posts leave a walkable side opening into the straw.
+   for(let i=0;i<4;i++)put('WoodFenceSingle',2.375+i*.75,5.25,.75,.61,.27);
+   for(const z of [5.5,8.5])put('WoodFenceSingle',5.25,z,.44,.68,.89);
    // Keep the straw in the pen, clear of the disguised guest at (120,88).
    for(const [x,z] of [[3,6.41],[4,8.1],[4.28,6.77]])put('LAGrassSingle',x,z,1.52,.34,1.19,.02,.4,0xffd24b)
   }else{
-   put('ObjBed2',3,3.14,1.94,1.48,2.49,.023);
+   put('ObjBed2',3,3.25,1.94,1.48,2.49,.023);
    put('HomeShelf',10,2.39,1.99,1.71,.78);
    put('TownPlant',10.46,2.39,.65,.79,.64,1.71);
    put('TownBook',9.6,2.36,.74,.19,.59,1.71,0,0xe98151);
@@ -319,7 +326,7 @@ const fuserRooms=(()=>{
    put('ObjWoodenBox',10.5,5.5,.91,.73,.92)
   }
  }
- heartRooms.register({...R,hosts:['trilby','lake','woodCenter','westernWood'],transfer,blocked,update,prepare,floor,art,objective,
+ heartRooms.register({...R,hosts:['trilby','lake','woodCenter','westernWood'],transfer,update,prepare,floor,art,objective,
   labels:{h36_17:['Percy’s Treehouse','TRILBY HIGHLANDS',7],h34_8:['Percy’s House','WESTERN WOOD',7],
    h34_20:['Stockwell’s House','LAKE HYLIA',7]}});
  return {populate,cutaway}

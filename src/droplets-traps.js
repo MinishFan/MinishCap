@@ -2,7 +2,8 @@
 const dropletsTraps=(()=>{
  const jars=[],blades=[],fairies=[];
  let owner,pickup,ice;
- const hasJars=()=>room==='h98_0'||room==='h98_2'||room==='h98_19';
+ // The two west rental jars sit directly in the moving shelf's path.
+ const hasJars=(id=room)=>id==='h34_1'||id==='h98_0'||id==='h98_2'||id==='h98_19';
  const flags=()=>dungeon.town.caveItems??={};
  function populate(){
   owner=active;jars.length=blades.length=fairies.length=0;pickup=ice=null;
@@ -65,6 +66,7 @@ const dropletsTraps=(()=>{
   if(!b.melting)ice=null
  }
  function reachable(o){
+  if(room==='h34_1'&&tiny)return false;
   const p=hero.position,q=o.position;
   return [.25,.5,.75].every(t=>{
    const x=p.x+(q.x-p.x)*t,z=p.z+(q.z-p.z)*t;
@@ -72,7 +74,7 @@ const dropletsTraps=(()=>{
   })
  }
  function blocked(x,z){
-  if(owner!==active)return false;
+  if(owner!==active||room==='h34_1'&&townRoute.layer()===2)return false;
   if(ice?.talk&&x>=ice.x-1&&x<ice.x+1&&z>=ice.z-1&&z<ice.z+1)return true;
   return jars.some(o=>o.solid&&Math.floor(x)===Math.floor(o.position.x)&&Math.floor(z)===Math.floor(o.position.z))
  }

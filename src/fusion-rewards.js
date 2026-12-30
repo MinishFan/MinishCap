@@ -84,6 +84,9 @@ const fusionRewards=(()=>{
   }
   if(trees(id)){
    buildRoadArt('heartTree');
+   // The fairy tree's four lamps stand on the upper-layer bases.
+   const types=new Uint16Array(raw64(D.rooms[id].top.types));
+   for(const [i,t] of types.entries())if(t===118)cavernLamp(i%W+.5,(i/W|0)+.5);
    const e=D.exits[id][0];
    roadModel('PanelDownstairs',e.x/16,e.y/16,1.22,.25,1.15,.011);
    return

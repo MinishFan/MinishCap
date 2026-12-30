@@ -557,6 +557,8 @@ function restoreRoom(s){
  // Old saves used the festival version of the same North Field grid.
  if(n===19&&s.room==='north')s={...s,room:'castleNorth'};
  sceneFor(s.room,s.x,s.y);
+ indoorFurniture.recover();
+ recoverTreeEntrance();
  // Old saves could stand over the Southern Path pit. Start on the
  // closer bank, facing the mushroom in the opposite lane.
  if(room==='south'&&groundCodes[(s.y>>4)*W+(s.x>>4)]===33){

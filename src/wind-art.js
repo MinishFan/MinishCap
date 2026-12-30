@@ -340,7 +340,8 @@ const windArt=(()=>{
    ivy(x,z-.41,1.81,e.type2,2.74);
    put('LAGrassSingle',x-.51,z+.12,1.42,1.28,1.42,1.86,e.type2,0xa2db6c)
   }
-  const slitX=den?((windROM.entities[id]??heartRoomsROM.entities[id]).find(e=>e.kind==='object'&&e.subtype===77&&e.type===11)?.x??120)/16:0;
+  const records=den&&(windROM.entities[id]??heartRoomsROM.entities[id]);
+  const slitX=den?(records.find(e=>e.kind==='object'&&e.subtype===77&&e.type===11)?.x??120)/16:0;
   for(let i=0;i<landTypes.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i],c=groundCodes[i];
    if(t===118){cavernLamp(x,z);continue}
@@ -392,7 +393,14 @@ const windArt=(()=>{
   }
   if(den){
    arch(slitX,1.64);
-   for(const x of [3.7,11.3])put('LAGrassSingle',x,2.18,1.55,1.21,1.44,.05,x,0x9fe680)
+   if(id==='ruinsCrack'||id==='h39_0'){
+    fuserMinish.furnishings(records,true);
+    if(id==='ruinsCrack'){
+     put('ObjBed2',2.75,4.75,1.46,.82,2.45,.024);
+     put('HomeTable',7.5,6,2.94,.93,1.96,.024);
+     for(const x of [5.5,9.5])put('LATrunk',x,6,.87,.53,.87,.024)
+    }
+   }else for(const x of [3.7,11.3])put('LAGrassSingle',x,2.18,1.55,1.21,1.44,.05,x,0x9fe680)
   }
   if(hall){
    for(const e of [120,296,472,648,824])arch(e/16,2.06,1.95,1.77);

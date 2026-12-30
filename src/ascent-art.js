@@ -197,21 +197,10 @@ const ascentArt=(()=>{
    }
   }
   if(id==='rockCrack'){
-   for(const e of ascentROM.entities[id])if(e.kind==='object'){
-    const x=e.x/16,z=e.y/16;
-    if(e.type===11)ladder(x,z+.6,.86,1.36,1.26);
-    if(e.type===12||e.type===13){
-     put('ObjHousePot',x,z,.88,.73,.88);
-     put('LotusLeaf',x,z,1.2,.36,.95,.66,.3);
-     shrineFire(active,x,1,z,.59,true)
-    }
-    if(e.type===14){
-     // Keep the left edge clear of the upper-layer chest in cell (5,2).
-     put('Drawer',x,z,1.32,.89,1.03);
-     put('ObjBook',x,z,.86,.27,.68,.85,.32)
-    }
-   }
-   put('ObjBed',5.5,6.51,2.45,.81,1.91,0,-pi/2);put('HomeTable',11.5,4.76,2.86,.89,1.98)
+   fuserMinish.furnishings(ascentROM.entities[id]);
+   put('ObjBed',5.5,6.5,1.95,.81,1.95,0,-pi/2);
+   put('HomeTable',11.5,5,2.94,.89,1.96);
+   put('LATrunk',11.5,3.5,.87,.53,.87)
   }
   if(id==='mine16'){
    put('WorkshopTools',5,4.49,1.86,1.4,.95);

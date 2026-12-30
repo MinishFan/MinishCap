@@ -4,6 +4,22 @@
 const libraryBooks=(()=>{
  const state=()=>dungeon.town??={};
  const hearths={h34_6:'fireOut',h34_4:'leftFireOut'};
+ // Additional PushableFurnitureManager lists outside the library quest.
+ // The west rental uses local flags 49 and 50. The carpenter's type 1
+ // crates are one tile wide, unlike the 24-pixel cases beside the ladders.
+ const houseFurniture={
+  h34_1:[
+   {addr:0xf1ea0,flag:49,type:3,move:-32,x:124,y:72},
+   {addr:0xf1ea8,flag:50,type:3,move:-40,x:156,y:72},
+   {addr:0xf1eb0,flag:0,type:2,move:0,x:196,y:72}
+  ],
+  h40_0:[
+   {addr:0xf33a0,flag:128,type:2,move:0,x:60,y:72},
+   {addr:0xf33a8,flag:128,type:1,move:0,x:40,y:72},
+   {addr:0xf33b0,flag:128,type:1,move:0,x:40,y:88},
+   {addr:0xf33b8,flag:128,type:1,move:0,x:40,y:104}
+  ]
+ };
  let fire,smoke=[],shelves=[],pushing=0,pushTime=0,masks=[],hints=[];
  // The west mask has a permanent flag. The other three stay down for
  // this visit, including the trip through the Minish opening and saves.
@@ -93,18 +109,21 @@ const libraryBooks=(()=>{
    fire={e,key:hearths[id],i:(e.x>>4)+W*(e.y>>4),upper,kinds};
    setFire()
   }
-  for(const e of townPeopleData.furniture[id]||[]){
+  for(const e of townPeopleData.furniture[id]||houseFurniture[id]||[]){
    const solved=id==='h34_4'&&s.leftBridge||id==='h40_5'&&(s.fallen?.[2]||s.book===59||s.booksReturned>=3);
    const d=s.furniture?.[e.flag]??(solved?e.move:0);
    const shift=Number.isInteger(d/8)&&d*Math.sign(e.move)>=0&&abs(d)<=abs(e.move)?d:0;
-   shelves.push({...e,left:e.x-12+shift,right:e.x+12+shift,shift})
+   const half=e.type===1?8:12;
+   shelves.push({...e,left:e.x-half+shift,right:e.x+half+shift,shift})
   }
   mask()
  }
  function mask(){
   if(!shelves.length)return;
-  // Each cabinet occupies a full cell and the adjacent half cell.
+  // Clear the travel lanes of movable cabinets before stamping their
+  // current halves. A fixed prop never erases an underlying floor mask.
   for(const e of shelves){
+   if(!e.move)continue;
    const row=(e.y>>4)*W;
    for(let x=Math.min(e.x-12,e.x+e.move-12);x<Math.max(e.x+12,e.x+e.move+12);x+=8)
     groundCodes[row+(x>>4)]&=~(x&8?5:10)
@@ -126,10 +145,8 @@ const libraryBooks=(()=>{
   if(i<2*W||i>=3*W||!gap(room,i%W))return false;
   return shelves.length>0&&shelves.every(e=>e.shift===e.move)
  }
- function ladderBlocked(i){
-  if(townRoute.layer()===2||i<2*W||i>=3*W)return false;
-  const x=(i%W)*16+(room==='h34_7'?12:4);
-  return shelves.some(e=>x>=e.left&&x<e.right)
+ function ladderBlocked(x,y){
+  return townRoute.layer()!==2&&shelves.some(e=>e.y===y&&x>=e.left&&x<e.right)
  }
  function populate(){
   effects.bookSlide='SE_MAPOBJ/008_0066_SE_MAP_WOOD_STATUE_SLIDE';
@@ -159,6 +176,11 @@ const libraryBooks=(()=>{
   for(const e of shelves){
    const o=e.model=group(active,(e.x+e.shift)/16,0,e.y/16);
    o.userData.rom=e.addr;
+   if(houseFurniture[room]){
+    if(e.type===1)shrineModel('ObjWoodenBox',o,0,0,.946,.99,.946);
+    else shrineModel(e.move?'TownLibrary':'HomeShelf',o,0,0,1.45,e.move?1.84:1.28,.94);
+    continue
+   }
    shrineModel('TownLibrary',o,0,0,1.48,2.06,.96);
    if(e.move)shrineModel('ShrineBoard',o,0,-1.74,1.49,.18,2.54,1.88)
   }
@@ -195,6 +217,7 @@ const libraryBooks=(()=>{
    // The eight-pixel slot between the cases only fits Minish Link.
    // Leave it accessible until the first cabinet reaches its stop.
    if(!tiny&&!townRoute.open((dir>0?e.left-12:e.right+12)/16,e.y/16))continue;
+   if(room==='h34_1'&&dropletsTraps.blocked((e.left-4)/16,e.y/16))continue;
    const travel=e.move-e.shift;
    if(shelves.some(f=>f!==e&&e.left+travel<f.right&&e.right+travel>f.left))continue;
    return e

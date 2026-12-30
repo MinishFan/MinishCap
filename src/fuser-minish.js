@@ -18,10 +18,9 @@ const fuserMinish=(()=>{
  }
  function prepare(id){
   if(R.stumps[id]&&dungeon.road?.fuserStumps?.[id])roadTiles(R.stumps[id].tiles)
-  // Furniture and torch bases occupy the upper layer. Their quadrant
-  // masks complement the cave wall masks. The shop's upper strip is
-  // a foreground arch over the exit and must remain passable below.
-  if(crack(id)||id==='scrubTree'){
+  // The scrub's tree has two torch bases. In the shop below, the top
+  // strip is a foreground arch. Crack furniture uses indoorFurniture.
+  if(id==='scrubTree'){
    const masks=new Uint8Array(raw64(R.rooms[id].top.collision));
    for(let i=0;i<masks.length;i++)if(masks[i])groundCodes[i]|=masks[i]
   }
@@ -115,6 +114,28 @@ const fuserMinish=(()=>{
   if(id==='scrubTree')return roadSurfaces('heartTree',tools,id);
   return windArt.floor(crack(id)?'ruinsCrack':'castorSouth',tools)
  }
+ // These Minish homes use the same object records, independent of which
+ // route leads there. Keep each shelf on its own side of the ladder.
+ function furnishings(records,arched=false){
+  const put=roadModel,hasShelf=records.some(e=>e.subtype===77&&e.type===15);
+  for(const e of records)if(e.kind==='object'&&e.subtype===77){
+   const x=e.x/16,z=e.y/16;
+   if(e.type===11){
+    if(arched)put('TownLadder',x,z-.24,1.05,1.52,.47).userData.rom=e.addr;
+    else ladder(x,z+.6,.86,1.36,1.26)
+   }else if(e.type===12||e.type===13){
+    put('ObjHousePot',x,z,.88,.73,.88);
+    put('LotusLeaf',x,z,1.08,.36,.95,.66,.3);
+    shrineFire(active,x,1,z,.59,true)
+   }else if(e.type===14){
+    put('Drawer',x,z,1.42,.89,.94);
+    if(!hasShelf)put('ObjBook',x,z,.86,.27,.68,.89,.18)
+   }else if(e.type===15){
+    put('HomeShelf',x,z,2.95,1.08,.94);
+    put('ObjBook',x,z,.86,.27,.68,1.08,.22)
+   }
+  }
+ }
  function art(id){
   if(id==='sideHouse'||id==='ruinsCrack')return;
   const put=roadModel;
@@ -158,7 +179,7 @@ const fuserMinish=(()=>{
     const [x,z,width]=n===1?[7.5,5.5,2.94]:n===2?[6.5,5.5,2.94]:[3,4.5,1.94];
     put('HomeTable',x,z,width,.87,2.75,.026);
     for(const a of n===4?[1]:[-1,1])put('LATrunk',x+a*(width/2+.5),z,.82,.51,.82,.026);
-    if(n===1)put('ObjBed2',12,4.68,1.83,.82,2.52,.024);
+    if(n===1)put('ObjBed2',12.25,4.75,1.46,.82,2.45,.024);
     else put('ObjBed',12,n===2?5.5:4.5,1.94,.76,1.85,.024,pi/2)
    }
    for(let i=0;i<groundCodes.length;i++){
@@ -169,16 +190,7 @@ const fuserMinish=(()=>{
     if(![i-1,i+1,i-W,i+W].some(j=>walls[j]!==undefined&&walls[j]!==15))continue;
     put('ObjCaveRock',x+.5,z+.5,1.07,z>=7?.46:1.04+.34*cos(i),1.01,-.11,i*.2,0xe7bd85)
    }
-   for(const e of R.entities[id])if(e.kind==='object'&&e.subtype===77){
-    const x=e.x/16,z=e.y/16;
-    if(e.type===11)ladder(x,z+.6,.86,1.36,1.26);
-    if(e.type===12||e.type===13){
-     put('ObjHousePot',x,z,.88,.73,.88);put('LotusLeaf',x,z,1.2,.36,.95,.66,.3);
-     shrineFire(active,x,1,z,.59,true)
-    }
-    if(e.type===14)put('Drawer',x,z,1.32,.89,1.03);
-    if(e.type===15)put('ObjBook',x,z,.86,.27,.68,.03,.32)
-   }
+   if(crack(id))furnishings(R.entities[id]);
    return
   }
   if(id==='woods')return;
@@ -194,5 +206,5 @@ const fuserMinish=(()=>{
  }
  heartRooms.register({rooms:R.rooms,entities:R.entities,tileEntities:R.tileEntities,hosts:[...R.hosts,'sideHouse','ruinsCrack'],
   labels,returns,transfer,large,populate,update,floor,art,prepare});
- return {transfer,large,portal}
+ return {transfer,large,portal,furnishings}
 })();

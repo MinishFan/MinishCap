@@ -6,6 +6,29 @@ Version 34 has new furnishings, floor finishes and lighting in **118 interiors**
 
 *Stockwell’s shop in version 33 and the local game* (`proof/src/interior-design-preview.png`) · Comparison (`proof/src/interior-design-comparison.html#14`)
 
+## Furniture collisions and old saves
+
+In [Percy’s Treehouse](FuserRooms.md#verification), the floor was walkable all the way through the desk. The room stores the desk, seats and lamp bases on its upper layer. The bookcase comes from a separate furniture record. Both sources now contribute to movement checks, even after Percy leaves.
+
+| Area | What to check |
+| --- | --- |
+| [Percy’s homes and Stockwell’s lake house](FuserRooms.md#routes) | Walk around either side of the treehouse desk. Reach Percy, light both lamps in Western Wood and feed the dog at Lake Hylia. The side opening into the straw pen stays clear. |
+| [Hyrule Town](TownInteriors.md#finding-a-way-in) | The carpenter’s cabinet and three crates leave a narrow landing by the ladder. In the west rental, break the jars and move the two bookcases to reach the upper path. |
+| [Lon Lon Ranch and Syrup’s hut](RanchShopDesign.md) | Beds, cabinets, milk and feed block their occupied floor space. The second sales counter appears with Red Potion after fusion 20. |
+| Minish passages and the fairy tree | Six small rooms have solid furnishings with clear ladder and chest approaches. Four lamps mark the solid bases inside the fairy tree. |
+| [Blade Brothers](DojoRooms.md#routes-and-returns) | Permanent lamps occupy their bases in nine rooms. Follow either side of the return ladder on the way to Grimblade. His two puzzle torches still need the Flame Lantern. |
+| South Hyrule Field | Once the thorns disappear, enter the hollow tree through the centre. Both roots still block movement. |
+
+[Terrain checks](../src/terrain.js) read the upper layer only in the affected single-floor interiors. Each 16-pixel tile has four 8-pixel quarters. The game adds the occupied quarters from furniture objects and fixed cabinets without changing the underlying floor, diagonals or transitions. Raised paths, roofs and rafters retain their own movement rules.
+
+When an older save places Link inside a restored obstacle, loading moves him to clear floor in the same room before recording the respawn point. A save inside a hollow tree root returns him to the path outside. Valid positions and Link’s size are preserved.
+
+The local comparison (`proof/src/percy-world-diff.cjs`) sampled 112,188 positions across 128 interiors against `9a97f3e`, with one state per interior. It found 605 newly blocked positions in 24 rooms, no new openings and no changes to either stored collision layer. Separate checks covered story changes, movement, interactions and reloads.
+
+The direct USA check (`node proof/src/percy-rom-check.cjs --strict --dojo --town`) read both tile layers and furniture records for the 24 rooms. All 931 required quarters blocked movement. The outdoor check (`proof/src/percy-exterior.cjs`) covered 10,240 positions at 12 tree entrances.
+
+The existing full-game recording ran at ×5 against the updated client in the local simulation (`proof/src/percy-replay-audit.json`). All 2,395 checkpoints matched exactly across 370 rooms. The replay matched 1,500 dialogue pages and 25 credit cards, then returned Link to his bed with the clock at `00:36:05.04`. The targeted tests above cover optional rooms and saved positions beyond that recording.
+
 ## Before and after
 
 Open the comparison viewer (`proof/src/interior-design-comparison.html`) and choose a room or press ← and →. Each pair uses a matching camera and player position. Version 33 appears first. The images stack on narrow screens. All 125 pairs were checked in Edge at widths of 1,234 and 492 CSS pixels.

@@ -54,9 +54,10 @@ const dojoRooms=(()=>{
    const leave=road().dojoFrom===next||owned(skill(next))&&(!heart||dungeon.fieldHearts?.[heart.addr]);
    if(leave)mark('Return to the entrance',120,room==='dojo10'?72:156);
    else if(room==='dojo10'&&hero.position.z*16>48){
-    // The center tile is the *return* ladder. Approach from either side.
-    const side=hero.position.x*16>120?148:92;
-    mark('Go around the ladder',side,abs(hero.position.x*16-120)<19?94:38)
+    // The return ladder occupies the center. The two clear lanes run
+    // between its trigger and the lamps at (88,40) and (152,40).
+    const side=hero.position.x*16>120?136:104;
+    mark('Go around the ladder',side,abs(hero.position.x*16-120)<12?94:38)
    }
    else mark('Enter the dojo',120,room==='dojoTree'?72:4)
   }
@@ -177,6 +178,14 @@ const dojoRooms=(()=>{
    }
    const e=R.exits[id][0];stair(e);return
   }
+  // Only permanent lamps use tile 118. Grayblade's chests and Grimblade's
+  // unlit torches are placed by their own object and manager records.
+  const upper=new Uint16Array(raw64(terrain.top.types));
+  for(let i=0;i<upper.length;i++)if(upper[i]===118){
+   const x=i%W+.5,z=Math.floor(i/W)+.5,y=groundHeight(x,z);
+   roadModel('ObjDungeonStandLamp',x,z,.76,1.08,.76,y);
+   shrineFire(active,x,y+1.05,z,.84)
+  }
   if(brother(id)){
    // Use the same extracted dojo wall and weapon rack models as the town.
    const wall=(x,z,w,h,yaw=0)=>roadModel('HomeWall',x,z,w,h,.36,-.06,yaw,0xffdb96);
@@ -198,8 +207,6 @@ const dojoRooms=(()=>{
    for(const s of [-1,1]){
     roadModel('HomeWall',7.5+s*5.82,5,7.3,1.84,.39,0,-s*pi/2,0xdfb777);
     roadModel('HomeWall',7.5+s*3.25,1.61,5.12,2.22,.42,0,0,0xdfb777);
-    roadModel('WallSconce',7.5+s*2.17,1.92,.76,.84,.42,1.02);
-    shrineFire(active,7.5+s*2.17,1.84,2,.61)
    }
   }
  }

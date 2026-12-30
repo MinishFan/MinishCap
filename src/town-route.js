@@ -106,7 +106,7 @@ const townRoute=(()=>{
    }else if(o.subtype===76||o.subtype===146){
     const w=o.subtype===76?24:40;
     for(let x=o.x-w/2;x<o.x+w/2;x+=8)for(const y of [o.y-8,o.y])block(x,y)
-   }else if(o.subtype===5&&o.prop===1){
+   }else if(o.subtype===5&&o.prop===1&&!dropletsTraps.hasJars(id)){
     const i=(o.x>>4)+(o.y>>4)*W;
     solid[i]=15
    }
@@ -717,8 +717,12 @@ const townRoute=(()=>{
    const o=next(5.5,5.63);if(o)return o
   }
   for(const i of rails){
-   if(upper[i]!==98&&upper[i]!==99||libraryBooks.ladderBlocked(i))continue;
-   const o=next(i%W+(upper[i]===98?.25:.75),Math.floor(i/W)+1.5);
+   if(upper[i]!==98&&upper[i]!==99)continue;
+   const x=i%W+(upper[i]===98?.25:.75),z=Math.floor(i/W)+1.5;
+   // Use the ladder's actual landing half, including the narrow slot
+   // to the right of the carpenter's cabinet.
+   if(libraryBooks.ladderBlocked(x*16,(z+1)*16))continue;
+   const o=next(x,z);
    if(o)return o
   }
  }

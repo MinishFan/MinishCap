@@ -376,7 +376,8 @@ const bootsQuest=(()=>{
  }
  function putBack(){
   carrying=false;release(hero);
-  mushroom.position.copy(selection.position);mushroom.position.y+=.85;
+  mushroom.position.copy(selection.position);
+  if(townFusion.done(20))mushroom.position.y+=.85;
   selection.userData.name='Wake-up mushroom';journeyGoal(false)
  }
  function* buy(){
@@ -494,7 +495,7 @@ const bootsQuest=(()=>{
   potionPoint(entry('CutsceneOrchestratorPotionBlue'),37);
   if(!state().mushroom&&!state().boots){
    const item=entities().find(o=>o.list===0xf9f88);
-   mushroom=asset('ItemSleepyMushroom',active,item.x/16,item.y/16,.86,.89+groundHeight(item.x/16,item.y/16));
+   mushroom=asset('ItemSleepyMushroom',active,item.x/16,item.y/16,.86,(townFusion.done(20)?.89:.04)+groundHeight(item.x/16,item.y/16));
    selection=roadPoint('Wake-up mushroom',item.x,item.y,function*(){
     if(carrying)putBack();else yield* selectMushroom()
    })

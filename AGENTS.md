@@ -226,3 +226,5 @@ After Ezlo joins, show proximity sparkles on all five hidden Minish trees within
 In Minish Woods, keep the water, reflections and swimming effects at (54, 12) and (55, 12) level with the surrounding ford. Preserve both USA collision layers and the walking heights.
 
 Use the Trilby Highlands stone arch for outdoor caves. Fit the opening to the USA transfer and local slope. Keep cracked rock and digging soil separate from the arch so clearing a seal leaves a visible tunnel. Check side and rear openings at the 47° camera angle and keep stairs, logs and special gates distinct.
+
+In Percy’s Treehouse and other single-floor interiors, match solid furniture to the USA upper-layer masks and room object records. Keep partial tiles, doorways and paths under raised floors passable where intended. Check walking, rolling, dashing, taps and recovery of saves inside newly solid furniture.
