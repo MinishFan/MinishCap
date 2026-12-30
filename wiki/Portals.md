@@ -6,6 +6,18 @@ Approach a cracked stump or stone and press **R** or tap **Shrink**. Link jumps 
 
 The first visit to each interior plays in full. After that, press **R** or **B** during the shrinking sequence, or tap **Skip**. The first-visit flags are stored with the chapter archive. Older saves without these flags show each scene once. To see the first forest portal on an existing save, load **Through the hollow log**, grow beside the stump, then shrink again.
 
+## Hidden Minish trees
+
+Once Ezlo joins you, watch for sparkles in the leaves as you approach these five trees. You can spot them before you own the Pegasus Boots. To reveal a stump, stand south of the tree at full size and hold **Shift + Up** until you dash into the trunk. The tree shakes and sheds its leaves. The sparkles disappear with the tree, and the stump stays usable after saving and reloading.
+
+| Area | Tree in USA pixels | Revealed stump | Nearby route |
+|---|---|---|---|
+| South Hyrule Field | 88, 528 | 88, 544 | [Minish swimming cave](HeartPieces.md) |
+| Lon Lon Ranch | 312, 352 | 312, 368 | [Passage by the cows](HeartPieces.md) |
+| North Hyrule Field | 808, 512 | 808, 528 | [Minish crack](OptionalFusions.md) |
+| Hyrule Castle Garden | 840, 224 | 840, 240 | [Eastern hedge](OptionalFusions.md) |
+| Lake Hylia | 680, 720 | 680, 736 | [Mayor’s cabin](Flippers.md) |
+
 ## After the credits
 
 Select **Continue exploring** and leave Link’s bedroom. Ezlo returns on the [clear save](Ending.md#the-clear-save), offers advice and casts the shrinking spell at active portals. Earlier chapters still require the original lesson.
@@ -33,10 +45,11 @@ Coordinates are room-local USA pixels. The portal manager (`proof/assets/GBA-ass
 | Cave of Flames approach | 56, 264 | 56, 283 south | Crystals |
 | Mine passage | 312, 296 | 312, 315 south | Crystals |
 
-The dust script (`proof/assets/GBA-assets/tmc-master/src/projectile/removableDust.c`) creates the second base portal after clearing the dust with the Gust Jar. It remains visible on reload. Plant the bean before growing. The two trees in Hyrule Field that require a Pegasus Boots impact stay intact. The tree reveal (`proof/assets/GBA-assets/tmc-master/src/object/treeHidingPortal.c`) belongs to later progression.
+The dust script (`proof/assets/GBA-assets/tmc-master/src/projectile/removableDust.c`) creates the second base portal after clearing the dust with the Gust Jar. It remains visible on reload. Plant the bean before growing.
 
 ## Source and 3D adaptation
 
+- [Hidden trees](../src/portal-art.js) use the USA `TreeHidingPortal_Action1` check. Both whole-pixel distances from the tree must be at most 48. A glint appears every fourth game tick. Its position follows the offset rules in `CreateSparkleFx`. The four sizes last 4, 6, 6 and 4 ticks while rising a quarter pixel per tick. The 3D effect uses the LA CommonDamage rays on the canopy. New glints stop at impact and the remaining ones are removed at the end of the shake.
 - The [spell](../src/portal.js) uses the Ezlo cap (`proof/assets/GBA-assets/tmc-master/src/object/ezloCap.c`) and shrinking hieroglyphs (`proof/assets/GBA-assets/tmc-master/src/object/shrinkingHieroglyphs.c`) routines. The six sprite 136 glyphs enter at 11-frame intervals. Their spin accelerates for 257 frames. The worn Exelo model moves its neck, gaze and beak while the characters circle Link.
 - The USA importer (`proof/src/portal_rom.py`) reads the player (`proof/assets/GBA-assets/tmc-master/src/player.c`) shrink animation events and the two portal object lists. The transformation has 41 squash and stretch frames, eight held frames and 25 falling frames. The iris contracts over 54 frames before a 30-frame close-up.
 - The falling player (`proof/assets/GBA-assets/tmc-master/src/object/macroPlayer.c`) and platform scripts (`proof/assets/GBA-assets/tmc-master/src/object/macroMushroomStalk.c`) drive the [3D chamber](../src/portal-chamber.js). At 60 Hz the three contacts occur at frames 76, 125 and 166. The floor landing is at 215. The mushroom stems and caps rebound over 32 frames. The crystal facets stay rigid. After a 60-frame rest and 16-frame turn delay, Link follows the exit path.
@@ -44,6 +57,8 @@ The dust script (`proof/assets/GBA-assets/tmc-master/src/projectile/removableDus
 - The browser combines mounting and casting into one input. The tilted camera, bounded close-up scale, physical height of each platform, lighting, spot pattern, sound effects and walk out of the side opening are 3D adaptations. Reference sheets use the decoded USA layers and platform sprites at rest. The playable scene loads no comparison pictures.
 
 ## Verification
+
+The hidden-tree regression (`proof/src/portal-tree-sparkles-test.cjs`) checks all five sites at ×1 and ×5, including range boundaries, Ezlo’s arrival, dash impact, the leaf burst, save restoration and both size changes. The browser comparison (`proof/src/portal-tree-comparison.png`) shows each tree before and after the change, then its stump immediately after the reveal and on reload.
 
 Run `node src/portal-test.cjs` to check the ten locations, shaft depth, lip height, first viewing, repeat skip, six glyphs, both bounce sequences, exit coordinates, unchanged collision arrays, growth, locked sites and chapter changes during the spell, iris and fall. Audio checks count sound requests. The outdoor border test (`proof/src/outdoor-borders-test.cjs`) casts rays against the actual multi-cell tree and stump meshes.
 

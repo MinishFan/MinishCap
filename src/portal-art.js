@@ -141,6 +141,81 @@ const portalArt=(()=>{
    transparent:true,depthWrite:false,roughness:.9}));
   m.name='Portal clearing';m.receiveShadow=true;models.set(key,m);return m.clone()
  }
+ // TreeHidingPortal uses the tree's USA position, 16 pixels north of the
+ // portal it conceals. Each of the five rooms has just one such tree.
+ function treeRecord(id){
+  if(id==='field')return heartRoomsROM.tree;
+  if(id==='ranch')return heartRoomsROM.ranchTree;
+  if(id==='lake')return townRoomsData.entities.lake.find(e=>e.kind==='object'&&e.subtype===156);
+  return fuserMinishROM.stumps[id]?.tree
+ }
+ function hidePortal(model){
+  const record=treeRecord(room);
+  model.name='TreeHidingPortal';model.userData.animatedPanel=true;
+  things.portalTree={model,record,shaking:false}
+ }
+ function* shakeTree(tilt=.1,turns=4){
+  const tree=things.portalTree;
+  if(tree)tree.shaking=true;
+  yield {...wait(15),step(t){if(tree)tree.model.rotation.z=tilt*sin(pi*t*turns)}};
+  tree?.sparkles?.removeFromParent();
+  tree?.model.removeFromParent();
+  delete things.portalTree
+ }
+ // FX_SPARKLE4 frames DD–E0. End tick, width and centre offsets in pixels.
+ const portalSparkFrames=[[4,8,0,0],[10,7,-1.5,.5],[16,5,.5,-.5],[20,3,-.5,-.5]];
+ let glint;
+ function treeSpark(root){
+  if(!glint){
+   // Tint a private copy of the LA rays so combat and bomb effects keep
+   // their own colours. All five concurrent glints share these materials.
+   glint=roadItems.spark(new T.Group());
+   glint.removeFromParent();
+   for(const [i,ray] of glint.children.entries()){
+    ray.material=ray.material.clone();
+    if(ray.isMesh){
+     ray.material.color.setHex(i%2?0xffef29:0xffff94);
+     ray.scale.set(.11,.354,.05);ray.translateY(.125)
+    }else{
+     ray.material.color.setHex(0xffffff);ray.material.opacity=1;
+     ray.scale.setScalar(.23);ray.position.z=.06
+    }
+   }
+  }
+  const o=glint.clone();root.add(o);return o
+ }
+ function updateTree(tree,dt){
+  const {model,record}=tree,p=hero.position;
+  const frame=Math.floor(time*60+1e-6),beat=frame-frame%4;
+  // EZERO_1ST and sub_0800419C. Check both axes in whole pixels, including
+  // the edges, regardless of Link's size or whether he owns the Boots.
+  if(!tree.shaking&&cap&&beat>Math.floor((time-dt)*60+1e-6)&&
+     abs(Math.floor(p.x*16)-record.x)<=48&&abs(Math.floor(p.z*16)-record.y)<=48){
+   if(!tree.sparkles){
+    const root=tree.sparkles=group(active);
+    root.name='Portal tree sparkles';
+    // Face the play camera and clear the deepest LA canopy, retaining depth testing.
+    root.rotation.x=-cameraPitch;
+    root.position.copy(model.position).addScaledVector(viewAxis,3.55)
+   }
+   const root=tree.sparkles;
+   const o=root.children.find(s=>beat-s.userData.start>=20)??treeSpark(root);
+   // Keep the cartridge's offset distribution without advancing combat RNG.
+   const r=Math.floor(natureVariation(record.addr+beat)*4096),y=r>>8;
+   o.userData.start=beat;
+   o.userData.x=(r&15)*(r&128?-1:1);
+   o.userData.y=y>4?-y:y;
+   o.visible=true
+  }
+  if(!tree.sparkles)return;
+  for(const o of tree.sparkles.children){
+   const {start,x,y}=o.userData,age=frame-start;
+   if(age>=20){o.visible=false;continue}
+   const [,width,dx,dy]=portalSparkFrames.find(f=>age<f[0]);
+   o.position.set((x+dx)/16,.8+(age*.25-y-dy)/16,0);
+   o.scale.setScalar(width/8)
+  }
+ }
  function stump(x,z){
   const root=group(active,x,0,z);root.name='Minish stump';
   if(room==='woods')root.rotation.y=-Math.PI/2;
@@ -170,5 +245,5 @@ const portalArt=(()=>{
   m.position.set(x,y,z);m.scale.set(1.38,1,1.24);active.add(m);
   return m
  }
- return {height,stump,stone,ice}
+ return {height,stump,stone,ice,treeRecord,hidePortal,shakeTree,updateTree}
 })();

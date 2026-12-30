@@ -7,16 +7,21 @@ const outdoorBorders=(()=>{
  const cliff=t=>t>=428&&t<=431||t>=920&&t<=927||t>=171&&t<=176||
     t>=251&&t<=256||t>=614&&t<=619;
  const rampart=m=>m>=1297&&m<=1527&&m!==1434&&m!==1439;
+ // The five-by-four Minish entrance replaces the tree's blocked cells.
+ // Permanent masonry and rocks here would cover the newly exposed stump.
+ function treeCell(tree,x,z){
+  return tree&&abs(Math.floor(x)-(tree.x>>4))<=2&&abs(Math.floor(z)-(tree.y>>4))<=1
+ }
  function layout(id,types,tiles,spans){
   if(!areas.has(id))return;
-  const town=inTown(id),banks=new Uint8Array(types.length);
+  const town=inTown(id),tree=portalArt.treeRecord(id),banks=new Uint8Array(types.length);
   const ledges=new Uint8Array(4*types.length),pitch=W*2;
   for(let i=0;i<types.length;i++){
    const x=i%W,z=Math.floor(i/W),t=types[i],m=tiles[i],c=groundCodes[i];
    if(!c)continue;
    // The LA portal roots and the unrevealed Pegasus tree already span
    // these corner cells. Extra masonry would seal the Minish opening.
-   if(!town&&t>=395&&t<=402||id==='field'&&m>=1403&&m<=1439&&x>=3&&x<=7&&z>=32&&z<=34)continue;
+   if(!town&&t>=395&&t<=402||treeCell(tree,x,z))continue;
    // Canopy soil and bluffs have a curved, shared crest. Foundations,
    // parapets and clipped corners instead use exact half-tile footprints.
    // The marsh diagonals are the foot of the raised walks. The layer
@@ -133,7 +138,7 @@ const outdoorBorders=(()=>{
  }
  function decorate(id,types,tiles,{put,timber,flower,planters}){
   if(!areas.has(id))return;
-  const town=inTown(id);
+  const town=inTown(id),tree=portalArt.treeRecord(id);
   function fit(key,x,z,w,d,h,y,turn=0){
    const o=put(key,x,z,w,y,turn,h);
    o.scale.z=d/cache[key].size.z;
@@ -294,7 +299,7 @@ const outdoorBorders=(()=>{
     for(let n=0;n<4;n++)if(c&(8>>n)){
      fit('ObjCaveRock',x+(n%2-.5)*.5,z+((n>>1)-.5)*.5,.51,.51,.39,.18,i)
     }
-   }else if(t===1014&&(id==='field'&&z===34.5&&x>=4&&x<7||id==='ranch'&&z===23.5&&x>=18&&x<21)){
+   }else if(t===1014&&treeCell(tree,x,z)){
     // Part of the standing portal tree.
     continue
    }else if(t===1014||t===1068||t===1011||t===1012){

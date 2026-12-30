@@ -146,6 +146,7 @@ function burst(kind,x,y,z,scale=1,actor=null){
  return fx
 }
 function updateEffects(dt){
+ if(things.portalTree)portalArt.updateTree(things.portalTree,dt);
  for(let i=effectBursts.length-1;i>=0;i--){
   const fx=effectBursts[i];
   fx.age+=dt;

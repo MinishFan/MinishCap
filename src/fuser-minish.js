@@ -28,12 +28,13 @@ const fuserMinish=(()=>{
  }
  function* reveal({tree,tiles}){
   dest=null;
-  const model=active.getObjectByName('TreeHidingPortal');
-  sound('block');yield {...wait(15),step(t){if(model)model.rotation.z=.1*sin(pi*t*4)}};
-  model?.removeFromParent();
+  sound('block');yield* portalArt.shakeTree();
   roadTiles(tiles);
   const x=tree.x/16,z=tree.y/16;
-  portalArt.stump(x,z+1);burst('leaf',x,.9,z+.5,2);
+  // The garden is raised. A live reveal happens after scenery is batched.
+  const ground=groundBase(x,z+1);
+  portalArt.stump(x,z+1).position.y=ground;
+  burst('leaf',x,ground+.9,z+.5,2);
   (dungeon.road.fuserStumps??={})[room]=true;
   yield wait(60);sound(3);journeyGoal()
  }
@@ -123,7 +124,7 @@ const fuserMinish=(()=>{
    if(dungeon.road?.fuserStumps?.[id])portalArt.stump(manager.x/16,manager.y/16);
    else{
     const o=put('Tree2',tree.x/16,tree.y/16+.5,4.35,3.54,4.35,-.06,.02);
-    o.name='TreeHidingPortal';o.userData.animatedPanel=true
+    portalArt.hidePortal(o)
    }
   }
   if(id==='scrubTree'){

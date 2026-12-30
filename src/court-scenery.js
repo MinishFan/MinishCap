@@ -135,7 +135,9 @@ function buildCourtScenery(){
   if(end)fit('LACanopy',x,11.06,1.55,.97,1.12,-.06,0);
   else fit('LACanopy',x,z,1.53,1.49,1.19+.08*sin(i*7),-.06,i*2.39)
  }
- fit('BdMadam',52.5,14.18,3.38,2.93,2.11,-.09);
- // On return visits sanctuary.populate installs the interactive USA records.
- if(room!=='castleGarden')for(const x of [2.5,10.5])fit('ObjTreasureBox',x,30.5,.9,.81,.69);
+ // On return visits the hidden Minish tree occupies the pavilion site.
+ if(room!=='castleGarden'){
+  fit('BdMadam',52.5,14.18,3.38,2.93,2.11,-.09);
+  for(const x of [2.5,10.5])fit('ObjTreasureBox',x,30.5,.9,.81,.69)
+ }
 }

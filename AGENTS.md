@@ -220,3 +220,5 @@ Round the borders around Wind Crest spirals and the outer rims of teleport pads.
 Keep Replay ×5 in Chapters. Play the recorded run from the opening to the last safe checkpoint without changing the live adventure. Include new gameplay commands in replay capture and use gameRandom() for simulation randomness. Keep the optional speedrun clock in real play time across speed changes and reloads.
 
 During a Pegasus Boots dash, keep Link’s equipped sword in his hand and leave the space ahead of him clear of any extra sword model. Preserve enemy damage, knockback and the longer reach of Dash Attack.
+
+After Ezlo joins, show proximity sparkles on all five hidden Minish trees within 48 USA pixels on each axis. Stop spawning glints when the dash hits and remove them when the stump appears. Keep the exposed stump clear and free of sparkles on reload.

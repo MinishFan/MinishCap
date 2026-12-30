@@ -154,7 +154,7 @@ function buildNature(id){
   if((id==='field'||id==='north'||id==='ranch')&&m===1421&&kind===427){
    // TreeHidingPortal, before a Pegasus Boots impact changes the grid.
    const tree=put('Tree2',x,z,4.35,-.06,.02,3.54);
-   if(id!=='north'||room==='castleNorth'){tree.userData.animatedPanel=true;tree.name='TreeHidingPortal'}
+   if(id!=='north'||room==='castleNorth')portalArt.hidePortal(tree)
    continue
   }
   if(kind===374){put('ObjSignboard',x,z,1.02,-.05);continue}

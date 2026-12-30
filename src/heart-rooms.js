@@ -56,10 +56,8 @@ const heartRooms=(()=>{
  }
  function* reveal(record,tiles,flag){
   dest=null;
-  const tree=active.getObjectByName('TreeHidingPortal');
   sound('block');
-  yield {...wait(15),step(t){if(tree)tree.rotation.z=.1*sin(pi*t*4)}};
-  tree?.removeFromParent();
+  yield* portalArt.shakeTree();
   roadTiles(tiles);
   const x=record.x/16,z=record.y/16;
   portalArt.stump(x,z+1);

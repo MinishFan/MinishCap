@@ -38,7 +38,7 @@ const townRoute=(()=>{
  const index=(x,z)=>Math.floor(x)+W*Math.floor(z);
  const layer=()=>state().room===room&&state().layer===2?2:1;
  let upper,upperTypes,solid,props=[],pots=[],crossings=[],links=[],arrival,rails,targets=[];
- let lakeTree,streetEntries,cabinLeaf;
+ let streetEntries,cabinLeaf;
  const D=[[0,-1],[1,0],[0,1],[-1,0]];
  function objects(){return props}
  function portals(){return pots}
@@ -51,7 +51,7 @@ const townRoute=(()=>{
  }
  function prepare(id){
   if(typeof palaceMotion!=='undefined'&&palaceMotion.airborne())palaceMotion.reset();
-  lakeTree=streetEntries=cabinLeaf=null;
+  streetEntries=cabinLeaf=null;
   upper=upperTypes=solid=arrival=rails=null;props=[];pots=[];crossings=[];links=[];targets=[];
   wildTown.resetCats();
   if(!inArea())return;
@@ -508,18 +508,16 @@ const townRoute=(()=>{
    }
   }
   // On reload nature.js has already built a stump from tile 396.
-  if(!state().cabinStump)lakeTree=place('Tree2',42.5,45.46,4.78,4.29,3.67,-.05)
+  if(!state().cabinStump)portalArt.hidePortal(place('Tree2',42.5,45.46,4.78,4.29,3.67,-.05))
  }
  function* reveal(){
-  const o=lakeTree;
-  yield {duration:15/60,step(t){o.rotation.z=.058*sin(t*pi*6)}};
-  o.removeFromParent();lakeTree=null;
+  yield* portalArt.shakeTree(.058,6);
   for(const [x,z] of [[0,0],[-1,-.5],[1,-.5],[0,.6]])burst('leaf',42.5+x,.91,45.45+z,.92);
   uncoverStump();portalArt.stump(42.5,46);
   yield wait(60);state().cabinStump=true;sound(6);saveGame()
  }
  function treeImpact(){
-  if(!lakeTree||!wildRoute.dashing||tiny||sequence)return false;
+  if(room!=='lake'||!things.portalTree||!wildRoute.dashing||tiny||sequence)return false;
   const {x,z}=hero.position,a=hero.rotation.y;
   // Sample the blocked pixel just ahead, including a partially solid side.
   const u=x+.19*sin(a),v=z+.19*cos(a);
