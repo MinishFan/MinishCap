@@ -234,3 +234,5 @@ Keep the doorway to Carlov visible between the tree roots in Hyrule Town. Fit th
 Track optional postgame DLC events separately from the 161 chapters and 100 Kinstone fusions. Unlock them on the active adventure after defeating Vaati. For DLC 01, let Gorman build a third rental in the cat garden for the last Oracle once the east and west houses have tenants. Keep the two original leases intact.
 
 In Hyrule Town’s Digging Cave, open both sides of the entrance with one use of the Mole Mitts. Face Link north on arrival, keep the south walk-out and tap exit usable and recover saves stranded beyond the threshold. Preserve dug paths, the three Kinstone chests and the ladder to Town Underground.
+
+Apply the same checks to all 13 Digging Cave entrances. Preserve the USA transfer offsets, independent seals, fusion gates, ladders and rewards. Check walking, rolling, taps and stranded saves on both sides, including the central Lake Hylia island after fusion 52.

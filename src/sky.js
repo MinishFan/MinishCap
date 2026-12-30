@@ -18,7 +18,8 @@ const sky=(()=>{
  for(const [id,m] of Object.entries(R.rooms)){
   const area=areaNames[m.area],n=m.no;
   (source.bounds[area]??=[])[n]=[...m.origin,m.w,m.h];
-  rooms[id]=[area,n,m.title,m.label||area.replace(/([a-z])([A-Z])/g,'$1 $2').toUpperCase(),4];
+  const [title,label]=id==='h22_0'?['Digging Cave','VEIL FALLS']:[m.title,m.label];
+  rooms[id]=[area,n,title,label||area.replace(/([a-z])([A-Z])/g,'$1 $2').toUpperCase(),4];
   cartridge.rooms[id]=townRoomsData.rooms[id]=m;
   for(const key of ['entities','tileEntities','exits','seams'])townRoomsData[key][id]=R[key][id]||[]
  }

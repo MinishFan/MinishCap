@@ -23,7 +23,7 @@ The Ocarina lands Link at **(168,440)**. Walk south to the cracked stump, shrink
 3. In Lake Woods Cave, dig north to **(504,664)**, then east to **(616,664)**. Turn north and dig through both banks to **(616,408)**. Turn west and climb the ladder at **(584,392)**. The cave’s other digging wall leads back to a different part of Minish Woods.
 4. Link emerges at **(328,856)** on the southern shore of Lake Hylia. Follow the fence east to the stairs and wade north through the shallows beside the cabin. Face north below the tree at **(680,720)**. Charge the Pegasus Boots and dash into the trunk to reveal a second stump.
 
-The cave saves excavated cells separately from Hyrule Town’s digging cave. Digging removes the lower half of an adjoining earthen rim when appropriate. To retrace the route, descend at **(328,884)**, follow the cleared tunnel and dig south at the exit.
+The cave saves excavated cells separately from Hyrule Town’s digging cave. Digging removes the lower half of an adjoining earthen rim when appropriate. To retrace the route, descend at **(328,884)**, follow the cleared tunnel and walk south over the arrows or tap them. The [east entrance](DiggingCaves.md) at **(600,307)** opens separately and leads to 50 Rupees and Kinstone half 114.
 
 For the optional Mysterious Wall, head east from the middle chamber at **(632,568)**, dig north at **(680,568)** and turn east at the upper bank. Expose the cell at **(776,392)** and face north to offer a Kinstone.
 

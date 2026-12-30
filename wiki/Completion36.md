@@ -4,6 +4,8 @@
 
 The version 35 run earned every heart, fusion and figurine with **101 of 212 permanent chests** open. Continuing from that save, Link collected the remaining **111** in 36 postgame trips. Several boxes only appear after a fusion or a puzzle. Completing the event and opening its chest are separate steps.
 
+The current game adds the [central Lake Hylia cave](GoronCave.md#central-lake-hylia). Load the completed save and swim to the island to collect its extra 50-Rupee chest. The table records the original version 36 totals.
+
 ## Chest routes
 
 | Area | Open in version 35 | Newly opened | Final |

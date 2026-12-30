@@ -1,4 +1,60 @@
 'use strict';
+// DiggingCaveEntranceManager uses the top six pixels of an open
+// exterior tile. The return strip is one row below the inside mouth.
+// Callers supply the centre of the relevant strip in room pixels.
+const digPassage=(()=>{
+ function matches(x,y,cx,cy,inside){
+  const u=Math.floor(x)-cx,v=Math.floor(y)-cy;
+  return inside?abs(u)<=24&&abs(v)<=8&&(v>=0||abs(u)>12):
+   u>=-8&&u<8&&v>=-3&&v<3
+ }
+ function tap(p,cx,cy,inside){
+  const x=p.x*16,y=p.z*16;
+  // The last four-pixel route sample can stop just shy of the gate.
+  // Let a tap on either chevron complete that step from the same lane.
+  // On the Eastern Hills slope a click on the arch projects up to
+  // five pixels down the bank. Walking still uses the six-pixel strip.
+  const arch=!inside&&room==='east'&&x>=cx-8&&x<cx+8&&y>=cy&&y<=cy+5;
+  return abs(hero.position.z*16-cy)<=(inside?11:6)&&matches(hero.position.x*16,cy,cx,cy,inside)&&
+   (matches(x,y,cx,cy,inside)||arch||inside&&abs(x-cx)<=7&&abs(y-cy)<=4)
+ }
+ function aim(p){
+  const x=Math.floor(p.x),z=Math.floor(p.z),t=landTypes[x+z*W];
+  if(!(t>=663&&t<=677||t===615||t===618||t===631||t===634))return;
+  const dx=x-Math.floor(hero.position.x),dz=z-Math.floor(hero.position.z);
+  if(abs(dx)+abs(dz)===1||!dx&&dz===2&&landTypes[x+(z-1)*W]===754)p.facing=Math.atan2(dx,dz)
+ }
+ // Only repair the centre column of the doorway, never an adjacent
+ // path. The south part of an open entrance is a valid resting place.
+ function trapped(cx,cy){
+  const u=Math.floor(hero.position.x*16),v=Math.floor(hero.position.z*16);
+  if(u<cx-8||u>=cx+8||v<cy-19||v>=cy+13)return false;
+  const t=landTypes[(v>>4)*W+(u>>4)];
+  return v<cy+3||t===618||t===634
+ }
+ function restoreOutside(){
+  if(tiny||!dungeon.elderReported)return;
+  const veil=room==='h10_0';
+  if(!veil&&room!=='woods'&&room!=='returnTown')return;
+  const gates=veil?skyROM.dig[room]:townRoomsData.exits[room];
+  for(const e of gates){
+   if(!veil&&e.shape!=='DIG')continue;
+   const x=veil?e.x*16+8:e.x,y=veil?e.y*16+3:e.y;
+   if(!trapped(x,y))continue;
+   placeAt(hero,x,y+21);focus.copy(hero.position);
+   return
+  }
+ }
+ function marker(cx,cy){
+  for(const v of [-.17,.17])for(const s of [-1,1]){
+   const x=cx/16+s*.17,z=cy/16+v;
+   shrineModel('ShrineBoard',active,x,z,.55,.024,.145,.014,s*pi/4,0x704128);
+   shrineModel('ShrineBoard',active,x,z,.49,.025,.085,.039,s*pi/4,0xffedb0,0xbe8747)
+  }
+ }
+ return {matches,tap,aim,trapped,restoreOutside,marker}
+})();
+
 // Optional visits preserve the current story checkpoint. The shared
 // fieldHearts handler owns the pieces, flags, pickup sequence and healing.
 const heartRooms=(()=>{
@@ -54,6 +110,28 @@ const heartRooms=(()=>{
  function populate(){
   if(room==='fieldMinishHeart'){hero.scale.setScalar(1);feet.scale.set(1.84,1.4168,1)}
  }
+ function tap(p){
+  if(tiny||sequence||rolling)return false;
+  const gate=R.exits[room];
+  const entries=goronRoomsROM.exits[room];
+  if(gate?.shape!=='DIG'&&!entries)return false;
+  const enter=(x,y,inside)=>{
+   if(!digPassage.tap(p,x,y,inside))return false;
+   const e=heartRooms.transfer(hero.position.x*16,y);
+   if(e?.shape!=='DIG')return false;
+   begin(roadPass(e));return true
+  };
+  if(gate?.shape==='DIG'){
+   const inside=gate.direction===4;
+   digPassage.aim(p);
+   return enter(gate.x,gate.y+(inside?24:3),inside)
+  }
+  for(const e of entries)if(e.shape==='DIG'){
+   digPassage.aim(p);
+   if(enter(e.x,e.y,e.mode))return true
+  }
+  return false
+ }
  function* reveal(record,tiles,flag){
   dest=null;
   sound('block');
@@ -78,7 +156,7 @@ const heartRooms=(()=>{
   entities:R.entities,tileEntities:R.tileEntities,hosts:['westernWood','field'],transfer,populate,
   labels:{westernHeart:['Hollow Tree','WESTERN WOOD',7],fieldMinishHeart:['Minish Cave','SOUTH HYRULE FIELD',6]},
   returns:{westernHeart:[120,156,'Return to Western Wood'],fieldMinishHeart:[120,236,'Return to South Hyrule Field']}});
- return {register,here,objective,impact,
+ return {register,here,objective,impact,tap,
   prepare:id=>visit(id,'prepare',id),art:id=>visit(id,'art',id),populate:()=>visit(room,'populate'),
   outdoor:(id=room)=>!!owners.get(id)?.outdoor?.(id),large:(id=room)=>!!owners.get(id)?.large?.(id),
   floor:(id,tools)=>owners.get(id)?.floor?.(id,tools),
@@ -100,6 +178,14 @@ heartRooms.register((()=>{
  const index=(x,z)=>(x|0)+(z|0)*W;
  const soil=new Map();
  const soilType=t=>t>=663&&t<=677||t===615;
+ const mouth=e=>(e.y>>4)*W+(e.x>>4);
+ // These two maps include a copy of the outdoor scenery. Preserve the
+ // rim, tunnels, gate and paving under the heart and the exit strip.
+ function backdrop(i){
+  const t=landTypes[i];
+  if(t===11)return (i/W|0)>((R.exits[room].y+24)>>4);
+  return groundCodes[i]!==15&&t!==621&&t!==624&&(t<754||t>756)
+ }
  function excavate(i){
   if(landTypes[i]===615){
    // Opening the exit clears a three by two panel (sub_0807B820).
@@ -115,9 +201,11 @@ heartRooms.register((()=>{
  }
  function prepare(id){
   if(id==='ranch'&&dungeon.road.ranchStump)roadTiles(R.ranchTiles);
+  // Both of these caves have only one entrance. An older save inside
+  // proves that the player already broke the seal on the other side.
+  if(digging(id))dungeon.road[doorFlag(id)]=true;
   if((entrance(id)||digging(id))&&dungeon.road[doorFlag(id)]){
-   const e=R.exits[id];
-   excavate((e.y/16-1)*W+(e.x>>4))
+   excavate(mouth(R.exits[id])-W)
   }
   if(digging(id)){
    soil.clear();
@@ -126,27 +214,26 @@ heartRooms.register((()=>{
  }
  function open(x,z){
   const i=index(x,z),t=landTypes[i];
-  if(digging(room)&&t===618&&dungeon.fort?.mitts)return true;
-  if(room==='wilds'&&dungeon.road.castorDoor&&t===624)return true;
+  if(entrance(room)&&t===624&&i===mouth(R.exits[room]))return true;
   if(room===garden&&t===155)return true
  }
  function blocked(x,z){
   const i=index(x,z),t=landTypes[i];
   if(room===woods)return groundCodes[i]===33||t===115;
-  if(digging(room))return groundCodes[i]===15&&t!==618
+  if(entrance(room)&&i===mouth(R.exits[room])-W)return true;
+  if(digging(room)){
+   const e=R.exits[room];
+   if(backdrop(i))return t!==11||!digPassage.matches(x*16,z*16,e.x,e.y+24,true);
+   return groundCodes[i]===15
+  }
  }
  function transfer(x,y){
   const e=R.exits[room];
   if(!e)return;
-  if(digging(room)){
-   const u=x-e.x,v=y-e.y-24;
-   if(abs(u)<=24&&abs(v)<=8&&(v>=0||abs(u)>12))
-    return {...e,ty:e.ty+24}
-   return
-  }
-  if(entrance(room)){
-   if(dungeon.road[doorFlag(room)]&&!tiny&&x>=e.x-8&&x<e.x+8&&y>=e.y&&y<e.y+6)
-    return {...e,tx:Math.floor(x),ty:e.ty+Math.floor(y)-e.y};
+  if(e.shape==='DIG'){
+   const inside=digging(room);
+   if(!tiny&&dungeon.road[doorFlag(room)]&&digPassage.matches(x,y,e.x,e.y+(inside?24:3),inside))
+    return {...e,tx:e.tx+Math.floor(x)-e.x,ty:e.ty+Math.floor(y)-e.y};
    return
   }
   if(room==='castleGarden'){
@@ -171,7 +258,7 @@ heartRooms.register((()=>{
    if(dz<0&&abs(x*16-e.x)<15&&z*16>=e.y+16&&z*16<e.y+34)
     return {entry:{...e,ty:e.ty+3},burrow:true};
   }else if(digging(room)){
-   const i=index(x+dx*.92,z+dz*.92);
+   const i=index(x,z)+dx+dz*W;
    if(soilType(landTypes[i]))return {i,dx,dz,burrow:true};
    if(dz>0&&landTypes[i]===754&&soilType(landTypes[i+W]))return {i:i+W,dx,dz,burrow:true}
   }
@@ -212,7 +299,16 @@ heartRooms.register((()=>{
    }))
   }
  }
+ function recover(){
+  const e=R.exits[room],p=hero.position,i=index(p.x,p.z),inside=digging(room);
+  if(inside?backdrop(i)||digPassage.matches(p.x*16,p.z*16,e.x,e.y+24,true):digPassage.trapped(e.x,e.y+3)){
+   roadStart=[e.x,e.y+(inside?3:24)];
+   placeAt(hero,...roadStart);focus.copy(p)
+  }
+  if(inside&&index(p.x,p.z)===mouth(e))hero.rotation.y=pi
+ }
  function populate(){
+  if(entrance(room)||digging(room))recover();
   if(!ids.includes(room))return;
   roadEnemies.spawn(R.entities[room]);
   if(room===woods||room===castor)treasures();
@@ -220,30 +316,36 @@ heartRooms.register((()=>{
    dungeon.town??={};windCombat.caveEnemies(R.entities[room])
   }
   if(digging(room)){
+   const e=R.exits[room];
+   digPassage.marker(e.x,e.y+24);
    for(let i=0;i<landTypes.length;i++)if(soilType(landTypes[i])){
-    const mouth=landTypes[i]===615;
-    const o=roadModel('ObjFilledWall',i%W+.5,(i/W|0)+(mouth?1:.5),mouth?2.54:.999,mouth?1.12:.64,mouth?1.1:.999,-.06,i%2*pi,0xe89d58);
+    const o=roadModel('ObjFilledWall',i%W+.5,(i/W|0)+.5,.999,.64,.999,-.06,i%2*pi,0xe89d58);
     soil.set(i,o)
    }
    if(room===digCave&&typeof goronRooms!=='undefined')goronRooms.wall(R.entities[room])
   }
  }
  function objective(save){
+  const exitGoal=exit=>abs(hero.position.x*16-exit.x)<=12&&abs(hero.position.z*16-exit.y)<=24?
+   {label:'Dig with the Mole Mitts • N · Exit south',complete:true,auto:false}:
+   {label:room===castor?'Return to Castor Wilds':'Return to the entrance',x:exit.x/16,z:(exit.y+24)/16,r:0,auto:false};
   if(room===castor){
    const e=R.tileEntities[room].find(e=>!dungeon.road.caveChests?.[e.addr]),exit=R.exits[room];
    goal=e?{label:(e.paramB&255)===63?'Dig to the Mysterious Shells':'Dig to the Kinstone piece',
-     x:(e.paramC&63)+.5,z:(e.paramC>>6)+.5,r:0,auto:false}:
-    {label:'Return to Castor Wilds',x:exit.x/16,z:(exit.y+28)/16,r:0,auto:false};
+     x:(e.paramC&63)+.5,z:(e.paramC>>6)+.5,r:0,auto:false}:exitGoal(exit);
    hud();if(save)saveGame();return
   }
   const e=R.entities[room].find(e=>e.kind==='object'&&e.subtype===0&&e.type===99);
   const taken=dungeon.fieldHearts?.[e.addr],x=hero.position.x*16;
   let exit=R.exits[room];
+  if(taken&&room===digCave){
+   goal=exitGoal(exit);hud();if(save)saveGame();return
+  }
   if(room===woods)exit=exit[x<176?0:x<448?1:2];
   let [u,v,label]=[e.x,e.y,'Collect the Piece of Heart'];
   if(taken||room===woods&&x>=176&&hero.position.z>7){
    u=room===ranch?128:exit.x;
-   v=room===ranch?796:room===digCave?exit.y+28:exit.y;
+   v=room===ranch?796:exit.y;
    label=room===woods&&!taken?'Return to the woods and enter the western opening':'Return to the entrance'
   }
   goal={label,x:u/16,z:v/16,r:0,auto:false};
@@ -255,6 +357,14 @@ heartRooms.register((()=>{
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i],c=groundCodes[i];
    if(c===33)continue;
+   if(burrow&&backdrop(i)){
+    if(t===11)top('paving',x,z,x+1,z+1,0,0x684933,2);
+    continue
+   }
+   if(burrow&&t===11&&z===(R.exits[id].y>>4)+1){
+    top('paving',x,z,x+1,z+1,0,0xedc694,2);
+    continue
+   }
    if([56,57,58].includes(t)){
     top('shallows',x,z,x+1,z+1,-.055,t===56?0x95fccd:0x52bbf3);
     top('caustic',x,z,x+1,z+1,-.048,0xadecdc);
@@ -271,16 +381,15 @@ heartRooms.register((()=>{
  }
  function art(id){
   const put=roadModel;
-  if(entrance(id)){
-   const x=R.exits[id].x/16,z=R.exits[id].y/16+1;
-   if(!dungeon.road[doorFlag(id)])put('ObjFilledWall',x,z,1.68,1.02,1.01,-.06,0,0xeaa565);
-   return
-  }
-  if(id==='castleGarden'||id==='woods'||id==='ranch')return;
+  if(entrance(id)||id==='castleGarden'||id==='woods'||id==='ranch')return;
   if(id===garden)for(const x of [1.5,13.5])for(const z of [3.35,6.6])
    put('StonePillar',x,z,1.25,1.7,1.26,-.1,0,0xb4cdfd);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i],c=groundCodes[i];
+   if(digging(id)&&backdrop(i)&&t!==11&&[i-1,i+1,i-W,i+W].some(j=>landTypes[j]===11)){
+    put('ObjCaveRock',x,z,1.22,.84,1.17,-.11,i*.91,0xd9ac76);
+    continue
+   }
    if(c===15&&t!==115&&t!==155&&t!==618&&!soilType(t)){
     if(id===garden){
      put('StoneWall',x,z,1.05,z>8?.57:.95,1.04,-.05,0,0x829ed0)

@@ -9,7 +9,7 @@ function guideSky(){
   panels.find(p=>!dungeon.sanctuary?.lit?.includes(tile(p)))||null;
  if(skyVeil.here()){
   const side=skyVeil.detour();
-  if(side)return side.slice(1)
+  if(side)return side.length>1?side.slice(1):null
  }
  switch(room){
   case 'h67_0':return back?[104,392]:[238,88];
@@ -93,9 +93,6 @@ function guideSky(){
    if(x<120||x<196&&y>=140)return [168,194];
    if(y<140&&x<236)return [168,34];
    return dungeon.road?.crests?.[room]?[280,66]:[248,248];
-  // The east tunnel runs west as far as x=256. The north gallery
-  // is reached from the other entrance, even at its eastern end.
-  case 'h22_0':return y>=464&&x>=(y<560?256:352)?[424,616]:[232,648];
   case 'h51_3':return [296,24];
   case 'h51_4':return [152,158];
   case 'h51_8':return [152,24];

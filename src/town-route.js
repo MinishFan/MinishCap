@@ -5,12 +5,11 @@
 const townRoute=(()=>{
  const R=townRoomsData;
  const carlovDoor=R.exits.returnTown.find(e=>e.to==='h36_16');
- const townDig=R.exits.returnTown.find(e=>e.to==='h15_0');
- const caveDig=R.exits.h15_0.find(e=>e.shape==='DIG');
  // The manager stores tile addresses with a 64-cell stride. Saved soil
  // uses the actual room width and the upper centre of the 3×2 wall.
- const digWall=(e,width)=>((e.src>>6)-1)*width+(e.src&63);
- const townPlug=digWall(caveDig,R.rooms.h15_0.w/16);
+ const digWall=(tile,width)=>((tile>>6)-1)*width+(tile&63);
+ const digGates=id=>R.exits[id].filter(e=>e.shape==='DIG');
+ const inbound=gate=>R.exits[gate.to].find(e=>e.shape==='DIG'&&e.src===gate.dst);
  const labels={
   h12_0:'Lake Woods Cave',h32_39:'Lake Minish House',h15_0:'Digging Cave',h17_2:'Schoolyard Path',h32_37:'Town Minish House',
   h33_0:'Mayor’s House',h33_2:'Library · 2F',h33_3:'Library · 1F',h33_4:'Inn · 1F',
@@ -41,13 +40,21 @@ const townRoute=(()=>{
  const progress=()=>Math.max(dungeon.town?.globalProgress||0,dungeon.fort?.boss||dungeon.fort?.ocarina?5:dungeon.wild?.takeover?4:dungeon.earth?2:1);
  const inArea=()=>here()||['returnTown','lake'].includes(room)&&stage>=28&&onCrenelRoad();
  const digging=(id=room)=>id==='h12_0'||id==='h15_0';
- const dugKey=()=>room==='h12_0'?'dugWoods':'dug';
- const townDug=()=>!!state().dug?.includes(townPlug);
- // The town streets underneath the digging map are scenery beyond the
- // transfer. The paving (11) under the exit itself must stay accessible.
+ const dugKey=(id=room)=>id==='h12_0'?'dugWoods':'dug';
+ function dugEntrance(e){
+  return state()[dugKey(e.to)]?.includes(digWall(e.dst,R.rooms[e.to].w/16))
+ }
+ function rememberWall(id,tile){
+  const i=digWall(tile,R.rooms[id].w/16),dug=state()[dugKey(id)]??=[];
+  if(!dug.includes(i))dug.push(i);
+  return i
+ }
+ // Streets, forest and the unused map border are scenery beyond the
+ // transfers. The first row of paving (11) is the walk-out strip.
  function caveExterior(i){
   const t=landTypes[i];
-  return t===9||t===135||t>=991&&t<=993||t===1054||t===11&&(i/W|0)>(caveDig.y>>4)
+  return t===9||t===28||t===135||t===948||t>=991&&t<=993||t===1054||
+   t===11&&!crossings.some(e=>e.shape==='DIG'&&(i/W|0)===(e.y>>4))
  }
  const index=(x,z)=>Math.floor(x)+W*Math.floor(z);
  const layer=()=>state().room===room&&state().layer===2?2:1;
@@ -68,6 +75,13 @@ const townRoute=(()=>{
   streetEntries=cabinLeaf=null;
   upper=upperTypes=solid=arrival=rails=null;props=[];pots=[];crossings=[];links=[];targets=[];
   wildTown.resetCats();
+  // The woods still use the outdoor stump and path managers. Only
+  // the two independently opened walls belong to the cave here.
+  if(id==='woods'&&onCrenelRoad()){
+   crossings=digGates(id);
+   for(const e of crossings)if(dugEntrance(e))excavated(digWall(e.src,W));
+   return
+  }
   if(!inArea())return;
   const s=state();
   if(s.room!==room){s.room=room;s.layer=1}
@@ -94,7 +108,7 @@ const townRoute=(()=>{
   // A tap searches four-pixel cells across the entire town. Index only
   // nearby thresholds, leaving their exact masks and conditions live.
   if(id==='returnTown'){
-   if(townDug())excavated(digWall(townDig,W));
+   for(const e of digGates(id))if(dugEntrance(e))excavated(digWall(e.src,W));
    streetEntries=new Map();
    for(const e of crossings){
     const r=e.shape==='HOLE'?32:Math.max(10,e.rx,e.ry);
@@ -146,10 +160,9 @@ const townRoute=(()=>{
    if(room==='returnTown'?k===66||k===67:[70,71,72,96,97,98,99].includes(k))rails.add(i)
   }
   if(digging(id)){
-   // Entering with the Mitts already broke the seal on both sides.
-   // Older saves inside the mouth may still have the second seal.
-   if(id==='h15_0'&&!townDug())(s.dug??=[]).push(townPlug);
-   for(const e of crossings)if(e.shape==='DIG')groundCodes[(e.src>>6)*W+(e.src&63)]=0;
+   // The town cave only has one opening. Preserve old saves in its
+   // underground branch even if they predate persistent door state.
+   if(id==='h15_0')rememberWall(id,digGates(id)[0].src);
    for(const i of s[dugKey()]||[])if(townArt.soilType(landTypes[i]))excavated(i)
   }
   if(id==='h34_7'||id==='h40_5'){
@@ -247,11 +260,9 @@ const townRoute=(()=>{
   if(sky.here())return sky.open(x,z);
   if(temple.here())return temple.open(x,z);
   const u=Math.floor(x*16),v=Math.floor(z*16),i=index(x,z),mini=tiny&&!macro(),t=landTypes[i];
-  if(room==='h15_0'&&caveExterior(i))return matches(caveDig,u,v);
-  // A roll can outlast the narrow re-entry strip. Stop on that strip
-  // instead of letting Link pass under the street wall behind it.
-  if(room==='returnTown'&&t===621&&i===digWall(townDig,W))return false;
-  if(room==='returnTown'&&t===624&&i===digWall(townDig,W)+W)return !mini&&!!dungeon.fort?.mitts;
+  if(digging()&&caveExterior(i))return crossings.some(e=>e.shape==='DIG'&&matches(e,u,v));
+  if(room==='returnTown'&&t===624&&crossings.some(e=>e.shape==='DIG'&&i===digWall(e.src,W)+W))
+   return !mini&&!!dungeon.fort?.mitts;
   if(room==='returnTown'&&layer()===1&&wildTown.dogBlocks(i))return false;
   if(mini&&layer()===2&&rails.size){
    if(!onBeam(i)||libraryBooks.maskAt(i))return false;
@@ -275,7 +286,6 @@ const townRoute=(()=>{
   if(room==='h98_3'||upperPath(x,z))return !blocked(b,u,v,false);
   // Side tunnels are the lower route under a solid top row.
   if(terrain.area===98&&(a===35||a===39))return true;
-  if(digging()&&t===618&&dungeon.fort?.mitts)return true;
   if(a===33&&t===818)return false;
   if(a!==35&&a!==39&&blocked(a,u,v,mini))return false;
   if(!digging()&&b>0&&b<16&&blocked(b,u,v,mini))return false;
@@ -309,7 +319,7 @@ const townRoute=(()=>{
   if(ghostBlocks(e))return false;
   if(libraryBooks.locked(e))return false;
   if(e.gate===5||e.gate===6)return false;
-  if(e.shape==='DIG')return !tiny&&(e===caveDig||!!dungeon.fort?.mitts);
+  if(e.shape==='DIG')return !tiny&&(!digging(e.to)||!!dungeon.fort?.mitts);
   if(e.minish){
    if(!tiny)return false;
    if(e.shape==='CRACK'&&here()&&rails.size&&(layer()===2)!==onBeam(index(e.x/16,e.y/16)))return false;
@@ -323,12 +333,7 @@ const townRoute=(()=>{
  function matches(e,x,y){
   if(e.shape.startsWith('BORDER'))return roadBorder(e.shape,x,y);
   const a=Math.floor(x)-e.x,b=Math.floor(y)-e.y;
-  if(e.shape==='DIG'){
-   // diggingCaveEntranceManager.c leaves the central approach clear
-   // until the player steps south over the middle of the threshold.
-   if(e===caveDig)return abs(a)<=e.rx&&abs(b)<=e.ry&&!(b<0&&abs(a)<=12);
-   return e===townDig&&a>=-e.rx&&a<e.rx&&b>=-e.ry&&b<e.ry&&townDug()
-  }
+  if(e.shape==='DIG')return digPassage.matches(x,y,e.x,e.y,digging())&&(digging()||dugEntrance(e));
   if(e.shape==='HOLE'&&room==='returnTown')return x>=752&&x<768&&y>=621&&y<624;
   if(e.shape==='SPECIAL')return specialWarpContact(e,x,y);
   if(e.shape==='CRACK')return abs(a)<=4&&abs(b)<=4;
@@ -355,14 +360,14 @@ const townRoute=(()=>{
  function contact(x,y,walking=false){
   if(sky.here())return sky.contact(x,y);
   if(temple.here())return temple.contact(x,y);
-  if(!inArea())return;
+  if(!inArea()&&room!=='woods')return;
   const list=streetEntries?streetEntries.get(index(x/16,y/16)):crossings;
   if(!list)return;
   for(const e of list){
    if(!matches(e,x,y)||!available(e)||locked(e))continue;
    if(e.shape==='HOLE'&&room==='returnTown'&&!(keys.s||keys.arrowdown||dest?.z*16>=624&&dest.z*16<644&&abs(dest.x*16-760)<11))continue;
    if(arrival?.has(e))continue;
-   if(e.shape==='DIG')return {...e,tx:e.tx+Math.floor(x)-e.x,ty:e.ty+Math.floor(y)-e.y,direction:e===townDig?0:4};
+   if(e.shape==='DIG')return {...e,tx:e.tx+Math.floor(x)-e.x,ty:e.ty+Math.floor(y)-e.y,direction:digging()?4:0};
    if(walking&&e.shape==='CRACK'){
     const [dx,dz]=D[e.facing/2];
     if(!toward(dx,dz,e))continue
@@ -398,10 +403,15 @@ const townRoute=(()=>{
   if(sky.here())return sky.objective(save);
   if(temple.here())return temple.objective(save);
   if(room==='h68_0')return townDream.objective(save);
+  if(room==='h12_0'){
+   // Only the west branch reaches the ladder for the third library book.
+   const s=state();
+   if(s.pin?.[0]==='woods'&&s.pin[1]===504&&s.booksReturned===2&&!s.book&&dropletsQuest.objective(save))return
+  }
   const out=crossings.find(e=>e.to==='returnTown'&&available(e));
   // This landing also leads downstairs. Keep its name visible in Easy
   // mode instead of sending visitors straight back through the tree.
-  const label=room==='h15_0'?'Dig with the Mole Mitts • N · Exit south':
+  const label=digging()?'Dig with the Mole Mitts • N · Exit south':
    out&&room!=='h36_16'?'Return to Hyrule Town':rooms[room][2];
   goal={label,auto:false,complete:true};hud();if(save)saveGame()
  }
@@ -415,7 +425,8 @@ const townRoute=(()=>{
   const s=state(),from=room,inside=here(e.to);
   if(!inside&&!['returnTown','lake','woods'].includes(e.to))return;
   if(!here(from))s.pin=[from,e.x,e.y];
-  const direction=e.direction??(e===townDig?0:4);
+  if(e.shape==='DIG')rememberWall(inside?e.to:from,inside?e.dst:e.src);
+  const direction=e.direction??(e.shape==='DIG'&&inside?0:4);
   const next=macro(e.to)||!!e.minish||tiny;
   const tx=e.tx===4095?hero.position.x*16:e.tx,ty=e.ty===4095?hero.position.z*16:e.ty;
   if(e.to==='h33_0')libraryBooks.mayorEntry(from);
@@ -458,19 +469,13 @@ const townRoute=(()=>{
   if(sky.here())return sky.tap(p);
   if(temple.here())return temple.tap(p);
   if(townCucco.playing)return false;
-  if(!inArea()||sequence||rolling)return false;
-  // Four-pixel tap routes can stop at y=662 or 390, just short of
-  // either strip. Finish a tap on the threshold from the same lane.
-  const gate=room==='h15_0'?caveDig:room==='returnTown'?townDig:null;
-  if(gate&&abs(hero.position.z*16-gate.y)<=gate.ry+3&&
-     (matches(gate,p.x*16,p.z*16)||gate===caveDig&&abs(p.x*16-gate.x)<=7&&abs(p.z*16-gate.y)<=4)){
+  if(sequence||rolling)return false;
+  for(const gate of crossings)if(gate.shape==='DIG'&&digPassage.tap(p,gate.x,gate.y,digging())){
    const e=contact(hero.position.x*16,gate.y);
    if(e?.shape==='DIG'){begin(pass(e));return true}
   }
-  if(room==='h15_0'&&townArt.soilType(landTypes[index(p.x,p.z)])){
-   const dx=Math.floor(p.x)-Math.floor(hero.position.x),dz=Math.floor(p.z)-Math.floor(hero.position.z);
-   if(abs(dx)+abs(dz)===1||!dx&&dz===2&&landTypes[index(p.x,p.z)-W]===754)p.facing=Math.atan2(dx,dz)
-  }
+  if(!inArea())return false;
+  if(digging())digPassage.aim(p);
   if(cabinLeaf&&(state().cabinRide||requestCabinRide(p)))return true;
   // The wall west of the inlet is closer to its exit than the ladder
   // is. Redirect the unfinished tap to the boarding point just once.
@@ -631,7 +636,7 @@ const townRoute=(()=>{
     for(const n of [-1,1])place('LAGrassSingle',x+n*dz*.33-dx*.17,z+n*dx*.33-dz*.17,.25,.23,.21,y,n*.57);
     continue
    }
-   if(e.shape==='DIG'){entrances.digging(x,z,1,e!==townDig||!townDug());continue}
+   if(e.shape==='DIG'){entrances.digging(x,z,1,!dugEntrance(e));continue}
    if(e.shape==='HOLE')continue;
    const [dx,dz]=D[(e.direction??0)/2];
    if(e.to==='h32_37')place('RanchFieldHole',x,z+.36,.79,0,.74,.01);
@@ -714,11 +719,27 @@ const townRoute=(()=>{
  }
  function settle(){
   const p=hero.position;
-  if(room==='h15_0'){
-   // Saves made past the old missing exit would otherwise latch the
-   // transfer or remain on a disconnected stretch of the town street.
-   if(caveExterior(index(p.x,p.z))||matches(caveDig,p.x*16,p.z*16))placeAt(hero,townDig.tx,townDig.ty);
-   if(index(p.x,p.z)===townPlug+W)hero.rotation.y=pi
+  if(digging()){
+   const gates=digGates(room),x=p.x*16,y=p.z*16;
+   let gate=gates.find(e=>matches(e,x,y));
+   // Older saves can be beyond a transfer on disconnected scenery.
+   // Prefer their recorded entrance to opening the other woods tunnel.
+   if(gate||caveExterior(index(p.x,p.z))){
+    const pin=state().pin;
+    gate??=gates.find(e=>pin?.[0]===e.to&&pin[1]===inbound(e).x&&pin[2]===inbound(e).y)??
+     gates.sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y))[0];
+    const entry=inbound(gate);
+    placeAt(hero,entry.tx,entry.ty);focus.copy(p)
+   }
+   // The centre of the first paving row is still inside the cave.
+   // A pre-fix save there also needs the wall behind it unsealed.
+   const i=index(p.x,p.z);
+   gate??=gates.find(e=>i===digWall(e.src,W)+W||landTypes[i]===11&&(i/W|0)===(e.y>>4));
+   if(gate){
+    const plug=rememberWall(room,gate.src);
+    if(landTypes[plug]===615){excavated(plug);townArt.removeSoil(plug)}
+    hero.rotation.y=pi
+   }
   }
   const q=nearbyStep(p.x,p.z);
   if(q)placeAt(hero,q[0]*16,q[1]*16);
@@ -798,8 +819,10 @@ const townRoute=(()=>{
    for(let n=0;n<6;n++){
     const j=i+n%3-1+(n>2?W:0);
     landTypes[j]=[620,621,622,623,624,626][n];groundCodes[j]=n%3===1?39:15;
-    if(n<3){upperTypes[j]=627+n;upper[j]=15}
+    if(n<3&&upper){upperTypes[j]=627+n;upper[j]=15}
    }
+   // Stop a roll within the outdoor re-entry strip.
+   if(!digging())groundCodes[i]=15;
    return
   }
   landTypes[i]=756;groundCodes[i]=0;
@@ -813,10 +836,10 @@ const townRoute=(()=>{
   const p=hero.position;
   if(digging()){
    const k=Math.round(hero.rotation.y*2/pi+4)%4,[dx,dz]=D[(2-k+4)%4];
-   let i=room==='h15_0'?index(p.x,p.z)+dx+dz*W:index(p.x+dx*.92,p.z+dz*.92);
-   if(room==='h15_0'&&dz>0&&landTypes[i]===754)i+=W;
+   let i=index(p.x,p.z)+dx+dz*W;
+   if(dz>0&&landTypes[i]===754)i+=W;
    if(groundCodes[i]===15&&townArt.soilType?.(landTypes[i])&&landTypes[i]!==618)return {soil:i};
-   if(dz<0||room==='h15_0'&&!dz)return
+   if(dz<=0)return
   }
   return (room==='woods'?R.exits.woods:crossings).find(e=>e.shape==='DIG'&&abs(p.x*16-e.x)<18&&abs(p.z*16-e.y)<25)
  }

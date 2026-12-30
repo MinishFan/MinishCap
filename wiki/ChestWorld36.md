@@ -2,6 +2,8 @@
 
 [Wiki](README.md) · [Completion report](Completion36.md) · [Fusion rewards](FusionRewards.md) · [Treasure games and dialogue](DialogueSide36.md)
 
+**Current game.** The [central Lake Hylia cave](GoronCave.md#central-lake-hylia) (`h25_0`) adds a 50-Rupee chest at (104,88) after fusion 52. It remains available on the version 36 save. The figures below describe the original run. The [third Trilby digging chest](DiggingCaves.md), K111 at (232,168), was already open in the version 35 save.
+
 The previous completed save had **32 of 112** permanent world chests open. The follow-up trip collected the other **80 across 52 rooms**. Their contents add up to 46 Kinstone halves, 2,130 Mysterious Shells and 2,120 Rupees before inventory limits. Nineteen of those chests appeared after a fusion. Finishing the fusion left its prize available to collect.
 
 | Source | Open in version 35 | Newly opened | Final |

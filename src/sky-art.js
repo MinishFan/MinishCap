@@ -455,6 +455,11 @@ const skyArt=(()=>{
   for(let i=0;i<W*H;i++){
    const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],c=groundCodes[i],y=height(u,v);
    if(!t||dig&&t===427&&!cardinal(x,z,k=>k>0&&k!==427))continue;
+   if(dig&&skyVeil.backdrop(i)){
+    if(t===11)top('paving',x,z,x+1,z+1,y,0x684933,2);
+    else cliffs[i]=1;
+    continue
+   }
    if(wet(t)){
     if(t!==60){
      top('shallows',x,z,x+1,z+1,y,sky.depth(u,v)===1?0xb7ffff:0x4b92da,4);
@@ -498,10 +503,11 @@ const skyArt=(()=>{
     }
     continue
    }
-   if(!nearDoor(u,v)&&(t===112||t===427||t>=428&&t<=431||t>=916&&t<=956&&c===15||id==='h26_0'&&t===161)){
+   if(!nearDoor(u,v)&&(t===112||t===427||t>=428&&t<=431||t>=636&&t<=642&&c===15||t>=916&&t<=956&&c===15||id==='h26_0'&&t===161)){
     cliffs[i]=1;continue
    }
-   if(dig){
+   if(dig&&t===11&&z>=38)top('paving',x,z,x+1,z+1,y,0xedc694,2);
+   else if(dig){
     const cliff=(a,b)=>{const k=type(a,b);return k===427||k>=428&&k<=431};
     top('earth',x,z,x+1,z+1,y,0xffc991,4,null,cornerShade(x,z,cliff).map(s=>s*1.86))
    }

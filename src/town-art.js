@@ -917,11 +917,10 @@ const townArt=(()=>{
    const shade=caveLight(),frost=a===98&&n>=16;
    const caveTiles=a===98&&new Uint16Array(raw64(r.bottom.tiles));
    const pacciTiles=id==='h98_2'&&caveTiles;
-   const digExit=id==='h15_0'&&exits.find(e=>e.shape==='DIG');
    for(let i=0;i<types.length;i++){
     const c=digging?groundCodes[i]:lower[i],t=types[i],x=i%W,z=i/W|0,wall=topKinds?.[i];
     if(floorHoles.has(i))continue;
-    if(digExit&&townRoute.caveExterior(i)){
+    if(digging&&townRoute.caveExterior(i)){
      // Recess the foreground beyond the exit so its wall cannot hide
      // the threshold. Only the paving continues into the shadow.
      if(t===11)top('paving',x,z,x+1,z+1,0,0x684933,2,null,shade(x,z));
@@ -946,7 +945,7 @@ const townArt=(()=>{
      top('shallows',x,z,x+1,z+1,-.13,shallow?0xaaffed:0x4e9bf6,3.8,null,light);
      top('caustic',x,z,x+1,z+1,-.107,0xabfeff,3.3,null,light);
      if(t===55)put('ShrineBoard',x+.5,z+.5,.971,.17,.994,-.156,pi/2,0xdfbfd0)
-    }else if(digExit&&t===11)top('paving',x,z,x+1,z+1,0,0xedc694,2,null,light);
+    }else if(digging&&t===11)top('paving',x,z,x+1,z+1,0,0xedc694,2,null,light);
     else if(id==='h17_4')top('wood',x,z,x+1,z+1,0,0xffe3bf,4,null,light);
     else if(digging||a===17)top('dirt',x,z,x+1,z+1,0,digging?0xffc48d:0xf9cd89,5,null,light);
     else if(t===786||!natural||high||t===784)
@@ -976,17 +975,12 @@ const townArt=(()=>{
     // Unlike the northern socket they are neither holes nor switches.
     if(pacciTiles&&(pacciTiles[i]===1570||pacciTiles[i]===1585))
      put('ShrinePool',x+.5,z,.97,.033,.82,-.009,0,0x819849);
-    if(digging&&!digExit&&(t===618||t===624))put('ShrineDust',x+.5,z+.5,.87,.088,.9,.011);
     if(!high&&c>0&&c<15&&wall!==112&&!(digging&&t===754&&soilType(types[i+W])))for(let q=0;q<4;q++)if(c&(8>>q)){
      put('ObjCaveRock',x+.25+.5*(q&1),z+.25+.5*(q>>1),.47,.42,.49,-.05,0,0x9bb184)
     }
    }
    // Mark the walk-out strip before the foreground rock hides its edge.
-   if(digExit)for(const v of [-.17,.17])for(const s of [-1,1]){
-    const x=digExit.x/16+s*.17,z=digExit.y/16+v;
-    put('ShrineBoard',x,z,.55,.024,.145,.014,s*pi/4,0x704128);
-    put('ShrineBoard',x,z,.49,.025,.085,.039,s*pi/4,0xffedb0,0xbe8747)
-   }
+   if(digging)for(const e of exits)if(e.shape==='DIG')digPassage.marker(e.x,e.y);
    if(id==='h65_1'){
     // Recessed circular well. Keep the two ladder mouths clear.
     // Continue the wading surface out to the stone lining. Use the same

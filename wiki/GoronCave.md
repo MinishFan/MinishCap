@@ -54,6 +54,12 @@ Walk north through the opening at **136,852** after fusion **41**. Take the stai
 
 The tunnel has four buried Like Likes and a segmented Moldorm. A Like Like can swallow Link and take either shield. Defeat that thief to recover the same shield. The USA enemy list places three of the four at solid cells. These can only surface on an open adjoining edge. At (328,184) all four neighboring cells are solid, so that record stays buried. The test checks the theft at (600,168) on open floor.
 
+## Central Lake Hylia
+
+Fuse green Kinstone half **115** with Mama in the Hyrule Town café for match **52**. Swim north to the newly exposed island in the middle of the lake. Stand at **(488,504)**, face north and use **N** or **Dig**. This entrance leads to a separate [Digging Cave](DiggingCaves.md).
+
+Inside, dig north from (136,120), walk up to the next row and dig west from (120,104). Open the chest at **(104,88)** for **50 Rupees**. Return east and walk south over the arrows or tap them. An older completed save with fusion 52 can visit the island and collect this reward once.
+
 ## The Mirror Shield
 
 After clearing the game, talk to Biggoron at the north rim and confirm twice to hand over the shield. Link loses the shield while Biggoron eats. The USA timer runs for **36,000 game frames** outside Veil Falls Top, or ten minutes at normal speed. It pauses on the summit. Return and speak to Biggoron again to get the Mirror Shield. The exchange, timer and received item survive reloading.
@@ -64,7 +70,7 @@ Face an Octorok and hold the shield as its shot arrives. The small shield blocks
 
 The Easy ×5 route (`proof/src/tour-east.js`) uses earned stops after the credits. Separate input checks covered the two southern currents, the shortcut, the entrance and stairs, worker **51**, and the return to the ranch. The side-by-side comparison (`proof/src/tour-east-comparison.png`) shows takeoff, the second lift and landing. The capture script (`proof/src/tour-east-review.cjs`) starts from an earned stop on the upper path and holds the south control. The route uses a tap for the same flight. The landing and flight between currents are scripted, as on the other ranch crossings.
 
-The USA importer (`proof/src/goron-rooms.py`) covers six maps and 21 transfers. It reads the supplied grids, tile types, masks, entity lists, chest records, transfers, farmers and dialogue selectors. The [room code](../src/goron-rooms.js) applies the three wall replacements from Goron Cave room initialization (`proof/assets/GBA-assets/tmc-master/src/roomInit.c`) and the entrance manager (`proof/assets/GBA-assets/tmc-master/src/manager/diggingCaveEntranceManager.c`). Trilby has one upper word 2077 beyond its DMA lookup. The exporter keeps that word and reads the unused entry as empty. A shared northern Lake Hylia chest record at 824,664 falls outside the 1008 × 432 room and is skipped there.
+The USA importer (`proof/src/goron-rooms.py`) covers seven maps and 23 transfers. It reads the supplied grids, tile types, masks, entity lists, chest records, transfers, farmers and dialogue selectors. The [room code](../src/goron-rooms.js) applies the three wall replacements from Goron Cave room initialization (`proof/assets/GBA-assets/tmc-master/src/roomInit.c`) and the entrance manager (`proof/assets/GBA-assets/tmc-master/src/manager/diggingCaveEntranceManager.c`). Trilby has one upper word 2077 beyond its DMA lookup. The exporter keeps that word and reads the unused entry as empty. A shared northern Lake Hylia chest record at 824,664 falls outside the 1008 × 432 room and is skipped there.
 
 Run `node proof/src/goron-rooms-test.cjs` and `node proof/src/flippers-wall-test.cjs` from the workspace. Set `PICORI_RELEASE` to the absolute `src/` path to test the current playable client. The keyboard checks enter the five digging mouths, reload and leave, walk the three new wall routes, test the Trilby stairs, use all three northern lake ladders and return through both Goron Cave rooms. Separate fixtures place Link at each partner, supply a matching half and run the choice, cutaway and save logic. Other fixtures check the six rosters, the two chest gates, single collection, both shield refusals, the timer and the shield after reload. These checks cover individual visits and interactions.
 

@@ -14,6 +14,7 @@ The [version 35 route ledger](Route35.md) lists the trips in order from New Game
 | --- | --- |
 | [Blade Brothers](DojoRooms.md) | Collect four hearts inside the dojos. Use fusions 12, 21 and 29 to find the three waterfall teachers. |
 | [Beanstalks](Beanstalks.md) | The five climbs lead to three heart pickups, six chests and 24 loose red Rupees. |
+| [Digging Caves](DiggingCaves.md) | Use the Mole Mitts to reach 22 chests, two Pieces of Heart and a red Rupee. Fusion 52 opens the central Lake Hylia island route. |
 | [Goron Cave](GoronCave.md) | Follow the digging walls through six matches. Revisit Biggoron after the ending for the shield exchange. |
 | [Fusion treasures](FusionRewards.md) | Enter each of the four trees in North Hyrule Field and press the switches to reach the central prize. |
 | [Minish tunnels](FusionTunnels.md) | Shrink in Lake Hylia for fusion 18’s west entrance. Check the Woods crack after fusion 78 for a Kinstone. |

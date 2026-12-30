@@ -559,6 +559,7 @@ function restoreRoom(s){
  sceneFor(s.room,s.x,s.y);
  indoorFurniture.recover();
  recoverTreeEntrance();
+ digPassage.restoreOutside();
  // Old saves could stand over the Southern Path pit. Start on the
  // closer bank, facing the mushroom in the opposite lane.
  if(room==='south'&&groundCodes[(s.y>>4)*W+(s.x>>4)]===33){
@@ -629,7 +630,7 @@ function update(dt){
   if(fortRoute.here()&&fortRoute.tryDrop())return;
   if(ranchCane.tryDrop())return;
   if(room==='lake'&&dropletsLedges.tryDrop())return;
-  if(townRoute.tap(dest))return;
+  if(heartRooms.tap(dest)||townRoute.tap(dest))return;
   if(dest.facing!==undefined)hero.rotation.y=dest.facing;
   dest=null
  }

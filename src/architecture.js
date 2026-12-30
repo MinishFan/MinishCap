@@ -366,9 +366,9 @@ function buildArchitecture(id){
    case 'south':case 'trilby':span();break;
    case 'woods':{
      if(typeof belariHut==='function')belariHut();
-     // These tunnels use the Mitts on every visit.
      for(const e of townRoomsData.exits.woods||[])if(e.shape==='DIG'){
-       entrances.digging(e.x/16,e.y/16,1,true,'marsh')
+       const i=(e.src>>6)*W+(e.src&63);
+       entrances.digging(e.x/16,e.y/16,1,landTypes[i]!==624,'marsh')
      }
      house('Ulrira',44,5.6,4.3,3.2,3.1);
      // The central shrine doorway is the only type 998 tile at (28,37).

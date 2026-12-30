@@ -28,8 +28,10 @@ const entrances=(()=>{
   if(id==='field'&&onCrenelRoad(id))add(heartRoomsROM.exits.field,.5,'tiny');
   if(id==='ranch')add(heartRoomsROM.exits.ranch,.52,'tiny');
   if(id==='woods')add(bootsBranchesROM.exits.woods[0],.9,'log');
-  if(id==='cliffs'&&dungeon.road.crenelDoor)add({...heartRoomsROM.exits.cliffs,y:88},.62,'cave');
-  if(id==='wilds'&&dungeon.road.castorDoor)add({...heartRoomsROM.exits.wilds,y:408},1,'cave');
+  if(id==='cliffs'||id==='wilds'){
+   const gate=heartRoomsROM.exits[id];
+   add({...gate,y:gate.y+8},id==='cliffs'?.62:1,'cave')
+  }
   if(id==='woods'&&onCrenelRoad(id))for(const e of heartRoomsROM.exits.woods)add(e,.48,'tiny');
   if(onCrenelRoad(id)&&id==='woods'){
    add(woodsIceROM.exits.woods[0],.48,'tiny');
@@ -242,7 +244,8 @@ const entrances=(()=>{
    if(s.wall||s.kind==='crack')continue;
    if(s.kind!=='log'&&s.kind!=='flames'){
     const style=id==='wilds'?'marsh':['crenel','ridge','cliffs','summit','flameGate','mine'].includes(id)?'mountain':'field';
-    stone(active,s.x,0,s.z,s.size,style,s.angle)
+    if(s.e.shape==='DIG')digging(s.x,s.z,s.size,landTypes[Math.floor(s.x)+Math.floor(s.z)*W]===618,style,0);
+    else stone(active,s.x,0,s.z,s.size,style,s.angle)
    }else{
     const frame=group(active,s.x,0,s.z);
     mouth(frame,s.kind,s.angle,s.size)

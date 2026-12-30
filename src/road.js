@@ -33,7 +33,7 @@ function roadGoal(save=true){
  if(room==='dojo'&&dungeon.road?.spin&&dungeon.fort?.ocarina)return dojoRooms.objective(save);
  if(sky.here())return sky.objective(save);
  if(temple.here())return temple.objective(save);
- if(room==='h15_0')return townRoute.objective(save);
+ if(room==='h15_0'||room==='h12_0')return townRoute.objective(save);
  if(dropletsQuest.objective(save))return;
  if(townRoute.here())return townRoute.objective(save);
  if(flames.here())return flames.objective(save);
@@ -318,7 +318,7 @@ function roadTransfer(x,y){
   const gate=sky.contact(x,y);
   if(gate||sky.here())return gate
  }
- if(townRoute.active()){
+ if(townRoute.active()||room==='woods'){
   const entry=townRoute.contact(x,y);
   if(entry||townRoute.here()||room==='returnTown'&&tiny)return entry
  }
@@ -362,6 +362,7 @@ function roadTransfer(x,y){
 }
 function* roadPass(e){
  if(heartRooms.here()||heartRooms.here(e.to)){
+  if(e.shape==='DIG'&&goronRoomsROM.exits[room])goronRooms.cross(e);
   if(e.to==='woods')dungeon.road.west=true;
   tiny=e.tiny??tiny;
   yield* fadeTo(e.to,e.tx,e.ty,()=>{

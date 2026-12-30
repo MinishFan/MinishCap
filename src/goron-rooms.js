@@ -5,22 +5,44 @@ const goronRooms=(()=>{
  const R=goronRoomsROM,main='h47_1',stairs='h47_0',spring='h50_18';
  const labels={
   h19_0:['Digging Cave','EASTERN HILLS',6],h19_3:['Digging Cave','TRILBY HIGHLANDS',6],
-  h25_1:['Digging Cave','LAKE HYLIA',6],h47_0:['Goron Cave','LON LON RANCH',6],
+  h25_0:['Digging Cave','LAKE HYLIA',6],h25_1:['Digging Cave','LAKE HYLIA',6],
+  h47_0:['Goron Cave','LON LON RANCH',6],
   h47_1:['Goron Cave','LON LON RANCH',6],
   h50_18:['Fairy Fountain','TRILBY HIGHLANDS',7]
  };
  const stages=[41,37,42,38,43,47],parties=[0xd89e4,0xd8a04,0xd8a34,0xd8a74,0xd8ac4,0xd8b24];
  const index=(x,z)=>Math.floor(z)*W+Math.floor(x);
- const digging=id=>id==='h19_0'||id==='h19_3'||id==='h25_1';
+ const digging=id=>id==='h19_0'||id==='h19_3'||id==='h25_0'||id==='h25_1';
  const soil=t=>t===615||t>=663&&t<=677;
  const done=id=>townFusion.done(id);
  const behind=e=>(e.src>>6)*W+(e.src&63);
  const doorway=e=>e.mode?R.exits[e.to].find(r=>r.shape==='DIG'&&r.dst===e.src):e;
  const uncovered=e=>dungeon.road.goronDoors?.[doorway(e).addr];
+ // The eastern Trilby and central Lake approaches are raised by
+ // separate fusions. A saved seal alone cannot expose a flooded door.
+ const flooded=e=>e.to==='h25_0'&&!done(52)||
+  e.to==='h19_3'&&e.x===townFusionData.events[34].x&&!done(34);
  const party=()=>parties[stages.findLastIndex(done)];
  const summit='h26_0';
  const ladder=R.entities[spring].find(e=>e.kind==='object'&&e.subtype===65);
- let dirt,loose,giant;
+ let dirt,loose,giant,doors=[];
+ // Record only a real crossing. Route searches can probe the other
+ // mouth of the lake tunnel without ever visiting the surface.
+ function cross(e){
+  (dungeon.road.goronDoors??={})[doorway(e).addr]=true
+ }
+ // The outdoor scenery copied around each tunnel is outside the play
+ // area. The first paving row lies under the USA exit strip.
+ function backdrop(i){
+  const t=landTypes[i];
+  return t===9||t===135||t===0||t===11&&(i/W|0)>(doors[0].y>>4)
+ }
+ function tunnel(i){
+  if(i<0||i>=landTypes.length)return false;
+  const t=landTypes[i];
+  return t===11||t===115||t===116||t===618||soil(t)||groundCodes[i]!==15&&!backdrop(i)
+ }
+ const rim=i=>tunnel(i-W)||tunnel(i+W)||tunnel(i-1)||tunnel(i+1);
  function excavate(i){
   if(landTypes[i]===615){
    for(let j=0;j<6;j++){
@@ -39,6 +61,7 @@ const goronRooms=(()=>{
  function prepare(id){
   dirt=loose=giant=null;
   if(id===summit)return;
+  doors=R.exits[id].filter(e=>e.shape==='DIG');
   if(id==='ranch'&&done(41)){
    // Remove just the two temporary SPECIAL_TILEs from sub_StateChange.
    const original=new Uint16Array(raw64(terrain.bottom.types)),masks=new Uint8Array(raw64(terrain.bottom.collision));
@@ -46,11 +69,12 @@ const goronRooms=(()=>{
   }
   if(id===main)for(const n of [37,38,47])if(done(n))roadTiles(R.changes[n]);
   if(digging(id))for(const i of dungeon.road.goronDug?.[id]||[])excavate(i);
-  for(const e of R.exits[id]){
-   if(e.shape==='DIG'&&uncovered(e)&&landTypes[behind(e)-W]===615)excavate(behind(e)-W)
+  for(const e of doors){
+   if(uncovered(e)&&!flooded(e)&&landTypes[behind(e)-W]===615)excavate(behind(e)-W)
   }
   for(const e of R.tileEntities[id]||[]){
-   if(e.type===2&&dungeon.road.caveChests?.[e.addr])landTypes[(e.paramC>>6)*W+(e.paramC&63)]=116
+   if(e.type===2&&(e.paramC>>6)<H&&(e.paramC&63)<W&&dungeon.road.caveChests?.[e.addr])
+    landTypes[(e.paramC>>6)*W+(e.paramC&63)]=116
   }
  }
  function open(x,z){
@@ -60,11 +84,14 @@ const goronRooms=(()=>{
   if(room==='ranch'&&done(41)&&i===53*W+8&&z*16>=850)return true;
   if(room===stairs&&t===144||room===main&&t===143)return true;
   if(room==='trilby'&&i===9*W+8&&z*16>=148)return true;
-  if(t===624&&R.exits[room].some(e=>e.shape==='DIG'&&behind(e)===i))return true
+  if(t===624&&doors.some(e=>behind(e)===i))return true
  }
  function blocked(x,z){
-  if(!R.rooms[room])return;
+  if(room===summit)return;
   const i=index(x,z);
+  // Keep a roll on the transfer until the action releases control.
+  if(!R.rooms[room])return landTypes[i]===621&&doors.some(e=>behind(e)-W===i);
+  if(digging(room)&&backdrop(i))return !doors.some(e=>digPassage.matches(x*16,z*16,e.x,e.y,true));
   if(groundCodes[i]===33||landTypes[i]===784)return true;
   if(room===main&&abs(x-7.5)<.63&&abs(z-2.5)<.56)return true
  }
@@ -77,11 +104,8 @@ const goronRooms=(()=>{
   }
   for(const e of R.exits[room]){
    if(e.shape==='DIG'){
-    const dx=Math.floor(x)-e.x,dy=Math.floor(y)-e.y;
-    if(e.mode){
-     if(abs(dx)>24||abs(dy)>8||dy<0&&abs(dx)<=12)continue
-    }else if(dx< -8||dx>=8||dy< -3||dy>=3||landTypes[behind(e)]!==624)continue;
-    return {...e,tx:e.tx+dx,ty:e.ty+dy,direction:e.mode?4:0}
+    if(!digPassage.matches(x,y,e.x,e.y,e.mode)||!e.mode&&(landTypes[behind(e)]!==624||flooded(e)))continue;
+    return {...e,tx:e.tx+Math.floor(x)-e.x,ty:e.ty+Math.floor(y)-e.y,direction:e.mode?4:0}
    }
    if((room==='ranch'||e.to===stairs)&&!done(41))continue;
    if(roadContact(e,x,y))return e
@@ -91,13 +115,17 @@ const goronRooms=(()=>{
   if(!dungeon.fort?.mitts||tiny||room===summit)return;
   const a=Math.round(hero.rotation.y*2/pi)*pi/2,dx=Math.round(sin(a)),dz=Math.round(cos(a));
   const {x,z}=hero.position;
-  for(const e of R.exits[room]){
-   if(e.shape!=='DIG'||dz>=0||abs(x*16-e.x)>=16)continue;
+  let i=index(x,z)+dx+dz*W;
+  for(const e of doors){
+   if(abs(x*16-e.x)>=16||flooded(e))continue;
    const dy=z*16-e.y;
-   if(e.mode?dy>=-25&&dy<0:dy>=0&&dy<34)return {goron:true,door:e}
+   // The unbroken end can also be opened from the tunnel side. Digging
+   // north on arrival must never send Link straight back outdoors.
+   if(e.mode?dz>0&&(i===behind(e)-W||dy>=-25&&dy<0):dz<0&&dy>=0&&dy<34)
+    return {goron:true,door:e}
   }
   if(!digging(room))return;
-  const i=index(x+dx*.92,z+dz*.92);
+  if(dz>0&&landTypes[i]===754)i+=W;
   if(soil(landTypes[i])&&landTypes[i]!==615)return {goron:true,i,dx,dz}
  }
  function* dug(hit){
@@ -105,7 +133,6 @@ const goronRooms=(()=>{
   const glove=asset('ItemMoleMitts',hero,0,0,.49);
   cue(hero,'shovel',null,.41/speed);yield wait(10/speed);sound('dig');
   if(door){
-   (dungeon.road.goronDoors??={})[doorway(door).addr]=true;
    burst('rock',door.x/16,.55,door.y/16,.89)
   }else{
    const path=((dungeon.road.goronDug??={})[room]??=[]);
@@ -173,6 +200,7 @@ const goronRooms=(()=>{
     if(!big)landTypes[index(x,z)]=116;
     if(id===92)yield* townFusion.chestPiece(amount);
     if(id===63)yield* reward(63,amount);
+    if(id===87){creditRupees(50);yield* item(87,'ItemRupeePurple')}
     if(id===89){creditRupees(200);yield* item(89,'ItemRupeeGold')}
     if(id===31){dungeon.road.goronBottle=true;yield* item(32,'ItemBottle')}
     journeyGoal()
@@ -192,7 +220,41 @@ const goronRooms=(()=>{
   }
   active.add(pile);dirt={pile,byCell}
  }
+ function recover(){
+  const p=hero.position,i=index(p.x,p.z),x=p.x*16,y=p.z*16;
+  if(!digging(room)){
+   const gate=doors.find(e=>digPassage.trapped(e.x,e.y));
+   if(gate)roadStart=[gate.x,gate.y+21];
+   // Old saves may have entered before raising the island. Without
+   // Flippers the nearest dry tile in Lake Hylia is itself isolated.
+   const [u,v]=gate?roadStart:[x,y];
+   if(flippers.unsafe(u/16,v/16)&&doors.some(e=>flooded(e)&&abs(u-e.x)<=24&&abs(v-e.y-21)<=8))
+    roadStart=room==='lake'?[168,440]:[264,328];
+   else if(!gate)return;
+   placeAt(hero,...roadStart);focus.copy(p);
+   return
+  }
+  // Some saves have a closed seal at the landing, or ended on the
+  // street behind the exit. Prefer a previously opened passage there.
+  let gate=doors.find(e=>digPassage.matches(x,y,e.x,e.y,true)||
+   (i===behind(e)||i===behind(e)-W)&&landTypes[behind(e)]===618);
+  // The untriggered middle of the paving is a valid resting position.
+  const resting=!gate&&landTypes[i]===11&&!backdrop(i);
+  if(resting)gate=doors.find(e=>abs(Math.floor(x)-e.x)<=12);
+  if(!gate&&backdrop(i)){
+   const open=doors.filter(e=>landTypes[behind(e)]===624);
+   const distance=e=>hypot(e.x-x,e.y-y);
+   gate=(open.length?open:doors).reduce((a,b)=>distance(a)<distance(b)?a:b)
+  }
+  if(gate){
+   const e=doorway(gate);
+   if(landTypes[behind(gate)]===618){cross(gate);excavate(behind(gate)-W)}
+   if(!resting){roadStart=[e.tx,e.ty];placeAt(hero,...roadStart);focus.copy(p)}
+  }
+  if(resting||doors.some(e=>index(p.x,p.z)===behind(e)))hero.rotation.y=pi
+ }
  function populate(){
+  if(room!==summit&&!tiny&&doors.length)recover();
   if(room===summit&&done(14))biggoron();
   if(room==='east')for(const e of R.farmers){
    resident(e,e.type?'FestivalTown4':'FestivalTown2',e.type?'Meenie':'Eenie',e.type?pi/2:-pi/2,63+e.type,e.lines,41)
@@ -207,6 +269,7 @@ const goronRooms=(()=>{
    workers()
   }
   if(digging(room)){
+   for(const e of doors)if(landTypes[behind(e)]===624)digPassage.marker(e.x,e.y);
    const rows=R.entities[room];earth();wall(rows);roadEnemies.spawn(rows);
    if(room==='h19_0'||room==='h25_1'){
     dungeon.town??={};windCombat.caveEnemies(rows)
@@ -231,10 +294,16 @@ const goronRooms=(()=>{
    x=ladder.x;y=ladder.y;label='Climb back to the digging cave'
   }else if(digging(room)){
    const wall=people.find(o=>o.userData.script==='MysteriousWall');
+   const chest=room==='h25_0'&&people.find(o=>o.userData.name==='Open chest'&&o.userData.talk);
    // The eastern excavation and the wall are separated by solid rock.
    const east=room==='h19_3'&&p.x>=14&&p.z>=9;
-   if(wall&&!east){
+   if(chest){
+    x=chest.position.x*16;y=chest.position.z*16;label='Dig to the 50-Rupee chest'
+   }else if(wall&&!east){
     x=wall.position.x*16;y=wall.position.z*16+18;label='Face the Mysterious Wall'
+   }else if(doors.some(e=>abs(p.x*16-e.x)<=12&&abs(p.z*16-e.y)<=40)){
+    goal={label:'Dig with the Mole Mitts • N · Exit south',complete:true,auto:false};
+    hud();if(save)saveGame();return
    }else{
     const byDistance=e=>hypot(e.x-p.x*16,e.y-p.z*16);
     const e=R.exits[room].filter(e=>e.to!==spring).reduce((a,b)=>byDistance(a)<byDistance(b)?a:b);
@@ -252,6 +321,15 @@ const goronRooms=(()=>{
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i];
    if(t===784||groundCodes[i]===33)continue;
+   if(digging(id)){
+    if(t===11){top('paving',x,z,x+1,z+1,0,backdrop(i)?0x684933:0xedc694,2,null,shade(x,z));continue}
+    // Keep only a dark ledge under the enclosing rocks. Empty parts
+    // of the map (especially Lake Center) aren't extra rooms.
+    if(!tunnel(i)){
+     if(rim(i))top('rock',x,z,x+1,z+1,0,0x684933,3,null,shade(x,z));
+     continue
+    }
+   }
    if(t===54)top('wood',x,z,x+1,z+1,0,0xe2a961,4,null,shade(x,z));
    else top(t===786?'altarStone':'dirt',x,z,x+1,z+1,0,
     t===786?new T.Color(1.78,1.51,1.28):digging(id)?0xeeb687:0xc39178,4,null,shade(x,z))
@@ -301,9 +379,13 @@ const goronRooms=(()=>{
   if(!R.rooms[id])return;
   for(let i=0;i<landTypes.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i];
-   if(groundCodes[i]!==15||t===115||t===116||t===143||t===144||t===618||soil(t))continue;
    const breakable=t>=281&&t<=304;
-   if(!breakable&&![i-W,i+W,i+1,i-1].some(j=>groundCodes[j]!==15||soil(landTypes[j])))continue;
+   if(digging(id)){
+    if(tunnel(i)||!rim(i))continue
+   }else{
+    if(groundCodes[i]!==15||t===115||t===116||t===143||t===144)continue;
+    if(!breakable&&![i-W,i+W,i+1,i-1].some(j=>groundCodes[j]!==15))continue
+   }
    // The flat cracked-wall decal leaves the top of a three-row barrier
    // blank. Use the same split rock as the ranch seal on each exposed cell.
    const h=1.07+.13*sin(i)+(breakable?.18*cos(.57*i):0);
@@ -428,5 +510,5 @@ const goronRooms=(()=>{
  heartRooms.register({rooms:R.rooms,entities:R.entities,tileEntities:R.tileEntities,labels,
   hosts:['east','trilby','lake','ranch',summit],prepare,open,blocked,transfer,dig,
   dug:hit=>hit.goron?dug(hit):null,populate,update,objective,floor,art});
- return {wall,wallContact,reveal,clock}
+ return {wall,wallContact,reveal,clock,cross}
 })();

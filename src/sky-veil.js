@@ -7,6 +7,15 @@ const skyVeil=(()=>{
  const splitRoom=()=>room==='h51_7';
  const state=()=>sky.state().veil??={};
  const tile=(x,z)=>Math.floor(x)+W*Math.floor(z);
+ // Veil Falls has two separate dig routes. The west bank emerges
+ // after fusion 31. The east entrance is on the ranch side.
+ const dryBank=e=>e.x!==14||townFusion.done(31);
+ const opened=e=>landTypes[e.y*W+e.x]===640;
+ // East shaft, including its westward branch. The high gallery
+ // across the top of the map belongs to the west bank.
+ const eastShaft=(x,y)=>y>=464&&x>=(y<560?256:352);
+ const backdrop=i=>landTypes[i]===9||landTypes[i]===11&&R.dig[digCave].some(e=>
+  (i/W|0)===e.y+2&&abs(i%W-e.x)<=1);
  const near=(x,y,r,s=r)=>abs(sky.X()-x)<r&&abs(sky.Y()-y)<s;
  const at=(x,z,u,v,w)=>abs(u-x)<w&&abs(v-z)<w;
  const sprites=new Map(),loot=[],blocks=[],soil=new Map();
@@ -48,7 +57,9 @@ const skyVeil=(()=>{
    if(t===60||t===141)return waterfall(x,z);
    if(room===summit&&x>=11&&z<6)return false
   }
-  if(room===digCave&&[631,634].includes(t))return true;
+  if(room===digCave&&backdrop(i))return !!contact(x*16,z*16);
+  if(room===falls&&t===637)return false; // End a roll on the six-pixel strip below.
+  if(room===falls&&t===640)return !tiny&&!!dungeon.fort?.mitts;
   if(splitRoom()&&blocks.some(b=>at(b.x,b.z,x,z,b.w/2)))return false;
   if(t===784)return false;
   if(t===145||t===146)return R.exits[room].some(e=>e.rx&&tile(e.x/16,e.y/16)===i);
@@ -82,13 +93,26 @@ const skyVeil=(()=>{
   // tile 416. Link touches it with his feet while still on the lip.
   if(room===falls&&abs(x-200)<6&&y>=108&&y<116)
    return R.exits[falls].find(e=>e.y===116);
-  if(room===digCave){
-   for(const e of R.dig[room]){
-    const u=x-e.x*16-8,v=y-e.y*16-24;
-    if(abs(u)<=24&&abs(v)<=8&&(v>=0||abs(u)>12))
-     return {to:e.to,tx:e.tx*16+8,ty:e.ty*16+24,layer:1,direction:4,addr:e.addr}
-   }
+  const inside=room===digCave;
+  if(!inside&&(room!==falls||tiny||!dungeon.fort?.mitts))return;
+  for(const e of R.dig[room]){
+   if(!inside&&!opened(e))continue;
+   if(digPassage.matches(x,y,e.x*16+8,e.y*16+(inside?24:3),inside))
+    return {to:e.to,tx:Math.floor(x)+16*(e.tx-e.x),ty:Math.floor(y)+16*(e.ty-e.y),layer:1,direction:inside?4:0,addr:e.addr}
   }
+ }
+ function tap(p){
+  if(room===falls&&dropletsLedges.tryDrop())return true;
+  const inside=room===digCave;
+  if(!inside&&room!==falls)return false;
+  if(inside)digPassage.aim(p);
+  for(const e of R.dig[room]){
+   const x=e.x*16+8,y=e.y*16+(inside?24:3);
+   if(!digPassage.tap(p,x,y,inside))continue;
+   const gate=contact(sky.X(),y);
+   if(gate){begin(sky.pass(gate));return true}
+  }
+  return false
  }
  function fallsHeart(south){
   const piece=R.entities[falls].find(e=>e.kind==='object'&&e.type===99&&ranchSide(e.x,e.y)===south);
@@ -102,6 +126,24 @@ const skyVeil=(()=>{
  function detour(){
   const x=sky.X(),y=sky.Y(),s=state();
   const taken=id=>sky.state().chests?.[R.tileEntities[id].find(e=>e.type===2).addr];
+  if(room===digCave){
+   const east=eastShaft(x,y);
+   if(east){
+    const chest=R.tileEntities[room].findLast(e=>e.type===2&&e.paramA!==74&&!sky.state().chests?.[e.addr]);
+    if(chest){
+     if(x>=384&&y>516)return ['Dig north to the bend • N',424,504];
+     const u=(chest.paramC&63)*16+8,v=(chest.paramC>>6)*16+8;
+     return [x>u+26?'Dig west to the chest • N':'Open the chest • E',u,v]
+    }
+   }else{
+    const piece=R.entities[room].find(e=>e.kind==='object'&&e.type===99);
+    if(!s.collected?.[piece.addr])return ['Dig north to the Piece of Heart • N',piece.x,piece.y];
+    if(!taken(room))return y>99?['Dig north to the bend • N',232,88]:['Dig east to the chest • N',440,72]
+   }
+   // The floor chevrons already mark the exit at close range.
+   const u=east?424:232,v=east?616:648;
+   return near(u,v,32)?['Walk south over the arrows to leave']:['Follow the tunnel back to the bank',u,v]
+  }
   if(room==='h51_2'&&!taken(room))return ['Open the chest behind the east wall',152,56];
   if(room==='h51_0'&&x<160&&!taken(room))return ['Open the chest on the west side',120,88];
   if(room==='h51_5'){
@@ -141,11 +183,6 @@ const skyVeil=(()=>{
     if(x>=192&&x<=242&&y>=516&&y<560)return ['Jump west into the lower pool',184,536];
     if(x>=96&&x<290&&y>=528&&y<780)return ['Swim to the raised bank and dig north',232,648]
    }
-   if(room===digCave&&x<256){
-    if(!s.collected?.[piece.addr])return ['Dig north to the Piece of Heart',piece.x,piece.y];
-    if(!taken(room))return y>99?['Dig north to the bend',232,88]:['Dig east to the chest',440,72]
-   }
-   if(room===digCave&&x>=256&&y<112)return taken(room)?['Return west to the vertical tunnel',232,88]:['Dig east to the chest',440,72]
   }
   // From the lower heart ledge and the flooded digging bank Link
   // still needs to swim west to the bridge, even after opening the source.
@@ -184,7 +221,6 @@ const skyVeil=(()=>{
    case 'h51_2':return 'Return through the opening to the west';
    case 'h51_8':return 'Dive for Rupees or take the northern stairs';
    case 'h51_9':return 'Swim south through the waterfall';
-   case digCave:return 'Use the Mole Mitts to clear soft earth • N';
    case summit:return 'Climb the western ladder to the vortex';
    default:return 'Return to the climbing wall through the cave'
   }
@@ -329,11 +365,13 @@ const skyVeil=(()=>{
   const a=Math.round(hero.rotation.y/(pi/2))*pi/2,dx=Math.round(sin(a)),dz=Math.round(cos(a));
   const x=hero.position.x,z=hero.position.z,i=tile(x+dx*.92,z+dz*.92);
   if(room===digCave){
-   if(isSoil(i))return {i,dx,dz};
+   let cell=tile(x,z)+dx+dz*W;
+   if(dz>0&&landTypes[cell]===754)cell+=W;
+   if(isSoil(cell))return {i:cell,dx,dz};
    return
   }
   if(depth(x,z)===2)return;
-  const entrance=R.dig[room].find(e=>near(e.x*16+8,e.y*16+8,15,26)&&sky.Y()>=e.y*16+8);
+  const entrance=R.dig[room].find(e=>dryBank(e)&&near(e.x*16+8,e.y*16+8,15,26)&&sky.Y()>=e.y*16+8);
   if(entrance)return {entrance};
   const found=loot.find(a=>a.buried&&!a.taken&&tile(a.e.x/16,a.e.y/16)===i);
   if(found)return {found}
@@ -356,7 +394,7 @@ const skyVeil=(()=>{
    burst('rock',j%W+.5,.35,Math.floor(j/W)+.5,.65)
   }
   yield wait(14/speed);glove.removeFromParent();release(hero);
-  if(entrance)yield* sky.go(entrance.to,entrance.tx*16+8,entrance.ty*16+5,1,0);
+  if(entrance)yield* sky.go(entrance.to,entrance.tx*16+8,entrance.ty*16+3,1,0);
   else saveGame()
  }
  function preparePuzzle(){
@@ -417,18 +455,40 @@ const skyVeil=(()=>{
   (state().moves??={})[b.i]=[b.x,b.z];
   release(hero);journeyGoal()
  }
- function prepare(id){
+ function prepare(id,upper,types){
   reset();
   const s=state();dungeon.road.broken??={};
-  if(id!==digCave)delete s.dug;
-  else for(const i of s.dug||[])excavate(i);
+  if(id===digCave)for(const i of s.dug||[])excavate(i);
+  // playerUtils.c, sub_0807B8A8. These walls use the 634 family,
+  // with a walkable centre and a solid lintel on the upper layer.
+  for(const e of R.dig[id]||[]){
+   if(id===falls&&(!s.entrances?.[e.addr]||!dryBank(e)))continue;
+   for(let n=0;n<6;n++){
+    const j=e.x+n%3-1+(e.y-(n<3?1:0))*W;
+    landTypes[j]=[636,637,638,639,640,642][n];groundCodes[j]=n%3===1?39:15;
+    if(n<3){types[j]=643+n;upper[j]=15}
+   }
+  }
   if(id==='h51_7')preparePuzzle();else{delete s.moves;delete s.fromLedge}
   if(R.rooms[id].area===51)prepareWall(id)
  }
  function digMouth(e){
   const x=e.x+.5,z=e.y+.5;
-  if(room===falls)entrances.digging(x,z,.94,true,'falls',ground(x,z));
-  else shrineModel('ObjFilledWall',active,x,z,1.49,.21,.78,ground(x,z)-.06,0,0xdea875)
+  if(room===falls)entrances.digging(x,z,.94,!opened(e),'falls',ground(x,z));
+  else digPassage.marker(e.x*16+8,e.y*16+24)
+ }
+ function settleDig(){
+  const x=sky.X(),y=sky.Y(),i=tile(x/16,y/16);
+  // The north gallery is part of the west shaft, even at its east
+  // end. Restore only the visited bank when loading an older save.
+  const east=eastShaft(x,y);
+  const gate=R.dig[falls].find(e=>(e.x===26)===east);
+  (state().entrances??={})[gate.addr]=true;
+  if(backdrop(i)||contact(x,y)){
+   roadStart=[gate.tx*16+8,gate.ty*16+3];
+   placeAt(hero,...roadStart);focus.copy(hero.position)
+  }
+  if(landTypes[tile(hero.position.x,hero.position.z)]===640)hero.rotation.y=pi
  }
  function populate(){
   const list=R.entities[room],s=sky.state();
@@ -456,6 +516,7 @@ const skyVeil=(()=>{
    skyArt.funnel(x,z,ground(x,z),1.75).userData.rom=vortex.addr
   }
   if(room===digCave){
+   settleDig();
    for(let i=0;i<landTypes.length;i++)if(isSoil(i)){
     const o=shrineModel('ObjFilledWall',active,i%W+.5,Math.floor(i/W)+.5,.998,.63,.998,-.06,i%2*pi,0xe89d58);
     soil.set(i,o)
@@ -524,5 +585,5 @@ const skyVeil=(()=>{
   if(lastObjective!==label){lastObjective=label;journeyGoal(false)}
  }
  return {here,reset,prepare,populate,update,animate,objective,fallsHeart,ranchSide,ground,open,depth,deep,climbing,contact,exit,digMouth,
-  splitRoom,strike,canDig,dig,curse,cursed,detour,tap:()=>room===falls&&dropletsLedges.tryDrop()}
+  splitRoom,strike,canDig,dig,curse,cursed,detour,tap,backdrop}
 })();
