@@ -29,13 +29,19 @@ The [opening markup](../src/demo.js) and [animations](../src/demo.css) run befor
 
 ## Chapter 00
 
-Choose **Inventory → Chapters → 00 · Intro** to watch the legend before Zelda’s visit. The [reference video](https://www.youtube.com/watch?v=jS1ZPgjOiYc) ends with the blade being enshrined. The five [stained-glass illustrations](../src/intro-glass.svg) follow that sequence. The two upright scenes put the text alongside the glass on wide screens and below it on phones in portrait.
+After the title fades, a new adventure opens with the Picori legend. Watching it through or choosing **Skip** leads into Zelda’s walk to Smith’s workshop in **01 · Link’s home**. To skip, press **Esc** on a keyboard, **B** on a gamepad or tap **Skip**. The input that shortens the title screen leaves the film intact.
+
+The [reference video](https://www.youtube.com/watch?v=jS1ZPgjOiYc) ends with the blade being enshrined. The five [stained-glass illustrations](../src/intro-glass.svg) follow that sequence. The two upright scenes put the text alongside the glass on wide screens and below it on phones in portrait.
 
 The [intro player](../src/intro.js) uses USA `TEXT_PICORI` entries 1–5 and the fade and hold times in `tmc-master/src/cutscene.c`. The sixth window belongs to the later Sanctuary scene. The artwork was drawn as vectors with the supplied USA windows as comparison references. The soundtrack uses the game’s existing local mapping for `BGM_STORY` (15). Playback works offline.
 
-The film runs over the paused Chapters menu. Its [controls](Controls.md#chapter-00) let you pause or leave at any point. Closing the film returns focus to **00 · Intro**. It has no checkpoint ID and never calls `loadChapter(0)`, which starts **01 · Link’s home**. All 161 checkpoints keep their existing numbers.
+Loading a save, selecting a chapter and watching Replay ×5 all bypass automatic playback. The game checks both the active checkpoint and the furthest archived progress because selecting Chapter 01 temporarily clears the active slot. Confirming **Start over** clears both, so the legend plays again.
+
+To rewatch, choose **Inventory → Chapters → 00 · Intro**. This returns you to the paused menu when you finish or [skip](Controls.md#chapter-00). Chapter 00 has no checkpoint ID. All 161 checkpoints keep their existing numbers, and the run clock begins in Chapter 01.
 
 ### Chapter 00 verification
+
+The local startup check in `proof/src/intro/boot.cjs` watched the title reach 100% before the first window opened. It checked the full 46-second sequence, keyboard, touch and gamepad skips, and the route from the field through Smith’s workshop to the bedroom autosave. The first save reloaded directly in the bedroom. Reloading a Chapter 01 replay also bypassed the legend, and confirming **Start over** played it again. Replay ×5 reached the same bedroom checkpoint with 24.51 seconds on the recorded clock.
 
 The local Chrome check in `proof/src/intro/verify.cjs` started a new adventure and reached the bedroom without an imported save. Playback ended at 46.1 seconds on desktop and in a phone viewport at Easy ×5. The check covered the two phone orientations, pause and resume, keyboard, simulated gamepad and touch input, and restoration of the previous music player. The saved adventure, chapter archive, replay checkpoint, 1 / 161 count and clock were identical before and after viewing. A separate direct-file launch checked reduced motion and opening Chapter 00 before the first autosave.
 

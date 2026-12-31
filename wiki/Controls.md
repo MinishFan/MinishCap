@@ -90,14 +90,14 @@ Choose 1×, 2× or 5× in Settings. Movement, timers and encounters speed up tog
 
 ## Chapter 00
 
-Open **Inventory → Chapters → 00 · Intro** to watch [the Picori legend](Demo.md#chapter-00). The five stained-glass scenes play in about 46 seconds at every game speed. You can watch before the first autosave. The film ends in Chapters with your adventure still paused.
+A new game plays [the Picori legend](Demo.md#chapter-00) automatically after the loading screen. Watch the five scenes or skip ahead to **01 · Link’s home**. Either way, Chapter 01 starts with Zelda walking to Smith’s workshop. Loading an existing save takes you directly to your checkpoint.
 
 | Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
 | Pause or resume | Space | A | Pause or Resume |
-| Return to Chapters | Esc | B | Skip |
+| Skip the intro | Esc | B | Skip |
 
-Chapter 00 leaves your save, recorded run and speedrun time alone. **01 · Link’s home** still starts a new adventure.
+To watch again, open **Inventory → Chapters → 00 · Intro**. Watching from the menu returns you to Chapters with your adventure still paused. The film takes about 46 seconds at every game speed and adds no time to your run.
 
 ## Replay and speedrun timer
 
@@ -111,7 +111,7 @@ Replay plays five seconds of recorded play per second. It preserves the game spe
 | Watch again at the end | Space or P | A or Start | Again |
 | Return to Chapters | Esc | B or View | Exit |
 
-The replay clock shows your original time. Turn on **Settings → Speedrun timer** to see it during play too. Timing starts with the opening scene even if the clock is hidden. It counts real time in gameplay, conversations and cutscenes at every speed. Loading the game, opening the adventure menu, watching a replay or hiding the tab pauses the clock. The final save choice after the credits stops it.
+The replay clock shows your original time. Turn on **Settings → Speedrun timer** to see it during play too. Timing starts with Zelda’s arrival in Chapter 01 even if the clock is hidden. It counts real time in gameplay, conversations and cutscenes at every speed. Loading the game, opening the adventure menu, watching a replay or hiding the tab pauses the clock. The final save choice after the credits stops it.
 
 Reloading or selecting a recorded chapter restores the clock at that checkpoint. The timer stays frozen at the finish time when you continue exploring after the credits. Choosing **01 · Link’s home** starts a fresh run at zero. **Start over** also clears saved chapters and recordings.
 

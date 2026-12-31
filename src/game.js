@@ -166,8 +166,10 @@ Object.assign(effects,{
 });
 let music,muted=false,unlocked=false;
 function sound(i){if(muted)return;let a=new Audio('audio/effects/'+effects[i]+'.wav');a.volume=.34*effectsVolume;a.play().catch(()=>{})}
-function play(){
- if(!unlocked||muted||zone==null){music?.pause();return}
+function play(autoplay=false){
+ // Chapter 00 may start before a gesture. Let the browser decide whether
+ // it can play, and keep the usual first-input unlock for gameplay.
+ if((!unlocked&&!autoplay)||muted||zone==null){music?.pause();return}
  if(!music||music.track!==zone){
   if(music?.dispose)music.dispose();else music?.pause();
   music=musicPlayer.create(zone,soundtrack.onFinish);
@@ -1046,10 +1048,13 @@ function interact(){
  if(near===zelda&&stage===11)begin(raffle());else begin(near.userData.talk())
 }
 function tick(dt){
- if(demoScreen.active||!$('shade').hidden)return;
+ if(gameplayPaused())return;
  if(!runReplay.recording)return simulate(dt);
  runReplay.step();
  try{simulate(dt)}finally{runReplay.endStep()}
+}
+function gameplayPaused(){
+ return demoScreen.active||!$('shade').hidden||$('introDialog')?.open
 }
 function simulate(dt){
  if(typeof goronRooms!=='undefined')goronRooms.clock?.(dt);
@@ -1099,7 +1104,7 @@ function simulate(dt){
 // Sample controls once per display frame. Run accelerated play in whole
 // simulation steps so a fast frame still tests each trigger and collision.
 function advanceGame(dt,wall=dt){
- if(document.hidden||demoScreen.active||!$('shade').hidden||runReplay.watching){speedRemainder=0;return}
+ if(document.hidden||gameplayPaused()||runReplay.watching){speedRemainder=0;return}
  if(gameSpeed===1&&!runReplay.recording){tick(dt);return}
  speedRemainder+=dt*60*gameSpeed;
  const count=Math.floor(speedRemainder+1e-8);
@@ -1115,10 +1120,11 @@ function frame(ms){
  const wall=last===null?0:Math.max(0,(ms-last)/1000);last=ms;
  gameControls.poll(ms);
  if(wall&&last!==null)advanceGame(Math.min(.066,wall),wall);
- daylight.render();requestAnimationFrame(frame)
+ if(!$('introDialog')?.open)daylight.render();
+ requestAnimationFrame(frame)
 }
 function journal(){
- if(demoScreen.active||runReplay.watching)return;
+ if(demoScreen.active||$('introDialog')?.open||runReplay.watching)return;
  if($('savePrompt').open){$('savePrompt').close();return}
  runReplay.record('pause');
  gameControls.pause();
@@ -1174,7 +1180,7 @@ $('gust').onpointermove=e=>{
  }
 };
 $('gust').onlostpointercapture=()=>{if(!gameControls.stillHeld('f'))releaseGust()};
-window.addEventListener('pointerdown',e=>{unlock();if(!demoScreen.active&&$('shade').hidden&&!e.target.closest('nav,#shade,#loading'))inputSerial++});
+window.addEventListener('pointerdown',e=>{unlock();if(!gameplayPaused()&&!e.target.closest('nav,#shade,#loading'))inputSerial++});
 window.onpointerup=e=>{
  if((!e||e.pointerId==null)&&!gameControls.stillHeld(' ')){holding=false;roadItems.release()}
 };
@@ -1241,7 +1247,7 @@ window.onkeydown=gameControls.down;
 window.onkeyup=gameControls.up;
 if(!runReplay.child)window.onblur=gameControls.blur;
 renderer.domElement.onpointerdown=e=>{
- if(demoScreen.active||!$('shade').hidden||rolling)return;
+ if(gameplayPaused()||rolling)return;
  if(movingTool)return replayInput.walk(pickFloor(e));
  // Special controls and interactions need the original hit test. For a
  // plain walking tap, record the destination after resolving the hit.
@@ -1318,7 +1324,11 @@ else if(lastCheckpoint?.goal&&rooms[lastCheckpoint.room]){
  runReplay.start(home||lastCheckpoint);
  restore(home||lastCheckpoint);
  if(home||!archive.furthest)saveGame()
-}else{runReplay.start(null);begin(opening())}
+}else{
+ // Chapter 01 replay can leave the active slot empty but retain the archive.
+ if(!testing&&!lastCheckpoint&&!archive.furthest)demoScreen.queueIntro(()=>chapterIntro.start());
+ runReplay.start(null);begin(opening())
+}
 gameControls.init();runReplay.init();
 if(!runReplay.child){hud();requestAnimationFrame(frame)}
 

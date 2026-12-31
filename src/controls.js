@@ -116,6 +116,7 @@ const gameControls=(()=>{
   if(!document.querySelector)return;
   if(typeof handheld!=='undefined')handheld.invalidate?.();
   const tags={
+   '#introSkip':touchControls()?'':padMode?'B':'Esc',
    '#talk':promptName('e'),'#dialog aside':interactName(),'#figConfirm':interactName(),'#roll':promptName('x'),'#dash':promptName('shift'),
    '#boomerang':promptName('u'),
    '#gust':promptName('f'),'#guard':promptName('quick'),'#shieldTool':promptName('g'),'#cane':promptName('c'),'#bomb':promptName('b'),'#bow':promptName('v'),'#dig':promptName('n'),'#lantern':promptName('l'),'#cape':promptName('j'),
@@ -293,7 +294,7 @@ const gameControls=(()=>{
   }
   const number=e.shiftKey&&/^Digit[0-9]$/.test(e.code)?e.code.at(-1):'';
   const command=reverse.get(k)??reverse.get(number)??(arrows.includes(k)?k:Object.hasOwn(aliases,k)?aliases[k]:null);
-  if(!$('shade').hidden&&$('introDialog')?.open)return chapterIntro.key(e,command);
+  if($('introDialog')?.open)return chapterIntro.key(e,command);
   if(!command){
    // Wake-up and the small-hole hop also accept an unbound key.
    if(!demoScreen.active&&!e.repeat&&$('shade').hidden){
@@ -430,7 +431,7 @@ const gameControls=(()=>{
   const pad=readPad();
   selectPad(pad);
   if(!pad)return;
-  const now=new Set(),inMenu=!$('shade').hidden;
+  const now=new Set(),intro=$('introDialog')?.open,inMenu=intro||!$('shade').hidden;
   const buttons=inMenu?primary:layout.buttons;
   for(let i=0;i<primary.length+arrows.length;i++){
    const b=pad.buttons[i];
@@ -450,7 +451,7 @@ const gameControls=(()=>{
   for(const k of previous)if(!now.has(k))release('pad:'+k);
   const intent=[...now].filter(k=>!previous.has(k));
   previous=now;
-  if(inMenu&&$('introDialog')?.open)return chapterIntro.pad(intent);
+  if(intro)return chapterIntro.pad(intent);
   const dir=[...now].find(k=>arrows.includes(k));
   if(dir!==repeatKey){repeatKey=dir;repeatAt=ms+365}
   if(inMenu&&editing&&showPad){

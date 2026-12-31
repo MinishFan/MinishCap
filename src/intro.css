@@ -57,6 +57,8 @@
 }
 #introControls button:hover{color:#fff8df}
 #introControls button:focus-visible{outline:2px solid #ffdc8b;outline-offset:-2px}
+#introSkip kbd{font:inherit;font-size:.88em;padding:.1em .36em;border:1px solid #f3da9f99;border-radius:.32em}
+#introSkip kbd:empty{display:none}
 #introPause::before{content:"";width:.22em;height:.72em;border-inline:.17em solid}
 #introPause.paused::before{width:.56em;border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 #introSkip::after{content:"";width:.78em;height:.72em;background:currentColor;clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}

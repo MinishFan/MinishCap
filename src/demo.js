@@ -142,7 +142,11 @@ const demoScreen=(()=>{
  </div>
  <div class="demo-credit">Powered by Codex and GPT-6.3 Astra</div>`;
  const button=el('demoContinue'),bar=el('demoBar'),message=el('demoMessage');
- let ending=false,ready=false,failed=false,skipped=false,autoClose,onContinue;
+ let ending=false,ready=false,failed=false,skipped=false,autoClose,onContinue,onIntro;
+ function queueIntro(show){
+  if(!opening)return;
+  onIntro=show;panel.dataset.intro=''
+ }
  function close(){
   if(panel.hidden||failed)return;
   if(!ending&&!ready){skipped=true;return}
@@ -150,7 +154,8 @@ const demoScreen=(()=>{
   clearTimeout(autoClose);
   const hide=()=>{
    panel.hidden=true;ending=false;el('playfield').inert=false;
-   gameControls.pause();keys={};holding=false
+   gameControls.pause();keys={};holding=false;
+   if(onIntro){onIntro();onIntro=null}
   };
   if(ending){
    runReplay.record('continue');
@@ -205,6 +210,6 @@ const demoScreen=(()=>{
    }catch(error){fail(error)}
   },{once:true})
  }
- return {finish,get active(){return !panel.hidden},get ending(){return ending},
+ return {finish,queueIntro,get active(){return !panel.hidden},get ending(){return ending},
   key(k){if(['e','enter',' '].includes(k))close()}}
 })();

@@ -5,6 +5,8 @@
  --line:#ffdf92;--size:min(92vw,89vh,790px);--edge:clamp(10px,2.4vmin,32px);
 }
 #loading[data-state="leaving"]{opacity:0;transition:opacity .24s}
+/* Fade straight into the legend without exposing the field or HUD. */
+#loading[data-intro][data-state="leaving"]{opacity:1;filter:brightness(0);transition:filter .24s}
 .demo-glade,.demo-rays,.demo-dust{position:absolute;inset:0;pointer-events:none}
 .demo-glade{
  inset:-2%;background-size:cover;background-position:center;
