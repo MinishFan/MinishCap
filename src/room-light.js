@@ -21,21 +21,19 @@ function finishHouse(id){
   for(const s of [-1,1]){
    roadModel('SanctuaryBanner',7.5+s*1.41,1.724,.90,1.87,.14,.4,0,dye[id.slice(4)]||0xffc369);
    // Grayblade has chests at the floor lamp sites. His lights stay on the wall.
-   if(id==='dojo0')shrineModel('WallSconce',active,7.5+s*4.68,1.73,.79,.8,.5,1.38,0,0xffdda1,0x7b3512)
+   if(id==='dojo0')lightSconce(shrineModel('WallSconce',active,7.5+s*4.68,1.73,.79,.8,.5,1.38,0,0xffdda1,0x7b3512))
   }
  }
  const sources=[];
  for(const o of active.children){
-  const {x,z,y}=o.position;
+  const {x,z}=o.position;
   switch(o.name){
    case 'WallSconce':sources.push([x,z+.61,4.2,.87]);break;
    case 'TownCandle':sources.push([x,z,2.56,.74]);break;
    case 'FlameLantern':case 'ObjDungeonStandLamp':sources.push([x,z,3.8,1]);break;
-   case 'Hearth':
-    // A cold fireplace must stay dark, including the library quest.
-    if(active.children.some(a=>a.name==='ObjBlueQuartz'&&a.position.y<y+.5&&
-       abs(a.position.x-x)<.4&&abs(a.position.z-z)<.6))sources.push([x,z+1,4.8,1.44]);
-    break
+   // Only permanent fires exist at this stage. The two library fires
+   // are added later, so their light vanishes when water puts them out.
+   case 'Hearth fire':sources.push([x,z+.91,4.8,1.44]);break
   }
  }
  const width=W+1,warm=new Float32Array(width*(H+1));

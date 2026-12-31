@@ -101,7 +101,10 @@ const ascentArt=(()=>{
   }
   for(const z of [15.15,23.76])place('ObjWoodenBox',28.95,z,2.18,.86,1.02);
   for(const [x,z] of [[10.5,4.5],[16.4,4.5],[28.5,4.5],[21,22.8],[26.2,23.2]])place('ObjCaveRock',x,z,1.86,.68,1.36,-.18,.32,0xc8834a);
-  for(const z of [12.4,24.5])for(const x of [14,20,28])place('WallSconce',x,z,.67,.91,.74,.72,0,0xe68833)
+  for(const z of [12.4,24.5])for(const x of [14,20,28]){
+   const y=crenelScenery.relief(x,z,landTypes[Math.floor(z)*W+x]);
+   lightSconce(place('WallSconce',x,z,.67,.91,.74,y-.085,0,0xe68833),.43)
+  }
  }
  function art(id){
   const outer=exterior(),put=roadModel;
@@ -155,7 +158,12 @@ const ascentArt=(()=>{
    }
    if(t===113&&id!=='cc1'&&id!=='summit')put('ShrinePool',x,z,.89,.06,.89,.012,0,0x28180c);
    if(t===991&&id!=='mine'&&!entrances.omit(i))crenelScenery.stone('Lively_rock_03',x,z,1.05,-.08,.22);
-   if(t===157&&z>H-3&&landTypes[i-W]!==157)for(const d of [-1,1])put('WallSconce',x+d*1.03,z,.51,.86,.54,.42);
+   // Seat both candles above the sandstone cap. The mine passage has
+   // its own pair of lanterns on stone pillars at this exit.
+   if(t===157&&z>H-3&&landTypes[i-W]!==157&&id!=='pm3')for(const d of [-1,1]){
+    const u=x+d*1.03,y=crenelScenery.relief(u,z,landTypes[i+d]);
+    lightSconce(put('WallSconce',u,z,.51,.86,.54,y-.085),.36)
+   }
    if(entrances.omit(i))continue;
    if(t<0x4000&&c>0&&c<15&&!(id==='mine18'&&z===3.5&&x>4&&x<18)&&!(id==='mine'&&t>=1184)&&!(t>=1018&&t<=1025)&&!(t===387&&landTypes[i+W+1]===1021))for(let j=0;j<4;j++)if(c&(8>>j))
     crenelScenery.stone('Lively_rock_02',x+(j%2-.5)*.5,z+((j>>1)-.5)*.5,.51,-.04,j*.52);
@@ -182,7 +190,7 @@ const ascentArt=(()=>{
   if(id==='pm3'){
    for(const side of [-1,1]){
     put('StonePillar',7.5+side*.92,10.32,.66,1.06,.77,.28,0,0xad6e55);
-    shrineFire(active,7.5+side*.92,1.35,10.32,.57)
+    shrineBeacon(7.5+side*.92,10.32,1.34,false)
    }
    put('PanelDownstairs',7.5,10.99,1.05,.1,2.1,.01)
   }

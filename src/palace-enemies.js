@@ -725,7 +725,7 @@ function createDungeonCombat(R,route,options={}){
   }else if(e.subtype===29){
    const parts=Array.from({length:5},(_,i)=>{
     const o=group(active,x,y+.05,z);o.userData.rom=e.addr;
-    shrineFire(o,0,0,0,1.04-i*.1);return o
+    shrineEmber(o,0,0,0,1.04-i*.1);return o
    });
    traps.push({e,x,z,parts,history:[],dir:Math.floor(gameRandom()*4),t:0})
   }

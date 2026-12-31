@@ -278,10 +278,9 @@ const flameArt=(()=>{
   // Indigenous Turtle Rock collapse slabs have chipped sides around the lid.
   put('ObjDungeonCollapseTileLv08',x,z,1.05,.36,1.05,cap-.27,(i%4)*pi/2,0xac9fbb,0x301c30);
   if(lamp){
-   // The LA stand lamp and EOW brass handle are one shared, static
-   // model. Light the wick with the same quartz as the original braziers.
+   // The wall cap already includes any upper-deck height.
    put('FlameLantern',x,z,.56,.83,.56,cap+.08,0,0xffca71,0x43170b);
-   put('ObjBlueQuartz',x,z,.28,.36,.28,cap+.53,0,0xffd24b,0xff8a13)
+   shrineFire(active,x,cap+.54,z+.04,.7).userData.bridge=true
   }else if(i%11===3)stone(x,z,.56,.27,.54,cap+.03,i*.19,0xcb7857)
  }
  function pit(x,z,y){

@@ -1,6 +1,25 @@
 'use strict';
 // Coordinates are in ROM tiles. Scale the model, never the room or its collision grid.
 const hallMaterials=new WeakMap();
+// The ChristineHouse candle's handle rises above the wick. Anchor the
+// flame to the tip of the wick in the original, recentered mesh.
+function lightCandle(o,size=.38){
+ const s=cache.TownCandle.size;
+ o.updateMatrix();
+ const {x,y,z}=new V(0,.808*s.y,.106*s.z).applyMatrix4(o.matrix);
+ const base=o.userData.bridge?0:groundBase(o.position.x,o.position.z);
+ shrineFire(o.parent,x,y+base,z,size).userData.bridge=true;
+ return o
+}
+// Smith's grate has a hot center and two shorter tongues at the sides.
+// One parent lets a poured bottle extinguish all three together.
+function lightHearth(x,y,z,scale=1){
+ const fire=group(active,x,y,z);
+ fire.name='Hearth fire';
+ fire.scale.setScalar(scale);
+ for(const d of [-1,0,1])shrineFire(fire,d*.34,.06,-.04,d?1.04:1.48);
+ return fire
+}
 // The cottage floors, rugs and the throne carpet each span whole quads.
 // Bake fixed sconce light once per floor plan, then sample the same field
 // across the different fabrics without splitting any walking surfaces.
@@ -82,8 +101,7 @@ function buildInterior(id){
    pillar(4.61,z,high+.11);pillar(6.39,z,high+.11)
   }else run(x,z,X,z,high);
   for(const a of fort?[x+3.1,X-3.1]:[x+1.45,7.37]){
-   put('WallSconce',a,z+.5,.96,.78,.62,high-.78);
-   for(const d of [-.27,.27])shrineFire(active,a+d,high-.23,z+.63,.46);
+   lightSconce(put('WallSconce',a,z+.5,.96,.78,.62,high-.78),.46);
    lights.push([a,z+.8,3.54,1.19])
   }
   for(const [a,door] of [[x,left],[X,right]]){
@@ -114,8 +132,7 @@ function buildInterior(id){
    put('ObjAppleRed',u-.18,z-.18,.35,.37,.35,.66,.85)
   }else{
    put('TownLedger',u,z+.18,.99,.14,.67,.66,-.18);
-   shrineModel('TownCandle',active,u-.12,z-.56,.38,.52,.38,.66,0,0xffdb9c,0x542107);
-   shrineFire(active,u-.12,1.14,z-.56,.39);
+   lightCandle(shrineModel('TownCandle',active,u-.12,z-.56,.38,.52,.38,.66,0,0xffdb9c,0x542107),.39);
    lights.push([u,z-.56,2.4,.94])
   }
  }
@@ -163,7 +180,7 @@ function buildInterior(id){
   const hearth=put('Hearth',11,2.5,3.92,2.34,.97);
   for(const m of hearth.children)shrineTint(m,0xffd5a5,0x351604);
   // Keep the entire ember cluster behind the grate, inside row two.
-  for(const d of [-1,0,1])shrineFire(active,11+d*.34,.32,2.59,d?1.04:1.48);
+  lightHearth(11,.32,2.59);
   lights.push([11,2.84,4.7,2.54]);
   put('HomeBucket',9.5,5.5,.9,.62,.87);
   put('ObjBigPot',10.5,5.5,.92,.83,.92);

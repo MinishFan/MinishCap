@@ -181,9 +181,7 @@ function roadModel(key,x,z,w,h,d,y=0,turn=0,tint=0){
 }
 function cavernLamp(x,z){
  roadModel('StonePillar',x,z,.71,.75,.71,-.06);
- roadModel('WallSconce',x,z,.71,1,.65,.66);
- const flame=roadModel('ObjBlueQuartz',x,z,.34,.62,.34,1.4,.4,0xff9140);
- flame.traverse(o=>{if(o.isMesh)shrineTint(o,0xffdd94,0xff7304)})
+ lightSconce(roadModel('WallSconce',x,z,.71,1,.65,.66),.48)
 }
 function ladder(x,z,width,h,d){
  const level=t=>groundBase(x,z-t*d)+h*t;
@@ -274,7 +272,7 @@ function buildRoadArt(id){
    for(const z of [1.42,5.5,10.23])post(x-side*.1,z,.55,z>10?1.03:2.08);
    for(const z of [10.26,door.y/16])post(jamb,z,.5,.98);
    put('WoodFenceSingle',7.5+side*5.63,2,.24,8,.24,.1).rotation.x=pi/2;
-   put('WallSconce',7.5+side*4.68,1.73,.79,.8,.5,1.38)
+   lightSconce(put('WallSconce',7.5+side*4.68,1.73,.79,.8,.5,1.38))
   }
   // Weapon rack variants use flag 0x20, skipping collision. Mount them on the
   // six wall anchors and leave the full training floor clear.

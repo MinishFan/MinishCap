@@ -12,6 +12,8 @@ Return to the roof, grow and speak to the **left librarian** downstairs. After e
 
 For either fireplace, fill a bottle with **Interact** at the river and [equip it on X](ControlsReference.md#equip-an-item-on-x). Stand just south of the fire and press **H** on the keyboard or **X** on the controller or touchscreen. Only the equipped bottle empties.
 
+Watch the [flames behind the grate](Torches.md) shrink and go out. That chimney stays open after reloading. You can refill the same bottle for the second fireplace.
+
 | Title | Route |
 | --- | --- |
 | **A Hyrulean Bestiary** | Fill an empty bottle at the river. Enter Julietta’s house at (840,760). Walk toward the bookcase for Ezlo’s clue and read the note at the east table. Talk to Julietta next door at Romio’s (744,752). Douse his right fireplace, flip the pot and shrink. Climb through the chimney and cross the laundry line. Avoid the cat’s swipe on the way to the west ladder at (60,65). Push the book at (108,54) south. Return to Romio’s pot, grow and enter Julietta’s front door for the book. |

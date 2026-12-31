@@ -811,6 +811,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   },
   disposeGround(){for(const o of meshes){o.removeFromParent();o.geometry.dispose();o.material.dispose()}meshes.length=0;water=magma=null;base=flat;heights=overlays=null},
   updateGround(dt){
+   torchClock.value+=dt;
    waterfalls.advance(dt);
    if(water){water.offset.x+=dt*.034;water.offset.y+=dt*.053}
    if(magma){magma.offset.x-=dt*.045;magma.offset.y+=dt*.022}

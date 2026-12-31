@@ -368,7 +368,7 @@ const darkArt=(()=>{
    }
   }
   for(const [x,z,y,size] of lights){
-   const light=group(active,x,y,z),flame=shrineFire(light,0,0,0,size,true);
+   const light=group(active,x,y,z),flame=shrineEmber(light,0,0,0,size,true);
    for(const [i,f] of flame.children.entries())f.traverse(o=>{
     if(o.isMesh)shrineTint(o,i?0xfafff7:0x32ff94,i?0xbcffb8:0x14e889)
    })

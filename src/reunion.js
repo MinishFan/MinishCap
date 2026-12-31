@@ -61,8 +61,7 @@ const reunion=(()=>{
    for(const z of [.6,6.45,12.5,19.38])roadModel('WoodFenceSingle',x,z,1.08,1.71,1.08);
    for(const z of [9.5,14.5]){
     const l=x<7?1.38:13.62;
-    roadModel('WallSconce',l,z,.92,1.24,.57,.53,x<7?pi/2:-pi/2);
-    shrineFire(active,l,1.51,z,.93)
+    lightSconce(roadModel('WallSconce',l,z,.92,1.24,.57,.53,x<7?pi/2:-pi/2),.53)
    }
   }
   for(const x of [8,11.75])for(const z of [2.39,5.08]){

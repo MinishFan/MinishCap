@@ -185,7 +185,8 @@ const fusionRewards=(()=>{
    const x=e.x/16,z=e.y/16;
    const pad=roadModel('ObjFootSwitch',x,z+1,.88,.12,.88,.012);
    const lamp=roadModel('ObjDungeonStandLamp',x,z,.77,1.29,.77);
-   const glow=asset('ItemRupeeRed',active,x,z,.34,1.26);
+   palaceArt.lampRim(x,z,lamp.position.y+.39,1);
+   const glow=shrineFire(active,x,lamp.position.y+1.11,z,1.06);
    glow.visible=!!s[e.addr];pad.position.y=glow.visible?-.07:.012;
    plates.push({e,pad,lamp,glow})
   }

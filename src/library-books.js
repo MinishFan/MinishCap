@@ -160,7 +160,7 @@ const libraryBooks=(()=>{
   }
   if(fire&&!state()[fire.key]){
    const {x,y}=fire.e;
-   fire.model=shrineFire(active,x/16,.17,y/16+.39,1.14)
+   fire.model=lightHearth(x/16,.24,y/16+.09,.75)
   }
   if(room==='returnTown'){
    for(const [id,c] of Object.entries(townPeopleData.chimneys)){
@@ -196,7 +196,8 @@ const libraryBooks=(()=>{
   bottle.userData.award=true;
   yield {duration:.68,step(t){bottle.rotation.z=2.3*t}};
   bottle.removeFromParent();release(hero);sound(6);
-  yield {duration:.22,step(t){if(fire.model)fire.model.scale.setScalar(1.14*(1-t))}};
+  const size=fire.model?.scale.x;
+  yield {duration:.22,step(t){if(fire.model)fire.model.scale.setScalar(size*(1-t))}};
   if(fire.model)fire.model.visible=false;
   bootsQuest.takeWater(slot);state()[key]=true;setFire();sound(3);journeyGoal()
  }
@@ -252,7 +253,6 @@ const libraryBooks=(()=>{
    o.puff.position.set(-o.age*.43+.09*sin(o.age*pi*2),o.age*1.72,.05);
    o.puff.scale.setScalar(.52*sin(pi*o.age))
   }
-  if(fire?.model?.visible&&!sequence)fire.model.scale.y=1.14+.11*sin(time*12)+.06*cos(time*21);
   if(sequence||rolling||!shelves.length||gust.active||roadItems.holding||roadItems.spinning)return false;
   const x=hero.position.x*16,y=hero.position.z*16;
   const e=movable(x,y);

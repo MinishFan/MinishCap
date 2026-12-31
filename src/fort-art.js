@@ -130,7 +130,12 @@ const fortArt=(()=>{
  }
  function build(id){
   if(id.startsWith('armos'))return windArt.build(id);
-  shrineVaultLight((x,z)=>landTypes[z*W+x],true);
+  // Torch traps supply their own timed flame. A permanent second fire
+  // or a baked light would remain after winning the fight.
+  const traps=new Set();
+  for(const e of fortROM.entities[id])if(e.kind==='enemy'&&e.subtype===73)
+   traps.add((e.y&63)+(e.y>>6&63)*W);
+  shrineVaultLight((x,z)=>traps.has(z*W+x)?0:landTypes[z*W+x],true);
   for(const d of fortRoute.drops)flameArt.dropArrow(d,height(d.x,d.z)+.03);
   const sand=desert(id),sky=id==='fortTop',wall=new Set(),used=new Set();
   for(let i=0;i<landTypes.length;i++){
@@ -158,7 +163,13 @@ const fortArt=(()=>{
    if(t===869||t===112&&!sky){
     shrineProp('block',x,z,{w:.97,h:.86,d:.97});continue
    }
-   if(t===118){cavernLamp(x,z);continue}
+   if(t===118){
+    if(traps.has(i)){
+     model('ObjDungeonStandLamp',x,z,.77,.85,.77,y,0,bronze);
+     palaceArt.lampRim(x,z,y,1)
+    }else cavernLamp(x,z);
+    continue
+   }
    if(t===115||t===116||t===144||t===159||t>=16384||fortRoute.soil(t)||t===652||t===654)continue;
    if(id==='fort24'&&Math.abs(x-8.5)<2&&z<2||id==='fort26'&&x===7.5&&z<2)continue;
    if(t===1239||t===125||t===126||t===1236||t===918||t===919){

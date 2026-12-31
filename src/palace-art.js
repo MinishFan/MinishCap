@@ -21,14 +21,15 @@ const palaceArt=(()=>{
  }
  // The temple lantern already carries the EOW brass rim. Reuse just
  // that fitting behind the LA flame, preserving the stand and wick.
- function lampRim(x,z,y,size,castle){
+ function lampRim(x,z,y,size,castle=false,parent=active){
   if(!cache.FlameLantern)asset('FlameLantern',new T.Group());
   const loop=cache.FlameLantern.root.getObjectByName('Carry loop').clone();
-  shrineTint(loop,castle?0x9fe5df:gold,castle?0x287a61:0xc3772b);
+  // Keep the brass visible but dark when a puzzle wick is out.
+  shrineTint(loop,castle?0x9fe5df:0xe4b877,castle?0x287a61:0x502709);
   loop.scale.set(.55*size,.52*size,.38*size);
   loop.position.set(x,y+.21*size,z-.104*size);
   loop.userData.bridge=true;
-  active.add(loop)
+  parent.add(loop)
  }
  // The palace and castle both use a tile-wide top quad for each US
  // floor. Distances live on those quads, so an inlay can never bridge

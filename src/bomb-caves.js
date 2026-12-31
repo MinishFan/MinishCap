@@ -398,7 +398,7 @@ const bombCaves=(()=>{
      for(const m of fixture.children)if(m.isMesh)
       shrineTint(m,0xffefd7,m.name==='Carry loop'?0x6a3706:0x48220a)
      // Keep the fire inside the bail, just above the stand's metal collar.
-     shrineModel('ObjBlueQuartz',active,x,z+.04,.29,.43,.27,h+.27,0,0xffdd85,0xff9612).userData.caveAccent=i
+     shrineFire(active,x,h+.35,z+.04,.77)
     }else if(i%4===0)roadModel('ShrineIvy',x,z,.91,.32,.78,h-.19,a,spring?0x9dfff0:0xcfe095)
    }else if(c>=16&&c<=19){
     roadModel('ObjCaveRock',x+(c%2?-.23:.23),z+(c<18?.23:-.23),.85,.56,.78,-.08,a,0xb07c60)

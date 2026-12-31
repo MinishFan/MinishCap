@@ -152,8 +152,9 @@ const fuserMinish=(()=>{
    buildRoadArt('heartTree');
    put('PanelDownstairs',7.5,4.5,1.53,.22,1.35,.04);
    for(const x of [5.5,9.5]){
-    put('StonePillar',x,2.5,.87,.82,.87);
-    shrineFire(active,x,1,2.5,.57)
+    put('ObjDungeonStandLamp',x,2.5,.87,.96,.87);
+    palaceArt.lampRim(x,2.5,groundBase(x,2.5),1.12);
+    shrineFire(active,x,.8,2.5,.82)
    }
    return
   }
@@ -168,7 +169,7 @@ const fuserMinish=(()=>{
    for(const side of [-1,1]){
     const x=7.5+side*2.35;
     put('WallSconce',x,2.52,.62,.86,.54,1.15);
-    put('FieldFlower1',x,2.76,.94,.86,.64,1.34)
+    put('FieldFlower1',x+side*.78,3.22,.84,.83,.61,1.29)
    }
    return
   }

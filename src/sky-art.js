@@ -77,6 +77,7 @@ const skyArt=(()=>{
  }
  function lamp(x,z,y){
   put('ObjDungeonStandLamp',x,z,.71,.88,.71,y);
+  palaceArt.lampRim(x,z,y,1.04);
   const f=shrineFire(active,x,y+.76,z,.81);
   f.userData.bridge=true
  }
@@ -152,14 +153,16 @@ const skyArt=(()=>{
   }
   function beacon(x,z,y){
    put('FlameLantern',x,z,.56,.81,.56,y);
-   shrineFire(active,x,y+.39,z,.54,!hut)
+   shrineFire(active,x,y+.39,z,.54,!hut).userData.bridge=true
   }
   const bed=(x,z)=>put('ObjBed',x,z,1.91,1.44,2.83,.014);
   const chair=(x,z)=>put('HomeSeat',x,z,.866,.56,.866);
   const table=(x,z,w,d)=>put('HomeTable',x,z,w,1.03,d,.023);
   const fire=x=>{
-   put('Hearth',x,2.13,2.91,1.89,1.55);
-   shrineFire(active,x,.14,2.84,.93)
+   const y=height(x,2.13);
+   if(y>0)put('StoneWall',x,2.5,2.99,y,1,0,0,shades.gold);
+   put('Hearth',x,2.13,2.91,1.89,1.55,y);
+   lightHearth(x,y+.26,2.29,.75).userData.bridge=true
   };
   for(const e of skyROM.entities[id])if(e.kind==='object'&&e.subtype===77){
    const x=e.x/16,z=e.y/16;
@@ -198,9 +201,14 @@ const skyArt=(()=>{
   }else{
    runner(5,2,5,3);runner(2,6.45,3,1.47);runner(2,13,3,1.47);
    for(const x of [5.77,9.23])put('SanctuaryBanner',x,2.04,1.28,1.73,.19,.28);
-   for(const x of [4.5,10.5])lamp(x,2.5,0)
+   for(const x of [4.5,10.5]){
+    const y=height(x,2.5);
+    if(y>0)put('StoneWall',x,2.5,.99,y,1,0,0,shades.gold);
+    lamp(x,2.5,y)
+   }
   }
-  for(const x of [1.71,13.29])put('WallSconce',x,5.36,.71,.85,.66,.68,x<3?pi/2:-pi/2);
+  // Set the paired wicks on the inner wall face, clear of the ivy.
+  for(const x of [2.26,12.74])lightSconce(put('WallSconce',x,5.06,.71,.85,.66,1.05,x<3?pi/2:-pi/2))
  }
  // Each shared corner receives the same amount of shelter from stone.
  // Measure the ROM wall faces, leaving room connectors and seals alone.

@@ -177,6 +177,7 @@ const templePuzzles=(()=>{
   for(const b of torches){
    b.o=group(active,b.x,temple.ground(b.x,b.z),b.z);
    shrineModel('ObjDungeonStandLamp',b.o,0,0,.89,.83,.89);
+   palaceArt.lampRim(0,0,0,1.05,false,b.o);
    b.fire=shrineFire(b.o,0,.76,0,1.18);b.fire.visible=b.on
   }
   for(const b of rays)modelRay(b);

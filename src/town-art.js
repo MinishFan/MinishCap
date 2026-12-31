@@ -54,10 +54,11 @@ const townArt=(()=>{
  const post=(x,z,r,h,y=0,tint=0)=>put('WoodFenceSingle',x,z,r,h,r,y,0,tint);
  const lamp=(x,z,size=1,y=0)=>{
   put('StonePillar',x,z,.6*size,.59*size,.59*size,y);
-  put('ObjDungeonStandLamp',x,z,.68*size,1.02*size,.67*size,y+.56*size);
-  shrineFire(active,x,y+1.41*size,z,.77*size)
+  const cup=put('ObjDungeonStandLamp',x,z,.68*size,1.02*size,.67*size,y+.56*size);
+  palaceArt.lampRim(x,z,cup.position.y,1.2*size);
+  shrineFire(active,x,cup.position.y+.85*size,z,.77*size).userData.bridge=true
  };
- const light=(x,z,s=1,y=0)=>put('TownCandle',x,z,.39*s,.62*s,.42*s,y,0,0xffe6be,0x4e2208);
+ const light=(x,z,s=1,y=0)=>lightCandle(put('TownCandle',x,z,.39*s,.62*s,.42*s,y,0,0xffe6be,0x4e2208),Math.min(.93,.4*s));
  const plant=(x,z,s=1,y=0)=>put('TownPlant',x,z,.74*s,1.1*s,.79*s,y);
  const book=(x,z,s=1,y=0,r=0)=>put('TownBook',x,z,.5*s,.18*s,.7*s,y,r);
  const crate=(x,z,w=1,d=1)=>put('ObjWoodenBox',x,z,w-.054,.99,d-.054);
@@ -298,10 +299,8 @@ const townArt=(()=>{
      const recess=niche?.87:0;
      put(stone?'StoneWall':'HomeWall',vertical?center:pos,vertical?pos:center-recess,reach/count-.012,h-recess,thick,-.027,
           vertical?-sign*pi/2:sign>0?pi:0,paint);
-     if(!niche&&!vertical&&sign<0&&reach/count>=2.95&&!high){
-      put('WallSconce',pos,edge-.033,.86,.72,.55,h-.81,0,0xffedc0,0x271201);
-      if(a===65||a===17)shrineFire(active,pos,h-.21,edge+.035,.59)
-     }
+     if(!niche&&!vertical&&sign<0&&reach/count>=2.95&&!high)
+      lightSconce(put('WallSconce',pos,edge-.033,.86,.72,.55,h-.81,0,0xffedc0,0x271201),cabinet?.47:.36)
     }
     for(const k of [start,end]){
      // Keep the entire post in its wall segment, including door jambs.
@@ -331,7 +330,7 @@ const townArt=(()=>{
   }
   function shopLamp(x,z,y=.89){
    put('FlameLantern',x,z,.5,.77,.5,y,0,0xffe4b7,0x552613);
-   put('ObjBlueQuartz',x,z,.19,.3,.2,y+.38,.23,0xffebaa,0xff9a22)
+   shrineFire(active,x,y+.38,z,.5)
   }
   function valance(x,w){
    // The LA Crane Game tassels hang on the inside of the north wall.
@@ -384,7 +383,7 @@ const townArt=(()=>{
    }
    function readingLamp(x,z,y){
     put('FlameLantern',x,z,.44,.69,.44,y,0,0xffdba8,0x552412);
-    put('ObjBlueQuartz',x,z,.21,.33,.23,y+.31,.42,0xffdc7b,0xff901a)
+    shrineFire(active,x,y+.31,z,.49)
    }
    // The LA LargeTable includes dishes on the right. The bare half
    // ends at 56% of the full mesh height. The chest's planter occupies
@@ -417,16 +416,7 @@ const townArt=(()=>{
     else if(stone)for(let u=x;u<b;u++)top('masonry',u,z,u+1,z+1,0,tile,1,[.151,.005,.845,.117]);
     else for(let u=x;u<b;u++)planks(u,z,u+1,z+1,0,plank)
    });
-   const firstWall=active.children.length;
    walls(open);
-   if(municipal||home||id==='h35_7'){
-    // Both wicks of the imported Shop_01A candlestick are on the
-    // front face. The fixtures stay in their original wall segments.
-    for(const o of active.children.slice(firstWall))if(o.name==='WallSconce'){
-     const {x,y,z}=o.position;
-     for(const side of [-1,1])shrineFire(active,x+side*.215,y+.591,z+.098,.32)
-    }
-   }
    // Upper bookcase ledges and tiny lanes can run above a blocked row.
    // Split each ladder out of the lip so the rungs remain visible.
    if(high){
@@ -473,10 +463,7 @@ const townArt=(()=>{
     if(m===70){
      const burning=upper[i+1]!==80&&id!=='h34_6'&&id!=='h34_4';
      put('Hearth',x+1.5,z+.5,2.94,1.8,.95,0,0,0xd2c1b2);
-     if(burning){
-      put('ObjBlueQuartz',x+1.5,z+.85,.48,.58,.35,.2,.3,0xff961f,0xff6310);
-      put('ObjBlueQuartz',x+1.37,z+.91,.29,.43,.28,.18,.7,0xffd24f,0xff9700)
-     }
+     if(burning)lightHearth(x+1.5,.24,z+.59,.75)
     }
    }
    // Fixed furniture in the ROM tile layers. The movable objects and
@@ -794,7 +781,7 @@ const townArt=(()=>{
     hem(6.11,4,2.81,7,.073,0xffd774);
     board(7.5,3.9,2,1.25,1.09);
     put('TownLedger',7.34,3.92,1.34,.25,1.05,1.1);
-    light(8.23,3.89,.83,1.1);shrineFire(active,8.23,1.59,3.89,.33);
+    light(8.23,3.89,.83,1.1);
     put('TownBook',10.22,7.33,1.05,.51,2.56,.06);return
    }
    if(a===32){
@@ -831,10 +818,7 @@ const townArt=(()=>{
    const opening=(x,z)=>south?x===7&&z>=8:(n===4?x<3:x>=12)&&z>=4&&z<6;
    walls((x,z)=>x>=3&&x<12&&z>=2&&z<8||opening(x,z),true);
    planks(3,2,12,8,0,0xe3aa74);
-   // Both LA wall sconces have two candle cups. The centre wall holds
-   // the occupant's tools, books or pennant above the furniture.
-   for(const x of [5.25,9.75])for(const dx of [-.19,.19])
-    shrineFire(active,x+dx,1.97,2.04,.47);
+   // The centre wall holds the occupant's tools, books or pennant.
    if(n===0||n===1)put('SanctuaryBanner',7.5,2.018,1.32,1.18,.13,1.13);
    else if(n===3){
     put('ShrineBoard',7.5,2.08,2.19,.12,.43,1.23);
@@ -905,8 +889,6 @@ const townArt=(()=>{
     // resident and beside Dr. Left's helper.
     if(types[i]===427)put('ShrineBoard',x+.5,z+.5,.98,.35,.98,-.324,0,0x9c5e40)
    }
-   for(const o of objects)if(o.subtype===77&&o.type===54)
-    shrineFire(active,o.x/16,2.12,o.y/16,.93);
    if(n===2)put('TownLedger',10,5.6,7.88,.17,4.84,.01);
    if(n===0)for(const [x,z] of [[3,11.8],[20,10.64],[10.61,12.19],[23.25,6.22]]){
     put('ShrineBoard',x,z,2.5,.08,1.37,.011,.15);put('TownCandy',x,z,1.1,.71,.99,.1)

@@ -629,7 +629,7 @@ const darkEnemies=(()=>{
   const a={e,parts:[],x,z,phase:(e.type2>>>16&255)*256,rate:e.type2&255};
   for(let i=0;i<count;i++){
    const o=group(active,x,ground(x,z)+.07,z);
-   o.userData.rom=e.addr;shrineFire(o,0,0,0,.95);a.parts.push(o)
+   o.userData.rom=e.addr;shrineEmber(o,0,0,0,.95);a.parts.push(o)
   }
   firebars.push(a);fireStep(a,0)
  }

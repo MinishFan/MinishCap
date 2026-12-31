@@ -171,6 +171,7 @@ const fuserRooms=(()=>{
      const x=e.x/16,z=e.y/16;
      const lamp=group(active,x,groundHeight(x,z),z);
      shrineModel('ObjDungeonStandLamp',lamp,0,0,.89,.83,.89);
+     palaceArt.lampRim(0,0,0,1.05,false,lamp);
      const fire=shrineFire(lamp,0,.76,0,1.18);fire.visible=!!s.revealed;
      lamps.push({e,x,z,fire})
     }
@@ -292,7 +293,8 @@ const fuserRooms=(()=>{
    for(const x of [5.5,9.5]){
     put('HomeSeat',x,4,.91,.53,.91);
     put('ObjDungeonStandLamp',x,2.5,.74,.98,.74);
-    shrineFire(active,x,.95,2.5,.89)
+    palaceArt.lampRim(x,2.5,groundBase(x,2.5),1.15);
+    shrineFire(active,x,.83,2.5,.89)
    }
    return
   }
@@ -306,7 +308,7 @@ const fuserRooms=(()=>{
   shrineBeacon(12.49,2.34,1.3);
   if(id==='h34_8'){
    put('Drawer',3.65,2.43,2.18,.99,.88);
-   put('TownCandle',3.13,2.43,.33,.62,.32,1.04);
+   lightCandle(put('TownCandle',3.13,2.43,.33,.62,.32,1.04));
    put('TownEnvelope',11.99,2.34,.45,.06,.39,1.26,.27);
    put('TownLedger',4.2,2.41,.7,.25,.49,1);
    put('HomeTable',11.5,6,2.95,1.13,1.9);

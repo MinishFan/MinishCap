@@ -116,7 +116,7 @@ const templeBoss=(()=>{
    for(let i=0;i<4;i++)b.segments.push(asset('ShrineSegment',active,x/16,z/16,.86));
    b.tail=asset('ShrineTail',active,x/16,z/16,1.56);
    b.parts.push(...b.segments,b.tail);
-   b.fire=shrineFire(active,0,0,0,1.65);b.fire.visible=false;
+   b.fire=shrineEmber(active,0,0,0,1.65);b.fire.visible=false;
    b.embers=Array.from({length:4},()=>{const f=b.fire.clone();active.add(f);return f});
    b.flare=new T.PointLight(0xff7c1d,0,5);b.fire.add(b.flare)
   }

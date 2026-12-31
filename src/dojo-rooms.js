@@ -151,8 +151,9 @@ const dojoRooms=(()=>{
   const upper=new Uint16Array(raw64(terrain.top.types));
   for(let i=0;i<upper.length;i++)if(upper[i]===118){
    const x=i%W+.5,z=Math.floor(i/W)+.5,y=groundHeight(x,z);
-   roadModel('ObjDungeonStandLamp',x,z,.76,1.08,.76,y);
-   shrineFire(active,x,y+1.05,z,.84)
+   roadModel('ObjDungeonStandLamp',x,z,.76,1.08,.76,y).userData.bridge=true;
+   palaceArt.lampRim(x,z,y,1.23);
+   shrineFire(active,x,y+.91,z,.89).userData.bridge=true
   }
   if(brother(id)){
    // Use the same extracted dojo wall and weapon rack models as the town.
@@ -241,6 +242,7 @@ const dojoRooms=(()=>{
   if(room==='dojo5'){
    for(const e of R.entities[room].filter(e=>e.kind==='manager'&&e.subtype===35)){
     const o=put('WallSconce',e,.72,.95,.61);
+    o.userData.bridge=true;
     const t={o,e,lit:false};torches.push(t);
     if(road().grimLit)ignite(t)
    }
@@ -265,7 +267,7 @@ const dojoRooms=(()=>{
  }
  function ignite(t){
   if(t.lit)return;
-  t.lit=true;shrineFire(active,t.e.x/16,.86,t.e.y/16,.93)
+  t.lit=true;lightSconce(t.o,.53)
  }
  function light(){
   if(room!=='dojo5'||!dungeon.temple?.lantern||road().grimLit)return;

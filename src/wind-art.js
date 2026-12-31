@@ -29,9 +29,8 @@ const passageArt=(()=>{
   function lantern(x,z,y,cold=false,size=1){
    const o=roadModel('FlameLantern',x,z,.56*size,.84*size,.56*size,y);
    for(const m of o.children)if(m.name==='Carry loop')shrineTint(m,0xffdb83,0x844716);
-   const flame=shrineModel('ObjBlueQuartz',active,x,z,.225*size,.38*size,.225*size,y+.38*size,.22,
-    cold?0x91efff:0xffe98b,cold?0x189bce:0xff7312);
-   o.userData.passageTrim=flame.userData.passageTrim=true;
+   o.userData.passageTrim=true;
+   shrineFire(active,x,y+.46*size,z,.7*size,cold);
    pool(x,z,4.35*size,cold)
   }
   if(id==='shrineEntry')for(const x of [3.59,11.41])lantern(x,6.51,.59,true,.78);

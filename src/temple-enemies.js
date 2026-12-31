@@ -312,7 +312,7 @@ const templeEnemies=(()=>{
  function thaw(x,z,radius=1){
   for(const t of traps)if(t.kind==='web'&&!t.gone&&!t.burn&&hypot(t.p.x-x,t.p.z-z)<radius+.43){
    t.burn=90;
-   for(const dx of [-.38,.38])shrineFire(t.net,dx,dx<0?.65:.95,.26,1)
+   for(const dx of [-.38,.38])shrineEmber(t.net,dx,dx<0?.65:.95,.26,1)
   }
  }
  function blade(r){
@@ -374,7 +374,7 @@ const templeEnemies=(()=>{
   if(sequence||flippers.swimming||fire?.left)return;
   if(!fire){
    const o=group(active);
-   shrineFire(o,0,0,0,1.12);shrineFire(o,-.18,.08,.07,.63);
+   shrineEmber(o,0,0,0,1.12);shrineEmber(o,-.18,.08,.07,.63);
    fire={o}
   }
   const h=hero.position;
@@ -406,7 +406,9 @@ const templeEnemies=(()=>{
   // The torch trap's 12-bit tile position has a 64-cell row stride.
   const x=(r.y&63)+.5,z=(r.y>>6&63)+.5;
   const o=group(active,x,ground(x,z)+.77,z);
-  shrineFire(o,0,0,0,.82);
+  // Tile 118 already carries a lit lantern. Keep this actor as the
+  // source of the shot, without a second flame inside the pedestal.
+  if(temple.type(x,z)!==118)shrineFire(o,0,0,0,.82);
   const t=trap(r,'torch',o);t.timer=fireDelay(t);t.speed=((r.pointer&0xf000)>>>5)/4096;
   t.dir=r.y>>12
  }

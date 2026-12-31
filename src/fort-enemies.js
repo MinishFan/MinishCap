@@ -79,6 +79,7 @@ const fortEnemies=(()=>{
    const x=(e.y&63)+.5,z=(e.y>>6&63)+.5;
    const o=group(active,x,groundHeight(x,z)+.79,z);
    const flame=shrineFire(o,0,0,0,.81);
+   flame.visible=!dungeon.fort.flags[66];
    torches.push({o,flame,p:o.position,time:e.type*4/60,period:e.type*4/60});return
   }
   if(e.kind!=='enemy'||!models[id]||enemyLife.defeated(e))return;
@@ -323,7 +324,7 @@ const fortEnemies=(()=>{
  function fire(a,magic){
   const p=a.p;
   if(!a.charge)aimAt(a);
-  const o=a.flame?shrineFire(active,p.x,p.y,p.z,1.13):magic?windOrb():asset('ObjStalfosBoneWeapon',active,p.x,p.z,.43);
+  const o=a.flame?shrineEmber(active,p.x,p.y,p.z,1.13):magic?windOrb():asset('ObjStalfosBoneWeapon',active,p.x,p.z,.43);
   o.position.set(p.x,a.flame?p.y:p.y+.67,p.z);
   const speed=a.flame?[128,256,384,512][Math.floor(gameRandom()*4)]*60/4096:5;
   shots.push({o,dx:a.dx,dz:a.dz,age:0,speed,magic})

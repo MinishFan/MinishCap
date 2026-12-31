@@ -208,13 +208,25 @@ function warpPool(parent,x,z,w,h,d,y,tint,emission){
  mesh.geometry=warpRim;
  return pool
 }
+// Shop_01A has two wick tips below the top of its wall bracket.
+// Transform their actual mesh coordinates, but keep the flames upright
+// and sample the floor at the bracket so both sit on the same ledge.
+function lightSconce(o,size=.38){
+ o.updateMatrix();
+ const base=o.userData.bridge?0:groundBase(o.position.x,o.position.z);
+ for(const side of [-.25,.25]){
+  const {x,y,z}=new V(side,.687,.135).applyMatrix4(o.matrix);
+  shrineFire(o.parent,x,y+base,z,size).userData.bridge=true
+ }
+ return o
+}
 // Set a small lamp on an existing stone post. FlameLantern carries the LA
 // stand lamp and the EOW brass loop together. The lit quartz sits inside
 // the loop. These fixtures are batched with the surrounding architecture.
 function shrineBeacon(x,z,y,cool){
  const o=shrineModel('FlameLantern',active,x,z,.46,.62,.46,y-.055);
  for(const m of o.children)if(m.name==='Carry loop')shrineTint(m,0xffdc92,0x854313);
- if(!cool)shrineModel('ObjBlueQuartz',active,x,z+.04,.25,.36,.25,y+.23,0,0xffdd85,0xff9612)
+ shrineFire(active,x,y+.264,z+.04,.61,cool)
 }
 // Bake the light cast by fixed lamps and the shadow of each wall into
 // the existing stone and sand. Share corner samples across the joints.
@@ -259,7 +271,9 @@ function shrineVaultLight(cell,fort=false){
   }
  }
 }
-function shrineFire(p,x,y,z,size=1,blue=false){
+// Retain the original castle lights and spell effects. Moving fireballs
+// and burning enemies have their own transforms and lifetimes.
+function shrineEmber(p,x,y,z,size=1,blue=false){
  const f=group(p,x,y,z);
  const flame=shrineModel('ObjBlueQuartz',f,0,0,.39,.56,.39,0,0,blue?0x59d1ff:0xff9745,blue?0x188eff:0xff5d03);
  shrineModel('ObjBlueQuartz',f,.035,.064,.26,.38,.26,-.04,.8,0xfffcbb,blue?0x96ffff:0xffe26e);
@@ -268,6 +282,84 @@ function shrineFire(p,x,y,z,size=1,blue=false){
   f.scale.y=size*(1+.11*sin(time*12+x)+.06*cos(time*21+z));
   flame.rotation.y=time*2.7
  });
+ return f
+}
+// The same LA quartz shell and pale core as the castle lamps. Most
+// candles are instanced with the furniture, so bend each tip in its own
+// local space before applying its instance matrix. Both puzzle torches
+// and scenery use one clock, with a different phase at each wick.
+const torchClock={value:0},torchMaterials=new Map();
+function torchMaterial(layer,blue,map){
+ const key=layer+(blue?'Ice':'Gold');
+ if(torchMaterials.has(key))return torchMaterials.get(key);
+ const halo=layer==='halo',core=layer==='core';
+ const mat=new T.ShaderMaterial({
+  name:'Torch '+key,side:halo?T.FrontSide:T.DoubleSide,transparent:halo,depthWrite:!halo,
+  blending:halo?T.AdditiveBlending:T.NormalBlending,
+  uniforms:{clock:torchClock,facets:{value:map},height:{value:cache.ObjBlueQuartz.size.y},
+   base:{value:new T.Color(blue?(core?0xffffff:0x56faff):(core?0xffffe8:0xffc530))},
+   tip:{value:new T.Color(blue?(core?0x9bffff:0x1273ff):(core?0xffdb52:0xff3806))}},
+  vertexShader:`
+   uniform float clock,height;
+   varying vec2 tex;
+   varying float heat,pulse;
+   void main(){
+    mat4 world=modelMatrix;
+    #ifdef USE_INSTANCING
+     world=world*instanceMatrix;
+    #endif
+    float phase=dot(world[3].xz,vec2(4.3,6.7));
+    float t=clock*10.+phase;
+    pulse=.10*sin(t)+.055*cos(clock*17.-phase);
+    vec3 p=position;
+    tex=uv;
+    ${halo?`
+     heat=0.;
+     // Spread the wick's light in the camera plane, even if a lantern
+     // turns. The source stays at the depth and width of the flame.
+     vec4 center=viewMatrix*world[3];
+     center.xy+=p.xy*length(world[0].xyz)*5.6*(1.+pulse*.42);
+     gl_Position=projectionMatrix*center;`:`
+     float h=clamp(p.y/height,0.,1.);
+     float bend=sin(t-3.1*h);
+     p.y*=1.+pulse;
+     p.xz*=1.08-.54*h*h;
+     p.xz+=height*h*h*vec2(.13*bend,.06*cos(t*1.23-h));
+     heat=h+.09*bend;
+     gl_Position=projectionMatrix*viewMatrix*world*vec4(p,1.);`}
+   }`,
+  fragmentShader:`
+   uniform sampler2D facets;
+   uniform vec3 base,tip;
+   varying vec2 tex;
+   varying float heat,pulse;
+   void main(){
+    ${halo?`
+     float fall=max(0.,1.-2.*length(tex-.5));
+     gl_FragColor=vec4(mix(tip,base,.26),(.46+pulse)*fall*fall*fall);`:`
+     float facet=texture2D(facets,tex).b;
+     float h=smoothstep(.04,.94,heat+.15*(facet-.5));
+     gl_FragColor=vec4(mix(base,tip,h)*(.93+.14*facet),1.);`}
+    #include <colorspace_fragment>
+   }`
+ });
+ // Expose the actual tint to the same scenery tools as the lamp bases.
+ mat.color=mat.uniforms.base.value;
+ torchMaterials.set(key,mat);
+ return mat
+}
+function shrineFire(p,x,y,z,size=1,blue=false){
+ const f=group(p,x,y,z);
+ f.name='Torch flame';f.scale.setScalar(size);
+ const shell=shrineModel('ObjBlueQuartz',f,0,0,.4,.59,.39);
+ const core=shrineModel('ObjBlueQuartz',f,.022,.097,.25,.39,.255,-.01,.8);
+ for(const part of [shell,core])for(const mesh of part.children){
+  mesh.material=torchMaterial(part===core?'core':'shell',blue,mesh.material.map);
+  mesh.castShadow=mesh.receiveShadow=false
+ }
+ // Keep the glow on the same switch, timer and dousing scale as the wick.
+ const glow=new T.Mesh(plane,torchMaterial('halo',blue));
+ glow.position.set(0,.27,.03);glow.scale.setScalar(.4);f.add(glow);
  return f
 }
 function updateShrineArt(dt){
@@ -425,14 +517,14 @@ function buildShrineScenery(id){
      const h=north&&side===-1?1.13:2.06;
      pillar(u,v,.62,.62,level,h);
      const top=level+h-groundBase(u,v);
-     shrineBeacon(u,v,top,true);
-     shrineModel('ObjBlueQuartz',active,u,v,.28,.41,.28,top+.23,0,0xc0fbff,0x52e7ff)
+     shrineBeacon(u,v,top,true)
     }
    }
   }
   if(t>=979&&t<=981)slab(cx,cz,.998,.998,level-.123,.14,t===980?3:0,'leaf');
   if(t===118){
    model('ObjDungeonStandLamp',cx,cz,.84,.83,.84);
+   palaceArt.lampRim(cx,cz,level,1);
    shrineFire(active,cx,.77,cz)
   }
   if(t===1174){
@@ -780,9 +872,10 @@ function shrineProp(kind,x,z,options={}){
   };
   break
  }
- case 'fire':shrineFire(p,0,0,0,w||1);break;
+ case 'fire':shrineEmber(p,0,0,0,w||1);break;
  case 'torch':{
   make('ObjDungeonStandLamp',w||.88,h||.94,d||.88);
+  palaceArt.lampRim(0,0,0,(h||.94)/.85,false,p);
   const flame=shrineFire(p,0,(h||.94)*.91,0);
   p.setOpen=t=>flame.visible=t>.05;
   break

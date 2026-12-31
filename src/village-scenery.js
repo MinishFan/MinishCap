@@ -35,7 +35,9 @@ const minishHomeArt=(()=>{
   }else if(id==='shoe'){
    lamp(7.1,2.25,.81);plant(7.98,2.25,.81)
   }else if(id==='pot'){
-   shrineFire(active,10.87,3.5,3.08,1.57,true);
+   // The cauldron is 2.15 tiles high. Seat its fire among the logs.
+   palaceArt.lampRim(10.87,3.08,groundBase(10.87,3.08),2.52);
+   shrineFire(active,10.87,1.78,3.08,1.92,true);
    pools.push([10.87,3.08]);lamp(4.4,2.59,1.47,1.22)
   }else if(id==='barrel'){
    for(const x of [1.36,13.64])for(const z of [6,14])lamp(x,z,1.99,1.19)
@@ -60,8 +62,8 @@ const minishHomeArt=(()=>{
   // The Shop_01A wax sconces retain their original mesh. Light the pair
   // of wicks on each and shade their part of the floor at room load.
   for(const o of active.children.filter(q=>q.name==='WallSconce')){
-   const {x,y,z}=o.position,w=o.scale.x*cache.WallSconce.size.x;
-   for(const a of [-.23,.23])shrineFire(active,x+w*a,y+o.scale.y*cache.WallSconce.size.y-.03,z,.38);
+   const {x,z}=o.position;
+   lightSconce(o);
    pools.push([x,z])
   }
   for(const o of land.children){

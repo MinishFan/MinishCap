@@ -2,7 +2,12 @@
 // Visual geometry only. Room PNGs are kept for the comparison page.
 const wildArt=(()=>{
  const put=(...args)=>roadModel(...args);
- const lamp=(x,z)=>{put('StonePillar',x,z,.54,.73,.54);put('ObjDungeonStandLamp',x,z,.69,1.12,.68,.59)};
+ function lamp(x,z){
+  put('StonePillar',x,z,.54,.73,.54);
+  put('ObjDungeonStandLamp',x,z,.69,1.12,.68,.59);
+  palaceArt.lampRim(x,z,groundBase(x,z)+.59,1.08);
+  shrineFire(active,x,1.64,z,.79)
+ }
  const post=(x,z,h=.8,d=.28,y=-.04)=>put('WoodFenceSingle',x,z,d,h,d,y);
  function rail(x,z,u,v,h=.48,r=.115){
   const p=post(x,z,hypot(u-x,v-z),r,h);
@@ -188,9 +193,7 @@ const wildArt=(()=>{
     post(x,z,h,1.47);
     if(i%3===0)put('ShrineIvy',x,z,1.29,.57,1.17,h-.19,i,0x92e4b7)
    }
-   for(const x of [3.5,11.5]){
-    lamp(x,5.5);shrineFire(active,x,1.64,5.5,.79)
-   }
+   for(const x of [3.5,11.5])lamp(x,5.5);
    put('Drawer',7.5,1.47,3.54,1.27,.85);
    for(const [i,t] of ['WaterBottle','TownPowder','ItemSleepyMushroom','MineralWaterBottle'].entries())
     put(t,6.01+i*.61,1.52,.44,.58,.41,1.27,.5*i);

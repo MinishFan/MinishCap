@@ -541,7 +541,7 @@ const skyCrypt=(()=>{
  }
  function flame(x,z,r){
   for(const a of actors)if(a.id===59&&a.hp&&a.mode!=='burn'&&hypot(a.p.x-x,a.p.z-z)<r+.27){
-   change(a,'burn',1,'change');sound('crack');shrineFire(a.o,0,.37,0,.92)
+   change(a,'burn',1,'change');sound('crack');shrineEmber(a.o,0,.37,0,.92)
   }
   for(const a of lamps)if(!a.on&&hypot(x-a.x,z-a.z)<r+.34){
    a.on=local.lit[a.index]=true;a.o.setOpen(1);sound('lift');
@@ -565,7 +565,7 @@ const skyCrypt=(()=>{
    if((a.timer-=60*dt)>0)continue;
    a.timer=a.trap.type*4;
    const s=group(active,a.x,.52,a.z);
-   shrineFire(s,0,0,0,.68);
+   shrineEmber(s,0,0,0,.68);
    const angle=Math.atan2(hero.position.x-a.x,hero.position.z-a.z);
    const speed=((a.trap.pointer&0xf000)>>>5)*60/4096;
    shots.push({o:s,p:s.position,dx:speed*sin(angle),dz:speed*cos(angle)});sound('spit')
