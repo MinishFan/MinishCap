@@ -345,7 +345,7 @@ const backpack=(()=>{
    {id:'ezlo',owned:cap,name:'Ezlo',detail:'Your traveling companion. Press Q to ask Ezlo for advice. Use R at a portal to change size.'},
    {id:'nut',owned:jabberNut,model:'ItemGuardianAcorn',name:'Jabber Nut',
     detail:'You ate the Jabber Nut. You can now understand the Minish.'},
-   {id:'jar',owned:dungeon.jar,model:'GustJar',name:'Gust Jar',detail:'Hold F and walk to aim. Drag the Jar button or use the right stick to aim separately. Release to blow air or propel a lily pad backward.'},
+   {id:'jar',owned:dungeon.jar,model:'GustJar',name:'Gust Jar',detail:'Hold F to pull enemies in. Drag the Jar button or use the right stick to aim while walking. Release to fire a caught enemy or a blast of air. Lily pads move backward.'},
    {id:'element',owned:dungeon.earth,model:'EarthElement',name:'Earth Element',detail:'The element recovered from Deepwood Shrine.'},
    {id:'wind',owned:dungeon.palace?.wind,model:'WindElement',name:'Wind Element',detail:'The element recovered from the Palace of Winds.'},
    {id:'cape',owned:dungeon.palace?.cape,model:'PalaceCape',name:'Roc’s Cape',

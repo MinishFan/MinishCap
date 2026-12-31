@@ -12,7 +12,7 @@ const templeEnemies=(()=>{
  const canHit=(p,r)=>!hurt&&!rolling&&!flippers.diving&&distance(p)<r&&onHeroLevel(ground(p.x,p.z));
  const facing=(p,r=gust.range)=>{
   const h=hero.position,d=gap(h,p),a=hero.rotation.y;
-  return gust.active&&d<=r&&onHeroLevel(ground(p.x,p.z))&&clearGustLine(p)&&
+  return gustShot.available()&&d<=r&&onHeroLevel(ground(p.x,p.z))&&clearGustLine(p)&&
    (d<.62||(p.x-h.x)*sin(a)+(p.z-h.z)*cos(a)>.76*d)
  };
  function action(e,mode,seconds=0){e.mode=mode;e.timer=seconds;e.age=0}
@@ -252,18 +252,6 @@ const templeEnemies=(()=>{
  }
  function flyingPot(e,dt){
   const p=e.position,a=e.actor;
-  if(facing(p)){
-   e.age-=dt;e.timer+=dt;
-   e.pull=(e.pull||0)+dt;
-   a.rotation.z=.16*sin(e.pull*47);
-   warning(a,0xff950a,e.pull*.6);
-   if(e.pull>=48/60-1e-8)shatter(e);
-   return
-  }else if(e.pull){
-   // FlyingPot_SubAction1. Airborne pottery breaks if suction stops.
-   if(p.y>e.y){shatter(e);return}
-   e.pull=0;a.rotation.z=0;paint(a)
-  }
   switch(e.mode){
    case 'idle':
     if(distance(p)<4&&onHeroLevel(ground(p.x,p.z)))action(e,'shake',.5);
@@ -983,7 +971,7 @@ const templeEnemies=(()=>{
   let found=false;
   for(const e of actors){
    if(!e.hp)continue;
-   if(e.id===58&&test(e.position)){shatter(e);found=true}
+   if(e.id===58&&!e.carry&&test(e.position)){shatter(e);found=true}
    if(e.id===24&&hitWorm(e,test,power))found=true;
    if(e.id===19&&hitBlue(e,test,power,mode==='sword'||mode==='spin'))found=true;
    if(sequence)break
@@ -1000,7 +988,7 @@ const templeEnemies=(()=>{
   windCombat.dash(contact);
   for(const e of actors){
    if(!e.hp||e.hit)continue;
-   if(e.id===58)contact(e.actor,e.shade,()=>{shatter(e);return true});
+   if(e.id===58&&!e.carry)contact(e.actor,e.shade,()=>{shatter(e);return true});
    if(e.id===24){
     const target=e.mode==='open'?e.tail:e.actor;
     contact(target,e.shade,()=>{
@@ -1016,7 +1004,7 @@ const templeEnemies=(()=>{
   const test=q=>abs(ground(q.x,q.z)+.77-p.y)<.55&&gap(p,q)<.58;
   for(const e of actors){
    if(!e.hp||seen.has(e))continue;
-   if(e.id===58&&e.position.y>e.y&&test(e.position))shatter(e);
+   if(e.id===58&&!e.carry&&e.position.y>e.y&&test(e.position))shatter(e);
    else if(e.id===24&&e.parts.some(a=>test(a.position))){
     if(e.mode==='move'&&test(e.position))hitWorm(e,test,0);
     else sound('block')
@@ -1032,6 +1020,7 @@ const templeEnemies=(()=>{
   if(interaction)separate();
   for(const e of actors){
    if(!e.hp&&e.mode!=='dying')continue;
+   if(e.id===58&&gustShot.drawTrap(e,dt,actors,shatter))continue;
    e.hit=Math.max(0,e.hit-dt);e.age+=dt;e.timer-=dt;
    if(e.id===58)flyingPot(e,dt);
    if(e.id===24)updateWorm(e,dt);

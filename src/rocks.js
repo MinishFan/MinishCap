@@ -27,7 +27,7 @@ const jarVacuum=(()=>{
  }
  function draw(dt,props,inDraw){
   if(!held){
-   if(tiny||!gust.active)return;
+   if(tiny||!gust.active||gust.captive)return;
    for(const jar of props){
     if(jar.kind!=='pot'||!jar.solid||!jar.visible||!inDraw(jar.position,jar))continue;
     if(!held||distance(jar.position)<distance(held.position))held=jar
@@ -53,7 +53,7 @@ const jarVacuum=(()=>{
   p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;p.y+=(h.y+.49-p.y)*k;
   if(k===1)s.attached=true
  }
- return {draw,release,reset(){held=null},get active(){return !!held}}
+ return {draw,release,reset(){held=null},get active(){return !!held},get attached(){return !!held?.pull?.attached}}
 })();
 function reachableRock(o){
  if(tiny||heldStone||stage===14||distance(o.position)>1.48)return false;

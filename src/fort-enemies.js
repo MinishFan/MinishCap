@@ -394,7 +394,7 @@ const fortEnemies=(()=>{
  }
  function pulling(a,d){
   const p=hero.position,dx=a.p.x-p.x,dz=a.p.z-p.z,angle=hero.rotation.y;
-  if(!gust.active||a.air>.5||d>gust.range||dx*sin(angle)+dz*cos(angle)<d*.88||
+  if(!gustShot.available()||a.air>.5||d>gust.range||dx*sin(angle)+dz*cos(angle)<d*.88||
      !onHeroLevel(groundHeight(a.p.x,a.p.z)))return false;
   // When two skulls line up, the nearer one catches the stream first.
   for(const b of actors){
@@ -576,6 +576,7 @@ const fortEnemies=(()=>{
   if(room==='fort25'&&wave)for(const e of wave)if(enemyLife.defeated(e))dungeon.fort.flags[e.x===48?53:56]=true;
   for(const a of actors){
    if(!a.hp||a.carry)continue;
+   if(a.id===67&&a.e.type===1&&gustShot.drawTrap(a,dt,actors,crack))continue;
    if(a.stun>0){a.stun-=dt;continue}
    a.hit=Math.max(0,a.hit-dt);if(a.hit)continue;
    const d=distance(a.p);

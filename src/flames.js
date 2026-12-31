@@ -855,6 +855,7 @@ const flames=(()=>{
   return true
  }
  function wind(dt=0){
+  if(gust.captive)return;
   if(rollWind())return;
   jarVacuum.draw(dt,props,inDraw);
   for(const g of vents.values())if(inDraw(g.position))douse(g.position.x,g.position.z)

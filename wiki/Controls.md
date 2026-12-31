@@ -18,7 +18,7 @@
 | Use the equipped X item | H | X |
 | Slash or charge the sword | Tap or hold Space | Tap or hold Y |
 | Raise the shield | Hold G | Hold LB |
-| Gust Jar | Hold F while walking, release to blow | Hold LT, walk with the left stick and aim with the right |
+| Gust Jar | Hold F to inhale, release to fire | Hold LT, walk with the left stick and aim with the right |
 | Carry or throw a bomb | B | RT |
 | Set a bomb down | Shift + B | RB + RT |
 | Cane of Pacci | C | RB + X |
@@ -73,7 +73,7 @@ Keep walking and use an item with its shortcut or the equipped **X** button (**H
 
 You can use equipment in houses, shops, caves and dungeons. Try **J** to jump with Roc’s Cape or **C** to fire the Cane of Pacci. Put merchandise back or pay for it before using another item. Arrows and bombs consume ammunition indoors too.
 
-**Gust Jar** — Hold **F** and move with WASD or the arrow keys. On touchscreens, walk with the D-pad and drag the held Jar button to aim. Release the Jar to blow. [Mushroom and lily pad controls](Mushrooms.md)
+**Gust Jar** — Hold **F** to draw enemies in. On touchscreens, walk with the D-pad and drag the held Jar button to aim. When an enemy gets stuck in the nozzle, release to fire it. An empty jar fires a blast of air. [Catching enemies, crossing gaps and steering lily pads](Mushrooms.md#catching-and-firing-enemies)
 
 **Ocarina of Wind** — Equip it on X and press **H** or tap **X**. You can walk during the tune, even indoors. Outdoors at full size, Zeffa picks you up where you finish playing and opens the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel). Taking a hit or leaving the room interrupts the tune. Adjust the volume with **Settings → Sound effects**.
 

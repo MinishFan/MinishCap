@@ -333,7 +333,7 @@ const skyCrypt=(()=>{
   if(clip)cue(a.o,clip,null,duration)
  }
  function damage(a,power,kind){
-  if(!a.hp||a.hit>0||a.mode==='burn'||a.id===31||a.id===9&&kind!=='bomb')return false;
+  if(!a.hp||a.carry||a.hit>0||a.mode==='burn'||a.id===31||a.id===9&&kind!=='bomb')return false;
   const {p,o}=a;
   if(a.bait){a.bait.visible=false;o.visible=true}
   glow(a,0);
@@ -361,7 +361,7 @@ const skyCrypt=(()=>{
   return success
  }
  function dash(contact){
-  for(const a of actors)if(a.hp&&!a.hit&&a.id!==9&&a.id!==31&&a.mode!=='burn')
+  for(const a of actors)if(a.hp&&!a.carry&&!a.hit&&a.id!==9&&a.id!==31&&a.mode!=='burn')
    contact(a.o,a.shade,()=>damage(a,1,'dash'))
  }
  function advance(a,delta){
@@ -448,6 +448,7 @@ const skyCrypt=(()=>{
    if(a.timer<=0)change(a,'idle',1.5)
   }
  }
+ function shatter(a){damage(a,1,'crash')}
  function attack(a,dt){
   const p=a.p,d=distance(p),id=a.id;
   a.age+=dt;a.timer-=dt;a.hit=Math.max(0,a.hit-dt);
@@ -725,6 +726,7 @@ const skyCrypt=(()=>{
   }
   if(plates.length)weigh();
   for(const a of actors)if(a.hp){
+   if(a.id===58&&gustShot.drawTrap(a,dt,actors,shatter))continue;
    attack(a,dt);rockShadow(a.shade,a.p,sky.ground(a.p.x,a.p.z));
    if(sequence)return true
   }

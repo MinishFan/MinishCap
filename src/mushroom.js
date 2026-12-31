@@ -79,6 +79,7 @@ const mushroomJar=(()=>{
   return best
  }
  function pull(dt){
+  if(gust.captive)return false;
   bracing=false;
   const hit=acquire();
   let s=gust.pull;

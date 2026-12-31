@@ -522,6 +522,7 @@ function startGust(){
 }
 function cancelGust(){
  if(!gust.active)return;
+ gustShot.cancel();
  mushroomJar.detach();gust.active=false;gust.tool.visible=false;
  gust.pointerAim=gust.stickAim=null;
  gust.sound?.pause();
@@ -531,12 +532,23 @@ function cancelGust(){
 // change reach or end a pull, but never need to advance the charge.
 function advanceGust(dt){
  const age=gust.charge+=dt;
+ const plugged=gustShot.loaded();
+ if(plugged)gustShot.pose();
  const p=gust.pull,yaw=hero.rotation.y;
  // Follow an offset cap all the way to the nozzle as its stalk stretches.
  const reach=Math.max(.09,p?-(p.dx*p.ux+p.dz*p.uz)*(1-p.progress):
   gustReach(sin(yaw),cos(yaw),gust.range)-1.27);
  const side=p?(p.dz*p.ux-p.dx*p.uz)*(1-p.progress):0;
  gust.trails.forEach((s,i)=>{
+  // Once the nozzle plugs, air curls tightly around the rim instead
+  // of streaming through the body from across the room.
+  if(plugged){
+   const a=age*13+i*2.4,t=(i/gust.trails.length+age*1.6)%1,r=.56-.29*t;
+   s.visible=true;s.scale.setScalar(.54);s.scale.z=1.6;
+   s.position.set(r*cos(a),.585+r*sin(a),1.27+.54*(1-t));
+   s.rotation.x=.8*cos(a);s.rotation.y=.8*sin(a);return
+  }
+  s.scale.set(1,1,5);s.rotation.y=0;
   const t=1-(age*1.7+i/gust.trails.length)%1,r=.09+.6*t,a=age*6+i*2.4;
   s.visible=!gust.pull||gust.pull.progress<.99;
   s.position.set(r*cos(a)+side*t,.585+r*sin(a),1.27+reach*t);s.rotation.x=.1*sin(a)
@@ -545,20 +557,21 @@ function advanceGust(dt){
 function releaseGust(){
  if(!gust.active)return;
  if(gust.pull?.progress===1&&!sequence)return mushroomJar.launch();
- const interrupted=!!gust.pull;
- cancelGust();if(sequence||interrupted)return;
+ if(sequence||gust.pull)return cancelGust();
  const power=.53+.47*Math.min(1,2*gust.charge);
+ // A release fires either the captive or air. The puzzle handlers
+ // launch their own cargo and still apply the lily pad's recoil.
+ if(gust.captive||!gustShot.loaded())gustShot.fire(power);
+ cancelGust();sound('spit');
  if(sky.here()||fortRoute.here()){
   if(room==='h136_17')darkEnemies.spitBomb();
-  sound('spit');return
+  return
  }
- if(temple.here()){templePuzzles.blow(power);sound('spit');return}
- if(room==='castorPath'||room==='h17_4'){castorPads.blow(power);sound('spit');return}
- if(flames.here()){flames.wind();sound('spit');return}
+ if(temple.here()){templePuzzles.blow(power);return}
+ if(room==='castorPath'||room==='h17_4'){castorPads.blow(power);return}
+ if(flames.here()){flames.wind();return}
  if(room==='cc0')jarVacuum.release(true);
- if(!isShrineRoom()){sound('spit');return}
- shrineFight.blast(power);sound('spit');
- if(inLily()){
+ if(isShrineRoom()&&inLily()){
   const b=propAt('lily'),a=hero.rotation.y;
   b.vx=-6*power*sin(a);b.vz=-6*power*cos(a)
  }
@@ -569,6 +582,7 @@ function drawingLily(o=propAt('lily')){
  return r<=gust.range&&dx*sin(a)+dz*cos(a)>r*.87&&clearGustLine(o.position)
 }
 function vacuum(dt){
+ if(gust.captive)return;
  if(mushroomJar.pull(dt))return;
  const p=hero.position,a=hero.rotation.y;
  for(const o of fixtures){

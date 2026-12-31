@@ -3,7 +3,7 @@
 // skeletons and never updates a hurtbox or a room flag.
 const shrineFight=(()=>{
  const enemies=[],hidden=[];
- let captive=null,done=false,revealing=false;
+ let done=false,revealing=false;
  const clamp=x=>Math.max(0,Math.min(x,1));
  const angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
  const gap=(a,b)=>hypot(a.x-b.x,a.z-b.z);
@@ -258,7 +258,7 @@ const shrineFight=(()=>{
    for(const s of a.children)if(s.isMesh)s.material.dispose()
   }
   enemies.length=hidden.length=0;
-  captive=null;done=false
+  done=false
  }
  const types={
   0x10:['Sluggula','Slug',.65,3],0x11:['Pesto','Pesto',.89,4],
@@ -919,54 +919,45 @@ const shrineFight=(()=>{
    sound('crack');enter(e,'bare',0x294/60);cue(e.actor,'piyo')
   }
  }
+ function releasePesto(e){
+  e.suck=0;e.air=1.1;e.actor.scale.setScalar(e.scale);
+  enter(e,'move',32/60);release(e.actor)
+ }
+ const pestoHooks={cancel:releasePesto,impact:kill};
  function inhale(e,dt){
   if(e.state!=='pull'){e.suck=0;enter(e,'pull');cue(e.actor,'piyo')}
   e.suck+=dt;e.dir=angle(e.position,hero.position);
-  move(e,Math.min(dt*4.77,Math.max(0,distance(e.position)-.39)),true);
-  e.air=Math.max(.31,e.air-dt);
-  e.actor.scale.setScalar(e.scale*(1-.82*clamp(e.suck)));
-  if(e.suck>=1&&distance(e.position)<1.02){
-   captive=e;enter(e,'caught');e.actor.visible=e.shade.visible=false
-  }
+  e.actor.rotation.y=e.dir;
+  if(e.suck<.55){
+   move(e,Math.min(dt*3,Math.max(0,distance(e.position)-1.5)),true);
+   e.air=Math.max(.31,e.air-dt);
+   e.position.y=base(e.position)+e.air
+  }else gustShot.draw(e,dt,pestoHooks);
+  e.shade.position.set(e.position.x,base(e.position)+.014,e.position.z)
  }
- function eject(e,dt){
-  if(!move(e,dt*11)||e.age>.65){kill(e);return}
-  for(const other of enemies){
-   if(other===e||!other.hp||other.state==='ceiling'||other.state==='warning')continue;
-   if(gap(other.position,e.position)<.77){
-    if(!other.parts&&other.kind!=='Chuchu')hit(other,8);
-    kill(e);return
-   }
-  }
-  e.actor.rotation.z+=dt*14
- }
- function blast(power=1){
-  if(captive){
-   const e=captive;captive=null;
-   e.position.copy(hero.position);e.dir=hero.rotation.y;e.air=.49;
-   e.actor.scale.setScalar(e.scale);e.actor.visible=e.shade.visible=true;
-   e.suck=0;
-   enter(e,'thrown');move(e,.5)
-  }
+ function gustHit(s){
   for(const e of enemies){
-   if(e.hp<=0||e.parts||e.state==='thrown'||e.state==='ceiling'||e.state==='warning')continue;
-   if(!aimAt(e.position,3.8+1.75*power,.73))continue;
+   if(e.parts||e.state==='ceiling'||e.state==='warning'||!gustShot.touches(s,e))continue;
+   if(s.body){
+    if(e.kind!=='Chuchu')hit(e,8);
+    return true
+   }
    if(e.kind==='Chuchu'&&e.state!=='move')continue;
-   if(e.kind!=='Chuchu'&&!clearGustLine(e.position))continue;
    if(e.kind==='Puffstool'){
-    // releaseGust maps half a second of charging onto .53 through 1.
-    dustOff(e,power>=1?240:power>=.765?120:40);
-    if(!e.shield)continue;
+    dustOff(e,s.power>=1?240:s.power>=.765?120:40);
+    if(!e.shield)return true;
     enter(e,'settle',1);cue(e.actor,'damage',null,1)
    }
-   e.dir=hero.rotation.y;
-   for(let i=0;i<5;i++)if(!move(e,.29*power))break;
-   if(e.kind==='Chuchu')insideArena(e.position)
+   e.dir=s.a;
+   for(let i=0;i<5;i++)if(!move(e,.29*s.power,e.kind==='Pesto'))break;
+   if(e.kind==='Chuchu')insideArena(e.position);
+   return true
   }
+  return false
  }
  function dash(contact){
   for(const e of enemies){
-   if(!e.hp||e.parts||e.kind==='Chuchu'||e.state==='caught'||e.state==='thrown')continue;
+   if(!e.hp||e.parts||e.kind==='Chuchu'||gustShot.busy(e))continue;
    contact(e.actor,e.shade,()=>{
     const hp=e.hp;hit(e);return e.hp<hp
    })
@@ -975,7 +966,7 @@ const shrineFight=(()=>{
  function sword(){
   for(const e of enemies){
    const p=e.position;
-   if(e.hp<=0||e.state==='caught'||!e.actor.visible)continue;
+   if(e.hp<=0||gustShot.busy(e)||!e.actor.visible)continue;
    if(e.parts)strikeWorm(e);
    else if(e.kind==='Chuchu')strikeJelly(e);
    else if(e.air<1.38&&inSwordReach(p.x,p.z,1.82))hit(e,slashDamage())
@@ -984,17 +975,16 @@ const shrineFight=(()=>{
  function updateOne(e,dt,sucking){
   const p=e.position,a=e.actor;
   fadeMarks(e);
-  if(e.state==='dead'||e.state==='caught')return;
+  if(e.state==='dead'||gustShot.busy(e))return;
   e.timer-=dt;e.age+=dt;e.turn-=dt;
   if(e.hit>0&&(e.hit-=dt)<=1e-10){e.hit=0;paint(a)}
   if(e.parts)worm(e,dt);
   else if(e.kind==='Chuchu')jelly(e,sucking);
   else {
    if(abs(e.timer)<1e-10)e.timer=0;
-   const suck=sucking&&aimAt(p)&&clearGustLine(p);
-   if(e.state==='thrown')eject(e,dt);
-   else if(e.kind==='Pesto'&&suck&&!captive)inhale(e,dt);
-   else if(e.state==='stun'){
+   const suck=sucking&&gustShot.available()&&aimAt(p)&&clearGustLine(p);
+   if(e.kind==='Pesto'&&suck){inhale(e,dt);return}
+   if(e.state==='stun'){
     if(e.kind==='Sluggula')e.air=Math.max(0,e.air-.30);
     if(e.hit>0)move(e,dt*1.98);
     if(e.timer<=0){
@@ -1004,7 +994,7 @@ const shrineFight=(()=>{
     }
    }else if(e.kind==='Sluggula')slug(e);
    else if(e.kind==='Pesto'){
-    if(e.state==='pull'){e.suck=0;enter(e,'move',32/60);release(a)}
+    if(e.state==='pull')releasePesto(e);
     a.scale.setScalar(e.scale);pesto(e,dt)
    }else if(e.kind==='Puffstool'){
     e.air=Math.max(0,e.air-dt*1.7);
@@ -1152,5 +1142,6 @@ const shrineFight=(()=>{
   }};
   a.visible=false;aim=null;shrineTune()
  }
- return {enemies,spawn,clear,update,sword,dash,uncover,blast,hurt:hitHero,intro,defeat,model,get captive(){return captive}}
+ return {enemies,spawn,clear,update,sword,dash,uncover,gustHit,hurt:hitHero,intro,defeat,model,
+  get captive(){return enemies.includes(gust.captive)?gust.captive:null}}
 })();

@@ -58,6 +58,38 @@ function buildImpactModels(){
  const puffs=[0xfadcb0,0xb693ee,0xf6eaff].map(color=>new T.SpriteMaterial({map,color,depthWrite:false,opacity:.88}));
  return {leaf:fragments('LAGrassSingle',effectData.leaf),stone:fragments('ObjRock',effectData.stone),flashes,puffs}
 }
+// Two tapered curls wrap a small white pressure front. Share the
+// geometry and soft particle texture between successive releases.
+let airModel;
+function airBurst(root,radius){
+ if(!airModel){
+  const curl=new T.BufferGeometry(),v=[],indices=[];
+  for(let i=0;i<=36;i++){
+   const t=i/36,a=t*7.8,r=.22+.78*sin(t*2.25),w=.12*sin(t*pi);
+   for(const side of [-1,1])v.push((r+side*w)*cos(a),(r+side*w)*sin(a),.58-2.2*t+side*w);
+   if(i){const j=i*2;indices.push(j-2,j-1,j,j-1,j+1,j)}
+  }
+  curl.setAttribute('position',new T.Float32BufferAttribute(v,3));curl.setIndex(indices);curl.computeVertexNormals();
+  const mesh=new T.Mesh(curl,new T.MeshBasicMaterial({color:0xe5ffff,side:T.DoubleSide,transparent:true,opacity:.91,depthWrite:false}));
+  const map=(impactModels??=buildImpactModels()).puffs[0].map;
+  const puff=new T.SpriteMaterial({map,color:0xbbfaff,transparent:true,opacity:.82,depthWrite:false});
+  airModel={mesh,puff}
+ }
+ const wind=group(root);
+ for(const sign of [-1,1]){
+  const curl=airModel.mesh.clone();
+  curl.rotation.z=sign*pi/2;wind.add(curl)
+ }
+ for(let i=0;i<9;i++){
+  const o=new T.Sprite(airModel.puff),r=i<5?.45:.74,a=i*2.4;
+  o.position.set(cos(a)*r,sin(a)*r,.38-i*.21);
+  o.scale.setScalar(i<5?1.32:.55);wind.add(o)
+ }
+ return (t,life)=>{
+  wind.rotation.z=t*19;
+  wind.scale.setScalar(radius*1.14*Math.min(1,.38+t*12,(life-t)*19))
+ }
+}
 function burst(kind,x,y,z,scale=1,actor=null){
  const models=impactModels??=buildImpactModels();
  const root=group(active,x,y,z),parts=[];

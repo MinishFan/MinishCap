@@ -1029,7 +1029,7 @@ function simulate(dt){
  soundtrack.update();
  if(stage>=12&&stage<=15)advanceEscort(dt);
  updateThrown(dt);
- itemDrops.update(dt,gust.active);
+ itemDrops.update(dt,gust.active&&!gustShot.loaded());
  if(isShrineRoom())animateDungeon(dt);
  if(rolling&&(sequence||!hero.visible||hero.animation.name!=='jump'))stopRoll();
  nearest();animateCast(dt);ascent.afterAnimation();updateCarry();roadItems.update(dt);

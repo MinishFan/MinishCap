@@ -23,9 +23,21 @@ Link braces when a mushroom catches and can turn away to let it go. On a lily pa
 
 The local `proof/src/gust-walk-test.cjs` checks walking and turning at 1×, 2× and 5×, grip and leg animation, touch and dual-stick aim, walls, water, ice, mushroom pulls and cancellation on a Palace drop. The paired views in `proof/src/gust-walk-comparison.png` show the same half-second hold in Deepwood Shrine, the Temple of Droplets and the Royal Crypt. The Cave of Flames tests also cover both Rollobite landings and reloads.
 
+## Catching and firing enemies
+
+Hold the Gust Jar button and face an ordinary Octorok or a full-size Pesto. Keep aiming until its rear sticks out of the nozzle and the long wind streaks curl around the rim. You can now turn and walk with the enemy attached. Release the button to shoot it in the direction the jar is pointing. Try aiming at another enemy. A shot can cross the river, and the recoil moves a lily pad the other way.
+
+The jar holds one enemy at a time. Peahats drop before they come loose. Pull off a Helmasaur’s mask and keep aiming after it recovers to catch it. Smaller enemies such as Keese and Small Pestos can pass straight into the jar.
+
+With the nozzle clear, release to send a gust forward. It pushes ordinary enemies without hurting them. An unobstructed blast travels four tiles from the nozzle, eight after two seconds of suction and sixteen after four seconds. These are game seconds. At ×5, the longest charge takes 0.8 seconds of real time.
+
+The [projectile code](../src/gust.js) follows the jar’s opening until release. A launched enemy counts as defeated on impact or at the end of its flight. Canceling the input or reloading a save while holding an enemy leaves it alive.
+
+Local checks in `proof/src/gust-capture-test.cjs` covered the river, field, enemy and wall impacts, charge distances, cancellation and reloading at ×1 and ×5. `gust-traps-test.cjs` checked Flying Pots, Flying Skulls and a Palace Peahat. The paired Chrome views in `proof/src/gust-capture/comparison.html` show the catch and release in Deepwood Shrine and South Hyrule Field.
+
 ## Holding the jar later in the game
 
-The air trails keep moving as long as Link holds the jar. Suction reaches full power after half a second of game time. Longer holds keep the stream visible and Link’s hands on the handles. A lit Flame Lantern hangs at his hip while both hands are busy, then returns to its usual position when he puts the jar away. Its light and fire effects stay active.
+The air trails keep moving as long as Link holds the jar. Lily pad thrust reaches full power after half a second of game time. Longer holds keep the stream visible and Link’s hands on the handles. A lit Flame Lantern hangs at his hip while both hands are busy, then returns to its usual position when he puts the jar away. Its light and fire effects stay active.
 
 The earlier build drew the wind using Deepwood Shrine’s clock. That clock stopped in later rooms, and some rooms skipped the visual update. The game loop now advances the charge and the wind together once per simulation step. Link reaches forward once, then stays within the braced portion of his native LA push animation. Ordinary pushes still play through to the end.
 

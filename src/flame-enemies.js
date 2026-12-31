@@ -644,5 +644,5 @@ const flameEnemies=(()=>{
    rockShadow(e.shade,p,y)
   }
  }
- return {populate,reset,update,strike,dash,cane,bombTarget,pickupBomb,bladeContact,get enemies(){return [...party.enemies,...special]}}
+ return {populate,reset,update,strike,dash,cane,bombTarget,pickupBomb,bladeContact,gustHit:party.gustHit,get enemies(){return [...party.enemies,...special]}}
 })();

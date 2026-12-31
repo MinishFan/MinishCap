@@ -678,7 +678,7 @@ function createDungeonCombat(R,route,options={}){
   }
   const p=hero.position,dx=a.p.x-p.x,dz=a.p.z-p.z,yaw=hero.rotation.y;
   const front=dx*sin(yaw)+dz*cos(yaw),side=abs(dx*cos(yaw)-dz*sin(yaw));
-  if(gust.active&&yMatch(a.p)&&front>=0&&front<=gust.range&&side<.68+front*.19&&clearGustLine(a.p)){
+  if(gustShot.available()&&yMatch(a.p)&&front>=0&&front<=gust.range&&side<.68+front*.19&&clearGustLine(a.p)){
    // Lakitu's jar tolerance is 0x3c. All three Palace clouds hover
    // over gaps, so a cloudless rider drops out of combat.
    a.pull=(a.pull||0)+dt*60;
@@ -760,6 +760,7 @@ function createDungeonCombat(R,route,options={}){
    }
   }
  }
+ function jarImpact(a){hit(a,a.hp,'bomb')}
  function update(dt){
   if(sequence)return;
   checkStart();
@@ -768,6 +769,8 @@ function createDungeonCombat(R,route,options={}){
    if(!a.hp||a.carry)continue;
    if(a.stun>0){lateFoeMotion.paused(a);a.stun-=dt;continue}
    const {id,p}=a,d=distance(p);
+   if(!options.temporary&&a.hit<=0&&(id===58||id===67&&a.e.type===1||id===3)&&
+      gustShot.drawTrap(a,dt,actors,jarImpact))continue;
    a.life+=dt;a.age+=dt;a.timer-=dt;a.hit=Math.max(0,a.hit-dt);
    if(a.mode==='hurt'){
     if(a.timer<=0){

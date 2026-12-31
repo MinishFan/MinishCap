@@ -415,6 +415,7 @@ const ascent=(()=>{
   return true
  }
  function vacuum(dt){
+  if(gust.captive)return;
   if(!jarVacuum.active&&mushroomJar.pull(dt))return;
   if(room==='cc0')return jarVacuum.draw(dt,fixtures,acrossGap);
   const r=R();

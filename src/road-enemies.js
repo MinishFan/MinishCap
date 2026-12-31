@@ -321,7 +321,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    if(only&&only!==e)continue;
    if(e.band){hitBand(e,x,z,radius,radial);continue}
    const p=e.position,a=e.actor;
-   if(!e.hp||!a.visible||e.state==='hurt'||e.state==='falling'||e.air>1.3||
+   if(!e.hp||!a.visible||gustShot.busy(e)||e.state==='hurt'||e.state==='falling'||e.air>1.3||
       hypot(p.x-x,p.z-z)>radius||!only&&abs(groundHeight(x,z)-floorAt(p.x,p.z))>.55)continue;
    if(!radial&&!inSwordReach(p.x,p.z,radius))continue;
    const blade=!radial||roadItems.spinning;
@@ -344,7 +344,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   if(hiddenBySize())return;
   const h=hero.position;
   for(const e of enemies){
-   if(!e.hp||e.state==='hurt'||e.id===43)continue;
+   if(!e.hp||gustShot.busy(e)||e.state==='hurt'||e.id===43)continue;
    if(e.band){
     for(const m of e.band)if(!m.dead&&m.air<=.76)contact(m.actor,m.shade,()=>{
      hitBand(e,h.x,h.z,1,false,m);return m.dead
@@ -421,7 +421,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   if(hiddenBySize())return false;
   for(const e of enemies){
    const q=e.position;
-   if(!e.hp||e.band||e.record.fusion||!e.actor.visible||seen.has(e)||e.state==='hurt'||
+   if(!e.hp||e.band||e.record.fusion||!e.actor.visible||seen.has(e)||gustShot.busy(e)||e.state==='hurt'||
       abs(floorAt(q.x,q.z)+.77-p.y)>.55||abs(q.y+.4-p.y)>.9||hypot(q.x-p.x,q.z-p.z)>.53)continue;
    if(e.id===28){
     // Spark action 2 converts to item 0x60 after 14 ticks. Reserve the
@@ -952,14 +952,54 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function inJarCone(e){
   const p=e.position,h=hero.position,a=hero.rotation.y;
   const x=p.x-h.x,z=p.z-h.z,d=hypot(x,z),front=x*sin(a)+z*cos(a);
-  return gust.active&&!gust.pull&&front>0&&front<=gust.range&&abs(x*cos(a)-z*sin(a))<.68+front*.19&&
+  return gustShot.available()&&front>0&&front<=gust.range&&abs(x*cos(a)-z*sin(a))<.68+front*.19&&
    onHeroLevel(floorAt(p.x,p.z))&&(e.covered?clearLine(p,-x/d,-z/d,d,false,.75):clearLine(h,x/d,z/d,d))
+ }
+ // Keep the attack and drop records alive until impact. Small Pestos,
+ // Keese, Ropes and Crows instead pass all the way through the nozzle.
+ function drawBody(e,dt){
+  if(!e.jarStart)e.jarStart=e.position.clone();
+  face(e.actor,hero);
+  if(gustShot.draw(e,dt,jarHooks))stopShot(e);
+  else rockShadow(e.shade,e.position,floorAt(e.position.x,e.position.z))
+ }
+ const jarHooks={
+  cancel(e){
+   e.position.copy(e.jarStart);e.jarStart=null;e.pull=0;
+   enter(e,'rest',.5);release(e.actor)
+  },
+  impact(e){
+   e.jarStart=null;strikeOne(e,e.position.x,e.position.z,e.hp,false)
+  }
+ };
+ function gustHit(s){
+  for(const e of enemies){
+   if(!gustShot.touches(s,e)||e.state==='latched'||e.state==='hurt')continue;
+   if(e.band||e.record.fusion||e.id===28||e.id===43||e.mask||e.covered||e.stone){
+    sound('block');return true
+   }
+   if(s.body)strikeOne(e,s.x,s.z,e.caveHP?8:2,false);
+   // Keep the opening for a sword strike when the mask comes off.
+   else if(e.state!=='stun')e.gustPush={dx:s.dx,dz:s.dz,ticks:12};
+   return true
+  }
+  return false
+ }
+ function pushByAir(e,dt){
+  const s=e.gustPush;
+  for(let ticks=dt*60;ticks>1e-8&&s.ticks>1e-8;){
+   const step=Math.min(1,ticks,s.ticks),d=step*1.5/16;
+   if(!stepToward(e,s.dx*d,s.dz*d,Infinity)){s.ticks=0;break}
+   ticks-=step;s.ticks-=step;e.origin.copy(e.position)
+  }
+  if(s.ticks<=1e-8)e.gustPush=null
  }
  // The Keese can be drawn in immediately. Other grabbable road enemies
  // resist for 60 consecutive ticks. Interrupting suction releases them
  // at their last legal point without resuming a half-finished attack.
  function pullEnemy(e,dt){
   if(e.state==='hurt'||!inJarCone(e)){
+   if(e.jarStart){e.origin.copy(e.position);e.jarStart=null}
    if(e.state!=='tug')return false;
    enter(e,'rest',.35);release(e.actor);
    if(e.id===8)cue(e.actor,'fly_wait');
@@ -971,6 +1011,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    if(e.actor.animation.clips.piyo)cue(e.actor,'piyo')
   }
   if(e.timer>1e-6)return true;
+  if(e.id===0||e.id===17||e.id===32){drawBody(e,dt);return true}
   const p=e.position,h=hero.position,d=distance(p);
   if(d<.86)strikeOne(e,p.x,p.z,e.hp,false);
   else{
@@ -1011,15 +1052,9 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   if(pulling&&!e.grounded)groundPeahat(e);
   if(!e.grounded)return false;
   e.air=Math.max(0,e.air-dt*2.7);
-  const p=e.position,h=hero.position;
+  if(!pulling&&e.jarStart){e.origin.copy(e.position);e.jarStart=null}
   e.pull=pulling?(e.pull||0)+dt:0;
-  if(e.pull>=1-1e-8){
-   const d=distance(p);
-   if(d<.86){strikeOne(e,p.x,p.z,e.hp,false);return true}
-   const step=Math.min(d-.64,dt*8)/d;
-   // A forced pull can carry it beyond the usual attack radius.
-   if(stepToward(e,(h.x-p.x)*step,(h.z-p.z)*step,Infinity))e.origin.copy(p)
-  }
+  if(e.pull>=1-1e-8)drawBody(e,dt);
   if(!pulling&&(e.grounded-=dt)<=0){
    if(e.top){e.top.visible=true;e.body.geometry=e.intact}
    e.grounded=0;enter(e,'idle',1);cue(e.actor,'fly_st','fly');return false
@@ -1229,7 +1264,8 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    if(e.fairy>0&&(e.fairy-=dt*60)<=1e-6){
     e.fairy=0;itemDrops.spawn(0x60,e.position.x,e.position.z-.25,1)
    }
-   if(e.state==='dead'||e.id===43)continue;
+   if(e.state==='dead'||e.id===43||gustShot.busy(e))continue;
+   if(e.gustPush)pushByAir(e,dt);
    if(e.record.fusion){townGolden.update(e,dt,quiet,stepToward,clearLine,projectile,damage);continue}
    if(e.record.subtype===7){townDream.beetle(e,dt,room==='h19_0'?traversable:undefined);continue}
    const p=e.position,a=e.actor,d=distance(p);
@@ -1258,8 +1294,8 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     if(sequence)break;
     if(e.id===32&&e.mask&&stripMask(e,dt))continue;
     if((e.id===3&&pullPeahat(e,dt))||
-       ([0,8,17,44,45,49].includes(e.id)&&pullEnemy(e,dt))){
-     if(!e.hp)continue
+       ([0,8,17,44,45,49].includes(e.id)||e.id===32&&!e.mask&&e.state!=='stun')&&pullEnemy(e,dt)){
+     if(!e.hp||e.jarStart)continue
     }else if(e.ascentBeetle&&(e.stone||e.grass?.visible)&&pullCover(e,dt))continue;
     else if(e.state==='stun'){
      if(e.id===32&&e.mask){
@@ -1327,6 +1363,6 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    rockShadow(e.shade,p,p.y-e.air)
   }
  }
- return {spawn,reset,strike,dash,update,enemies,blocked,arrow,boomerang}
+ return {spawn,reset,strike,dash,update,enemies,blocked,arrow,boomerang,gustHit}
 }
 const roadEnemies=createRoadEnemies({damage:()=>firstRoadFight()?firstRoadHurt():roadHurt()});

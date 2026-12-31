@@ -288,7 +288,7 @@ const skyActors=(()=>{
   const o=a.actor,p=o.position,h=hero.position,angle=hero.rotation.y,
    dx=p.x-h.x,dz=p.z-h.z,u=sin(angle),v=cos(angle),forward=dx*u+dz*v;
   function reachable(){
-   if(!gust.active||!o.visible||tiny||forward<-.05||forward>gust.range||
+   if(!gustShot.available()||!o.visible||tiny||forward<-.05||forward>gust.range||
      abs(dx*v-dz*u)>.68+.19*forward||abs(sky.ground(p.x,p.z)-h.y)>.65)return false;
    const steps=Math.ceil(4*hypot(dx,dz));
    for(let j=1;j<steps;j++){
