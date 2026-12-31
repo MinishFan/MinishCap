@@ -10,6 +10,8 @@ After the Wizzrobes in **Chapter 127 · Roc’s Cape**, **hold J** and steer wit
 
 You can take off without a run-up. A tap jumps 17 pixels high and lands after 30 simulation ticks on level ground. That takes 0.5 seconds at 1×, 0.25 seconds at 2× and 0.1 seconds at 5×. If you start from rest, press a direction in midair to move immediately, then release it to stop moving sideways. A moving takeoff carries your momentum until you turn. Hold through the top of the jump to open the cape and reach 50 pixels. Release early to descend faster. **Space** swings the sword in midair.
 
+Jump directly into a [whirlwind](Gliding.md) to start the glide. Even a short jump can catch a current on the way down. The giant whirlwind before Gyorg also lifts Link if he jumps into it.
+
 Standing jump and gap crossing (`proof/src/cape-jump.png`) · Render the same view (`proof/src/test.html?capeView#road`)
 
 * **Chapter 125 · Palace of Winds**. In room 46, wait on the south edge for the platforms. Walk north aboard, shift west, then step east in stages to pass the obstructions. Move to the north edge of the group before reaching the west exit. Cross room 45 on the upper grates.

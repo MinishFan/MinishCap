@@ -793,8 +793,12 @@ const gyorg=(()=>{
   if(room===landing){
    const p=state(),e=well();
    if(p.boss&&!p.wind){begin(present());return true}
-   if(airborne()||rolling)return;
-   if(!p.boss&&range(e.x,e.y)<14){begin(rise());return true}
+   if(rolling)return;
+   if(!p.boss&&range(e.x,e.y)<14){
+    if(airborne())palaceMotion.releaseCape();
+    begin(rise());return true
+   }
+   if(airborne())return;
    if(!b.portal)return;
    if(b.heart&&b.age>=96&&range(b.heart.e.x,b.heart.e.y)<13){begin(container());return true}
    const a=b.warp;

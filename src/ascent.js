@@ -665,6 +665,37 @@ const ascent=(()=>{
  return {throwBean,afterAnimation,here,mountain,goal,needsRupees,portal,tiles,blocked,passable,permit,contact,scaled,reset,populate,enter,update,blast,flight,strike,jarBreak,shove}
 })();
 
+// The mountain, ranch and marsh have the same south-facing jumps over
+// two cliff rows. Only the step off the exposed lip commits a Cape jump
+// to that crossing. A jump on the lower path must reach the current itself.
+function capeWindContact(e,{origin,target,vx:dx,vz:dz}){
+ if(tiny||origin.layer!==1||townBridge.current()!==1)return false;
+ const x=hero.position.x*16,y=hero.position.z*16;
+ if(hypot(x-e.x,y-e.y)<14)return true;
+ const edge=e.y-40;
+ if(dz<=0||y>=edge||y+dz/256<edge||origin.z*16>=edge||abs(x-e.x)>=8)return false;
+ if(target&&(target.z*16<edge||abs(target.x*16-e.x)>=18))return false;
+ if(abs(x+(e.y-y)*dx/dz-e.x)>=14)return false;
+ const i=(edge>>4)*W+(e.x>>4);
+ return landTypes[i]===428&&landTypes[i+W]===428
+}
+function* enterFieldWind(e,flight,jump){
+ const p=hero.position.clone(),windOrigin=jump?.origin||p;
+ if(!jump||hypot(p.x*16-e.x,p.z*16-e.y)>=14){
+  const q=new V(e.x/16,groundHeight(e.x/16,e.y/16)+1.08,e.y/16);
+  hero.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+  // Continue from the Cape's current height without a second takeoff.
+  if(jump)cue(hero,'float',null,0,.1);
+  else{stopRoll();cue(hero,'jump');sound(6)}
+  yield {windOrigin,duration:.43,step(t){
+   hero.position.lerpVectors(p,q,t);
+   if(!jump)hero.position.y+=1.17*sin(t*pi)
+  }}
+ }
+ // Retain the launch bank through each relay until the landing saves.
+ for(const leg of flight)yield {...leg,windOrigin}
+}
+
 // Whirlwinds are object 0x5e. Arrival and exit points use the walkable
 // shelf on either side. Terrain collision stays active during ground travel.
 const ascentTravel=(()=>{
@@ -711,12 +742,23 @@ const ascentTravel=(()=>{
   }
   windCap.reset();cue(hero,'land');airborne=false;journeyGoal()
  }
+ function routeFrom(e){
+  return room==='crenel'?(e.x===376?[[296,352],[200,312]]:[[200,312]]):
+   e.x===680?[[600,120],[536,104]]:[[536,104]]
+ }
+ function catchCape(jump){
+  for(const {e} of currents){
+   if(!capeWindContact(e,jump))continue;
+   const path=routeFrom(e),[x,y]=path.at(-1);
+   if(!valid(x/16,y/16))continue;
+   palaceMotion.releaseCape();begin(enterFieldWind(e,glide(path),jump));return true
+  }
+  return false
+ }
  function update(dt,x,y){
   for(const {e} of currents){
    if(!tiny&&!airborne&&!gust.active&&!roadItems.holding&&hypot(x-e.x,y-e.y)<14){
-    const path=room==='crenel'?(e.x===376?[[296,352],[200,312]]:[[200,312]]):
-      e.x===680?[[600,120],[536,104]]:[[536,104]];
-    begin(glide(path));return true
+    begin(glide(routeFrom(e)));return true
    }
   }
   if(airborne||tiny||roadItems.holding)return;
@@ -746,7 +788,7 @@ const ascentTravel=(()=>{
    begin(glide([[312,136]]));return true
   }
  }
- return {populate,tiles,update,glide}
+ return {populate,tiles,update,glide,catchCape}
 })();
 
 // The south faces are still solid from below. Jump only where a gap in

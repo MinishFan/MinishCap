@@ -391,6 +391,7 @@ const skyCloud=(()=>{
   if(room!==MIDDLE||!dx&&!dz)return;
   const x=X(),y=Y();
   for(const a of drafts){
+   if(!a.o.visible)continue;
    const u=a.e.x-x,v=a.e.y-y;
    const d=hypot(u,v);
    if(d>52||d<1||u*dx+v*dz<.93*d*hypot(dx,dz))continue;
@@ -403,12 +404,56 @@ const skyCloud=(()=>{
    if(edge&&clear)return a
   }
  }
+ // Only let the Cape cross a cloud lip on a clear approach to a white
+ // current. Keep the route on the jump itself so turning away, landing
+ // or changing rooms cannot leave a permanent path across the void.
+ function capeStep(x,z,jump){
+  if(room!==MIDDLE)return false;
+  const tile=landTypes[sky.index(x,z)];
+  if(!border(tile)&&!pit(tile))return false;
+  if(!jump.approach){
+   const a=takeoff(jump.vx,jump.vz);
+   if(!a)return false;
+   jump.approach={a,x:X(),y:Y()}
+  }
+  const from=jump.approach,dx=from.a.e.x-from.x,dy=from.a.e.y-from.y;
+  const u=x*16-from.x,v=z*16-from.y,along=u*dx+v*dy;
+  return along>=0&&along<=dx*dx+dy*dy&&abs(u*dy-v*dx)<12*hypot(dx,dy)
+ }
+ function glide(a,origin,target){
+  flight={origin,current:a,target};
+  windCap.fill(8)
+ }
+ function liftAtPlayer(){
+  if(arrival&&!close(arrival.e))arrival=null;
+  if(room!==MIDDLE)return drafts.find(a=>a.o.visible&&a!==arrival&&close(a.e))
+ }
+ function catchCape(jump){
+  if(delayed||!drafts.length)return false;
+  if(room===MIDDLE){
+   const a=drafts.find(a=>a.o.visible&&close(a.e));
+   if(a){
+    palaceMotion.releaseCape();
+    glide(a,jump.origin,jump.target);return true
+   }
+   if(jump.approach&&jump.h<=1e-8&&!valid(hero.position.x,hero.position.z)){
+    palaceMotion.releaseCape();
+    begin(touchDown(jump.origin));return true
+   }
+  }else{
+   const a=liftAtPlayer();
+   if(a){
+    palaceMotion.releaseCape();
+    begin(rise(a.e));return true
+   }
+  }
+  return false
+ }
  function* leap(a){
   const p=hero.position.clone(),q=a.o.position;
   cue(hero,'jump');sound('jarFly');
-  yield {duration:.5,step(t){hero.position.lerpVectors(p,q,t);hero.position.y+=1.3*sin(t*pi)}};
-  flight={origin:p.toArray(),current:a};
-  windCap.fill(8)
+  yield {windOrigin:p,duration:.5,step(t){hero.position.lerpVectors(p,q,t);hero.position.y+=1.3*sin(t*pi)}};
+  glide(a,p)
  }
  function land(){if(flight)flight.land=true}
  function steer(dt){
@@ -430,7 +475,7 @@ const skyCloud=(()=>{
    hero.rotation.y=Math.atan2(dx,dz)
   }
   if(t&&d<=step+.02&&!pit(landTypes[sky.index(p.x,p.z)])&&valid(p.x,p.z))flight.land=true;
-  const a=drafts.find(a=>close(a.e));
+  const a=drafts.find(a=>a.o.visible&&close(a.e));
   if(!flight.land&&a&&a!==flight.current)windCap.fill(8);
   flight.current=a;
   windCap.advance(dt);p.y=windCap.active?windCap.altitude(.04):.04;
@@ -446,13 +491,13 @@ const skyCloud=(()=>{
   const miss=!valid(p.x,p.z);
   // Keep the floating pose while the bonnet folds. An expired current
   // already brought Link down to the surface during its fall animation.
-  yield {duration,step(t,dt){
+  yield {windOrigin:origin,duration,step(t,dt){
    if(windCap.active)windCap.advance(dt,duration*(1-t));
    p.y=start+((miss?-1:.04)-start)*t*t
   }};
   windCap.reset();
   if(miss){
-   sound('block');yield wait(10);p.fromArray(origin)
+   sound('block');yield {...wait(10),windOrigin:origin};p.copy(origin)
   }
   p.y=.04;release(hero);save()
  }
@@ -683,9 +728,8 @@ const skyCloud=(()=>{
   if(room===ROOF&&stage<150)save(150);
   if(spirit)haunt(dt);
   if(sequence)return true;
-  if(arrival&&!close(arrival.e))arrival=null;
+  const a=liftAtPlayer();
   if(!rolling&&!heldStone&&!roadItems.holding){
-   const a=drafts.find(a=>a.o.visible&&a!==arrival&&room!==MIDDLE&&close(a.e));
    if(a){begin(rise(a.e));return true}
    if(room===MIDDLE){
     const dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);
@@ -702,5 +746,5 @@ const skyCloud=(()=>{
   }
  }
  return {here,reset,prepare,populate,ground,open,nav,contact,exit,pass,objective,animate,update,
-  canDig,dig,hop,busy:()=>!!flight,land,tap,fieldWarp,fieldUpdate}
+  canDig,dig,hop,busy:()=>!!flight,land,tap,fieldWarp,fieldUpdate,capeStep,catchCape,savePosition:()=>flight?.origin}
 })();

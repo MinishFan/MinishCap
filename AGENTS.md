@@ -103,6 +103,8 @@ In the Cave of Flames, keep the west ledge drop clear of the Kinstone chest with
 
 When a whirlwind lifts Link, inflate Ezlo’s bonnet like a balloon and show the remaining air. Refill the hat and reset the timer on entering another current. Hovering over one current must still consume air. When the timer runs out, deflate the hat and let Link fall.
 
+When Link jumps from the ground into a whirlwind with Roc’s Cape, start the lift or glide on contact, even on descent. Keep hidden currents inactive and preserve safe footing for reloads.
+
 In the Cave of Flames, place fence posts on the blocked quarters of the USA tiles, including corners. Clearly show the west drop beside the B1 minecart. Let Link jump along the full opening, trigger the Spiny Chuchus and Ezlo’s hint on landing, and keep the chest pillar accessible from the cart side only.
 
 Check both layers in every Cave of Flames room for invisible walls and missing jumps. Mark usable one-way drops with the same double arrows as the B1 ledge. Keep the arrows clear of wall braces and support both walking and tapping. Show whirlwinds as rotating, flared funnels of air and preserve their original positions and refill timing.

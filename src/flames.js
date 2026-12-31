@@ -265,13 +265,37 @@ const flames=(()=>{
  function currentAt(x,z){
   return props.find(o=>o.kind==='whirl'&&o.visible&&hypot(x-o.position.x,z-o.position.z)<.68)
  }
+ // Keep a single contact lock across walking, Cape jumps and gliding.
+ // Leaving a restored current in midair must also re-arm it.
+ function takeCurrent(breeze,cape=false){
+  if(!breeze)floorLock=null;
+  if(!breeze||tiny||breeze===floorLock||roadItems.holding||heldStone)return false;
+  if(cape)palaceMotion.releaseCape();
+  stopRoll();cancelGust();roadItems.cancel();
+  windCap.fill();floorLock=breeze;
+  return true
+ }
+ function catchCape({target,vx:dx,vz:dz}){
+  const {x,z}=hero.position;
+  if(takeCurrent(currentAt(x,z),true)){
+   dest=target;return true
+  }
+  // Four south-facing arrows cross a two-tile wall. Commit to their
+  // normal one-way path only from the marked lane, heading over the lip.
+  if(dz<=0)return false;
+  const end=landings(x,z,{dx,dz});
+  if(!end)return false;
+  palaceMotion.releaseCape();
+  begin(jumpDown(...end,1,{target:target?.z>end[1]?target:null}));
+  return true
+ }
  function savePosition(){
   const p=hero.position;
   if(outdoor&&pit&&safePoint)return safePoint;
   // The dragon's lowered neck is temporary. A reload starts with the
   // neck raised, so a save on the bridge needs the dry side of the pool.
   if(room==='gleerok'&&data&&!data.boss&&type(p.x,p.z)===793)return safePoint;
-  return here()&&safePoint&&(pit||windCap.active||currentAt(p.x,p.z))?safePoint:p
+  return here()&&safePoint&&(pit||action?.windDrop||windCap.active||currentAt(p.x,p.z))?safePoint:p
  }
  // Keep a combat retry separate from the exact position in a normal
  // save. These are the landing side of the B1 ledge, the first clear
@@ -1219,15 +1243,18 @@ const flames=(()=>{
   }
   strike(x,z,radius,true,true)
  }
- function* jumpDown(x,z,lift=2.1){
+ function* jumpDown(x,z,lift=2.1,windDrop=null){
   // Interpolate between the two floors. Sampling the wall underneath
   // mid-flight would pull Link down through the lid of an open chest.
-  const p=hero.position,start=p.clone(),end=new V(x,height(x,z)+.04,z);
+  const p=hero.position,start=p.clone(),end=new V(x,height(x,z)+(windDrop?1.5:.04),z);
   hero.rotation.y=Math.atan2(x-start.x,z-start.z);
   cue(hero,'h_jump','idle_bare');
-  yield {duration:hypot(x-start.x,z-start.z)*16/(1.65*60),step(t){
+  yield {windDrop,duration:hypot(x-start.x,z-start.z)*16/(1.65*60),step(t){
    p.lerpVectors(start,end,t);p.y+=4*lift*t*(1-t)
   }};
+  if(windDrop&&takeCurrent(currentAt(x,z))){
+   shrineLayer=layer(x,z);return {walkTo:windDrop.target}
+  }
   placeAt(hero,x*16,z*16);shrineLayer=1;release(hero);
   if(inCaneArena()&&!data.cleared.f1){checkpoint();objective()}
   else if(inCaneArena()||room==='f19')objective(false)
@@ -1248,11 +1275,11 @@ const flames=(()=>{
   else faceInward();
   hud()
  }
- function landings(x,z){
+ function landings(x,z,cape){
   const sites=dropSites[room];
   if(!sites||rolling||gust.active||windCap.active||layer(x,z)!==2)return;
   for(const d of sites){
-   if(tiny&&!d.minish)continue;
+   if(tiny&&!d.minish||cape&&!d.wind)continue;
    const {edge,from,to,dx,dz,landing}=d;
    const lane=dx?z:x,back=dx?(edge-x)*dx:(edge-z)*dz;
    if(lane<from||lane>=to||back<0||back>(d.chest?1.62:1.04))continue;
@@ -1260,7 +1287,11 @@ const flames=(()=>{
    const lip=index(dx?edge+dx*.5:x,dz?edge+dz*.5:z);
    if(layers[2].types[lip]!==d.tile||!valid(x,z))continue;
    const nearEdge=back<=(d.chest?1.04:.54);
-   if(dest){
+   if(cape){
+    // The Cape moves in 1/256-pixel steps. Check the attempted step at
+    // the wall and the projected path, so a diagonal miss stays a miss.
+    if(back>cape.dz/(256*16)||!currentAt(x+(landing-z)*cape.dx/cape.dz,landing))continue
+   }else if(dest){
     const along=dx?dest.z:dest.x;
     const past=dx?(dest.x-edge)*dx:(dest.z-edge)*dz;
     const onArrow=d.size&&hypot(dest.x-d.x,dest.z-d.z)<.51&&distance(dest)<.27;
@@ -1277,7 +1308,7 @@ const flames=(()=>{
    }
    const across=d.across??lane,u=dx?landing:across,v=dz?landing:across;
    if(!valid(u,v)||type(u,v)===843)continue;
-   if(type(u,v)===793&&!d.lava&&!(d.wind&&all('whirl').some(o=>hypot(o.position.x-u,o.position.z-v)<.68)))continue;
+   if(type(u,v)===793&&!d.lava&&!(d.wind&&currentAt(u,v)))continue;
    return [u,v]
   }
  }
@@ -1309,11 +1340,7 @@ const flames=(()=>{
   // A new current refills the cap. Hovering over one current cannot
   // keep it full, even through the descent and the landing.
   const breeze=currentAt(x,z);
-  if(breeze&&!tiny&&breeze!==floorLock&&!roadItems.holding&&!heldStone){
-   stopRoll();cancelGust();roadItems.cancel();
-   windCap.fill();floorLock=breeze
-  }
-  if(!breeze)floorLock=null;
+  takeCurrent(breeze);
   if(windCap.active){
    windCap.advance(dt);
    p.y=windCap.active?windCap.altitude(height(x,z)+.04):height(x,z)+.04;
@@ -1374,7 +1401,7 @@ const flames=(()=>{
   }
  };
  return {here,nav,layers,state,reset,tiles,populate,objective,update,valid,height,hurt:hurtPlayer,victory,portal,target,cast,fire,caneAvailable,outdoorPacci,animateCharge,strike,blast,layer,type,under,passage,clearRoom,shove,resize:resizeLink,wind,caneDrop,inCaneArena,tryDrop,openHole,enteringHole,pitKey,pitTap,savePosition,douse,extinguish,
-  get inPit(){return !!pit},get canHop(){return !!pit&&!pit.charged&&!pit.jumping&&!pit.out},
+  catchCape,get inPit(){return !!pit},get canHop(){return !!pit&&!pit.charged&&!pit.jumping&&!pit.out},
   get drops(){return dropSites[room]||[]},get flying(){return here()&&windCap.active},get casting(){return !!casting},get props(){return props}}
 })();
 

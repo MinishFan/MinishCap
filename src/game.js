@@ -490,7 +490,9 @@ function inventoryChapters(){
  ...chapters.map(([id,title,description],i)=>({id,title,description,unlocked:id<=high&&(id<128||!!archive.starts[id]),current:stage>=id&&stage<(chapters[i+1]?.[0]??Infinity)}))]
 }
 function gameSnapshot(){
- const bank=flippers.savePosition(),p=signSavePosition(palaceMotion.jumpOrigin()||bank||flames.savePosition());
+ const bank=flippers.savePosition();
+ const takeoff=palaceMotion.jumpOrigin()||action?.windOrigin||skyCloud.savePosition();
+ const p=signSavePosition(takeoff||bank||flames.savePosition());
  return {stage,goal:{...goal},tiny,maidVisits,room,x:p.x*16,y:p.z*16,
   townLayer:p.layer??townBridge.current(),
   ...journeyFlags(),escort:castlePassenger(),dungeon:structuredClone(dungeon),shrineLayer:bank?.shrineLayer??shrineLayer,hp}

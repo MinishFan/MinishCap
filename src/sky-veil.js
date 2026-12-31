@@ -297,9 +297,15 @@ const skyVeil=(()=>{
   root.traverse(m=>{if(m.isMesh)m.castShadow=false});
   biggoron={root,x:e.x,frames:0,voice:256}
  }
- function* lift(){
+ function tryLift(){
+  if(!vortex||!near(vortex.x,vortex.y,8))return false;
+  const altitude=hero.position.y;
+  if(palaceMotion.fieldJump())palaceMotion.releaseCape();
+  begin(lift(altitude));return true
+ }
+ function* lift(altitude){
   const {x,y}=vortex,p=hero.position;
-  stopRoll();placeAt(hero,x,y);windCap.fill();
+  stopRoll();placeAt(hero,x,y);p.y=Math.max(p.y,altitude);windCap.fill();
   const h=p.y;aim={position:p.clone()};
   yield {duration:1.55,step(t,dt){
    windCap.advance(dt);hero.rotation.y=pi*(2*t+6*t*t);
@@ -581,11 +587,11 @@ const skyVeil=(()=>{
   if(advice&&!state().hints?.[advice.flag]&&!(room===falls&&sky.state().source)&&near(advice.x,advice.y,advice.rx,advice.ry)){
    begin(hint(advice));return true
   }
-  if(vortex&&near(vortex.x,vortex.y,8)){begin(lift());return true}
+  if(tryLift())return true;
   if(collect())return true;
   const label=objective();
   if(lastObjective!==label){lastObjective=label;journeyGoal(false)}
  }
  return {here,reset,prepare,populate,update,animate,objective,fallsHeart,ranchSide,ground,open,depth,deep,climbing,contact,exit,digMouth,
-  splitRoom,strike,canDig,dig,curse,cursed,detour,tap,backdrop}
+  splitRoom,strike,canDig,dig,curse,cursed,detour,tap,backdrop,tryLift}
 })();

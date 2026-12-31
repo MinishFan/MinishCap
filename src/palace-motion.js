@@ -350,9 +350,21 @@ const palaceMotion=(()=>{
   cloth?.removeFromParent();cloth=air=null;
   if(!slash)release(hero)
  }
+ // Transfer control at the point of contact. The receiving current owns
+ // height, animation and landing from here, without a Cape touchdown.
+ function releaseCape(){
+  if(air&&!gliding())clearAir()
+ }
+ function catchFieldWind(){
+  if(skyCloud.here())return skyCloud.catchCape(air);
+  if(skyVeil.here())return skyVeil.tryLift();
+  if(flames.here())return flames.catchCape(air);
+  if(room==='crenel'||room==='ridge')return ascentTravel.catchCape(air);
+  if(room==='ranch'||room==='wilds')return wildRoute.catchCape(air)
+ }
  function canFly(x,z){
   if(room==='h53_8'&&inside(x,z)&&groundCodes[idx(x,z)]===33)return true;
-  if(fieldJump())return playerStep(x,z);
+  if(fieldJump())return playerStep(x,z)||inside(x,z)&&skyCloud.capeStep(x,z,air);
   if(!inside(x,z)||x<.12||z<.12||x>W-.12||z>H-.12)return false;
   if(boss())return gyorg.canFly(x,z);
   if(standing&&onStep(x,z))return true;
@@ -402,7 +414,9 @@ const palaceMotion=(()=>{
  }
  function catchWind(){
   const a=winds.find(a=>nearby(a.e.x,a.e.y,12));
-  if(a&&a!==air.wind&&(!gliding()?air.h>=16:true)){
+  // A low Cape jump may cross the funnel before the apex or on descent.
+  // Retain the usual height check for a fall from a hatch or cloud step.
+  if(a&&a!==air.wind&&(gliding()||air.h>=16||!air.trap&&!air.thrust)){
    cloth?.removeFromParent();cloth=null;
    p().x=a.e.x/16;p().z=a.e.y/16;
    air.wind=a;air.cape=false;air.level=R===darkROM?2:1;sky.layerTo(air.level);
@@ -469,6 +483,9 @@ const palaceMotion=(()=>{
    if(air.cape&&!keys.j)air.cape=false;
    air.h+=air.v;air.v-=low ? .25 : air.cape ? .0625 : air.gravity??.125;
    if(!boss()&&climb())return;
+   p().y=.04+air.base+Math.max(0,air.h)/16;
+   if(fieldJump()&&catchFieldWind())return;
+   if(winds.length)catchWind();
    if(air.h<=1e-8){touch();return}
    // Keep the upright portion of the native float clip between sword
    // strokes. A held aerial pose must not hand back to ground locomotion.
@@ -477,8 +494,6 @@ const palaceMotion=(()=>{
     if(pose.name!=='float'||!pose.cue)cue(hero,'float',null,0,.1);
     if(pose.frame>=7){pose.rate=0;pose.frame=7.7+.62*sin(pose.clock*.115)}
    }
-   p().y=.04+air.base+air.h/16;
-   if(winds.length)catchWind()
   }
   if(gliding()){
    catchWind();
@@ -537,6 +552,6 @@ const palaceMotion=(()=>{
    }
   }
  }
- return {reset,prepare,populate,update,animate,jump,thrust,airborne,fieldJump,jumpOrigin,height,gliding,land,busy:airborne,tap,
+ return {reset,prepare,populate,update,animate,jump,thrust,airborne,fieldJump,jumpOrigin,releaseCape,height,gliding,land,busy:airborne,tap,
   open,pit,supported,layer,ground,crosses,nav,platforms,stairs,winds,fans,hatches,drops}
 })();

@@ -395,21 +395,13 @@ const wildRoute=(()=>{
   }
   return false
  }
- function* soar(e,tx,ty,relay){
-  // Type 0 currents catch a jumping player. Keep both the jump and
-  // the timed glide in one sequence, with the player on the landing
-  // before control and save ownership are returned.
-  dest=null;stopRoll();cue(hero,'jump');sound(6);
-  let p=hero.position.clone();
-  const q=new V(e.x/16,groundHeight(e.x/16,e.y/16)+1.08,e.y/16);
-  hero.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
-  yield {duration:.43,step(t){hero.position.lerpVectors(p,q,t);hero.position.y+=1.17*sin(t*pi)}};
+ function* soar(tx,ty,relay){
   // The two southern ranch currents cross a second ridge. Refill at
   // the west current without landing on the lane below it.
   const landing=new V(tx/16,groundHeight(tx/16,ty/16)+.04,ty/16);
   const legs=relay?[new V(relay.x/16,groundHeight(relay.x/16,relay.y/16)+1.08,relay.y/16),landing]:[landing];
   for(const target of legs){
-   windCap.fill();p=hero.position.clone();
+   windCap.fill();const p=hero.position.clone();
    hero.rotation.y=Math.atan2(target.x-p.x,target.z-p.z);
    const duration=Math.min(2.49,p.distanceTo(target)/6.6);
    yield {duration,step(t,dt){
@@ -422,6 +414,21 @@ const wildRoute=(()=>{
   // is no longer a safe retry point once Link has crossed the cliff.
   if(room==='wilds')roadStart=state().dry=anchor=[tx,ty];
   journeyGoal()
+ }
+ function launchCurrent(e,jump){
+  const west=a=>a.x===264&&a.y===808;
+  const relay=room==='ranch'&&e.x===408&&e.y===856&&air.find(west);
+  const landing=relay||jump&&room==='ranch'&&west(e)?[136,920]:
+   e.x===392?[464,264]:e.x===616?[644,622]:e.x===344?[216,472]:e.x===920?[728,932]:null;
+  if(!landing||!valid(landing[0]/16,landing[1]/16))return false;
+  if(jump)palaceMotion.releaseCape();
+  begin(enterFieldWind(e,soar(...landing,relay),jump));return true
+ }
+ function catchCape(jump){
+  for(const e of air){
+   if(capeWindContact(e,jump)&&launchCurrent(e,jump))return true
+  }
+  return false
  }
  function* westDrop(){
   const p=hero.position.clone(),q=new V(13.5,groundHeight(13.5,36.5)+.04,36.5);
@@ -436,14 +443,11 @@ const wildRoute=(()=>{
    begin(westDrop());return true
   }
   for(const e of air){
-   const relay=room==='ranch'&&e.x===408&&e.y===856&&air.find(a=>a.x===264&&a.y===808);
-   const landing=relay?[136,920]:e.x===392?[464,264]:e.x===616?[644,622]:e.x===344?[216,472]:e.x===920?[728,932]:null;
    if(room==='wilds'&&(abs(X()-e.x)>=8||Y()<e.y-56))continue;
-   if(!landing||abs(X()-e.x)>15||Y()>e.y-32||Y()<e.y-84)continue;
+   if(abs(X()-e.x)>15||Y()>e.y-32||Y()<e.y-84)continue;
    if(!onHeroLevel(groundHeight(e.x/16,(e.y-56)/16,1)))continue;
    if(!(keys.s||keys.arrowdown||dest&&dest.z*16>=e.y-62&&abs(dest.x*16-e.x)<18))continue;
-   if(!valid(landing[0]/16,landing[1]/16))continue;
-   begin(soar(e,...landing,relay));return true
+   if(launchCurrent(e))return true
   }
   return false
  }
@@ -538,7 +542,7 @@ const wildRoute=(()=>{
   if(lamps)for(const {i,light} of lamps)light.visible=sanctuary.state().lit.includes(i)||!!sanctuary.clone
  }
  return {here,outside,reset,tiles,passable,blocked,portal,transfer,objective,populate,update,speed,attach,animate,
-  landmarks,nearStone,passageTiles,passage,passageUpdate,
+  landmarks,nearStone,passageTiles,passage,passageUpdate,catchCape,
   get sinking(){return soaked>0&&!running},get charging(){return charging>0&&!running},get dashing(){return running},get pressing(){return press}}
 })();
 
