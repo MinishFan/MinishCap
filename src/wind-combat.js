@@ -193,7 +193,7 @@ const windCombat=(()=>{
      heldStone||rockBusy()||roadItems.holding||roadItems.charging||roadItems.spinning||!$('shade').hidden)return;
   if(targets.some(e=>e.state==='eat'))return;
   if(!world().arrows){note('Out of arrows');return}
-  const angle=Math.round(hero.rotation.y/(pi/2))*pi/2;
+  const angle=Math.round(toolHeading()/(pi/2))*pi/2;
   hero.rotation.y=angle;
   weapon=asset('ItemBow',hero,.11,.73,.96,.8);
   weapon.rotation.set(pi/2,pi/3,0);weapon.age=0;weapon.aim=angle;

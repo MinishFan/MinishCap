@@ -145,8 +145,8 @@ const roadItems=(()=>{
   if(b)place(b)
  }
  function toss(b){
-  b.phase='throw';dest=null;
-  cue(hero,'throw',null,0,.025)
+  b.phase='throw';
+  cueToolThrow(0,.025)
  }
  function bomb(){
   if(busy()||slash||sword||!dungeon.road?.bag||!carried&&darkEnemies.cursed())return;
@@ -168,7 +168,7 @@ const roadItems=(()=>{
   if(b.fuse===life)place(b);
   if(distance(b.root.position)>.12)face(hero,b.root);
   b.start=b.root.position.clone();b.phase='lift';b.queued=false;
-  carried=b;dest=null;holding=false;blocking=0;hero.animation.guarding=false;
+  carried=b;holding=false;blocking=0;hero.animation.guarding=false;
   cue(hero,'carry','idle_carry',.32,.035);sound('lift')
  }
  function carry(b){

@@ -115,7 +115,7 @@ const flippers=(()=>{
    }
    hud();return
   }
-  stopRoll();cancelGust();roadItems.cancel();
+  stopRoll();stopMovingTool();cancelGust();roadItems.cancel();
   if(heldStone)launchRock(true);
   holding=false;blocking=slash=0;hero.animation.guarding=false;
   swimming=true;speed=swimSpeed();

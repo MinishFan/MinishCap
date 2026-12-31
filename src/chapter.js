@@ -107,14 +107,29 @@ function* item(id,model,amount,display){
  yield {duration:.32};
  if(id===64||id===65)soundtrack.cue(soundtrack.track(room))
 }
+// A timed hand motion can share the script clock without taking over
+// movement, enemies or room triggers. Only its follow-up (e.g. an award
+// or a flight) gets the usual cutscene lock.
+let movingTool=null;
+function useMovingTool(gen){
+ if(sequence||movingTool)return;
+ roadItems.cancel();cancelGust();
+ movingTool=gen;pump(0)
+}
+function stopMovingTool(){
+ if(!movingTool)return;
+ movingTool.return();movingTool=action=null;
+ if(/^(shovel|bottle_swing|ocarina_)/.test(hero.animation.name))release(hero)
+}
 function begin(gen){
  if(sequence)return;
+ stopMovingTool();
  roadItems.cancel();cancelGust();
  if(heldStone){launchRock(true);release(hero)}
  dest=null;keys={};sequence=gen;pump(0)
 }
 function pump(dt){
- if(!sequence)return;
+ if(!sequence&&!movingTool)return;
  if(action?.key&&action.serial===inputSerial)return;
  const previous=dialog;
  if(dialog){if(!ack)return;ack=false;dialog=null;$('dialog').hidden=true;sound(0)}
@@ -123,7 +138,12 @@ function pump(dt){
  if(action.elapsed<action.duration)return;
  action=null
  }
- let result=sequence.next();
+ const result=(sequence||movingTool).next();
+ if(movingTool&&result.done){
+  movingTool=null;
+  if(result.value)begin(result.value);
+  return
+ }
  if(result.done){sequence=null;dest=result.value?.walkTo??null;keys={};return}
  let a=result.value;
  if(previous?.question&&a.id==='choice'){

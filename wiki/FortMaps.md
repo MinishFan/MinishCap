@@ -67,7 +67,7 @@ The Mazaal clear flag is 49. The rooftop initializer sets `LV3_CLEAR` and update
 
 [Equip the Ocarina on X](ControlsReference.md#equip-an-item-on-x) in Inventory or Settings. Resume play outdoors at full size and press **X** on the controller or touchscreen (**H** on the keyboard) to call Zeffa. Select a star or cycle through the options with directional controls. Answering No returns to the map. Cancel restores Link at the launch point.
 
-Link plays the [Ocarina tune](Music.md#ocarina-of-wind) with the instrument in his hands. Indoors, he finishes the performance facing his original direction and stays in the room. Outdoors, Zeffa flies in. The call uses Link’s three native Ocarina clips and the orange bird’s movement clip. The map uses the original Hyrule atlas, destination order and landing records at 0x128024.
+Link can [walk and turn](Controls.md#walking-while-using-items) while playing the [Ocarina tune](Music.md#ocarina-of-wind). Indoors, he stays in the room. Outdoors, Zeffa picks him up where the tune ends. Canceling the map returns control at that spot. The call uses Link’s three native Ocarina clips and the orange bird’s movement clip. The map uses the original Hyrule atlas, destination order and landing records at 0x128024.
 
 The first outdoor call unlocks Lake Hylia as in `object/bird.c`. A successful first landing triggers Ezlo group 11 entry 95 once. Other destinations depend on reading each Wind Crest. Veil Falls and Cloud Tops become available later on the [Palace of Winds approach](PalaceApproach.md).
 

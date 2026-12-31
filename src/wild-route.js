@@ -490,7 +490,7 @@ const wildRoute=(()=>{
  // The game charges for 0x1e ticks and uses surface 19 (tile 62) for mud.
  function speed(dt,moving){
   if(!dungeon.wild?.boots||!moving||!(keys.shift||press)||rolling||hurt||slash||holding||keys.g||blocking||
-    roadItems.holding||roadItems.charging||gust.active||heldStone||rockBusy()){
+    roadItems.holding||roadItems.charging||gust.active||heldStone||rockBusy()||movingTool||windCombat.aiming){
    if(running)bootsImpact.end();
    charging=0;running=false;return null
   }
@@ -501,7 +501,8 @@ const wildRoute=(()=>{
   }
   running=charging>=30;
   // sub_08076A88 stores pixels per frame as 8.8 fixed point.
-  return running?(tiny?0x280:0x300)*60/(256*16):0
+  // Walk on the ordinary terrain until the dash can deal damage.
+  return running?(tiny?0x280:0x300)*60/(256*16):null
  }
  function swamp(dt){
   const w=state(),p=hero.position;

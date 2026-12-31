@@ -1,6 +1,6 @@
 'use strict';
-// OcarinaUse, Bird_Type8/9 and the USA fast-travel subtask. Keep the
-// player's actual location stationary until the destination is confirmed.
+// OcarinaUse, Bird_Type8/9 and the USA fast-travel subtask. Link can walk
+// through the tune. Zeffa takes over movement when the flight begins.
 const fortTravel=(()=>{
  for(const e of fortROM.travel)if(e.area===8||e.area===10)e.to='h'+e.area+'_'+e.room;
  const outside=new Set(['CloudTops','VeilFalls','VeilFallsTop','RoyalValley','WindTribeRoof','MinishWoods','HyruleTown','HyruleField','CastorWilds','Ruins','MtCrenel','CastleGarden','LakeHylia']);
@@ -44,7 +44,6 @@ const fortTravel=(()=>{
    melody.currentTime=0;
    updateVolume();melody.play().catch(()=>{})
   }
-  hero.rotation.y=0;
   const horn=asset('ItemOcarina',hero,0,.42,-.49,.78);
   const hands=['hand_L','hand_R'].map(name=>hero.animation.bones.find(b=>b.name===name));
   const left=new V(),right=new V();
@@ -54,12 +53,21 @@ const fortTravel=(()=>{
    horn.position.lerpVectors(left,right,.5);horn.position.z+=.08;horn.position.y-=.03;
    horn.rotation.set(-.27,-.28,.19)
   }
-  for(const name of ['ocarina_st','ocarina_lp','ocarina_ed']){
-   // The supplied short call decays at four seconds. Keep the playing
-   // motion looping between the quarter-second raise and lower clips.
-   cue(hero,name);grip();yield {duration:name==='ocarina_lp'?3.8:hero.animation.clip.frames/60,step:grip}
+  let finished=false;
+  try{
+   for(const name of ['ocarina_st','ocarina_lp','ocarina_ed']){
+    // The supplied short call decays at four seconds. Keep the playing
+    // motion looping between the quarter-second raise and lower clips.
+    cue(hero,name);grip();yield {duration:name==='ocarina_lp'?3.8:hero.animation.clip.frames/60,step:grip}
+   }
+   finished=true
+  }finally{
+   if(!finished)melody?.pause();
+   horn.removeFromParent()
   }
-  horn.removeFromParent();release(hero)
+  release(hero);
+  if(outdoors(room))return call();
+  note('Zeffa can only reach you outdoors.')
  }
  function* fly(arrival){
   const p=hero.position.clone(),originalAim=aim;
@@ -84,10 +92,6 @@ const fortTravel=(()=>{
  }
  function* call(){
   const heading=hero.rotation.y;
-  yield* play();
-  if(!outdoors(room)){
-   hero.rotation.y=heading;note('Zeffa can only reach you outdoors.');return
-  }
   // Bird_Type8 grants the Lake Hylia bit before opening the map.
   yield* fly(false);
   dungeon.road.crests.lake=true;
@@ -112,10 +116,11 @@ const fortTravel=(()=>{
  }
  function use(){
   if(!toolsAvailable()||room==='h68_0')return false;
-  if(!dungeon.fort?.ocarina||sequence||dialog||rolling||windCap.active||hp<=0)return false;
+  if(!dungeon.fort?.ocarina||sequence||movingTool||dialog||rolling||windCap.active||hp<=0)return false;
   if(tiny){note('Play the Ocarina at full size.');return false}
-  if(ride||heldStone||rockBusy()||gust.active||roadItems.holding||flippers.falling)return false;
-  begin(call());return true
+  if(ride||heldStone||rockBusy()||gust.active||roadItems.holding||flippers.falling||
+     slash||roadItems.charging||roadItems.spinning||windCombat.aiming||flames.casting)return false;
+  useMovingTool(play());return true
  }
  function outdoors(id){return outside.has(rooms[id][0])}
  return {use,destinations,updateVolume,outdoors}

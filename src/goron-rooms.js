@@ -129,20 +129,20 @@ const goronRooms=(()=>{
   if(soil(landTypes[i])&&landTypes[i]!==615)return {goron:true,i,dx,dz}
  }
  function* dug(hit){
-  const {door,i,dx,dz}=hit,speed=townButterfly.digRate();
-  const glove=asset('ItemMoleMitts',hero,0,0,.49);
-  cue(hero,'shovel',null,.41/speed);yield wait(10/speed);sound('dig');
-  if(door){
-   burst('rock',door.x/16,.55,door.y/16,.89)
-  }else{
-   const path=((dungeon.road.goronDug??={})[room]??=[]);
-   for(const n of [0,-1,1]){
-    const j=i+n*(dz+dx*W);
-    if(!soil(landTypes[j])||landTypes[j]===615)continue;
-    excavate(j);path.push(j);burst('rock',j%W+.5,.43,(j/W|0)+.5,.65)
+  const {door,i,dx,dz}=hit;
+  yield* fortRoute.shovel(true,()=>{
+   sound('dig');
+   if(door){
+    burst('rock',door.x/16,.55,door.y/16,.89)
+   }else{
+    const path=((dungeon.road.goronDug??={})[room]??=[]);
+    for(const n of [0,-1,1]){
+     const j=i+n*(dz+dx*W);
+     if(!soil(landTypes[j])||landTypes[j]===615)continue;
+     excavate(j);path.push(j);burst('rock',j%W+.5,.43,(j/W|0)+.5,.65)
+    }
    }
-  }
-  yield wait(14/speed);glove.removeFromParent();release(hero);
+  });
   if(door)yield* roadPass({...door,direction:door.mode?4:0});
   else saveGame()
  }

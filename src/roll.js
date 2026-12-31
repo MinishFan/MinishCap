@@ -66,6 +66,7 @@ function stopRoll(){
  if(hero.animation.name==='jump')release(hero)
 }
 function canRoll(){
+ if(movingTool)return false;
  return !wildRoute.sinking&&!windCap.active&&!roadItems.holding&&!roadItems.spinning&&!gust.active&&!inLily()&&!rolling&&!sequence&&$('shade').hidden&&hero.visible&&!heldStone&&!rockBusy()&&
   !hurt&&!slash&&!blocking&&!keys.g&&!holding&&stage!==14&&!ride&&
   !(tiny&&room==='woods'&&ridingPad(hero.position.x,hero.position.z))

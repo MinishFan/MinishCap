@@ -56,6 +56,7 @@ function actor(name,key,x,y,height=1.54){
  p.userData.character=true;people.push(p);return p
 }
 function sceneFor(id,x,y){
+ stopMovingTool();
  flippers.reset();
  townCucco.reset(id);
  if(typeof leaveDungeonRoom==='function')leaveDungeonRoom();

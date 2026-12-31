@@ -65,7 +65,7 @@ The table uses the source filenames, including the original spelling of `Dangeon
 
 ## Ocarina of Wind
 
-The [Ocarina](FortMaps.md#rooftop-and-fast-travel) plays `Ocarina_Sakana` once per performance. The tune responds to mute and uses the effects volume. The room theme keeps its position while Link plays. The local `proof/src/v37-ocarina-test.cjs` check covers repeated use, mute, effects volume, indoor position and heading, outdoor travel and cancellation at all three game speeds.
+The [Ocarina](FortMaps.md#rooftop-and-fast-travel) plays `Ocarina_Sakana` once per performance. The tune responds to mute and uses the effects volume. The room theme keeps its position while Link plays. Taking a hit or leaving the room cuts the tune short. The local `walk-items-legacy.cjs v37-ocarina-test` check in `proof/src/` uses a friendly Business Scrub so Link can finish playing. It covers repeated use, mute, effects volume, indoor position and heading, outdoor travel and cancellation across all three game speeds.
 
 ## Transitions and checks
 

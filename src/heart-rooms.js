@@ -264,18 +264,18 @@ heartRooms.register((()=>{
   }
  }
  function* dug({i,dx,dz,entry}){
-  const glove=asset('ItemMoleMitts',hero,0,0,.49),speed=townButterfly.digRate();
-  cue(hero,'shovel',null,.41/speed);yield wait(10/speed);sound('crack');
-  if(entry){
-   dungeon.road[doorFlag(room)]=true;
-   burst('rock',entry.x/16,.55,entry.y/16,.89)
-  }else for(const d of [0,-1,1]){
-   const j=i+d*(dz+W*dx);
-   if(!soilType(landTypes[j]))continue;
-   excavate(j);(dungeon.road[dugKey(room)]??=[]).push(j);
-   burst('rock',j%W+.5,.35,Math.floor(j/W)+.5,.65)
-  }
-  yield wait(14/speed);glove.removeFromParent();release(hero);
+  yield* fortRoute.shovel(true,()=>{
+   sound('crack');
+   if(entry){
+    dungeon.road[doorFlag(room)]=true;
+    burst('rock',entry.x/16,.55,entry.y/16,.89)
+   }else for(const d of [0,-1,1]){
+    const j=i+d*(dz+W*dx);
+    if(!soilType(landTypes[j]))continue;
+    excavate(j);(dungeon.road[dugKey(room)]??=[]).push(j);
+    burst('rock',j%W+.5,.35,Math.floor(j/W)+.5,.65)
+   }
+  });
   if(entry)yield* roadPass(entry);else saveGame()
  }
  function treasures(){

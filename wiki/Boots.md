@@ -23,7 +23,7 @@ Old saves inside the work area or a shoe move to open floor. The collision test 
 
 ## Charge attacks
 
-After Rem gives you the boots, hold **Shift** and a direction, or hold the **Dash** button and tap a destination. The charge takes 30 game ticks, about half a second. Only the moving dash deals damage. You can hit several enemies in one pass. Each can take one normal sword hit per charge. Release and charge again for another hit.
+After Rem gives you the boots, hold **Shift** and a direction, or hold the **Dash** button and tap a destination. You can walk and turn during the 30-tick charge, about half a second at ×1. Leave about two and a half tiles of open ground to build speed. The dash starts on tick 30. You can hit several enemies in one pass. Each can take one normal sword hit per charge. Release and charge again for another hit.
 
 An enemy slides sideways up to 19 pixels over 0.21 seconds. The game checks the terrain one pixel at a time and tries the other side when a wall blocks the shove. A lethal hit carries the defeat animation with the enemy. Armor, shields, different floor heights and boss weak points still apply. The dash does not trigger nearby jars, bombs or switches.
 
@@ -31,7 +31,7 @@ The boots deal contact damage as soon as you earn them. Learning [Dash Attack](D
 
 The GBA item code (`proof/assets/GBA-assets/tmc-master/src/item/itemPegasusBoots.c`) treats the Dash Sword as a separate learned move. In the Castor Wilds comparison (`proof/src/boots-dash-sword-comparison.png`), the Peahat dropped from 2 HP to 1 on tick 33 in both runs and stayed at 1 HP for the rest of the pass.
 
-Input and combat checks (`proof/src/boots-impact-test.cjs`) · Matched views of two dash impacts (`proof/src/wild-borders.png`) · [Ranch and swamp boundaries](WildBorders.md)
+Input and combat checks (`proof/src/walk-items-boots.cjs`) · Matched views of two dash impacts (`proof/src/wild-borders.png`) · [Ranch and swamp boundaries](WildBorders.md)
 
 ### Clearing leaves with the boots
 
@@ -45,7 +45,7 @@ The swamp comparison (`proof/src/boots-swamp-comparison.png`) shows the first cr
 
 The matched views (`proof/src/boots-foliage-comparison.png`) show the same two South Hyrule Field runs at ×5 in v21 and v22. The first dash cleared seven grass tufts. The second cleared two shrubs and left the row above untouched. Run `node src/boots-foliage-review.cjs` to repeat the comparison from the earned `fieldView1` save. Unpack the version 21 ZIP (`proof/release/The-Minish-Road-v21.zip`) separately and set `PICORI_RELEASE` to that folder before running the script.
 
-The foliage regression test (`proof/src/boots-foliage-test.cjs`) uses room fixtures to verify the leaf effects and drop checks at ×1, ×2 and ×5. It also checks tap movement, a cancelled charge, the learned sword swing, Minish size, solid obstacles and Deepwood dust.
+The older `boots-impact-test.cjs` and `boots-foliage-test.cjs` checks assumed Link stood still while charging. The walking checks in `proof/src/walk-items-boots.cjs` allow room for the approach and verify the first damaging step, enemy knockback, foliage drops at ×1, ×2 and ×5, tap movement, a cancelled charge, solid obstacles and swamp plants. Grass Link has already walked past when the dash begins stays intact.
 
 ## USA quest records
 

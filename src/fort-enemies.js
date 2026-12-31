@@ -111,20 +111,20 @@ const fortEnemies=(()=>{
   if(!canThrow()||boomerang||sequence||slash||rolling||windCap.active||gust.active||
      heldStone||rockBusy()||roadItems.holding||roadItems.charging||roadItems.spinning||
      windCombat.aiming||flames.casting||!$('shade').hidden)return;
-  const p=hero.position,angle=hero.rotation.y,magic=dungeon.town.magicBoomerang;
+  const p=hero.position,angle=toolHeading(),magic=dungeon.town.magicBoomerang;
+  hero.rotation.y=angle;
   const o=asset('ItemBoomerang',active,p.x,p.z,.72,p.y+.73);
   o.rotation.x=-pi/2;
   boomerang={o,dx:sin(angle),dz:cos(angle),steering:magic&&!!keys.u,plane:palace.here()?palace.layer():0,
    heading:Math.round((pi-angle)*16/pi)*4,time:magic?60:30,speed:magic?2.5:2,seen:new Set()};
-  throwPose=true;cue(hero,'throw',null,.27);sound('throwStone')
+  throwPose=true;cueToolThrow(.27);sound('throwStone')
  }
  // PlayerItemBoomerang_Action2 stores a 32-way bearing with a quarter
  // step per tick. Releasing the item ends steering for this entire throw.
  function releaseBoomerang(){if(boomerang)boomerang.steering=false}
  function steer(b,ticks){
   if(!keys.u){releaseBoomerang();return}
-  const x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),
-        z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);
+  const [x,z]=walkDirection();
   if(!x&&!z)return;
   const desired=Math.round(Math.atan2(x,-z)*16/pi)&31;
   const difference=(desired-(Math.floor(b.heading/4)&31))&31;

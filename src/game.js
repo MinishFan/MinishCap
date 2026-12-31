@@ -602,6 +602,16 @@ function restoreRoom(s){
  }
  goal=s.goal;equip();hud()
 }
+function walkDirection(){
+ return [+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),
+         +(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)]
+}
+// A direction and an item can arrive in the same input poll, before the
+// next walking step has turned Link. Aim from that input at button-down.
+function toolHeading(){
+ const [x,z]=walkDirection();
+ return x||z?Math.atan2(x,z):hero.rotation.y
+}
 function update(dt){
  // Advance each shot once, even in homes and shops that have no combat
  // update, and when a room-specific movement handler takes over.
@@ -617,8 +627,8 @@ function update(dt){
   return
  }
  if(sky.busy())return sky.update(dt);
- let p=hero.position,dx=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),dz=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);
- if(fortEnemies.steering){dest=null;dx=dz=0}
+ const p=hero.position;
+ let [dx,dz]=walkDirection();
  if(rolling){dx=rolling.x;dz=rolling.z}
  if(dx||dz)dest=null;
  if(dest){
@@ -649,8 +659,8 @@ function update(dt){
  else if(gust.active?jarBraced():inLily()){
   if(!gust.active&&length>.001)hero.rotation.y=Math.atan2(dx,dz)
  }else if(rolling)advanceRoll(dt);
- else if(length>.001&&!rockBusy()){
- let step=Math.min(length,dt*(dest?1:gameControls.speed)*(roadItems.great?1.5*60/16:swim??dash??(wildRoute.sinking?.68:tiny&&!townRoute.macro()&&!windRoute.large(room)&&room!=='shoeBench'?2.8125:flames.flying?6.6:heldStone?3.9:keys.shift?8:5.2)));
+ else if(length>.001&&(!rockBusy()||hero.animation.toolThrow)){
+ let step=Math.min(length,dt*(dest?1:gameControls.speed)*(roadItems.great?1.5*60/16:swim??dash??(wildRoute.sinking?.68:tiny&&!townRoute.macro()&&!windRoute.large(room)&&room!=='shoeBench'?2.8125:flames.flying?6.6:heldStone?3.9:keys.shift&&!wildRoute.charging?8:5.2)));
  if(room==='h68_0'||room==='h15_0'||room==='h19_0')step*=townDream.mobility();
  if(burn)step=Math.min(length,dt*burn[2]);
  let x=p.x+dx/length*step,z=p.z+dz/length*step;
@@ -692,13 +702,14 @@ function update(dt){
   // Replan once from this position. A second blocked first step must
   // not restart a full room search on every tick of an unchanged tap.
   if(movingActors&&!dest.replanned&&blockedByActor(x,z)){dest.path=null;dest.replanned=true}
-  else dest=null
+  // Keep a tap through foliage until the first charged step can clear it.
+  else if(!wildRoute.charging)dest=null
  }
  else{
   if(heroStep(x,p.z)){p.x=x;if(townBridge.present())townBridge.sync()}
   if(!flippers.unsafe(p.x,p.z)&&heroStep(p.x,z))p.z=z
  }
- if(!gust.active)hero.rotation.y=Math.atan2(dx,dz)
+ if(!gust.active&&!windCombat.aiming)hero.rotation.y=Math.atan2(dx,dz)
  }
  if(townBridge.present())townBridge.sync();
  hero.position.y=footing(p.x,p.z)+.04;
@@ -706,9 +717,9 @@ function update(dt){
  flippers.sync();
  hero.visible=!hurt||Math.floor(hurt*12)%2===0;
 
- // The Boomerang borrows Link's native throw, but enemies and the
- // projectile must keep moving for the duration of that animation.
- if((heldStone||rockBusy()&&!fortEnemies.throwing)&&!flames.enteringHole()){
+ // Inventory throws use the same clip as a loose rock but leave walking,
+ // collisions and room updates running throughout the follow-through.
+ if((heldStone||rockBusy()&&!hero.animation.toolThrow)&&!flames.enteringHole()){
   if(stage===25&&mobs.length)fight(dt);
   if(isShrineRoom()){
    shrineLayer=deckLayer(p.x,p.z);
@@ -762,6 +773,7 @@ function withinReach(o){
  return onHeroLevel(o.position.y)&&talkDistance(o)<(o.userData.reach??(o.userData.box?1.38:1.76))
 }
 function nearest(){
+ if(movingTool){near=null;return}
  if(flippers.swimming){near=null;return}
  if(rolling||gust.active||heldStone||roadItems.holding||roadItems.spinning||rockBusy()){near=null;return}
  if(things.smithChest&&smithChestFront()&&cos(hero.rotation.y)<-Math.SQRT1_2){near=things.smithChest;return}
@@ -853,6 +865,7 @@ function prompts(){
  }
 }
 function interact(){
+ if(movingTool)return;
  if(!$('shade').hidden||rolling)return;
  if(sequence){
   if(dialog?.confirm)return dialog.confirm();
@@ -887,7 +900,11 @@ function simulate(dt){
  updateGround(dt);time+=dt;flash=Math.max(0,flash-dt);hurt=hurt<=dt+1e-10?0:hurt-dt;blocking=Math.max(0,blocking-dt);
  updateEffects(dt);advanceSword(dt);swordSkills.update(dt);movePads(dt);mushroomJar.tick(dt);
  if(flames.here()){updateShrineArt(dt);flames.animateCharge(dt)}
- if(sequence)pump(dt);else update(dt);
+ if(sequence)pump(dt);
+ else{
+  if(movingTool)pump(dt);
+  if(!sequence)update(dt)
+ }
  if(gust.active&&!sequence)advanceGust(dt);
  soundtrack.update();
  if(stage>=12&&stage<=15)advanceEscort(dt);
@@ -1014,6 +1031,10 @@ function gameKeyDown(e){
  if(!$('shade').hidden)return inventoryKey(e);
  if(k===' '||k.startsWith('arrow'))e.preventDefault();
  inputSerial++;
+ if(movingTool){
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keys[k]=true;
+  return
+ }
  if(vaatiBoss.struggle(k))return;
  if(flames.inPit)return flames.pitKey(k);
  if(dialog?.select&&['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return dialog.select(['a','w','arrowleft','arrowup'].includes(k),k,e.shiftKey);
@@ -1064,6 +1085,7 @@ window.onkeyup=gameControls.up;
 if(!runReplay.child)window.onblur=gameControls.blur;
 renderer.domElement.onpointerdown=e=>{
  if(demoScreen.active||!$('shade').hidden||rolling)return;
+ if(movingTool)return replayInput.walk(pickFloor(e));
  // Special controls and interactions need the original hit test. For a
  // plain walking tap, record the destination after resolving the hit.
  const special=flames.inPit||sequence||palaceMotion.fieldJump()||sky.busy()||

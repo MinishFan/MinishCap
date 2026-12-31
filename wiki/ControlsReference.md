@@ -164,6 +164,12 @@ Menu navigation keeps the same gamepad buttons after remapping. **LB** and **RB*
 
 ## Implementation and checks
 
+The [walking controls](Controls.md#walking-while-using-items) work with shortcuts, remapped inputs and the equipped X item. The [input handler](../src/controls.js) resolves gamepad combinations before starting a dash. The [animation system](../src/animation.js) advances Link’s legs by the distance he actually travels while his upper body handles the item. The Cane uses the supplied `rod_st` and `rod_ed` motions and the left-hand grip. A fired bolt keeps its original heading.
+
+The [script runner](../src/chapter.js) lets Link move during a dig, bottle swing or Ocarina performance. Enemies and room triggers stay active. A hit, swimming or leaving the room interrupts the motion. An item award, a scripted entrance or Zeffa’s flight takes control when it starts.
+
+Local checks in `proof/src/` used simulated inputs. `walk-items-test.cjs` covered 133 cases across keyboard, touch, gamepad, floor taps, walls, hits and room changes. Its ×5 replay matched all 1,480 simulation steps. `walk-items-instant.cjs` checked 15 combinations of a new direction and an item pressed in the same frame. `walk-items-fairies.cjs` covered stepping into range and turning away at ×1 and ×5. `walk-items-boots.cjs` checked the first damaging step, cancelled charges, enemy hits, blocked paths and swamp foliage. `walk-items-view.cjs` paired 20 views in Smith’s workshop at the 47° camera angle.
+
 The [menu header](../src/inventory.css) reserves a second row once Link has more than ten hearts. The local Chrome check `proof/src/settings-hearts-review.cjs` covered 18 screen sizes with 3, 10, 11, 19 and 20 hearts. It checked the quarter-heart fill and clearance around the tabs and Rupees. See `proof/src/settings-hearts-comparison.png` for desktop, portrait and landscape examples.
 
 The [game loop](../src/game.js) advances arrows, Boomerangs and Cane shots once per simulation step. A shop or house can run those actions without a combat script. The Cane flips small jars on the shot’s floor. Only registered launch sockets take a charge. The Mitts play the missed dig animation on solid floors. The [Cape](../src/palace-motion.js) checks the room’s movement mask and saves the takeoff position and bridge layer during ordinary jumps. Palace and Castle flights keep their dedicated height and gap checks.

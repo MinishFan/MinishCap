@@ -380,20 +380,22 @@ const skyVeil=(()=>{
  function dig(){
   const target=digTarget();
   if(!target||sequence)return false;
-  begin(digAt(target));return true
+  if(target.entrance)begin(digAt(target));
+  else useMovingTool(digAt(target));
+  return true
  }
  function* digAt({entrance,i,found,dx,dz}){
-  const glove=asset('ItemMoleMitts',hero,0,0,.49),speed=townButterfly.digRate();
   if(entrance)hero.rotation.y=pi;
-  cue(hero,'shovel',null,.41/speed);yield wait(10/speed);sound('crack');
-  if(found)found.buried=false;
-  if(i!==undefined)for(const d of [0,-1,1]){
-   const j=i+d*(dz+W*dx);
-   if(!isSoil(j))continue;
-   excavate(j);(state().dug??=[]).push(j);
-   burst('rock',j%W+.5,.35,Math.floor(j/W)+.5,.65)
-  }
-  yield wait(14/speed);glove.removeFromParent();release(hero);
+  yield* fortRoute.shovel(true,()=>{
+   sound('crack');
+   if(found)found.buried=false;
+   if(i!==undefined)for(const d of [0,-1,1]){
+    const j=i+d*(dz+W*dx);
+    if(!isSoil(j))continue;
+    excavate(j);(state().dug??=[]).push(j);
+    burst('rock',j%W+.5,.35,Math.floor(j/W)+.5,.65)
+   }
+  });
   if(entrance)yield* sky.go(entrance.to,entrance.tx*16+8,entrance.ty*16+3,1,0);
   else saveGame()
  }

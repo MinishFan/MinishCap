@@ -843,15 +843,14 @@ const townRoute=(()=>{
   return (room==='woods'?R.exits.woods:crossings).find(e=>e.shape==='DIG'&&abs(p.x*16-e.x)<18&&abs(p.z*16-e.y)<25)
  }
  function* tunnel(e){
-  const glove=asset('ItemMoleMitts',hero,0,0,.49);
-  const rate=townButterfly.digRate();
-  cue(hero,'shovel',null,.41/rate);yield wait(10/rate);sound('crack');
-  if(e.soil!==undefined){
-   excavated(e.soil);
-   (state()[dugKey()]??=[]).push(e.soil);townArt.removeSoil(e.soil);
-   burst('rock',e.soil%W+.5,.45,(e.soil/W|0)+.5,.65)
-  }
-  yield wait(14/rate);glove.removeFromParent();release(hero);
+  yield* fortRoute.shovel(true,()=>{
+   sound('crack');
+   if(e.soil!==undefined){
+    excavated(e.soil);
+    (state()[dugKey()]??=[]).push(e.soil);townArt.removeSoil(e.soil);
+    burst('rock',e.soil%W+.5,.45,(e.soil/W|0)+.5,.65)
+   }
+  });
   if(e.soil!==undefined)saveGame();else yield* pass(e)
  }
  // Tile entities use a 64-wide metatile address for small chests. The

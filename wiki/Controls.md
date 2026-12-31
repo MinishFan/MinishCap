@@ -43,13 +43,22 @@ Under **Settings**, choose **Keyboard** or **Gamepad**, select the action, then 
 
 Hold the Cape button to cross wider gaps and steer while airborne. For duplication, hold the sword button until charged and step on the glowing panels. The faded copies turn solid on the last panel.
 
+## Walking while using items
+
+Keep walking and use an item with its shortcut or the equipped **X** button (**H** on the keyboard). You can also start the action while standing still, then move. On a touchscreen, steer with one thumb and use the item with the other.
+
+- Fire the **Cane of Pacci** with **C** or **RB + X**. You can turn as soon as the bolt leaves. With the **Bow**, face the target before drawing and step sideways to dodge while keeping your aim.
+- Hold the **Magical Boomerang** button to steer it as you walk. Release the button to let it continue on its own. You can also keep walking while lifting or throwing a bomb.
+- The **Mole Mitts** dig the spot you faced when you pressed the button. An **empty bottle** catches a Fairy in front of you when the swing reaches it. You can turn or step into range during the swing.
+- The **Pegasus Boots** let you walk while they charge. [Dash damage and leaf clearing](Boots.md#charge-attacks) start when the charge finishes.
+
 ## Using items indoors
 
 You can use equipment in houses, shops, caves and dungeons. Try **J** to jump with Roc’s Cape or **C** to fire the Cane of Pacci. Put merchandise back or pay for it before using another item. Arrows and bombs consume ammunition indoors too.
 
 **Gust Jar** — Hold **F** and move with WASD or the arrow keys. On touchscreens, walk with the D-pad and drag the held Jar button to aim. Release the Jar to blow. [Mushroom and lily pad controls](Mushrooms.md)
 
-**Ocarina of Wind** — Equip it on X and press **H** or tap **X**. Indoors, Link plays the tune and stays put. Outdoors at full size, he calls Zeffa and opens the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel). Adjust the volume with **Settings → Sound effects**.
+**Ocarina of Wind** — Equip it on X and press **H** or tap **X**. You can walk during the tune, even indoors. Outdoors at full size, Zeffa picks you up where you finish playing and opens the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel). Taking a hit or leaving the room interrupts the tune. Adjust the volume with **Settings → Sound effects**.
 
 ## Touch and gamepads
 

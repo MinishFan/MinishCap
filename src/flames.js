@@ -863,9 +863,15 @@ const flames=(()=>{
  }
  function cast(){
   if(darkEnemies.cursed())return;
-  if(!caneAvailable()||windCap.active||sequence||rolling||slash||heldStone||rockBusy()||roadItems.holding||roadItems.spinning||gust.active||casting||!$('shade').hidden)return;
-  const a=hero.rotation.y,p=hero.position;
-  casting=asset('ItemMagicRod',hero,.29,.43,.98,.86);casting.rotation.x=.58;casting.timer=.3;
+  if(!caneAvailable()||windCap.active||sequence||movingTool||rolling||slash||heldStone||rockBusy()||roadItems.holding||
+     roadItems.charging||roadItems.spinning||windCombat.aiming||gust.active||casting||!$('shade').hidden)return;
+  const a=toolHeading(),p=hero.position;
+  hero.rotation.y=a;
+  // The rod and sword share Link's grip. Only the mesh follows the hand.
+  // The bolt takes its position and direction immediately on the cast.
+  casting=asset('ItemMagicRod',original.getObjectByName('itemA_L'),0,-.139,.86);
+  casting.rotation.x=pi/2;casting.timer=.3;
+  cue(hero,'rod_st',null,0,.028);
   const o=flameProps.make('bolt',p.x,p.z);o.position.y=p.y+.48;o.rotation.y=a;
   bolts.push({o,dx:sin(a),dz:cos(a),length:0});sound('spit')
  }
@@ -878,8 +884,15 @@ const flames=(()=>{
  function fire(dt){
   if(!casting&&!bolts.length)return;
   if(casting){
-   casting.timer-=dt;casting.rotation.x=1.44-2.9*casting.timer;
-   if(casting.timer<=0){casting.removeFromParent();casting=null}
+   casting.timer-=dt;
+   const name=hero.animation.name,posing=name==='rod_st'||name==='rod_ed';
+   if(casting.timer<=1e-8||!posing||gust.active||flippers.swimming){
+    casting.removeFromParent();casting=null;
+    if(posing)release(hero)
+   }else if(name==='rod_st'&&casting.timer<=14/60){
+    // Fit the follow-through into the existing 18-tick cast window.
+    cue(hero,'rod_ed',null,14/60,.02)
+   }
   }
   for(const b of [...bolts]){
    const p=b.o.position;

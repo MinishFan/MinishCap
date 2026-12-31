@@ -415,13 +415,23 @@ const gameControls=(()=>{
    return
   }
   if(inMenu&&dir&&ms>=repeatAt){menu(dir,true);repeatAt=ms+105}
+  // Once Run has selected a tool chord it must not also charge the Boots.
+  // Release a previously held modifier through the normal replay path.
+  const chords=new Map();
+  if(!inMenu&&now.has('shift')){
+   for(const base of intent){
+    const tool=modified(base);
+    if(tool!==base)chords.set(base,tool)
+   }
+   if(chords.size)release('pad:shift')
+  }
   // A modifier and a face button can arrive in the same frame.
   for(const k of ['shift','g','w','a','s','d',...arrows,'e','x','quick',' ','f','b','q','v','r','i']){
-   if(!intent.includes(k))continue;
+   if(!intent.includes(k)||k==='shift'&&chords.size)continue;
    if(inMenu)menu(k);
    // The USA question handler accepts Start as well as A. Keep the
    // mapped inventory action everywhere else, including number pickers.
-   else press('pad:'+k,k==='i'&&dialog?.id==='choice'?'enter':now.has('shift')?modified(k):k);
+   else press('pad:'+k,k==='i'&&dialog?.id==='choice'?'enter':chords.get(k)??k);
    if(editing||inMenu===$('shade').hidden)return
   }
   power=1;

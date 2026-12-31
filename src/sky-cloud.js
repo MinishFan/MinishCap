@@ -46,11 +46,10 @@ const skyCloud=(()=>{
  const count=()=>[1,2,3,4,5].filter(fused).length;
  const ready=()=>count()===5;
  const digArt=new Map(),icons=new Map(),wheels=[],drafts=[],piles=[],gifts=[],tribe=[],guards=[];
- let arrival,flight,glove,delayed,upper,types,blocked,warp;
+ let arrival,flight,delayed,upper,types,blocked,warp;
  function reset(){
   if(flight)windCap.reset();
-  glove?.removeFromParent();
-  arrival=flight=glove=delayed=upper=types=blocked=warp=null;
+  arrival=flight=delayed=upper=types=blocked=warp=null;
   for(const a of [wheels,drafts,piles,gifts,tribe,guards])a.length=0;
   digArt.clear()
  }
@@ -155,29 +154,29 @@ const skyCloud=(()=>{
  function canDig(){return !!dungeon.fort?.mitts&&!tiny&&!flight&&(room===MIDDLE||room===BOTTOM)}
  function dig(){
   if(!canDig()||sequence)return false;
-  begin(excavate());return true
+  useMovingTool(excavate());return true
  }
  function* excavate(){
   const p=hero.position,a=Math.round(hero.rotation.y/(pi/2))*pi/2;
   const dx=Math.round(sin(a)),dz=Math.round(cos(a)),x=Math.floor(p.x)+dx,z=Math.floor(p.z)+dz;
-  const hit=soil(landTypes[x+z*W]),rate=townButterfly.digRate();
-  glove=asset('ItemMoleMitts',hero,0,0,.49);
-  hero.rotation.y=a;cue(hero,hit?'shovel':'shovel_miss',null,.41/rate);
-  yield {duration:.17/rate};
-  if(hit){
-   for(const k of [0,-1,1]){
-    const i=x+dz*k+(z+dx*k)*W;
-    if(!soil(landTypes[i]))continue;
-    ((state().dug??={})[room]??=[]).push(i);clear(i);
-    burst('chip',i%W+.5,.33,(i/W|0)+.5,.9)
-   }
-   for(const a of gifts){
-    const t=landTypes[index(a.e.x,a.e.y)];
-    a.o.visible=!soil(t)&&t!==754&&!(t>=590&&t<=598)&&!flag(a.key)
-   }
-   sound('crack')
-  }else sound('block');
-  yield {duration:.24/rate};glove.removeFromParent();glove=null;release(hero);save()
+  const hit=soil(landTypes[x+z*W]);
+  hero.rotation.y=a;
+  yield* fortRoute.shovel(hit,()=>{
+   if(hit){
+    for(const k of [0,-1,1]){
+     const i=x+dz*k+(z+dx*k)*W;
+     if(!soil(landTypes[i]))continue;
+     ((state().dug??={})[room]??=[]).push(i);clear(i);
+     burst('chip',i%W+.5,.33,(i/W|0)+.5,.9)
+    }
+    for(const a of gifts){
+     const t=landTypes[index(a.e.x,a.e.y)];
+     a.o.visible=!soil(t)&&t!==754&&!(t>=590&&t<=598)&&!flag(a.key)
+    }
+    sound('crack')
+   }else sound('block');
+  },.17*60,.24*60);
+  save()
  }
  function sprite(n,key,parent,size,overlay=false){
   const label=n+key+overlay;

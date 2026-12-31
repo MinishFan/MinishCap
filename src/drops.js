@@ -204,7 +204,7 @@ const itemDrops=(()=>{
   if(best)best.userData.name='Catch Fairy';
   return best
  }
- function* swingBottle(slot,actor){
+ function* swingBottle(slot){
   const owner=active;
   let checked=false,caught=false;
   cue(hero,'bottle_swing',null,35/60,.035);
@@ -212,6 +212,8 @@ const itemDrops=(()=>{
   yield {kind:'bottle',duration:35/60,step(t){
    if(checked||t*35<4-1e-8)return;
    checked=true;
+   // Walking can move either side of the catch before the hand reaches out.
+   const actor=fairyTarget(true);
    if(!actor||owner!==active||actor.parent!==owner||!bootsQuest.empty(slot))return;
    const i=loose.findIndex(d=>d.actor===actor);
    if(i>=0)loose.splice(i,1)[0].shade.removeFromParent();
@@ -225,13 +227,11 @@ const itemDrops=(()=>{
    sound(3);saveGame()
   }};
   release(hero);
-  if(caught&&owner===active){
-   yield* item(40,'ItemBottleFairy');saveGame()
-  }
+  if(caught&&owner===active)return item(40,'ItemBottleFairy')
  }
  function useBottle(slot){
   if(!canBottle()||slash||!bootsQuest.bottles.includes(slot))return;
-  if(bootsQuest.empty(slot))return begin(swingBottle(slot,fairyTarget(true)));
+  if(bootsQuest.empty(slot))return useMovingTool(swingBottle(slot));
   if(bootsQuest.potion(slot))return bootsQuest.drink(slot);
   if(townRent.bottled(slot))return townRent.drink(slot);
   if(wildTown.milkCount(slot))return wildTown.drink(slot);
@@ -294,6 +294,7 @@ const itemDrops=(()=>{
     const f=Math.min(1,dt*7);q.x-=dx*f;q.z-=dz*f;
     shade.position.set(q.x,d.floor+.027,q.z)
    }
+   if(d.id===96&&action?.kind==='bottle'&&action.elapsed<4/60)continue;
    const available=permanent||age<expires,collect=age>=12&&available&&level&&dist<.77;
    if(!collect&&available)continue;
    actor.removeFromParent();shade.removeFromParent();loose.splice(i,1);

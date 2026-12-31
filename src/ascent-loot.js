@@ -132,14 +132,14 @@ const ascentLoot=(()=>{
   if((type===9||type===10)&&groundCodes[i]===0)return {i,a,type}
  }
  function* excavate({i,a,type}){
-  const glove=asset('ItemMoleMitts',hero,0,0,.49),speed=townButterfly.digRate();
   hero.rotation.y=a;
-  cue(hero,'shovel',null,.41/speed);yield wait(10/speed);
-  const x=i%W+.5,z=Math.floor(i/W)+.5,h=groundHeight(x,z);
-  landTypes[i]=type===9?26:27;
-  asset('RanchFieldHole',active,x,z,-.75,h+.034);
-  burst('rock',x,h+.24,z,.65);sound('crack');
-  yield wait(14/speed);glove.removeFromParent();release(hero);journeyGoal()
+  yield* fortRoute.shovel(true,()=>{
+   const x=i%W+.5,z=Math.floor(i/W)+.5,h=groundHeight(x,z);
+   landTypes[i]=type===9?26:27;
+   asset('RanchFieldHole',active,x,z,-.75,h+.034);
+   burst('rock',x,h+.24,z,.65);sound('crack');
+  });
+  journeyGoal()
  }
  function update(dt){
   if(gate)pressure(dt);

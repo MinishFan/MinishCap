@@ -226,10 +226,16 @@ function riggedModel(key,source){
 // A cue temporarily overrides locomotion. A looping follow-up stays until
 // release, while a one-shot automatically hands back to the controller.
 function cue(o,name,next=null,seconds=0,fade=.07){
+ if(o===hero&&name.startsWith('dmg_'))stopMovingTool();
  const a=o.animation;
  selectMotion(a,name,fade);
+ a.toolThrow=false;
  a.cue=true;a.next=next;a.once=false;
  a.rate=seconds?a.clip.frames/(60*seconds):1
+}
+function cueToolThrow(seconds,fade){
+ cue(hero,'throw',null,seconds,fade);
+ hero.animation.toolThrow=true
 }
 // Cap an otherwise looping reaction without changing the shared BFRES track.
 function cueOnce(o,name){
@@ -237,7 +243,7 @@ function cueOnce(o,name){
 }
 function release(o){
  const a=o.animation;
- a.cue=false;a.next=null;a.rate=1;a.once=false
+ a.cue=false;a.next=null;a.rate=1;a.once=false;a.toolThrow=false
 }
 function resetMotion(){
  if(active)for(const o of active.children)o.animation?.skeleton.dispose();
@@ -359,10 +365,12 @@ function advanceActor(o,dt,speaker){
  const blend=a.fade>0?Math.min(1,dt/a.fade):1;
  a.fade=Math.max(0,a.fade-dt);
  sampleBones(a,a.frame,blend);
- // In Playerlink, waist and both legs are the final subtree. Retain the
- // carry pose or jar grip above it while stepping with the walk cycle.
+ // In Playerlink, waist and both legs are the final subtree. Keep each
+ // tool's upper-body clip and advance the legs by actual travel distance.
  if(o===hero&&a.name.startsWith('ladder_'))o.rotation.y=pi;
- if(o===hero&&speed>.05&&(a.name==='idle_carry'||gust.active&&!a.cue&&a.name==='push'&&!jarBraced())){
+ if(o===hero&&speed>.05&&(a.name==='idle_carry'||a.toolThrow||
+    roadItems.holding&&a.name==='carry'||gust.active&&!a.cue&&a.name==='push'&&!jarBraced()||
+    !sequence&&/^(bow_|rod_|shovel|ocarina_|bottle_swing)/.test(a.name))){
   const walk=a.clips.walk;decodeMotion(walk);
   a.stride=((a.stride||0)+d*60/4.15)%walk.frames;
   a.waist??=a.bones.findIndex(b=>b.name==='waist');

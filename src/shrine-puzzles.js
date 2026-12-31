@@ -493,7 +493,8 @@ function startGust(){
  if(darkEnemies.cursed())return;
  if(windCap.active||!jarRoom()||!dungeon.jar||sequence||rolling||heldStone||rockBusy()||slash>0||gust.active||
   roadItems.holding||roadItems.spinning||roadItems.charging||palaceMotion.airborne()||!$('shade').hidden)return;
- dest=null;gust.active=true;gust.charge=0;
+ if(jarBraced())dest=null;
+ gust.active=true;gust.charge=0;
  if(!gust.tool){
   gust.tool=asset('GustJar',hero,0,.49,.78,.585);gust.tool.rotation.x=pi/2;
   const geo=new T.SphereGeometry(.036,6,4),mat=new T.MeshBasicMaterial({color:0xbafff7,transparent:true,opacity:.77});

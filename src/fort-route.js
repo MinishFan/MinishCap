@@ -232,16 +232,32 @@ const fortRoute=(()=>{
  const canDig=()=>toolsAvailable()&&(!!skyDig()||!!heartRooms.dig()||!!townRoute.dig()||!!ascentLoot.dig()||
   !!dungeon.fort?.mitts&&(!tiny||room.startsWith('mazaal')));
  function dig(){
-  if(!canDig()||sequence||!$('shade').hidden||heldStone||rockBusy()||rolling||slash||windCombat.aiming||gust.active||roadItems.holding)return;
+  if(!canDig()||sequence||movingTool||!$('shade').hidden||heldStone||rockBusy()||rolling||slash||windCombat.aiming||
+     gust.active||roadItems.holding||roadItems.spinning||roadItems.charging||flames.casting)return;
+  hero.rotation.y=toolHeading();
   const skyArea=skyDig();
   if(skyArea)return skyArea.dig();
   const hit=heartRooms.dig();
-  if(hit)return begin(heartRooms.dug(hit));
+  if(hit)return (hit.entry||hit.door?begin:useMovingTool)(heartRooms.dug(hit));
   const passage=townRoute.dig();
-  if(passage)return begin(townRoute.tunnel(passage));
+  if(passage)return (passage.soil===undefined?begin:useMovingTool)(townRoute.tunnel(passage));
   const soil=ascentLoot.dig();
-  if(soil)return begin(ascentLoot.excavate(soil));
-  begin(excavate())
+  useMovingTool(soil?ascentLoot.excavate(soil):excavate())
+ }
+ // Room scripts pick the target on button-down. The stroke owns only
+ // the glove and timing, so walking cannot change the tile being dug.
+ function* shovel(hit,strike,reach=10,recover=14){
+  const rate=townButterfly.digRate();
+  glove=asset('ItemMoleMitts',hero,0,0,.49);
+  try{
+   cue(hero,hit?'shovel':'shovel_miss',null,.41/rate);
+   yield wait(reach/rate);
+   strike();
+   yield wait(recover/rate)
+  }finally{
+   glove?.removeFromParent();glove=null
+  }
+  release(hero)
  }
  function* excavate(){
   const p=hero.position,a=Math.round(hero.rotation.y/(pi/2))*pi/2;
@@ -249,18 +265,15 @@ const fortRoute=(()=>{
   const dx=Math.round(sin(a)),dz=Math.round(cos(a));
   const x=Math.floor(p.x)+dx+.5,z=Math.floor(p.z)+dz+.5;
   const hit=inDungeon()&&soil(landTypes[index(x,z)]);
-  glove=asset('ItemMoleMitts',hero,0,0,.49);
-  const rate=townButterfly.digRate();
-  cue(hero,hit?'shovel':'shovel_miss',null,.41/rate);
-  yield {duration:.17/rate};
-  if(hit){
-   for(const k of [0,-1,1]){
-    const u=x+dz*k,v=z+dx*k;
-    if(clearSoil(u,v))burst('stone',u,.24,v,.65)
-   }
-   sound('crack')
-  }else{sound('block');burst('chip',p.x+dx*.7,p.y+.13,p.z+dz*.7,.43)}
-  yield {duration:.24/rate};glove.removeFromParent();glove=null;release(hero);
+  yield* shovel(hit,()=>{
+   if(hit){
+    for(const k of [0,-1,1]){
+     const u=x+dz*k,v=z+dx*k;
+     if(clearSoil(u,v))burst('stone',u,.24,v,.65)
+    }
+    sound('crack')
+   }else{sound('block');burst('chip',p.x+dx*.7,p.y+.13,p.z+dz*.7,.43)}
+  },.17*60,.24*60);
   if(inDungeon())journeyGoal()
  }
  function* warp(e){
@@ -581,7 +594,7 @@ const fortRoute=(()=>{
   if(exit)begin(roadPass(exit))
  }
  return {here,inDungeon,reset,tiles,populate,hall,arrive,transfer,go,objective,hallGoal,advice,returnHint,milestone,drops,tryDrop,
-  animate,update,passable,blocked,ground,pitStep,nav,landSafe,splitRoom,soil,canDig,dig,digReset,clearSoil,strike,arrow,
+  animate,update,passable,blocked,ground,pitStep,nav,landSafe,splitRoom,soil,canDig,dig,shovel,digReset,clearSoil,strike,arrow,
   cleared:()=>fortEnemies.cleared(),living:id=>fortEnemies.living(id),get layer(){return layerAt(hero.position.x,hero.position.z)},get digging(){return !!glove}}
 })();
 

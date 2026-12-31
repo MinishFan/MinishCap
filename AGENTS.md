@@ -238,3 +238,5 @@ In Hyrule Town’s Digging Cave, open both sides of the entrance with one use of
 Apply the same checks to all 13 Digging Cave entrances. Preserve the USA transfer offsets, independent seals, fusion gates, ladders and rewards. Check walking, rolling, taps and stranded saves on both sides, including the central Lake Hylia island after fusion 52.
 
 Keep the waterfalls continuous from crest to pool. After fusions 12, 19, 21, 29 and 66, part the corresponding waterfall around its stone arch. Leave the swimming lane visible and preserve the USA triggers, depth, slopes and lily pad routes.
+
+Let Link walk and turn while using every equippable item. Keep the tool motion in his hands and animate his steps by distance. Preserve independent aim, collision checks, scripted transfers and item awards. Check keyboard, touch, gamepad and Replay ×5.

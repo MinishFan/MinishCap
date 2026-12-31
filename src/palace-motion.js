@@ -316,13 +316,8 @@ const palaceMotion=(()=>{
    if(!onStep(p().x,p().z)){standing=null;delete S().step}
   }
  }
- function direction(){
-  const x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);
-  const z=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0);
-  return [x,z]
- }
  function jump(){
-  if(!canUseCape()||rolling||sequence||heldStone||rockBusy()||slash||
+  if(!canUseCape()||rolling||sequence||movingTool||heldStone||rockBusy()||slash||windCombat.aiming||
    roadItems.holding||roadItems.charging||roadItems.spinning||gust.active||!$('shade').hidden)return false;
   if(air){if(gliding())land();return true}
   // Only the Palace and Castle have dedicated airborne collision tables.
@@ -331,7 +326,7 @@ const palaceMotion=(()=>{
   if(field){
    if(sky.busy()||windCap.active||flames.inPit||inLily()||ride||wildRoute.dashing||wildRoute.sinking)return false
   }else if(!boss()&&pit(p().x,p().z))return false;
-  const [dx,dz]=direction(),d=hypot(dx,dz)||1;
+  const [dx,dz]=walkDirection(),d=hypot(dx,dz)||1;
   const level=field?1:host.layer(),base=field?groundHeight(p().x,p().z):host.ground(p().x,p().z);
   air={h:0,v:2,vx:Math.round(256*dx/d),vz:Math.round(256*dz/d),
    steer:!dx&&!dz,level,base,target:dest?{x:dest.x,z:dest.z}:null};
@@ -382,7 +377,7 @@ const palaceMotion=(()=>{
   return true
  }
  function moveAir(){
-  const [dx,dz]=direction();
+  const [dx,dz]=walkDirection();
   if(dx||dz){
    air.target=null;
    // Keep the takeoff velocity until the player asks to turn.
