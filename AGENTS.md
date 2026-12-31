@@ -44,6 +44,8 @@ For Hyrule Castle, start story events on approach and walk actors from their cur
 
 In the original Hyrule Castle, give the walls continuous blue-gray stonework, light capstones and a darker base. Keep the drawbridge, garden paths, side doors, stairwells and patrols visible at 47°. Check the opening scenes and the return visit separately. Keep Dark Hyrule Castle’s appearance independent.
 
+In Dark Hyrule Castle, distinguish blue-violet wall caps from walkable floors. Keep the eye frieze, green flames and purple shadows. At 47°, leave the basement stairs, Minish prison passage, grates, tower doorways and sanctuary exit visible. Preserve both USA collision layers and all transfers.
+
 Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
 
 Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.

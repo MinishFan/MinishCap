@@ -20,6 +20,27 @@ const darkArt=(()=>{
   const o=shrineModel(name,active,x,z,w,h,d,y,angle,tint,glow);
   o.userData.bridge=true;return o
  }
+ // Use the same carved LA stone as the original keep. Keep the cold
+ // finishes local so a castle visit never recolours the shrine or palace.
+ const finishes={
+  base:[.095,.079,.55],stone:[.46,.76,4.52],trim:[.14,1.27,2.77],
+  cap:[.37,.83,4.85],brass:[1.86,1.13,.53]
+ };
+ const masonry=new Map();
+ function darkSlab(x,z,w,h,d,y,angle=0,tone='cap'){
+  const o=put('ObjDungeonCollapseTileLv01',x,z,w,h,d,y,angle);
+  entranceStone(o,tone==='stone'?6:0);
+  const tile=o.children[0];
+  if(!masonry.has(tone)){
+   const m=tile.material.clone();
+   m.color.setRGB(...finishes[tone]);
+   m.emissiveMap=m.map;
+   m.emissive.copy(m.color).multiplyScalar(tone==='trim'?.57:.18);
+   masonry.set(tone,m)
+  }
+  tile.material=masonry.get(tone);
+  return o
+ }
  function windowArt(parent,x=9.5,z=3.98,y=0){
   // The chamber's north wall is the viewing point for the four panels.
   const wall=group(parent,x,y,z-.32);wall.userData.bridge=true;
@@ -50,8 +71,11 @@ const darkArt=(()=>{
    (t===19&&[1458,1472,1568,1571].includes(tiles[1][i]))
  };
  function post(x,z,y,h=1.45,w=.76){
-  put('StonePillar',x,z,w,h,w,y-.037,0,slate,0x211c42);
-  put('ObjPedestal',x,z,w*1.12,.16,w*1.12,y+h-.109,0,rim,0x246976)
+  put('StonePillar',x,z,w,h-.04,w,y-.037,0,0x94a2dd,0x201c48);
+  darkSlab(x,z,w*1.08,.14,w*1.08,y-.031,0,'base');
+  darkSlab(x,z,w,.076,w,y+.094,0,'trim');
+  darkSlab(x,z,w*1.1,.14,w*1.1,y+h-.119);
+  darkSlab(x,z,w*.76,.062,w*.76,y+h+.004,0,'trim')
  }
  function lamp(x,z,y,size=1){
   put('ObjDungeonStandLamp',x,z,.77*size,.85*size,.77*size,y,0,rim,0x143647);
@@ -59,19 +83,48 @@ const darkArt=(()=>{
   lights.push([x,z,y+.7*size,size])
  }
  function gate(x,z,y,angle=0,width=1.63){
-  const dx=cos(angle)*(width+.31)*.5,dz=sin(angle)*(width+.31)*.5;
-  for(const s of [-1,1])post(x+dx*s,z+dz*s,y,1.56,.39);
-  put('StoneWall',x,z,width+1,.32,.6,y+1.49,angle,slate,0x213160);
-  put('PalacePlate',x,z,width+1.03,.114,.67,y+1.78,angle,rim,0x376a79);
-  put('ObjBlueQuartz',x+.27*sin(angle),z+.27*cos(angle),.32,.42,.27,y+1.43,angle,0x35fe9c,0x169c65)
+  // The actual shutters are separate animated objects. Keep the wide
+  // three-tile doorway clear of both jambs and its Big Key plate visible.
+  const wide=width>2.5,span=wide?3.04:width,leg=wide?.41:.34;
+  const outside=terrain.area===137&&terrain.no>1;
+  const h=outside?1.62:1.5,reach=span/2+leg*.55;
+  const dx=cos(angle),dz=-sin(angle);
+  // The return from the bridge passes behind the south wall. Leave the
+  // working shutter in view between low piers, like the front cutaway.
+  if(z>H-3){
+   for(const s of [-1,1]){
+    const u=x+dx*reach*s,v=z+dz*reach*s;
+    post(u,v,y,.81,.41);
+    darkSlab(u,v,.17,.052,.17,y+.863,pi/4,'brass')
+   }
+   return
+  }
+  // Seat the jambs on the tower face, clear of the upper landing.
+  if(outside)z-=.23;
+  for(const s of [-1,1])post(x+dx*reach*s,z+dz*reach*s,y,h,leg);
+  darkSlab(x,z,span+leg*2,.24,.49,y+h-.036,angle,'stone');
+  darkSlab(x,z,span+leg*2.15,.064,.56,y+h+.183,angle,'trim');
+  darkSlab(x,z,span+leg*2.23,.113,.62,y+h+.235,angle);
+  darkSlab(x,z,.36,.404,.62,y+h-.044,angle,'brass');
+  put('ObjBlueQuartz',x-.355*dz,z+.355*dx,.32,.37,.242,y+h-.06,angle,0x35fe9c,0x169c65)
  }
  function stairs(api,x,z,t,y){
   const i=x+W*z,u=x+.5,v=z+.5;
+  // Follow the four native risers. A narrow bright nose distinguishes
+  // each step from the adjoining floor without changing the walking grade.
+  function flight(a,b,w,h,d,level,angle){
+   put('PanelUpstairs',a,b,w,h,d,level,angle,rim,0x223151);
+   for(let j=0;j<4;j++){
+    const q=(.411-.221*j)*d;
+    darkSlab(a+sin(angle)*q,b+cos(angle)*q,w*.915,.045,d*.061,
+     level+(j+1)*h/4-.032,angle)
+   }
+  }
   if(steps(t)){
    const vert=t<=136,dx=vert?0:1,dz=vert?1:0;
    if(landTypes[index(x-dx,z-dz)]===t)return;
    const angle=[0,pi,pi/2,-pi/2][t-135];
-   put('PanelUpstairs',u+.5*dx,v+.5*dz,1.036,shrineStep+.04,2.088,-.036,angle,rim,0x325363);
+   flight(u+.5*dx,v+.5*dz,1.036,shrineStep+.04,2.088,-.036,angle);
    const px=u+dx*(t%2?-.5:1.5),pz=v+dz*(t%2?-.5:1.5);
    api.skirt('darkFrieze',px-.52*dz,pz-.52*dx,px+.52*dz,pz+.52*dx,-.1,shrineStep,rim,2);
    return
@@ -79,73 +132,146 @@ const darkArt=(()=>{
   const up=t===143||t===145,big=t<145,w=big?1.57:1.055,d=big?1.828:1.053;
   if(up)api.top('darkFloor',x,z,x+1,z+1,y-.032,rim,2);
   else api.top('darkSlab',u-w/2,v-d/2,u+w/2,v+d/2,y-.72,0x311a44);
-  put(up?'PanelUpstairs':'PanelDownstairs',u,v,w,.716,d,y-(up?.022:.721),
-    t===143&&room==='h136_45'?pi:0,rim,0x32415a);
+  if(up)flight(u,v,w,.716,d,y-.022,t===143&&room==='h136_45'?pi:0);
+  else{
+   // Fit the seven descending treads into the actual one-cell opening.
+   // A deeper flight hides behind the southern floor at the 47° camera.
+   const depth=.416;
+   put('PanelDownstairs',u,v,1.09,depth,1.01,y-depth-.005,0,rim,0x192138);
+   for(let j=0;j<7;j++)
+    darkSlab(u,v-.478+.14*j,.935,.025,.051,y-depth*(1-j/7)-.019,0,'trim')
+  }
   if(!big){
    if(types[+(y>0)][i-W]===157||types[+(y>0)][i-W]===112)gate(u,z-.14,y,0,1.11)
-  }else for(const side of [-1,1])
-   put('StoneWall',u+side*.907,v,.27,.25,d+.07,y-.057,0,rim,0x334452)
+  }else for(const side of [-1,1]){
+   const a=u+side*(up?.907:.674);
+   darkSlab(a,v,.252,.183,d+.07,y-.057,0,'base');
+   darkSlab(a,v,.268,.086,d+.07,y+.112);
+   darkSlab(a,v,.072,.036,d-.059,y+.188,0,'trim')
+  }
  }
+ const diagonalStones=new WeakMap();
  function border(x,z,c,y,net){
+  if(c>=16&&c<=19){
+   // Taper the carved slab itself into the solid triangle. The long
+   // bevel faces the diagonal, leaving all four open half-tiles clear.
+   const dx=c===16||c===18?1:-1,dz=c<18?1:-1,turn=Math.atan2(dx,dz);
+   const h=c<18?.55:.35;
+   for(const [tone,bottom,rise] of [['stone',-.033,h+.028],['cap',h-.021,.123]]){
+    const tile=darkSlab(x+.5+.25*dx,z+.5+.25*dz,1.35,rise,.675,y+bottom,turn,tone).children[0];
+    const source=tile.geometry;
+    if(!diagonalStones.has(source)){
+     const g=source.clone(),p=g.attributes.position,depth=cache.ObjDungeonCollapseTileLv01.size.z;
+     for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*Math.max(.018,.5-p.getZ(i)/depth));
+     g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+     diagonalStones.set(source,g)
+    }
+    tile.geometry=diagonalStones.get(source)
+   }
+   return
+  }
+  if(c===20){
+   // The Minish mask leaves pixels 4–11 open all the way through.
+   // Recess the near lip below tiny Link's feet in the camera view.
+   for(const side of [-1,1]){
+    const h=side<0?.36:.145,v=z+.5+.383*side;
+    darkSlab(x+.5,v,1,h+.042,.21,y-.043,0,'stone');
+    darkSlab(x+.5,v,1,.073,.226,y+h-.018,0,'trim')
+   }
+   return
+  }
   if(!c||c>=15)return;
   let rest=c;
+  const width=net?.147:.268,h=net?.102:.205;
+  // Fit the lip wholly on the blocked side. Trim the upright back to
+  // the cross piece on three-quarter turns rather than overlaying caps.
   for(const [bits,dx,dz] of [[12,0,-1],[5,1,0],[3,0,1],[10,-1,0]])if((c&bits)===bits){
-   put(net?'WoodFenceSingle':'StoneWall',x+.5+dx*.351,z+.5+dz*.351,1.012,net?.131:.265,
-    net?.13:.278,y-.043,dx?pi/2:0,rim,net?0x607a82:0x295160);
+   const offset=.5-width*.57,cut=dx&&((c&12)===12?1:(c&3)===3?-1:0);
+   const u=x+.5+dx*offset,v=z+.5+dz*offset+cut*width*.5;
+   const w=cut?1-width:1,angle=dx?pi/2:0;
+   darkSlab(u,v,w,h+.025,width*.91,y-.031,angle,'base');
+   darkSlab(u,v,w,.065,width,y+h-.015,angle,net?'trim':'cap');
    rest&=~bits
   }
-  for(let j=0;j<4;j++)if(rest&(8>>j))
-   put('ObjPedestal',x+.25+.5*(j%2),z+.25+.5*(j>>1),.406,.24,.406,y-.05,0,rim,0x295160)
+  for(let j=0;j<4;j++)if(rest&(8>>j)){
+   const u=x+.25+.5*(j%2),v=z+.25+.5*(j>>1),w=net?.268:.407;
+   darkSlab(u,v,w,h+.091,w,y-.037,0,'stone');
+   darkSlab(u,v,w*.86,.068,w*.86,y+h+.038,0,net?'brass':'trim')
+  }
+ }
+ // A wall directly south of the player projects over the walkable tile
+ // behind it at 47 degrees. Lower only its visible parapet, including the
+ // B1 cross stairs and the tiny passage under the prison wall.
+ function parapet(i,level){
+  const n=i-W;
+  if(n<0)return level;
+  const t=landTypes[n],c=masks[0][n];
+  if(c===20||t===125||t===126)return Math.min(level,36);
+  // The next row can still cover the near edge of a half-tile tunnel.
+  if(masks[0][n-W]===20)return Math.min(level,118);
+  if(steps(t)||t>=143&&t<=146)return Math.min(level,46);
+  const approach=(type,mask)=>type&&type!==784&&type!==8&&!gap(type)&&
+   !isWall(type)&&mask!==15&&mask!==24&&mask!==38;
+  if(approach(t,c))return Math.min(level,58);
+  if(approach(types[1][n],masks[1][n]))return Math.min(level,Math.round((shrineStep+.58)*100));
+  return level
  }
  function courses(walls,api,arm,outside){
-  // Merge uninterrupted rows of masonry within one elevation. The south
-  // parapet stays below the hero and diagonal corners follow collision.
-  for(const [i,level] of walls){
+  const spans=new Map();
+  for(const [i,level] of walls)spans.set(i,arm?level:parapet(i,level));
+  // Merge uninterrupted rows at one height. A recessed plinth fills the
+  // joints, and the bevelled caps have their own pattern above the brick.
+  for(const [i,level] of spans){
    const x=i%W,z=i/W|0;
    let a=1,b=1;
-   while(a<5&&x+a<W&&walls.get(i+a)===level)a++;
-   while(b<5&&walls.get(i+b*W)===level)b++;
-   const vertical=b>a,len=Math.max(a,b),turn=vertical?pi/2:0;
-   for(let j=0;j<len;j++)walls.delete(i+j*(vertical?W:1));
-   const u=x+(vertical?.5:len*.5),v=z+(vertical?len*.5:.5);
-   const hi=level*.01,lo=outside?-.98:-.114;
+   while(a<5&&x+a<W&&spans.get(i+a)===level)a++;
+   while(b<5&&spans.get(i+b*W)===level)b++;
+   const vertical=b>a,len=Math.max(a,b);
+   const hi=level*.01,lo=outside?-.98:-.16,h=hi-lo;
    if(arm){
     for(let j=0;j<len;j++){
+     spans.delete(i+j*(vertical?W:1));
      const a=x+(vertical?.5:j+.5),b=z+(vertical?j+.5:.5);
      put('ObjCaveRock',a,b,1.33,hi+.09,1.33,-.1,j*1.8,violet,0x4a0b39)
     }
     continue
    }
-   put('StoneWall',u,v,len+.04,hi-lo,1.046,lo,turn,outside?0x284959:slate,0x291e45);
-   put('PalacePlate',u,v,len+.058,.18,1.053,hi-.114,turn,outside?0x48a99d:0x6da6b6,0x215978);
-   // The narrow end of LA's wall is open. Recess a continuous return
-   // behind its final moulding, especially at a change in parapet height.
-   const right=x+(vertical?1:len),back=z+(vertical?len:1);
-   const tone=outside?new T.Color(.43,1.39,1.42):new T.Color(.83,.74,1.62);
-   api.skirt('castleWall',x,back-.012,right,back-.012,lo,hi-.064,tone,2.1);
-   api.skirt('castleWall',x+.014,z,x+.014,back,lo,hi-.064,tone,2.1);
-   api.skirt('castleWall',right-.014,back,right-.014,z,lo,hi-.064,tone,2.1);
+   // Set the end of a return back by the same amount as the face of
+   // a horizontal run. Otherwise the end brick cuts through the eyes.
+   const strip=(offset,width,bottom,height,depth,tone)=>{
+    if(vertical)darkSlab(x+.5,z+offset,depth,height,width-(1-depth),bottom,0,tone);
+    else darkSlab(x+offset,z+.5,width,height,depth,bottom,0,tone)
+   };
+   const count=Math.ceil(len/1.76),step=len/count;
+   strip(len/2,len,lo,h-.045,.9,'base');
+   strip(len/2,len,lo,Math.min(h*.34,.27),.984,'base');
+   strip(len/2,len,hi-.17,.108,.982,'trim');
+   for(let j=0;j<count;j++){
+    const v=(j+.5)*step;
+    strip(v,step-.008,lo+.064,h-.18,.95,'stone');
+    strip(v,step-.008,hi-.087,.15,1,'cap')
+   }
    for(let j=0;j<len;j++){
-    const a=x+(vertical?0:j),b=z+(vertical?j:0);
-    api.top('darkFloor',a+.035,b+.04,a+.965,b+.96,hi+.07,
-     outside?new T.Color(.55,4.64,3.87):new T.Color(.87,3.44,3.87),1,[.013,.013,.484,.484]);
+    const a=x+(vertical?0:j),b=z+(vertical?j:0),k=a+W*b;
+    spans.delete(k);
     if(terrain.area!==136)continue;
-    const tile=tiles[+(hi>2)][a+W*b];
+    // Keep the eye frieze on the exposed faces. The hidden inner faces
+    // of adjoining rows need neither a frieze nor an extra wall skin.
+    if(hi>=1.12&&!walls.has(k+W)){
+     const front=b+.981;
+     api.quad('darkFrieze',[a,hi-.17,front],[a,hi-.61,front],[a+1,hi-.61,front],
+      [a+1,hi-.17,front],[0,.94,0,.54,1,.54,1,.94],new T.Color(3.21,2.81,3.54))
+    }
+    const tile=tiles[+(walls.get(k)>200)][k];
     if(tile===293||tile===309||tile===297){
      const dz=tile===293?.83:.44;
-     put('ObjPedestal',a+1,b+dz,1.54,.18,.86,hi+.04,0,slate,0x252044);
-     put('ObjBlueQuartz',a+1,b+dz,.773,.45,.55,hi+.166,0,rim,tile===297?0x522974:0x19a96b)
-     // Green crystals cast light on the adjacent stones. Keep the
-     // unlit violet mounts separate from the real flame emitters.
+     darkSlab(a+1,b+dz,1.54,.18,.86,hi+.04,0,'base');
+     put('ObjBlueQuartz',a+1,b+dz,.773,.45,.55,hi+.166,0,rim,tile===297?0x522974:0x19a96b);
      if(tile!==297)crystals.push([a+1,b+dz,hi+.17,1.14])
     }
     if(tile===442||tile===441||tile===456||tile===457||tile===290)
      put('ObjBlueQuartz',a+.5,b+.5,.63,.398,.79,hi+.079,.42,0xee59ab,0x9c185c)
    }
-   if(!vertical&&hi>=1.12)
-    api.quad('darkFrieze',[x,hi-.134,z+1.029],[x,hi-.74,z+1.029],[x+len,hi-.74,z+1.029],
-     [x+len,hi-.134,z+1.029],[0,1,0,.411,len*.5,.411,len*.5,1],new T.Color(1.63,2.37,3.54));
-   if(hi>1.18&&len>=3)put('ObjPedestal',x+.5,z+.5,1.025,.168,1.025,hi+.016,0,rim,0x396580)
   }
  }
  function canopy({top,quad},outside,boss){
@@ -179,8 +305,9 @@ const darkArt=(()=>{
    for(const a of [-2,2])put('PalaceHanging',8.5+a,3.1,.23,1.5,1.14,.28,-pi/2,0xec6fab,0x680c42)
   }
   if(area===137&&n===1){
-   gate(8.5,4.02,0,0,2.94);
-   put('SanctuaryEagle',8.5,4.04,1.12,1.18,.79,1.38,0,rim,0x326875);
+   gate(8.5,3.07,0,0,1.12);
+   put('SanctuaryEagle',8.5,3.12,1.12,1.18,.79,1.71,0,rim,0x326875);
+   for(const x of [7.77,9.23])post(x,4.01,0,1.51,.34);
    for(const z of [4,14,24])seal(api,8.5,z,1.92,.025,new T.Color(3.31,1.46,.79))
   }
   if(area===136&&n===23)api.top('darkGlass',6.5,5,10.5,9,.022,new T.Color(1.6,.41,.88),1,[0,0,1,1]);
@@ -190,8 +317,10 @@ const darkArt=(()=>{
   }
   if(area===137&&n===0){
    for(const x of [5.4,9.6])post(x,3.49,0,2.76,.86);
-   put('StoneWall',7.5,3.45,4.87,.55,1.12,2.58,0,rim,0x465577);
-   put('ObjPedestal',7.5,3.45,5.2,.26,1.24,3.04,0,rim,0x254557);
+   darkSlab(7.5,3.45,4.87,.48,1.12,2.58,0,'stone');
+   darkSlab(7.5,3.45,5.05,.11,1.19,3.04,0,'trim');
+   darkSlab(7.5,3.45,5.2,.17,1.24,3.13);
+   for(const x of [5.4,7.5,9.6])darkSlab(x,3.45,.24,.53,1.16,2.56,0,'brass');
    put('DarkBell',7.5,3.7,1.13,1.32,1.14,1.37,0,gold,0x774517);
    put('ObjHorseNeckPedestal',7.5,6.74,4.82,.38,2.82,-.26,0,gold,0x866825);
    api.top('darkGlass',5.38,5.57,9.62,7.91,.127,new T.Color(3.76,3.16,1.13),1,[0,0,1,1]);
@@ -273,11 +402,30 @@ const darkArt=(()=>{
      if(t===112)continue;
      if(t===1148){
       if(n!==6){
-       put('DarkTower',u,v-2.67,4.72,5.78,4.71,y-.63,0,0x729cbb,0x0d4c61);
+       // The Eagle's Tower brickwork is naturally dark. Bounce the
+       // moonlight off the same texture to keep the mortar visible.
+       const tower=put('DarkTower',u,v-2.67,4.72,5.78,4.71,y-.63,0,0x9caaff);
+       for(const {material} of tower.children){
+        material.emissiveMap=material.map;
+        material.emissive.setRGB(.63,.59,1.82)
+       }
+       darkSlab(u,v-2.67,4.82,1.67,4.81,-.98,0,'stone');
+       darkSlab(u,v-2.67,4.97,.19,4.95,.676,0,'trim');
+       for(const side of [-1,1]){
+        const x=u+side*1.22;
+        darkSlab(x,v-.54,.59,1.36,1.14,y-.089,0,'stone');
+        darkSlab(x,v-.54,.67,.13,1.23,y+1.25,0,'trim');
+        darkSlab(x,v-.54,.72,.15,1.28,y+1.36)
+       }
        put('ObjPedestal',u,v-2.67,4.89,.53,4.91,y+5.046,0,0xb6b8ff,0x645790);
        put('ObjPedestal',u,v-2.67,3.92,.62,3.92,y+5.43,0,rim,0x8c86ab);
        put('ObjBlueQuartz',u,v-2.67,1.41,1.19,1.4,y+5.81,.44,0xcac1ff,0x8176b8)
       }
+      // Bridge the missing scenery under the two jambs, without adding
+      // a floor to the room layers or covering the threshold tile.
+      darkSlab(u,v-.08,n===6?1:3.03,.22,1.21,y-.24,0,'base');
+      // Recess the arch shadow against the tower, behind the landing.
+      put('PalacePlate',u,v-.32,1.02,.035,1.62,y+.77,0,0x0b081c).rotation.x=pi/2;
       gate(u,v-.12,y,0,1.12)
      }
     }
@@ -287,16 +435,23 @@ const darkArt=(()=>{
    if(t===144&&room==='h136_31'){surface(i,x,z,l,y);continue}
    if(steps(t)||t>=143&&t<=146){stairs(api,x,z,t,y);continue}
    if(t===112&&area===137&&n===0&&z<=3)continue;
+   // The north sanctuary transfer is walkable even though its USA tile
+   // is type 916. Open just that square beneath the eagle.
+   if(!l&&area===137&&n===1&&t===916&&darkROM.exits[room].some(e=>
+    e.rx&&index(e.x>>4,e.y>>4)===i)){
+    surface(i,x,z,l,y);continue
+   }
    if(isWall(t)||t===112&&tile===22){
-    if(c>=16&&c<=19){
+    if(c>=16&&c<=20){
      surface(i,x,z,l,y);
-     put('StoneWall',u,v,1.45,c<18?.845:.41,.334,y-.035,c===16||c===19?pi/4:-pi/4,rim,0x273b63)
-    }else if(c===20){
-     surface(i,x,z,l,y);
-     for(const side of [-1,1])put('StoneWall',u,v+side*.381,1.02,.58,.238,y-.06,0,slate,0x2d2447)
+     border(x,z,c,y,false)
     }else if(!l&&outside&&n>1){
-     put('StoneWall',u,v,1.031,1.81,1.035,-.98,0,0x224957,0x25163f);
-     put('PalacePlate',u,v,1.019,.15,1.03,.754,0,0x57959c,0x265066)
+     // Keep the coping just below the .91 upper deck. The reveal
+     // follows the outside wall cells even on one-tile-wide landings.
+     darkSlab(u,v,1,.4,1,-.98,0,'base');
+     darkSlab(u,v,1,1.18,1,-.602,0,'stone');
+     darkSlab(u,v,1,.126,1,.553,0,'trim');
+     darkSlab(u,v,.998,.244,.998,.66)
     }else{
      if(l&&outside&&n>1&&landTypes[i]===784)continue;
      const low=t===949||t===925||t===927||z>=H-2;
@@ -306,10 +461,15 @@ const darkArt=(()=>{
     continue
    }
    if(t>=897&&t<=915){
-    const side=t<=899||t===909||t===911;
+    const side=t<=899||t===909||t===911,turn=side?pi/2:0;
     surface(i,x,z,l,y);
-    put('StoneWall',u,v,1.027,.371,.689,y-.04,side?pi/2:0,slate,0x242649);
-    put('PalacePlate',u,v,1.023,.098,.592,y+.29,side?pi/2:0,rim,0x32616e);continue
+    // At a bend or junction a square return joins both wall runs.
+    const joint=t>=903&&t<=911,depth=joint?1:.73;
+    darkSlab(u,v,1,.151,depth,y-.033,turn,'base');
+    darkSlab(u,v,1,.219,depth*.9,y+.105,turn,'stone');
+    darkSlab(u,v,1,.118,depth,y+.313,turn);
+    if(joint)darkSlab(u,v,.49,.079,.49,y+.425,0,'trim');
+    continue
    }
    surface(i,x,z,l,y);
    if(t===112){
@@ -334,13 +494,18 @@ const darkArt=(()=>{
    if(t===786)top('darkGlass',x+.018,z+.018,x+.982,z+.982,y+.008,new T.Color(1.8,5.22,5.3),1,[0,0,1,1]);
    if(t===38)put('PalacePlate',u,v,.73,.081,.73,y-.065,0,rim,0x475479);
    if(t===125||t===126){
-    for(const a of [-1,1])put('StoneWall',u,v+.414*a,.95,.584,.17,y-.045,0,rim,0x41586f);
-    const side=t===125?1:-1;
-    put('PalacePlate',u+.177*side,v,.987,.14,1.07,y+.48,0,rim,0x538491);
-    put('ObjCaveRock',u+.471*side,v,.758,.527,.753,y-.066,0,0x211321);
-    put('ObjBlueQuartz',u+.299*side,v,.483,.88,.448,y+.564,0,gold,0xffbb42)
+    border(x,z,c,y,false);
+    // Set the guide crystal on the rear jamb, off the player's route.
+    const a=u+(t===125?.336:-.336);
+    darkSlab(a,v-.375,.313,.094,.242,y+.392,0,'brass');
+    darkSlab(a,v+.375,.313,.063,.242,y+.18,0,'brass');
+    put('ObjBlueQuartz',a,v-.375,.303,.535,.233,y+.457,0,gold,0xffbb42)
    }
-   if(bridge&&t===988)put('StoneWall',u,v,.29,.26,1.04,y-.048,0,rim,0x2a305b);
+   if(bridge&&t===988){
+    darkSlab(u,v,.454,.287,1,y-.042,0,'stone');
+    darkSlab(u,v,.511,.117,1,y+.227);
+    darkSlab(u,v,.144,.034,1,y+.335,0,'trim')
+   }
    if(t===980&&types[l][i-W]!==980&&z<=H-4)gate(u,v+.86,y,0,2.61);
    if(t===153||t===154||t===156)gate(u,v-.22,y,0,1.43);
    if(t===157&&z<=1&&!arm&&types[l][i+W]!==157&&types[l][i+W]!==145&&types[l][i+W]!==146)gate(u,v,y);

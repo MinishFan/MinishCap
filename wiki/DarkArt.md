@@ -6,9 +6,17 @@ The [renderer](../src/dark-art.js) reads both USA tile planes, their collision c
 
 The renderer fits stonework to the wall runs, diagonal corners, short curbs and recessed stairwells. Gate and stair transfers remain in room coordinates. The prison passage between rooms 56 and 57 has a quartz marker at each mouth. The puzzle controller owns the jail gates, movable throne, breakable floors, bomb seals, opening bridges and pressure panels. The boss maps use separate backdrops for the altar, each arm, the two red seals and the suspended last arena.
 
+## Wall visibility
+
+The blue-violet capstones mark the tops of walls. The square floor pattern stays on the walking surfaces. A recessed base closes the joints between stone blocks, and the eye frieze runs along the exposed tall walls. The crystals, green flames and purple shadows keep their original colours.
+
+At the 47° gameplay angle, a tall wall south of a path can hide the path behind it. The renderer lowers those sections over the B1 cross stairs in rooms 53 and 55 and along the Minish passage between rooms 56 and 57. The second row also steps down behind the passage so the near edge stays visible. Slim rails follow the solid parts of the grates, and tapered blocks follow the four diagonal masks.
+
+The bridge landing has low posts in place of the overhead beam. The exterior tower doors sit on stone sills, with the jambs clear of the upper walkway. At the north end of the sanctuary approach, the USA exit at (136, 56) uses wall type 916. The renderer leaves that one tile open beneath the eagle. The game still uses the original exit record, story conditions and collision masks.
+
 ## Local sources and adaptations
 
-The exporter (`proof/src/dark_art.py`) writes [local art data](../src/dark-art-data.js). Link’s Awakening supplies the Color Dungeon and Face Shrine surfaces, with their normal, occlusion and smoothness channels. The side walls reuse Kanalet Castle masonry. The outside towers use the Eagle’s Tower shell, and the bell above Zelda uses the Sea Lily’s Bell mesh. The cast includes the supplied Echoes of Wisdom princess, king and castle staff.
+The exporter (`proof/src/dark_art.py`) writes [local art data](../src/dark-art-data.js). Link’s Awakening supplies the Color Dungeon and Face Shrine surfaces, with their normal, occlusion and smoothness channels. The walls reuse the bevelled dungeon slab and the Armos Shrine stone textures. Separate materials keep the dark finish local to the castle. The outside towers use the Eagle’s Tower shell, and the bell above Zelda uses the Sea Lily’s Bell mesh. The cast includes the supplied Echoes of Wisdom princess, king and castle staff.
 
 | Model | Construction | Triangles |
 | --- | --- | ---: |
@@ -22,7 +30,9 @@ The gallery depicts all four Elements behind a diamond grille. It uses the proje
 
 ## Visual inspection
 
-Each pair uses a common world origin and horizontal scale. The left panel shows USA background layers. The right panel shows the playable room with actors, live objects and a 47° camera. Scripted actors and effects appear only on the right.
+The wall review saved 32 pairs of matched 47° views under `proof/src/gloom-keep-*-comparison.png`. The left panel shows the previous build (`accede1`) and the right panel shows the new stonework. Compare `b1` and `west` for the exposed stairs, `mini` for the prison passage, `arch` for the eyes above the green flames, and `eagleexit` for the sanctuary transfer.
+
+The earlier comparison sheets below use a common world origin and horizontal scale. The left panel shows USA background layers. The right panel shows the playable room with actors, live objects and a 47° camera. Scripted actors and effects appear only on the right.
 
 | Comparison | Scenes |
 | --- | --- |
@@ -45,6 +55,21 @@ The four ledges include both drops in the Map room, the west drop in 54 and the 
 
 ## Verification
 
-`node src/dark-art-test.cjs` restored 72 room records. It checked 400 terrain batches and 7,008 scenery instances for finite data. It checked 11,077 floor cells for one surface at the expected height, 4,265 pit cells for absent floors, 26 stair cells for correct elevation, all three hatches and the five exported model budgets. It also checked the elder’s skin and motion bindings.
+The local checks use `src/` as the playable client. The scripts and captures live in the untracked `proof/src/` folder.
 
-`node src/dark-art-review.cjs` runs the local review scenes (`proof/src/dark-art-review.js`) in Edge. Append sheet numbers to select individual captures. Set `SKY_BROWSER` to an alternate Chromium executable when needed. These are selected live frames and terrain checks. They do not verify every dialogue branch, a complete playthrough or frame-by-frame visual parity.
+- `dark-rom-test.cjs` checked 49,846 cells on 144 USA layers across 68 castle rooms and four Vaati rooms. `gloom-check-layers.cjs` compared initial and opened room states with `accede1`. All 398,768 quarter-tile checks matched, including walking height, active layer, pits and passability.
+- `dark-art-test.cjs` checked 329 terrain batches and 18,735 scenery instances for finite data. It checked 11,077 floor cells for one surface at the expected height, 4,265 pit cells for absent floors, 26 stair cells for correct elevation, all three hatches and the five exported model budgets. It also checked the elder’s skin and motion bindings.
+- `dark-route-test.cjs` checked 332 route samples and 40 falls. The puzzle, flight and enemy checks covered the two prison crossings, upper landings, shutters, bridge, fire bars and combat. The separate Easy ×5 fight test completed all three Vaati forms.
+
+The visibility checks sampled opaque scenery across the 68 castle rooms at the gameplay camera angle. A body intersection means scenery crossed the vertical space occupied by Link. A head intersection means scenery crossed the line from his head to the camera. Neither test changes how movement works.
+
+| Sample set | Body intersections before → after | Head intersections before → after | Newly obstructed samples |
+| --- | ---: | ---: | ---: |
+| 56,355 floor positions across both layers | 1,002 → 755 | 581 → 251 | 0 |
+| 1,998 arrivals, exits and room boundaries | 114 → 82 | 85 → 49 | 0 |
+
+These counts include props and positions tested by forcing each layer. The 325 remaining body intersections with the wall runs were above solid lower walls. A four-pixel route search from transfers, stairs and hatches found no walking route to those positions. The sanctuary transfer is clear in both checks.
+
+Across the 68 rooms, terrain and static scenery dropped from 3,769,163 to 1,834,770 triangles. Separate stone finishes increased render batches from 1,394 to 1,816. These totals combine rooms loaded individually and do not measure a frame rate.
+
+`node proof/src/dark-art-review.cjs` runs the earlier review scenes (`proof/src/dark-art-review.js`) in Edge. Append sheet numbers to select individual captures. Set `SKY_BROWSER` to an alternate Chromium executable when needed. These are selected live frames and terrain checks. They do not verify every dialogue branch, a complete playthrough or frame-by-frame visual parity.

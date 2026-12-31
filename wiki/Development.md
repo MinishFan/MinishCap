@@ -16,6 +16,8 @@
 
 [Hyrule Castle walls and entrances](Castle.md#castle-walls-and-entrances) covers the original drawbridge, garden, royal rooms and cellar, including the return visit.
 
+[Dark Hyrule Castle walls](DarkArt.md#wall-visibility) covers the prison passage, basement stairs, grates, towers and sanctuary doorway, with checks against both USA collision layers.
+
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
 
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.
