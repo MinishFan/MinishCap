@@ -6,17 +6,26 @@
 
 ## The loading screen
 
-The White Sword turns between the Earth and Fire Elements. Ezlo perches on the last letter of the title. The credit reads “Powered by Codex and GPT-6.3 Astra”.
+The Four Sword sweeps into a sunlit clearing, trailing two gold ribbons. The lettering appears above it, Ezlo lands on the last letter, and the **Earth, Fire, Water and Wind** Elements rise into place. All four appear on every load, regardless of inventory. The sword-first reveal follows the [opening sequence at 00:13–00:19](https://youtu.be/0KmmpzLrg54?t=13). The game uses local artwork throughout.
 
 After you finish the game once, a gold **Triforce** appears in the upper-right corner on subsequent loads. It stays there when you start a new adventure in the same browser. Importing a completed save also unlocks it. See [the clear save](Ending.md#the-clear-save) for how the game remembers completion.
 
-Desktop comparison (`proof/src/triforce-desktop.png`) · Phone comparison (`proof/src/triforce-phone.png`) · Landscape comparison (`proof/src/triforce-landscape.png`)
+The local preview at `proof/src/title-refresh/preview.html` loops the opening with simulated loading progress. The side-by-side captures in `proof/src/title-refresh/after-2700/` compare a fresh game, a completed game and the ending on desktop and phones in both orientations.
 
 The [browser tab icon](../src/favicon.svg) uses the gold Triforce on a green background from the first visit. Only the emblem inside the loading screen signals a completed game. Chrome loaded the SVG under the local `/MinishCap/` path. The 32×32 PNG fallback and 180×180 Apple touch icon also loaded at their intended sizes.
 
-The progress bar tracks the deferred scripts through 95%. It reaches 100% when the bonnet and initial textures are ready. Gameplay waits behind the title so the first scene starts in view. The title stays for at least 3.2 seconds by default. Tap, press **Enter**, use the interact button or press **A** on a standard gamepad to skip the extra time. An early tap still waits for the assets. Reduced motion disables the animation and skips the extra time.
+The progress bar tracks the deferred scripts through 95%. It reaches 100% when the bonnet and initial textures are ready. Gameplay waits behind the title so the first scene starts in view. The 3.2-second minimum includes loading time. Tap, press **Enter** or **Space**, use **Interact** or press **A** on a standard gamepad to skip the extra time. An early tap still waits for the assets. Reduced motion disables the animation and skips the extra time. Replay bypasses the opening.
 
-The art exporter (`proof/src/title-art.html`) renders the local LA `ItemSwordLv2`, the game’s `EarthElement` and `FireElement` meshes and the supplied Exelo clip. Each animation has 24 frames. The forest uses the LA trees, grass, rocks and flowers. The exported [WebP strips and backdrop](../src/title-art.css) let the browser start drawing before the gameplay renderer is available. To regenerate them, open the exporter, use **Download title-art.css** and replace the file in `src/`. The [layout](../src/demo.css) and [loading logic](../src/demo.js) are separate from the artwork.
+### Artwork and timing
+
+The [opening markup](../src/demo.js) and [animations](../src/demo.css) run before the gameplay renderer starts. Six local WebP files total about 701 KiB. Keep their preload links in [index.html](../src/index.html) so the GitHub Pages build includes them. None of the opening effects uses the gameplay clock.
+
+| Artwork | Local source and export |
+|---|---|
+| Forest | `proof/src/title-glade/export.cjs` renders LA trees, flowers, grass and rocks with the game’s surface textures. The selected 1920 × 1080 view is [title-clearing.webp](../src/title-clearing.webp). |
+| Four Sword | `proof/src/title-refresh/blade.cjs` renders the inventory model from [dark-art-data.js](../src/dark-art-data.js). The strip contains 24 frames at 256 × 640. |
+| Four Elements | `proof/src/title-element-export/render.cjs` renders the current inventory models into 24 transparent 160 × 160 frames each. The square frames keep the Wind Element’s outer curl in view. |
+| Ezlo and the ending | [title-art.css](../src/title-art.css) retains the supplied Exelo performance and the original ending artwork. The upright White Sword and two stones stay on the final screen. |
 
 ## The last checkpoint
 
@@ -30,7 +39,15 @@ Chapter numbers follow the menu order. **06 · Eastern Hills** and **08 · The f
 
 ## Checks
 
-* `node src/demo-test.cjs` covers script progress, texture readiness, timed and skipped loading, reduced motion, earlier clears, replayed chapters, restarting and unavailable storage.
+Run the loading checks from the repository root with the local `proof/` tools.
+
+* `node proof/src/demo-test.cjs` passed all four Element checks, script progress, texture readiness, timed and skipped loading, reduced motion, earlier clears, restarting and unavailable storage.
+* `node proof/src/title-refresh/smoke.cjs after 2700` passed nine startup scenarios and compared the title, completion marker and ending at 960 × 576, 390 × 844 and 722 × 320.
+* `node proof/src/title-refresh/launch.cjs` verified the full client in Chrome with Enter, touch, controller A and automatic entry. An outstanding texture held progress at 95%. All four cases reached 100% and released control to the first scene.
+* `node proof/src/title-refresh/sequence.cjs` captures the reveal and regenerates the local looping preview without using player saves.
+
+### Earlier checks
+
 * `node src/triforce-review.cjs` renders the same loading frame before and after a clear in an isolated Edge profile. It checks the upper-right bounds at 960 × 576, 390 × 844 and 722 × 320, and verifies that the shared ending panel hides the Triforce. The badge uses inline gold SVG facets to match the title lettering.
 * `node src/crenel-route-test.cjs` checks that receiving the Bomb Bag leaves the game running.
 * `node src/sanctuary-test.cjs` follows the story from Melari through the first split, the south switches and the gate. It checks that chapter 47 saves and returns control immediately.

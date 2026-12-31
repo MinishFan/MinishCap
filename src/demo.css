@@ -1,4 +1,4 @@
-/* The opening and the final checkpoint share one emblem and one set of frames. */
+/* Shared loading and credits panel. The final checkpoint keeps its upright sword. */
 #loading{
  position:fixed;inset:0;z-index:10000;overflow:hidden;isolation:isolate;
  background:#072e2c;color:#fff4d2;text-align:center;
@@ -28,6 +28,7 @@
 .demo-frame svg:nth-child(even){right:-1px;left:auto;scale:-1 1}
 .demo-frame svg:nth-child(n+3){top:auto;bottom:-1px;transform:scaleY(-1)}
 .demo-triforce{
+ z-index:1;
  --inset:calc(var(--edge) + clamp(25px,4.4vmin,52px));
  position:absolute;top:calc(var(--inset) + env(safe-area-inset-top,0px));
  right:calc(var(--inset) + env(safe-area-inset-right,0px));
@@ -82,9 +83,6 @@
  0%,100%{transform:translate(-5%,8%) rotate(-7deg)}
  50%{transform:translate(5%,-12%) rotate(6deg)}
 }
-.demo-brand{
- top:31%;left:5%;width:90%;filter:drop-shadow(0 5px 1px #141517a6) drop-shadow(0 8px 13px #001914bb)
-}
 .demo-brand svg{width:100%;overflow:visible}
 .demo-hat{
  width:24%;aspect-ratio:268/236;left:70.3%;top:10.4%;transform:rotate(10deg);
@@ -95,7 +93,10 @@
  position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);
  width:min(73vw,370px);color:var(--line)
 }
-.demo-meter{display:grid;gap:14px;place-items:center}
+.demo-meter{
+ position:relative;display:grid;gap:14px;place-items:center;
+ text-shadow:0 2px 3px #03161c,0 0 7px #042c28
+}
 #demoBar{
  appearance:none;display:block;width:100%;height:8px;overflow:hidden;
  background:#062125;border:1px solid #ddbd77;border-radius:12px;
@@ -110,7 +111,6 @@
  font:500 clamp(12px,1.7vh,16px) "Segoe UI",sans-serif;letter-spacing:.045em;
  color:#e4eedb;text-shadow:0 1px 5px #00191a
 }
-#loading[data-state="error"] #demoMessage{font-size:15px;letter-spacing:.01em;text-transform:none;color:#fff}
 #loading:not([data-state="end"]) :is(.demo-finale,#demoContinue),
 #loading[data-state="end"] :is(.demo-meter,.demo-brand){display:none}
 #loading[data-state="end"]{animation:demoFade .65s ease-out both}
@@ -144,6 +144,119 @@
  #demoContinue{padding:9px 23px;font-size:15px}
  #loading[data-state="end"] .demo-action{top:79%}
  .demo-credit{font-size:11px;bottom:calc(8px + 2.8vh)}
+}
+/* The title plays over the loader, before the game renderer is ready.
+   Fit the sword and silk to one 1000 × 600 stage, independent of the meter. */
+#loading:not([data-state="end"]) .demo-glade{
+ background-image:url("title-clearing.webp");filter:saturate(1.09) blur(1.3px);
+ animation:demoGlade 6s ease-out both
+}
+@keyframes demoGlade{from{transform:scale(1.08)}to{transform:scale(1)}}
+#loading:not([data-state="end"]) .demo-rays{
+ background:radial-gradient(ellipse at 50% 34%,transparent 33%,#00313538 74%,#032a31a6),
+ linear-gradient(transparent 35%,#012c413b 56%,#032e30a6 85%,#061f2df0)
+}
+#loading:not([data-state="end"]) .demo-rays:before{
+ opacity:.85;inset:-10%;background:repeating-conic-gradient(from 184deg at 64% -9%,
+ transparent 0deg 4deg,#fffed653 5deg,#fffde424 8deg,transparent 9deg 13deg,#fffde937 14deg,transparent 15deg 23deg);
+ mask-image:linear-gradient(black,transparent 85%);animation:demoDawn 8s ease-in-out infinite alternate
+}
+@keyframes demoDawn{to{transform:translateX(3%);opacity:.55}}
+#loading:not([data-state="end"]) .demo-frame{opacity:.68}
+#loading:not([data-state="end"]) .demo-emblem{
+ top:40%;width:min(95vw,122vh,1360px);aspect-ratio:5/3
+}
+#loading:not([data-state="end"]) :is(.demo-seal,.demo-stone),
+#loading[data-state="end"] :is(.demo-elements,.demo-ribbons){display:none}
+#loading:not([data-state="end"]) .demo-weapon{
+ width:41%;aspect-ratio:2/5;top:41%;left:50%;translate:-50% -50%;rotate:-110deg;
+ animation:demoDraw .64s cubic-bezier(.15,.74,.23,1) both;
+ filter:drop-shadow(0 3px 3px #442716c9) drop-shadow(0 0 10px #fff3ad99)
+}
+@keyframes demoDraw{
+ from{opacity:0;transform:translateY(-28%) rotate(-12deg)}
+ 68%{opacity:1;transform:translateY(1.6%) rotate(1deg)}
+ to{transform:translateY(0)}
+}
+#loading:not([data-state="end"]) .demo-sword{background-image:url("title-blade.webp")}
+.demo-ribbons{
+ position:absolute;inset:0;width:100%;filter:drop-shadow(0 3px 2px #4c240783);
+ transform-origin:26% 57%;animation:demoUnfurl .74s .28s cubic-bezier(.2,.8,.2,1) backwards
+}
+@keyframes demoUnfurl{from{opacity:0;transform:scale(.06,.3) rotate(23deg)}}
+.demo-ribbons path:first-child{animation:demoTie 2.4s ease-in-out infinite alternate}
+.demo-ribbons path+path{animation:demoSilk 2s ease-in-out infinite alternate}
+@keyframes demoTie{to{d:path("M259 341C258 451 401 427 553 451Q529 461 533 484C402 446 268 480 259 341Z")}}
+@keyframes demoSilk{to{d:path("M259 341C310 448 435 396 577 408S761 328 893 396L852 405 884 437C752 363 681 434 577 430S277 472 259 341Z")}}
+.demo-brand{
+ top:7%;left:15%;width:70%;animation:demoReveal .54s .88s cubic-bezier(.25,.85,.25,1.15) backwards;
+ filter:drop-shadow(0 4px 1px #351417a6) drop-shadow(0 8px 11px #071c1f88)
+}
+@keyframes demoReveal{from{opacity:0;transform:translateY(-13%) scale(1.14)}}
+.demo-subtitle{animation:demoSubtitle .48s 1.1s ease-out backwards}
+@keyframes demoSubtitle{from{opacity:0;transform:translateY(22px)}}
+.demo-polish{opacity:0;animation:demoPolish 5s 1.45s ease-in-out infinite}
+@keyframes demoPolish{
+ 0%{opacity:0;transform:translateX(0)}
+ 6%,14%{opacity:.64}
+ 23%,100%{opacity:0;transform:translateX(800px)}
+}
+#loading:not([data-state="end"]) .demo-hat{
+ top:-6%;left:65.7%;width:18%;transform:rotate(8deg);
+ animation:demoPerch .65s 1.1s cubic-bezier(.22,.74,.22,1) backwards
+}
+@keyframes demoPerch{
+ from{opacity:0;transform:translate(24%,-50%) rotate(26deg)}
+ 68%{opacity:1;transform:translateY(6%) rotate(2deg)}
+}
+.demo-elements{
+ position:absolute;top:80.5%;left:21%;width:58%;display:flex;justify-content:space-between
+}
+.demo-element{
+ position:relative;width:19%;aspect-ratio:1;
+ animation:demoArrive .62s var(--enter) cubic-bezier(.22,.81,.32,1.24) backwards
+}
+.demo-element:nth-child(1){--enter:1.16s;--aura:#a6ff4b;--turn:3s}
+.demo-element:nth-child(2){--enter:1.3s;--aura:#ff922b;--turn:2.5s}
+.demo-element:nth-child(3){--enter:1.44s;--aura:#42e5ff;--turn:3.2s}
+.demo-element:nth-child(4){--enter:1.58s;--aura:#e898ff;--turn:2.8s}
+.demo-element:before{
+ content:"";position:absolute;inset:-24%;border-radius:50%;opacity:.73;
+ background:radial-gradient(closest-side,var(--aura),transparent)
+}
+.demo-element>div{
+ position:absolute;inset:0;background-size:2400% 100%;background-repeat:repeat-x;
+ filter:drop-shadow(0 .55cqw .38cqw #002627ab);
+ animation:demoSpin var(--turn) steps(24,end) infinite,demoHover var(--turn) var(--enter) ease-in-out infinite
+}
+.demo-elements .demo-earth{background-image:url("title-earth.webp")}
+.demo-elements .demo-fire{background-image:url("title-fire.webp")}
+.demo-water{background-image:url("title-water.webp")}
+.demo-wind{background-image:url("title-wind.webp")}
+@keyframes demoArrive{from{opacity:0;transform:translateY(-63%) rotate(-24deg) scale(.25)}}
+@keyframes demoHover{50%{transform:translateY(-8%)}}
+.demo-meter:before,.demo-meter:after{
+ content:"";position:absolute;top:-2px;width:10px;height:10px;rotate:45deg;
+ background:linear-gradient(120deg,#fff9bd,#f5ab36);border:1px solid #fff3ba;box-shadow:0 0 0 2px #384128
+}
+.demo-meter:before{left:-6px}
+.demo-meter:after{right:-6px}
+#loading[data-state="error"] .demo-meter:before,#loading[data-state="error"] .demo-meter:after{display:none}
+#loading[data-state="error"] .demo-action{width:min(82vw,410px);top:81%}
+#loading[data-state="error"] #demoMessage{
+ padding:5px 12px;border-radius:12px;background:#08282bea;color:#fff;
+ font-size:clamp(12px,3.8vh,15px);letter-spacing:.01em;text-transform:none;line-height:1.2
+}
+@media(max-aspect-ratio:3/4){
+ #loading:not([data-state="end"]) .demo-emblem{top:38%;width:100vw}
+ .demo-brand{left:8%;width:84%}
+ #loading:not([data-state="end"]) .demo-hat{top:-10%;left:68%;width:22%}
+ .demo-elements{top:91%;left:10%;width:80%}
+ #loading:not([data-state="end"]) .demo-action{top:calc(38% + 55vw)}
+}
+@media(max-height:540px){
+ #loading:not([data-state="end"]) .demo-emblem{top:39%;width:min(94vw,114vh)}
+ #loading:not([data-state="end"]) .demo-action{top:81%}
 }
 @media(prefers-reduced-motion:reduce){
  #loading,#loading *,#loading[data-state="end"]{animation:none!important;transition:none!important}

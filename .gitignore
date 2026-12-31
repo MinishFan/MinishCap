@@ -26,6 +26,7 @@
 !/src/favicon.svg
 !/src/favicon.png
 !/src/apple-touch-icon.png
+!/src/title-*.webp
 !/src/*.js
 !/src/*.css
 !/src/vendor/

@@ -72,37 +72,65 @@ const demoScreen=(()=>{
    <circle cx="320" cy="228" r="192"/>
    ${Array.from({length:16},(_,i)=>'<use href="#petal" transform="rotate('+i*22.5+' 320 228)"/>').join('')}
   </svg>
+  <svg class="demo-ribbons" aria-hidden="true" viewBox="0 0 1000 600">
+   <defs>
+    <linearGradient id="demoSilk">
+     <stop stop-color="#6f3521"/><stop offset=".14" stop-color="#eda44f"/>
+     <stop offset=".29" stop-color="#fff5c3"/><stop offset=".42" stop-color="#c46830"/>
+     <stop offset=".56" stop-color="#ffce72"/><stop offset=".72" stop-color="#fff4b8"/>
+     <stop offset=".88" stop-color="#da843c"/><stop offset="1" stop-color="#ffe499"/>
+    </linearGradient>
+   </defs>
+   <g fill="url(#demoSilk)" stroke="#ffdb8d" stroke-width="1">
+    <path d="M259 341C258 428 401 475 553 413Q529 430 533 448C402 470 268 451 259 341Z"/>
+    <path d="M259 341C310 470 435 348 577 378S761 433 893 340L858 385 885 382C756 462 681 432 577 401S277 488 259 341Z"/>
+   </g>
+  </svg>
   <div class="demo-weapon" aria-hidden="true"><div class="demo-sword"></div><i></i></div>
   <div class="demo-stone" aria-hidden="true"><div class="demo-earth"></div></div>
   <div class="demo-stone right" aria-hidden="true"><div class="demo-fire"></div></div>
-  <div class="demo-brand" role="heading" aria-level="1" aria-label="Zelda Minish Cap Demo">
-   <svg viewBox="0 0 560 270" aria-hidden="true">
+  <div class="demo-brand" role="heading" aria-level="1" aria-label="The Legend of Zelda Minish Cap Demo">
+   <svg viewBox="0 0 560 232" aria-hidden="true">
     <defs>
      <linearGradient id="demoRuby" x1="0" x2="0" y1="0" y2="1">
-      <stop stop-color="#fff3ac"/><stop offset=".09" stop-color="#ff9957"/><stop offset=".44" stop-color="#ed3e29"/>
-      <stop offset=".53" stop-color="#ba2021"/><stop offset=".90" stop-color="#841622"/><stop offset="1" stop-color="#ec6538"/>
+      <stop stop-color="#fff3ac"/><stop offset=".09" stop-color="#ff7962"/><stop offset=".44" stop-color="#ee202e"/>
+      <stop offset=".53" stop-color="#bf0823"/><stop offset=".9" stop-color="#9f071c"/><stop offset="1" stop-color="#f75330"/>
      </linearGradient>
      <linearGradient id="demoGold" x1="0" x2="0" y1="0" y2="1">
       <stop stop-color="#fffdda"/><stop offset=".48" stop-color="#ffe497"/><stop offset=".74" stop-color="#db9a40"/><stop offset="1" stop-color="#ffedac"/>
      </linearGradient>
+     <linearGradient id="demoJade" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#7dde6c"/><stop offset=".42" stop-color="#188e52"/><stop offset="1" stop-color="#004d41"/>
+     </linearGradient>
      <path id="demoLetters" d="${lettering}" fill-rule="evenodd"/>
+     <clipPath id="demoFace"><use href="#demoLetters"/></clipPath>
+     <text id="demoName" x="290" y="208" font-size="55" letter-spacing="-.5"><tspan font-size="34" font-style="italic">The</tspan> Minish Cap</text>
     </defs>
-    <g stroke-linejoin="round" transform="translate(4 0)">
+    <g stroke-linejoin="round" transform="translate(4 26)">
      <use href="#demoLetters" stroke="#291729" stroke-width="13" transform="translate(0 5)"/>
      <use href="#demoLetters" stroke="#9d5425" stroke-width="10" transform="translate(0 3)"/>
      <use href="#demoLetters" stroke="url(#demoGold)" stroke-width="7"/>
      <use href="#demoLetters" stroke="#6b1a1b" stroke-width="1.5" fill="url(#demoRuby)"/>
+     <g clip-path="url(#demoFace)" fill="#fffada">
+      <path d="M60 66 82 40 77 57 56 85ZM42 98 55 84 54 93 37 112Z" opacity=".8"/>
+      <path class="demo-polish" d="M-112 0H-68L-156 160H-200ZM-55 0H-44L-132 160H-143Z"/>
+     </g>
     </g>
-    <g fill="#ffe392">
-     <path d="M5 178l67-2-9 5ZM555 178l-67-2 9 5ZM72 178l8-5 8 5-8 5ZM488 178l-8-5-8 5 8 5Z"/>
-     <text x="284" y="194" font-size="46" font-weight="bold" letter-spacing="5" text-anchor="middle" stroke="#172524" stroke-width="8" paint-order="stroke" fill="url(#demoGold)">MINISH CAP</text>
+    <g text-anchor="middle" font-family="Georgia,serif" font-weight="bold" paint-order="stroke" stroke-linejoin="round">
+     <text x="285" y="36" font-size="26" letter-spacing="2" fill="url(#demoGold)" stroke="#693414" stroke-width="3">THE LEGEND OF</text>
+     <g class="demo-subtitle">
+      <use href="#demoName" fill="#6c3617" stroke="#6c3617" stroke-width="12" transform="translate(0 2)"/>
+      <use href="#demoName" fill="url(#demoJade)" stroke="url(#demoGold)" stroke-width="10"/>
+      <use href="#demoName" fill="url(#demoJade)" stroke="#fff9cd" stroke-width="6"/>
+     </g>
     </g>
-    <path d="M168 225l43-3v37l-43 4 14-20Zm224 0-43-3v37l43 4-14-20Z" fill="#184e40" stroke="#d6b56c" stroke-width="2"/>
-    <path d="M199 218Q280 207 361 218V255Q280 245 199 255Z" fill="#0c382f" stroke="#ffdc8a" stroke-width="2"/>
-    <text x="283" y="239" font-family="Georgia,serif" text-anchor="middle" font-weight="bold" letter-spacing="6" fill="#ffefb5" font-size="23">DEMO</text>
    </svg>
   </div>
   <div class="demo-hat" aria-hidden="true"><div class="demo-ezlo"></div></div>
+  <div class="demo-elements" aria-hidden="true">
+   ${['earth','fire','water','wind'].map(name=>
+    `<div class="demo-element"><div class="demo-${name}"></div></div>`).join('')}
+  </div>
   <div class="demo-finale"><h2 id="endTitle">THE END</h2><p>Thank you for playing this demo!</p></div>
  </div>
  <div class="demo-action">
