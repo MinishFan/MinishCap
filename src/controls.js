@@ -293,6 +293,7 @@ const gameControls=(()=>{
   }
   const number=e.shiftKey&&/^Digit[0-9]$/.test(e.code)?e.code.at(-1):'';
   const command=reverse.get(k)??reverse.get(number)??(arrows.includes(k)?k:Object.hasOwn(aliases,k)?aliases[k]:null);
+  if(!$('shade').hidden&&$('introDialog')?.open)return chapterIntro.key(e,command);
   if(!command){
    // Wake-up and the small-hole hop also accept an unbound key.
    if(!demoScreen.active&&!e.repeat&&$('shade').hidden){
@@ -449,6 +450,7 @@ const gameControls=(()=>{
   for(const k of previous)if(!now.has(k))release('pad:'+k);
   const intent=[...now].filter(k=>!previous.has(k));
   previous=now;
+  if(inMenu&&$('introDialog')?.open)return chapterIntro.pad(intent);
   const dir=[...now].find(k=>arrows.includes(k));
   if(dir!==repeatKey){repeatKey=dir;repeatAt=ms+365}
   if(inMenu&&editing&&showPad){

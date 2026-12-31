@@ -112,7 +112,7 @@ The initial clean install passed with 156 game scripts, one HTML page, two confi
 
 [Combat doors and respawns](ArenaRetries.md) · Arena comparisons (`proof/src/arena-retries.png`) · Fortress and Mazaal comparisons (`proof/src/fort-retries.png`)
 
-[Animated title and ending](Demo.md) · THE END and Link’s bedroom (`proof/src/end-home.png`) · Phone layout (`proof/src/demo-mobile.png`)
+[Animated title and ending](Demo.md) · [Chapter 00 and the Picori legend](Demo.md#chapter-00) · THE END and Link’s bedroom (`proof/src/end-home.png`) · Phone layout (`proof/src/demo-mobile.png`)
 
 At **47 · Two Links** in the [Elemental Sanctuary](Sanctuary.md), finish Ezlo’s explanation and head straight to the south switches. The route continues through [Ezlo’s past](Reunion.md), Hyrule Town and the [Pegasus Boots quest](Boots.md) to **58 · Across the swamp** in [Castor Wilds](CastorWilds.md). Continue through [Wind Ruins](WindRuins.md) to **68 · Fortress of Winds** and [finish the dungeon](FortressOfWinds.md) to reach **75 · Ocarina of Wind**. [Fly to Lake Hylia](Droplets.md) to start the library quest.
 

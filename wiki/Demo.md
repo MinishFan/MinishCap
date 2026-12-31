@@ -27,6 +27,20 @@ The [opening markup](../src/demo.js) and [animations](../src/demo.css) run befor
 | Four Elements | `proof/src/title-element-export/render.cjs` renders the current inventory models into 24 transparent 160 × 160 frames each. The square frames keep the Wind Element’s outer curl in view. |
 | Ezlo and the ending | [title-art.css](../src/title-art.css) retains the supplied Exelo performance and the original ending artwork. The upright White Sword and two stones stay on the final screen. |
 
+## Chapter 00
+
+Choose **Inventory → Chapters → 00 · Intro** to watch the legend before Zelda’s visit. The [reference video](https://www.youtube.com/watch?v=jS1ZPgjOiYc) ends with the blade being enshrined. The five [stained-glass illustrations](../src/intro-glass.svg) follow that sequence. The two upright scenes put the text alongside the glass on wide screens and below it on phones in portrait.
+
+The [intro player](../src/intro.js) uses USA `TEXT_PICORI` entries 1–5 and the fade and hold times in `tmc-master/src/cutscene.c`. The sixth window belongs to the later Sanctuary scene. The artwork was drawn as vectors with the supplied USA windows as comparison references. The soundtrack uses the game’s existing local mapping for `BGM_STORY` (15). Playback works offline.
+
+The film runs over the paused Chapters menu. Its [controls](Controls.md#chapter-00) let you pause or leave at any point. Closing the film returns focus to **00 · Intro**. It has no checkpoint ID and never calls `loadChapter(0)`, which starts **01 · Link’s home**. All 161 checkpoints keep their existing numbers.
+
+### Chapter 00 verification
+
+The local Chrome check in `proof/src/intro/verify.cjs` started a new adventure and reached the bedroom without an imported save. Playback ended at 46.1 seconds on desktop and in a phone viewport at Easy ×5. The check covered the two phone orientations, pause and resume, keyboard, simulated gamepad and touch input, and restoration of the previous music player. The saved adventure, chapter archive, replay checkpoint, 1 / 161 count and clock were identical before and after viewing. A separate direct-file launch checked reduced motion and opening Chapter 00 before the first autosave.
+
+The local comparison in `proof/src/intro/comparison.png` pairs each USA reference with the corresponding vector window. The five captions match the supplied USA text, including line breaks on wide screens.
+
 ## The last checkpoint
 
 **THE END** appears at **161 · The End**. Watch the credits or skip to the [save choice](Ending.md#the-clear-save). After you choose **Save** or **Don’t Save**, the artwork fills the screen and play pauses.

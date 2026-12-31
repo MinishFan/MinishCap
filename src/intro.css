@@ -1,0 +1,78 @@
+/* A film is always available, outside the numbered checkpoint grid. */
+#book #introWatch{
+ display:flex;justify-content:flex-start;gap:.65em;width:100%;margin-top:.72em;
+ min-height:3em;padding:.48em .8em;border-block:1px solid var(--line);
+ background:linear-gradient(100deg,#145b609c,#2645577a 65%,#25546490);
+ font-family:var(--soft-font)
+}
+#introWatch b{
+ display:grid;place-items:center;width:2.1em;aspect-ratio:1;border:1px solid var(--line);
+ border-radius:50%;background:#102f3da3;color:var(--gold)
+}
+#introWatch strong{font-size:1.04em}
+#introWatch span{font-style:italic;color:var(--dim)}
+#book #introWatch svg{margin-left:auto;width:1.52em;height:1.52em;color:var(--gold)}
+#book #introWatch:is(:hover,:focus-visible){background-color:#548a78;border-color:var(--gold)}
+
+/* One local sheet of stained glass. The two upright windows share a row. */
+#introDialog{
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ margin:0;padding:0;border:0;overflow:hidden;background:#020305;color:#fff4d9;
+ font-family:Georgia,"Times New Roman",serif;touch-action:manipulation
+}
+#introDialog::backdrop{background:#020305}
+#introDialog[open]{display:grid;place-items:center}
+#introScene{
+ width:min(94vw,123dvh,1320px);aspect-ratio:3/2;
+ display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;
+ font-size:clamp(16px,min(3.55vw,4.7dvh),50px)
+}
+#introPane{
+ width:100%;aspect-ratio:5/2;position:relative;overflow:hidden;flex:none;
+ filter:drop-shadow(0 0 .28em #2769ff42) drop-shadow(0 0 1.65em #1c6bff45)
+}
+#introPane img{position:absolute;display:block;width:100%;height:auto;inset:0;pointer-events:none}
+#introCaption{
+ margin:0;padding:.6em 0;white-space:pre-line;text-align:center;line-height:1.38;
+ text-shadow:0 0 .55em #ffe49844,0 .05em .1em #130b00
+}
+#introDialog[data-panel="2"] #introPane{filter:drop-shadow(0 0 .32em #ff703c60) drop-shadow(0 0 1.6em #e5310c50)}
+#introDialog[data-panel="2"] img{top:-100%}
+#introDialog:is([data-panel="3"],[data-panel="4"]) #introScene{flex-direction:row;gap:4%}
+#introDialog:is([data-panel="3"],[data-panel="4"]) #introPane{width:50%;aspect-ratio:3/4}
+#introDialog:is([data-panel="3"],[data-panel="4"]) img{width:200%;top:-120%}
+#introDialog:is([data-panel="3"],[data-panel="4"]) #introCaption{flex:1;text-align:left;line-height:1.5}
+#introDialog[data-panel="4"] img{left:-100%}
+#introDialog[data-panel="5"] img{top:calc(-1100% / 3)}
+
+#introControls{
+ position:absolute;bottom:max(1dvh,env(safe-area-inset-bottom));inset-inline:max(2vw,env(safe-area-inset-left)) max(2vw,env(safe-area-inset-right));
+ display:flex;justify-content:space-between;pointer-events:none
+}
+#introControls button{
+ display:flex;align-items:center;gap:.55em;pointer-events:auto;
+ color:#f3da9f;background:transparent;border:none;box-shadow:none;
+ padding:.5em .7em;min-height:44px;touch-action:manipulation;
+ font:600 clamp(14px,1.28vw,20px)/1.2 "Trebuchet MS",sans-serif
+}
+#introControls button:hover{color:#fff8df}
+#introControls button:focus-visible{outline:2px solid #ffdc8b;outline-offset:-2px}
+#introPause::before{content:"";width:.22em;height:.72em;border-inline:.17em solid}
+#introPause.paused::before{width:.56em;border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#introSkip::after{content:"";width:.78em;height:.72em;background:currentColor;clip-path:polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%)}
+@media(max-aspect-ratio:11/10){
+ #introDialog[data-panel] #introScene{
+  width:96vw;aspect-ratio:auto;gap:3.5dvh;flex-direction:column;
+  font-size:clamp(16px,min(5.5vw,3.8dvh),38px)
+ }
+ #introDialog[data-panel] #introPane{width:min(110vw,115dvh)}
+ #introDialog[data-panel="1"] #introPane{width:min(184vw,123dvh)}
+ #introDialog:is([data-panel="3"],[data-panel="4"]) #introPane{width:min(86vw,41dvh)}
+ #introDialog[data-panel] #introCaption{
+  padding:0;width:90%;text-align:center;white-space:normal;line-height:1.38;text-wrap:balance
+ }
+}
+@media(max-height:420px) and (min-aspect-ratio:11/10){
+ #introScene{width:min(94vw,109dvh);font-size:min(3.55vw,4.8dvh)}
+ #introControls{bottom:env(safe-area-inset-bottom);inset-inline:1vw}
+}

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="roll.css">
 <link rel="stylesheet" href="inventory.css">
+<link rel="stylesheet" href="intro.css">
 <link rel="stylesheet" href="figurines.css">
 <link rel="stylesheet" href="controls.css">
 <link rel="preload" as="image" href="title-clearing.webp">
@@ -183,6 +184,10 @@
   </div>
   <div id="invDlc" role="region" aria-label="Postgame DLC events" hidden></div>
   <div class="invLabel"><small>Chapter select</small><span id="invCount"></span></div>
+  <button id="introWatch" type="button" aria-haspopup="dialog" aria-controls="introDialog">
+   <b>00</b><strong>Intro</strong><span>The Picori legend</span>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z" fill="currentColor"/></svg>
+  </button>
   <div id="invChapters"></div>
  </div>
  <div id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
@@ -258,6 +263,16 @@
 </div>
 <input id="savePicker" type="file" accept=".json,application/json" hidden>
 </div>
+<dialog id="introDialog" aria-label="Chapter 00 · The Picori legend">
+ <div id="introScene">
+  <div id="introPane"><img src="intro-glass.svg" alt="" loading="lazy"></div>
+  <p id="introCaption" aria-live="polite" aria-atomic="true"></p>
+ </div>
+ <div id="introControls">
+  <button id="introPause" type="button" autofocus>Pause</button>
+  <button id="introSkip" type="button">Skip</button>
+ </div>
+</dialog>
 <div id="replayView" role="dialog" aria-modal="true" aria-label="Run replay" hidden>
  <div id="replayBar">
   <strong>Replay <span id="replaySpeed">×5</span></strong>
@@ -293,4 +308,5 @@
 <script defer src="figurine-models.js"></script>
 <script defer src="figurines.js"></script>
 <script defer src="handheld.js"></script>
+<script defer src="intro.js"></script>
 </body></html>

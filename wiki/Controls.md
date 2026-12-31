@@ -88,6 +88,17 @@ Easy mode shows the quest message and a gold arrow. Normal hides both. The same 
 
 Choose 1×, 2× or 5× in Settings. Movement, timers and encounters speed up together. Dialogue still waits for input. Sound and menu navigation retain their regular speed.
 
+## Chapter 00
+
+Open **Inventory → Chapters → 00 · Intro** to watch [the Picori legend](Demo.md#chapter-00). The five stained-glass scenes play in about 46 seconds at every game speed. You can watch before the first autosave. The film ends in Chapters with your adventure still paused.
+
+| Action | Keyboard | Gamepad | Touch |
+|---|---|---|---|
+| Pause or resume | Space | A | Pause or Resume |
+| Return to Chapters | Esc | B | Skip |
+
+Chapter 00 leaves your save, recorded run and speedrun time alone. **01 · Link’s home** still starts a new adventure.
+
 ## Replay and speedrun timer
 
 After the first autosave, open **Inventory → Chapters → Replay ×5**. Watch your run from the opening through the last checkpoint. Any play since that checkpoint stays outside the replay. **Exit** returns to Chapters with your adventure still paused.
