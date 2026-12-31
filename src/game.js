@@ -166,20 +166,36 @@ Object.assign(effects,{
 });
 let music,muted=false,unlocked=false;
 function sound(i){if(muted)return;let a=new Audio('audio/effects/'+effects[i]+'.wav');a.volume=.34*effectsVolume;a.play().catch(()=>{})}
-function play(autoplay=false){
+function play(autoplay=false,denied){
  // Chapter 00 may start before a gesture. Let the browser decide whether
  // it can play, and keep the usual first-input unlock for gameplay.
  if((!unlocked&&!autoplay)||muted||zone==null){music?.pause();return}
  if(!music||music.track!==zone){
   if(music?.dispose)music.dispose();else music?.pause();
+  // Schedule the story loop on the audio thread even before the first
+  // input. A suspended context can start the queued track on activation.
+  if(autoplay)musicPlayer.unlock();
   music=musicPlayer.create(zone,soundtrack.onFinish);
   setMusicLevel()
  }else if(!music.paused||music.ended)return;
- music.play().catch(()=>{})
+ const player=music;
+ player.play().then(()=>{
+  // An allowed automatic start can also continue into the opening walk.
+  if(autoplay&&music===player&&!player.paused){
+   if(player.suspended)denied?.();
+   else unlocked=true
+  }
+ },error=>{
+  if(error?.name==='NotAllowedError'&&music===player)denied?.()
+ })
 }
 function unlock(){
  if(!muted)musicPlayer.unlock();
- if(!unlocked){unlocked=true;play()}
+ if(!unlocked){
+  unlocked=true;
+  // The intro handles gestures itself so a paused film stays silent.
+  if(!$('introDialog')?.open)play()
+ }
 }
 function mute(){
  muted=!muted;

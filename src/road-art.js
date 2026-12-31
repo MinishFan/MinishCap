@@ -152,7 +152,7 @@ function roadSurfaces(id,{top,skirt,block,quad},interior=id){
      const u=x+.46+.34*sin(i*1.35+11*n),v=z+.5+.39*cos(i*.77+9*n);
      oval('caustic',u,v,.09+.056*cos(n+i),.023,-.026,0xdfffff)
     }
-    crenelScenery.shore(quad,x,z,waterAt);
+    crenelScenery.shore(quad,x,z,waterAt,-.06,mountainHeight);
     continue
    }
    if(shelves[i])continue;

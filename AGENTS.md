@@ -131,6 +131,8 @@ Show blocked tiles on the route through Lon Lon Ranch, Lake Hylia, Castor Wilds 
 
 Assign named local music by area, encounter and scene. Preserve the supplied loop points and carry the same track across adjacent rooms without restarting it.
 
+Play the story music during Chapter 00. When a browser blocks autoplay, let one tap enable sound without skipping the intro. Respect mute, volume and pause, and switch to the opening walk’s music when the intro ends.
+
 Once the Pegasus Boots finish charging, a dash damages each vulnerable enemy once per pass and knocks it to the side. Check the path of the shove against walls and floor heights. Keep armor, shields and boss mechanics intact.
 
 Show Rem asleep at his workbench with his cheek over his hands, closed eyes and gently drifting sleep marks. Use the same seated motion in the shop and on the Minish workbench. Restore his face and remove the marks as soon as he wakes.
@@ -240,6 +242,8 @@ In Hyrule Town’s Digging Cave, open both sides of the entrance with one use of
 Apply the same checks to all 13 Digging Cave entrances. Preserve the USA transfer offsets, independent seals, fusion gates, ladders and rewards. Check walking, rolling, taps and stranded saves on both sides, including the central Lake Hylia island after fusion 52.
 
 Keep the waterfalls continuous from crest to pool. After fusions 12, 19, 21, 29 and 66, part the corresponding waterfall around its stone arch. Leave the swimming lane visible and preserve the USA triggers, depth, slopes and lily pad routes.
+
+Round natural shorelines and keep a little animated foam where the water meets land. Blend shallow and deep water without putting foam between them. Check Veil Falls at the gameplay camera angle and preserve the swimming lanes and collision layers.
 
 Let Link walk and turn while using every equippable item. Keep the tool motion in his hands and animate his steps by distance. Preserve independent aim, collision checks, scripted transfers and item awards. Check keyboard, touch, gamepad and Replay ×5.
 

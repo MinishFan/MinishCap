@@ -47,7 +47,7 @@
 
 #introControls{
  position:absolute;bottom:max(1dvh,env(safe-area-inset-bottom));inset-inline:max(2vw,env(safe-area-inset-left)) max(2vw,env(safe-area-inset-right));
- display:flex;justify-content:space-between;pointer-events:none
+ display:grid;grid-template-columns:1fr auto 1fr;pointer-events:none
 }
 #introControls button{
  display:flex;align-items:center;gap:.55em;pointer-events:auto;
@@ -57,6 +57,13 @@
 }
 #introControls button:hover{color:#fff8df}
 #introControls button:focus-visible{outline:2px solid #ffdc8b;outline-offset:-2px}
+#introPause{justify-self:start}
+#introSkip{grid-column:3;justify-self:end}
+#introControls #introSound{border:1px solid #f3da9f80;background:#1a2535;color:#ffedc8}
+#introSound svg{width:1.35em;height:1.35em;flex:none}
+@media(max-width:360px){
+ #introControls button{gap:.35em;padding-inline:.35em}
+}
 #introSkip kbd{font:inherit;font-size:.88em;padding:.1em .36em;border:1px solid #f3da9f99;border-radius:.32em}
 #introSkip kbd:empty{display:none}
 #introPause::before{content:"";width:.22em;height:.72em;border-inline:.17em solid}

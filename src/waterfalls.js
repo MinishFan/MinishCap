@@ -3,13 +3,21 @@
 // artwork reads these rectangles. Swimming, drift and exits use the room.
 const waterfalls=(()=>{
  const clock={value:0},shapes=new Map();
- let sheet,drops,source;
+ let sheet,drops,source,foam;
+ // Let pools use the same Field texture and clock without building a fall.
+ function foamMap(){
+  if(!foam){
+   foam=albedoMap(waterfallBitmaps.foam);
+   foam.colorSpace=T.NoColorSpace
+  }
+  return foam
+ }
  function materials(){
   if(sheet)return;
   source=asset('ObjAnglersWaterfall',new T.Group()).children[0];
-  const wave=albedoMap(waterfallBitmaps.wave),foam=albedoMap(waterfallBitmaps.foam);
+  const wave=albedoMap(waterfallBitmaps.wave),foam=foamMap();
   const relief=albedoMap(waterfallBitmaps.normal);
-  foam.colorSpace=relief.colorSpace=T.NoColorSpace;
+  relief.colorSpace=T.NoColorSpace;
   sheet=new T.MeshBasicMaterial({map:wave,transparent:true,depthWrite:false,side:T.DoubleSide});
   sheet.forceSinglePass=true;
   sheet.onBeforeCompile=shader=>{
@@ -193,5 +201,5 @@ const waterfalls=(()=>{
    draw(id,i%W+width/2,i/W|0,width,length)
   }
  }
- return {build,advance(dt){clock.value=(clock.value+dt)%128}}
+ return {build,clock,foamMap,advance(dt){clock.value=(clock.value+dt)%128}}
 })();

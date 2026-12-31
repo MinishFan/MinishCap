@@ -458,6 +458,9 @@ const skyArt=(()=>{
  function falls(id,{top,skirt,quad}){
   const dig=id==='h22_0',cliffs=new Uint8Array(W*H);
   const level=(x,z)=>height(Math.min(x,W-.001),Math.min(z,H-.001));
+  // Continue the pool through the waterfall, its opened tunnel and the
+  // map exits. Only an actual land neighbour gets a bank.
+  const pool=(x,z)=>!contains(x,z)||wet(type(x,z))||type(x,z)===141;
   const paths=skyROM.exits[id].filter(e=>e.rx&&e.x>0&&(e.x!==56||e.y!==40||townFusion.done(19)));
   const nearDoor=(u,v)=>paths.some(e=>abs(u-e.x/16)<1.17&&abs(v-e.y/16)<1.37);
   for(let i=0;i<W*H;i++){
@@ -478,6 +481,7 @@ const skyArt=(()=>{
     }else{
      top('shallows',x,z,x+1,z+1,y,sky.depth(u,v)===1?0xb7ffff:0x4b92da,4);
      top('caustic',x,z,x+1,z+1,y+.012,0x95deff);
+     crenelScenery.shore(quad,x,z,pool,y,level);
      // North lip of each cascade. Preserve the water in the open
      // quarters of the USA mask and mark the solid quarters with rocks.
      if(t===1073||t===1075)for(let q=0;q<4;q++)if(c&(8>>q))

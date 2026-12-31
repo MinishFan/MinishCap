@@ -3,7 +3,7 @@
 // Numeric chapter ID 0 is Link's home, so neither path calls loadChapter.
 const chapterIntro=(()=>{
  const watch=$('introWatch'),screen=$('introDialog'),scene=$('introScene');
- const caption=$('introCaption'),pause=$('introPause'),skip=$('introSkip');
+ const caption=$('introCaption'),pause=$('introPause'),skip=$('introSkip'),enable=$('introSound');
  // USA TEXT_PICORI 1–5. Timers are display frames, independent of game speed.
  // The sixth window is revealed later in the Elemental Sanctuary.
  const windows=[
@@ -15,6 +15,12 @@ const chapterIntro=(()=>{
  ];
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let elapsed,start,frame,paused,previous,autoplay;
+ function playStory(){
+  enable.hidden=true;
+  play(autoplay,()=>{
+   if(screen.open&&!paused&&!muted&&musicVolume>0)enable.hidden=false
+  })
+ }
  function draw(now){
   let t=(elapsed+(paused?0:now-start))*59.7275/1000;
   for(const [index,[fadeIn,hold,fadeOut,text]] of windows.entries()){
@@ -41,9 +47,10 @@ const chapterIntro=(()=>{
   if(paused){
    elapsed+=now-start;
    cancelAnimationFrame(frame);
+   enable.hidden=true;
    music?.pause()
   }else{
-   start=now;play(autoplay)
+   start=now;playStory()
   }
   draw(now)
  }
@@ -54,16 +61,18 @@ const chapterIntro=(()=>{
   if(!autoplay)unlock();
   previous={music,zone,resume:muted||!music?.paused};
   music?.pause();music=null;
-  zone=soundtrack.records[15];play(autoplay);
+  zone=soundtrack.records[15];
   screen.showModal();
   pause.classList.remove('paused');
   pause.textContent='Pause';
   elapsed=0;paused=false;start=performance.now();
+  playStory();
   draw(start)
  }
  function finish(){
   if(!screen.open)return;
   cancelAnimationFrame(frame);
+  enable.hidden=true;
   if(music?.dispose)music.dispose();else music?.pause();
   ({music,zone}=previous);
   setMusicLevel();
@@ -80,8 +89,12 @@ const chapterIntro=(()=>{
   if(e.repeat)return;
   unlock();
   if(command==='i'||command==='x'||command==='j')return finish();
+  if(!enable.hidden&&command!=='m'){
+   playStory();
+   if(command==='enter')return
+  }
   if(command==='tab')return (document.activeElement===pause?skip:pause).focus();
-  if(command==='m'){mute();if(paused)music?.pause();return}
+  if(command==='m'){enable.hidden=true;mute();if(paused)music?.pause();return}
   if(command==='e'||command==='enter'||e.key===' '){
    if(document.activeElement===skip)finish();else toggle()
   }
@@ -90,7 +103,16 @@ const chapterIntro=(()=>{
   if(intent.includes('x')||intent.includes('i')||intent.includes('q'))finish();
   else if(intent.includes('e'))toggle()
  }
- watch.onclick=()=>show(false);pause.onclick=toggle;skip.onclick=finish;
+ // On touchscreens pointerdown can precede user activation. Retry on the
+ // completed tap, including on the artwork, without toggling or skipping.
+ screen.onclick=e=>{
+  if(!screen.open||e.target.closest('#introPause,#introSkip'))return;
+  unlock();
+  if(!paused)playStory()
+ };
+ watch.onclick=()=>show(false);
+ pause.onclick=()=>{unlock();toggle()};
+ skip.onclick=()=>{unlock();finish()};
  screen.oncancel=e=>{e.preventDefault();finish()};
  window.addEventListener('visibilitychange',()=>{
   if(screen.open&&document.hidden&&!paused)toggle()

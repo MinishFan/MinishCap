@@ -110,6 +110,7 @@ const musicPlayer=(()=>{
   const controller=new AbortController();
   const player={
    track,paused:true,src:'audio/music/'+clip.name+'.mp3',
+   get suspended(){return context.state==='suspended'||context.state==='interrupted'},
    get volume(){return volume},
    set volume(value){
     volume=value;

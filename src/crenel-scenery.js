@@ -52,22 +52,27 @@ const crenelScenery=(()=>{
   }
   return chain
  }
- // Anchor the outside of each shoreline to the four original sand
- // vertices. The beach, underwater skirt and foam share the same bends.
- function shore(quad,x,z,wet){
+ // Anchor the beach, submerged skirt and wash to one contour. Stone
+ // pools already have walls, so only the sandstone maps supply a lip.
+ function shore(quad,x,z,wet,water,level){
+  if(wet(x-1,z)&&wet(x+1,z)&&wet(x,z-1)&&wet(x,z+1)&&
+     wet(x-1,z-1)&&wet(x+1,z-1)&&wet(x-1,z+1)&&wet(x+1,z+1))return;
   const chain=contour(x,z,wet,(u,v,y)=>[x+u,y,z+v]);
-  const rim=p=>[x+p.u,mountainHeight(x+p.u,z+p.v),z+p.v];
+  const rim=p=>[x+p.u,level(x+p.u,z+p.v),z+p.v];
   const uv=([u,,v])=>[u/3.75,v/3.75];
+  const lip=[.09,water+.043],toe=[.153,water-.04];
+  const wash=[level?.102:.006,water+.021],fade=[.438,water+.021];
   let prev=chain.at(-1);
   for(const p of chain){
    if(p.face){
-    const a=prev.vertex([.078,.005]),b=p.vertex([.078,.005]);
-    const foot=prev.vertex([.136,-.092]),toe=p.vertex([.136,-.092]);
-    const edge=[rim(prev),a,b,rim(p)];
-    quad('crenelOchre',...edge,edge.flatMap(uv),0xfffaff,[2.32,1.96,1.96,2.32]);
-    quad('crenelCliff',a,foot,toe,b,[0,.8,0,.7,.25,.7,.25,.8],0xffdea6);
-    const foam=[prev.vertex([.118,-.031]),prev.vertex([.164,-.031]),p.vertex([.164,-.031]),p.vertex([.118,-.031])];
-    quad('caustic',...foam,foam.flatMap(uv),0xaeffff,[1.35,.28,.28,1.35])
+    if(level){
+     const a=prev.vertex(lip),b=p.vertex(lip),start=rim(prev);
+     const edge=[start,a,b,p.start?rim(p):start];
+     quad('crenelOchre',...edge,edge.flatMap(uv),0xfffaff,[2.32,1.58,1.58,2.32]);
+     quad('crenelCliff',a,prev.vertex(toe),p.vertex(toe),b,[0,.8,0,.7,.25,.7,.25,.8],0xffdea6)
+    }
+    const foam=[prev.vertex(wash),prev.vertex(fade),p.vertex(fade),p.vertex(wash)];
+    quad('surf',...foam,foam.flatMap(uv),0xffffff,[1,0,0,1])
    }
    prev=p
   }

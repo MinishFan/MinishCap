@@ -10,9 +10,19 @@ The Flippers change which routes can be crossed in [L’Abîme du Poisson](https
 
 ## Drawing the surface
 
-[Outdoor terrain](../src/ground.js) reuses the Field textures `MI_f_grass_b_01c_alb` and `MI_f_caustic_b_01_alb` exported by `proof/src/ground.py`. Two samples of the same light pattern drift in opposite directions. A single weight on each light vertex makes the glints follow the existing curved shore. The two water meshes keep the same triangles and use one extra texture sample per lit water fragment.
+[Outdoor terrain](../src/ground.js) reuses the Field textures `MI_f_grass_b_01c_alb` and `MI_f_caustic_b_01_alb` exported by `proof/src/ground.py`. Two samples of the same light pattern drift in opposite directions. The weight at each reflection vertex describes how close it is to land. The foam uses that weight, the waterfall clock and the supplied Field foam texture. Its pattern continues around bends and pauses with the game.
 
-At a shallow and deep boundary, the adjoining tiles share a colour at the edge. Centres keep their original depth classification, even in a one-tile lane. This applies to the shared outdoor renderer's wading types 56 and 58. Castor type 62 gets a muted reflection. The ravines in Minish Woods and Eastern Hills remain unlit by this effect. Independent indoor and dungeon surfaces keep their existing materials.
+At a shallow and deep boundary, the adjoining tiles share a colour at the edge. Centres keep their original depth classification, even in a one-tile lane. This applies to the shared outdoor renderer's wading types 56 and 58. Castor type 62 gets a muted reflection. The ravines in Minish Woods and Eastern Hills remain unlit by this effect.
+
+## Veil Falls and pool edges
+
+At [Veil Falls](VeilFalls.md), look at the bank below the long cascade and the little inlet outside the digging cave. The turquoise water marks the shallows. Foam follows the land, so a change from turquoise to blue stays clear. The pool continues through the gap between the streams after fusion 19.
+
+[Veil Falls terrain](../src/sky-art.js) uses [Mt. Crenel’s rounded sandstone edges](../src/crenel-scenery.js) at the height of each pool. The sand, submerged rock face and thin strip of foam follow the same curve. Flat pools in caves and dungeons use their existing walls and get a strip of foam along exposed water tiles. The walls, swimming depths, transfers and collision masks stay in their original positions.
+
+The shared pool renderer blends neighbouring bed colours only where the depth tint changes. The centre of each tile keeps its own colour. A pool on another floor has its own shoreline.
+
+The local check in `proof/src/shore-bank-regression.cjs` matched all 633,540 movement, height and water samples against `ad18572`. Its `geometry` pass checked 55 terrain meshes in 21 fixtures. The 47° browser comparisons in `proof/src/surf-review.cjs` covered the Veil Falls basin, waterfall entrances, the Minish Woods ford, Hyrule Town, North Hyrule Field and the Temple of Droplets. Compare `proof/src/surf-bank-comparison.png` and `proof/src/surf-towncave-comparison.png`.
 
 ## Waterfalls
 
