@@ -219,13 +219,17 @@ const portalFilm=(()=>{
   }
   return false
  }
+ function lip(e){
+  const island=e.type===6,x=e.x/16,z=(e.y+(island?5:0))/16;
+  return new V(x,groundBase(x,z)+(island?1:portalArt.height(room)),z)
+ }
  function* run(){
   const e=nearby();if(!e)return;
   if(dungeon.road.bean){note('Plant the bean in the hole first.');return}
   spell??=prepSpell();
   const temple=e.type===6;
   if(temple)flippers.reset();
-  const x=e.x/16,z=(e.y+(temple?5:0))/16,top=groundBase(x,z)+(temple?1:portalArt.height(room)),type=e.type,dir=e.type2&3;
+  const {x,y:top,z}=lip(e),type=e.type,dir=e.type2&3;
   const shrinking=!tiny,first=stage===27,exit=portalROM.exit[dir];
   const s=current={x,z,dir,top,type,shrinking,entry:new V(x,groundBase(x,z)+.04,z),
    start:hero.position.clone(),lip:new V(x,top+.025,z),travel:Math.max(1,Math.ceil(distance({x,z})*16)),
@@ -268,5 +272,5 @@ const portalFilm=(()=>{
   if(first){yield* textPages(E,34,lines('EzloTalkMinishPortal')[0]);populateJourney()}
   journeyGoal()
  }
- return {nearby,run,skip,cameraStep,clear,get state(){return current}}
+ return {nearby,lip,run,skip,cameraStep,clear,get state(){return current}}
 })();

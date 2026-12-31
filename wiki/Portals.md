@@ -2,7 +2,9 @@
 
 [Play locally](../src/index.html) · [Minish Woods](Village.md) · [Mt. Crenel](Ascent.md) · [Story and test log](Progress.md)
 
-Approach a cracked stump or stone and press **R** or tap **Shrink**. Link jumps onto the rim, Ezlo casts the spell and Link drops into the opening. The camera follows him inside. After three bounces he lands on the floor, walks to the opening and emerges at Minish size. Press **R** or tap **Grow** beside the portal to return to full size.
+Approach a usable portal to see **Shrink** or **Grow** beside it in both Normal and Easy mode. The prompt shows your [Resize binding](Controls.md), which defaults to **R** on a keyboard and **R3** on a gamepad. On a touchscreen, press the on-screen **Y** button or tap the prompt itself. While swimming at Lake Hylia, tap **Shrink** directly so Y stays available for diving.
+
+At a cracked stump or stone, choose **Shrink**. Link jumps onto the rim, Ezlo casts the spell and Link drops into the opening. The camera follows him inside. After three bounces he lands on the floor, walks to the opening and emerges at Minish size. Choose **Grow** beside the portal to return to full size.
 
 The first visit to each interior plays in full. After that, press **R** or **B** during the shrinking sequence, or tap **Skip**. The first-visit flags are stored with the chapter archive. Older saves without these flags show each scene once. To see the first forest portal on an existing save, load **Through the hollow log**, grow beside the stump, then shrink again.
 
@@ -57,6 +59,10 @@ The dust script (`proof/assets/GBA-assets/tmc-master/src/projectile/removableDus
 - The browser combines mounting and casting into one input. The tilted camera, bounded close-up scale, physical height of each platform, lighting, spot pattern, sound effects and walk out of the side opening are 3D adaptations. Reference sheets use the decoded USA layers and platform sprites at rest. The playable scene loads no comparison pictures.
 
 ## Verification
+
+The prompt checks (`proof/src/portal-prompt-test.cjs`) cover the first Woods lesson, the dust seal on Mt. Crenel, the Cave of Flames, Lake Hylia and the upper floor of Dark Hyrule Castle. The prompt disappears out of range and during the spell. A covered portal or a carried green bean leaves it hidden.
+
+Headless Chrome checked 30 views at 1152×720, 720×404 and 390×844, including the summit and the stone in Vaati’s arena. Eight simulated taps started the expected size change. Remapping Resize to **Z** on the keyboard and **A** on a simulated gamepad updated both the prompt and the Easy objective.
 
 In Hyrule Town, flip the pot by the library at (368,62). Shrink beside it, save while small, reload and grow again. All four street Minish appear at Minish size. Gorman leaves room for the resident at (312,266). Growing restores the conversations and wares at open stalls, including Beedle and the Goron Merchant. Repeating the spell keeps the same stock and removes the Minish from Link’s path. The Goron at Lon Lon Ranch also resumes talking to full-size Link while he is still at the ranch.
 

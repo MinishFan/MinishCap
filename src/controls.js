@@ -22,13 +22,18 @@ const gameControls=(()=>{
  const padDefaults=()=>({buttons:[...primary],chords:{...secondary}});
  const held=new Map(),cells=new Map(),padCells=new Map();
  let map=defaults(),layout=padDefaults(),reverse,editing=null,showPad=false,padMode=false,connected=null;
+ let touchMode=!!window.matchMedia?.('(pointer:coarse)').matches;
  let previous=new Set(),neutral=true,focused=true,repeatAt=0,repeatKey='',power=1;
  const label=k=>k===' '?'Space':k==='shift'?'Shift':k.toUpperCase();
  const padButton=k=>padNames[layout.buttons.indexOf(k)]||'Stick';
  const padName=k=>layout.chords[k]?padButton('shift')+' + '+padButton(layout.chords[k]):padButton(k);
  const keyName=k=>padMode&&k!=='m'?padName(k):label(map[k]);
+ const touchControls=()=>touchMode&&connected===null;
+ // On the lake the Y button dives. Tapping the floating prompt still
+ // issues the Resize command while Link is swimming.
+ const resizeKey=()=>touchControls()?(flippers.swimming?'Tap':$('swing').parentElement.dataset.letter):keyName('r');
  const combo=k=>keyName('shift')+' + '+keyName(k);
- const tag=(k,modify=false)=>'<kbd>'+(modify?combo(k):keyName(k)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</kbd>';
+ const tag=(k,modify=false)=>'<kbd>'+(modify?combo(k):k==='r'?resizeKey():keyName(k)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</kbd>';
  const legal=k=>typeof k==='string'&&(k==='shift'||k===' '||/^[\p{L}\p{N}\p{P}\p{S}]$/u.test(k))&&k===k.toLowerCase();
  function apply(saved){
   const next=defaults();
@@ -75,7 +80,9 @@ const gameControls=(()=>{
  function hint(s){
   if(padMode)s=s.replace('movement keys','left stick');
   // Match once. A remapped key can itself be the default for another action.
-  return s.replace(/hold Shift|Shift \+ [BE]|\bSpace\b|← or E|(\bpress|\bhold|\buse|\bthen|\bor|•) ([BEFGHQRCVNLJU])\b/gi,(word,verb,k)=>{
+  return s.replace(/hold Shift|Shift \+ [BE]|\bSpace\b|← or E|Shrink with R\b|(\bpress|\bhold|\buse|\bthen|\bor|•) ([BEFGHQRCVNLJU])\b/gi,(word,verb,k)=>{
+   if(word.toLowerCase()==='shrink with r')return touchControls()?'Tap Shrink':'Shrink with '+resizeKey();
+   if(k?.toLowerCase()==='r')return verb+' '+resizeKey();
    if(verb)return verb+' '+keyName(k.toLowerCase()==='h'?'quick':k.toLowerCase());
    if(word.toLowerCase()==='hold shift')return 'Hold '+keyName('shift');
    if(word==='← or E')return (padMode?'D-pad left':'←')+' or '+keyName('e');
@@ -89,7 +96,7 @@ const gameControls=(()=>{
    '#talk':keyName('e'),'#dialog aside':keyName('e'),'#figConfirm':keyName('e'),'#roll':keyName('x'),'#dash':keyName('shift'),
    '#boomerang':keyName('u'),
    '#gust':keyName('f'),'#guard':keyName('quick'),'#shieldTool':keyName('g'),'#cane':keyName('c'),'#bomb':keyName('b'),'#bow':keyName('v'),'#dig':keyName('n'),'#lantern':keyName('l'),'#cape':keyName('j'),
-   '#pull':combo('e'),'#portalSkip':keyName('r'),'#prompt':keyName('e'),
+   '#pull':combo('e'),'#portalSkip':keyName('r'),'#prompt':keyName('e'),'#resizePrompt':resizeKey(),
    '#swing':keyName(['Grow','Shrink'].includes($('swing').dataset.label)?'r':' ')
   };
   for(const [selector,name] of Object.entries(tags)){
@@ -110,6 +117,11 @@ const gameControls=(()=>{
  function usePad(on){
   if(on===padMode)return;
   padMode=on;refresh()
+ }
+ function useTouch(on){
+  if(on===touchMode)return;
+  touchMode=on;
+  if(typeof goal!=='undefined'&&goal)refreshTask()
  }
  function draw(message){
   if(!cells.size)return;
@@ -247,7 +259,7 @@ const gameControls=(()=>{
    return
   }
   if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
-  usePad(false);
+  useTouch(false);usePad(false);
   const number=e.shiftKey&&/^Digit[0-9]$/.test(e.code)?e.code.at(-1):'';
   const command=reverse.get(k)??reverse.get(number)??(arrows.includes(k)?k:Object.hasOwn(aliases,k)?aliases[k]:null);
   if(!command){
@@ -446,6 +458,7 @@ const gameControls=(()=>{
   }
   if((rx||rz)&&(gust.active||inLily()))gust.stickAim=hero.rotation.y=Math.atan2(rx,rz)
  }
+ window.addEventListener('pointerdown',e=>useTouch(e.pointerType==='touch'),true);
  window.addEventListener('focus',()=>{focused=true;selectPad(readPad())});
  window.addEventListener('gamepadconnected',e=>{if(connected===null)selectPad(e.gamepad)});
  window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===connected)selectPad(readPad(connected))});

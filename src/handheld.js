@@ -32,7 +32,7 @@ const handheld=(()=>{
   change(e.pointerId,(horizontal?(x<0?'a':'d'):'')+(vertical?(y<0?'w':'s'):''))
  }
  function enabled(el){
-  return !el.disabled&&!gameControls.connected&&!sequence&&$('shade').hidden&&!demoScreen.active
+  return !el.disabled&&(!gameControls.connected||el.id==='resizePrompt')&&!sequence&&$('shade').hidden&&!demoScreen.active
  }
  function end(id,canceled){
   const el=captures.get(id);
@@ -60,7 +60,7 @@ const handheld=(()=>{
  pad.onpointermove=e=>{if(captures.get(e.pointerId)===pad)steer(e)};
  // Secondary touches may never produce a click. Start every gameplay
  // button on contact, keeping clicks for keyboard and assistive activation.
- const commands={roll:'x',talk:'e',swing:' ',guard:'quick',shieldTool:'g',dash:'dash',
+ const commands={roll:'x',talk:'e',swing:' ',resizePrompt:'r',guard:'quick',shieldTool:'g',dash:'dash',
   gust:'f',cane:'c',cape:'j',lantern:'l',dig:'n',bow:'v',boomerang:'u',bomb:'b'};
  const activate=e=>!e?.detail&&!e?.pointerType;
  for(const [id,key] of Object.entries(commands)){

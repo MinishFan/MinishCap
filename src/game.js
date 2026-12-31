@@ -815,14 +815,46 @@ function nearest(){
  near=targets[0]||townRoute.prompt()||townRoute.ladder()||closestRock()
 }
 $('fuseTown').onclick=()=>townFusion.fuse();
+function resizePoint(){
+ if(movingTool||rolling||gust.active||heldStone||rockBusy()||roadItems.holding||roadItems.spinning||
+    windCap.active||flames.inPit||flippers.falling||palaceMotion.fieldJump()||sky.busy()||dungeon.road.bean)return;
+ const portal=nearbyPortal();
+ if(portal)return portal.position??portalFilm.lip(portal)
+}
+function showResizePrompt(p,label){
+ const button=$('resizePrompt'),html=gameControls.tag('r')+' '+label;
+ if(button.innerHTML!==html)button.innerHTML=html;
+ const [sx,sy]=project(p.x,p.y+.8,p.z);
+ const [hx,hy]=project(hero.position.x,hero.position.y+2.35*hero.scale.x,hero.position.z);
+ const compact=innerWidth<=760||innerHeight<=530;
+ const margin=74,clampX=x=>Math.max(margin,Math.min(innerWidth-margin,x));
+ let x=clampX(sx),y=Math.min(sy,innerHeight-(innerWidth<=615?175:compact?155:110));
+ if(abs(hx-x)<margin+16)y=Math.min(y,hy-8);
+ // Leave the Easy arrow pointing at the portal. Other nearby actions
+ // (such as lifting a jar) keep their own prompt and key.
+ for(const [el,width,clearance] of [[$('guideArrow'),94,28],[$('prompt'),152,56]]){
+  if(el.hidden)continue;
+  const left=parseFloat(el.style.left),top=parseFloat(el.style.top);
+  if(abs(left-x)<width&&abs(top-y)<74)y=Math.min(y,top-clearance)
+ }
+ // Near a north wall the room title occupies the space above the rim.
+ const titleBottom=compact?75:112;
+ if(y<titleBottom+52&&abs(x-innerWidth/2)<innerWidth*.25+margin){
+  const left=sx>innerWidth-margin-110||sx<innerWidth/2&&sx>=margin+110;
+  x=clampX(sx+(left?-110:110));y=titleBottom+52
+ }
+ button.style.left=x+'px';button.style.top=Math.max(60,y)+'px'
+}
 function prompts(){
+ const portal=!sequence&&resizePoint(),resizeLabel=tiny?'Grow':'Shrink';
  townFusion.tick();
  $('location').hidden=windCap.active||!!aim?.hideLocation||room==='court'&&!!sequence;
  $('controls').hidden=!!sequence;
  updateQuestVisibility();
  $('marker').hidden=true;
  $('guideArrow').hidden=true;
- $('prompt').hidden=!!sequence||!near;
+ $('prompt').hidden=!!sequence||!near||near.kind==='portal';
+ $('resizePrompt').hidden=!portal;
  if(dialog?.id==='17:38'||action?.exclamation||action?.question){
   $('marker').hidden=false;$('marker').textContent=action?.exclamation?'!':'?';
   place($('marker'),{x:hero.position.x,z:hero.position.z,h:hero.position.y+2.55})
@@ -851,16 +883,16 @@ function prompts(){
  $('swing').hidden=!shield&&!blade&&!heldStone;
  let control=blade?'Slash':'Shield';
  if(heldStone||roadItems.holding)control='Throw';
- else if(atStump())control=tiny?'Grow':'Shrink';
+ else if(portal)control=resizeLabel;
  else if(roadItems.charging){
   const split=(room==='sanctuary'||room==='h46_2'||townRoute.splitRoom()||room==='ranchCave'||room==='tunnel'||fortRoute.splitRoom()||temple.splitRoom()||sky.splitRoom())&&dungeon.sanctuary?.infused;
   control=split?(roadItems.splitReady?'Walk':'Charge'):(roadItems.ready?'Release':'Charge')
  }
- if($('swing').dataset.label!==control){$('swing').dataset.label=control;$('swing').innerHTML=gameControls.tag(!heldStone&&atStump()?'r':' ')+' '+(control==='Slash'?'Sword':control)}
+ if($('swing').dataset.label!==control){$('swing').dataset.label=control;$('swing').innerHTML=gameControls.tag(portal?'r':' ')+' '+(control==='Slash'?'Sword':control)}
  }
  if(typeof handheld!=='undefined')handheld.refresh();
  if(easyMode&&$('marker').hidden)drawGuide();
- if(near){
+ if(!$('prompt').hidden){
   const data=near.userData,catching=data.drop===96;
   if(data.pour||catching){
    const slot=typeof backpack==='undefined'?'':backpack.quickItem();
@@ -872,6 +904,7 @@ function prompts(){
   if(near===things.smithChest)place($('prompt'),hero.position,66);
   else place($('prompt'),{x:near.position.x,z:near.position.z,h:near.position.y+(lifting?1.31:1.9)})
  }
+ if(portal)showResizePrompt(portal,resizeLabel)
 }
 function interact(){
  if(movingTool)return;

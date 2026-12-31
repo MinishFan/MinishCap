@@ -646,6 +646,7 @@ function* lesson(){
  yield* textPages(E,34,lines('08012C98')[0]);
  setGoal(27,'Step on the stump • R',...portalPos,false)
 }
-function atStump(){return flames.here()?!!flames.portal():!!portalFilm.nearby()}
+function nearbyPortal(){return flames.here()?flames.portal():portalFilm.nearby()}
+function atStump(){return !!nearbyPortal()}
 function* transform(){if(flames.here())yield* flames.resize();else yield* portalFilm.run()}
 events[26]=lesson;
