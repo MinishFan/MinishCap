@@ -242,3 +242,5 @@ Keep the waterfalls continuous from crest to pool. After fusions 12, 19, 21, 29 
 Let Link walk and turn while using every equippable item. Keep the tool motion in his hands and animate his steps by distance. Preserve independent aim, collision checks, scripted transfers and item awards. Check keyboard, touch, gamepad and Replay ×5.
 
 Let Vaati’s cape hang from his shoulders at rest. The folds and embroidered eye should trail his steps, swing as he turns and settle when he stops. Check the game, Blender actions and turntable from the side and back.
+
+When Ezlo’s story returns to North Hyrule Field, restore the five hollow trees with their current Kinstone seals, the bridge, signs, rocks and ordinary enemies before the field fades in. Keep the ambush cleared and save checkpoint 49, Ezlo’s past, only after the final dialogue.

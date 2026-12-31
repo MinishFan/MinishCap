@@ -35,7 +35,15 @@ The crown stays in place during message `19:20` and Ezlo’s return jump. It com
 
 Player screenshot and corrected view (`proof/src/ezlo-story.png`) · Run the comparison (`proof/src/test.html?reunion=hair#road`)
 
+## Returning to North Hyrule Field
+
+The four [hollow trees around Link](FusionRewards.md#north-hyrule-field) and the fairy tree to the east keep their individual Kinstone seals. They should already be visible when Ezlo speaks on the ground. The bridge, lever, signs, breakable rocks and ordinary enemies also return in their current states. The two Spear Moblins stay defeated.
+
+The workshop cutaway used to rebuild only the terrain. The normal field entry places the hollow trees separately so each entrance can reflect its fusion. The [return sequence](../src/reunion.js) now clears the ambush and runs that same entry code before the fade-in. It saves **49 · Ezlo’s past** after Link puts Ezlo back on and the final line closes.
+
 ## Verification
+
+The local check `node proof/src/reunion-field-check.cjs` follows the encounter into the workshop and back with zero, two and five open trees. It checks both bridge states, the signs, rocks, enemy roster, unchanged terrain and collision grids, checkpoint timing, walking and save reload. The matched views in `proof/src/reunion-field-comparison.png` show the return dialogue and the first playable frame with the northwest and southeast trees open.
 
 The reunion test (`proof/src/reunion-test.cjs`) checks the hairline against the original LA vertices, follows the head attachment through the jump at 60 Hz and verifies the bonnet after landing and reloading.
 

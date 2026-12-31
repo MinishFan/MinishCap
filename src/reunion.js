@@ -201,7 +201,10 @@ const reunion=(()=>{
   yield* say(E,lines(script)[6]);yield* fade(true,true);
   yield* memory();
   const target=spots('PlayerSeenOriginStory')[0],entry=R.storyEzlo[0];
-  sceneFor('castleNorth',...target);soundtrack.cue(null);
+  // Select the ordinary field roster before the fade-in. The Kinstone
+  // trees and bridge are placed on entry, separately from the terrain.
+  delete state().ambush;state().reunion=true;
+  sceneFor('castleNorth',...target);populateJourney();soundtrack.cue(null);
   hero.rotation.y=-pi/2;cap=false;
   ezlo=capGround=group(active);ezlo.userData.name=E;placeAt(ezlo,entry.x,entry.y);
   people.push(ezlo);groundBonnet(ezlo,companion);face(ezlo,hero);equip();
@@ -209,8 +212,7 @@ const reunion=(()=>{
   yield* say(E,lines(entry.script)[0]);
   yield* joinEzlo();yield wait(waits(entry.script)[0]);
   hero.rotation.y=0;yield* say(E,lines(script)[7]);
-  delete state().ambush;state().reunion=true;
-  roadStart=target.slice();journeyGoal();soundtrack.cue(soundtrack.track(room))
+  journeyGoal();soundtrack.cue(soundtrack.track(room))
  }
  function* memory(){
   const [camera,teacher,capEntry,student]=D.memory;
