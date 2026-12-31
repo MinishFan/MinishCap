@@ -7,6 +7,10 @@ function guideChuchu(){
 // so that a new opening never causes an autosave or advances the chapter.
 function guideBossHint(){
  switch(room){
+  case 'h139_0':
+  case 'h138_0':
+  case 'h138_1':
+   return vaatiBoss.objective();
   case 'd0':{
    if(dungeon.miniboss)break;
    const worm=shrineFight.enemies.find(e=>e.hp>0);
@@ -162,8 +166,13 @@ function drawGuide(){
  // A standing Chuchu's vulnerable foot is well below its face.
  const chu=guideChuchu();
  const foot=chu&&!(chu.charge>0)&&['move','crouch','land'].includes(room==='dBoss'?chu.state:chu.mode);
- const height=(floor||foot) ? .22 : 1.85;
- const [sx,sy]=project(x,groundHeight(x,z)+height,z);
+ // The overturned palm already supports Link at the height of its rim.
+ // Point to that surface and the southern doorway at walking height.
+ const ground=groundHeight(x,z);
+ const opening=room==='h139_0'&&tiny&&ground>0||
+  (room==='h138_0'||room==='h138_1')&&dungeon.dark.vaati.body.inner?.won;
+ const height=(floor||foot||opening) ? .22 : 1.85;
+ const [sx,sy]=project(x,ground+height,z);
  const [px,py]=project(p.x,p.y+height,p.z);
  const [left,top,angle]=guidePlacement(sx,sy-22,px,py-22,innerWidth,innerHeight);
  const arrow=$('guideArrow');

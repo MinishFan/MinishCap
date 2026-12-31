@@ -80,7 +80,7 @@ function guideCastle(){
   if(r.area===138)return m.inner.won?[152,211]:point(m.inner.eyes[0]);
   const flipped=m.flipped.findIndex(Boolean);
   if(tiny&&flipped>=0)return [m.hands[flipped].x,m.hands[flipped].y+2];
-  if(tiny||flipped>=0)return point(darkROM.entities[room].find(e=>e.kind==='manager'&&e.subtype===3));
+  if(tiny||flipped>=0)return point(vaatiBoss.portalStone);
   if(m.arms){
    const arms=m.hands.filter((_,i)=>m.arms&(1<<i));
    const exposed=arms.filter(a=>a.mode!=='burrow');

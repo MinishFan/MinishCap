@@ -246,3 +246,5 @@ Let Vaati’s cape hang from his shoulders at rest. The folds and embroidered ey
 When Ezlo’s story returns to North Hyrule Field, restore the five hollow trees with their current Kinstone seals, the bridge, signs, rocks and ordinary enemies before the field fades in. Keep the ambush cleared and save checkpoint 49, Ezlo’s past, only after the final dialogue.
 
 After cutscenes, check scenery, trees, NPCs and living enemies at the first playable frame and after reload. Restore the current story and fusion state before the fade-in. Remove temporary actors and prompts, preserve cleared encounters and refresh size-dependent interactions when Link shrinks or grows.
+
+In Vaati’s Wrath, keep the shrinking stone visible at the top left of the platform at (48,40) from the start. Use that position for collision, Shrink, Grow, the Easy arrow and the arm’s protected area. Mark the opening in each overturned palm and keep tiny Link visible as he enters. Check walking and tapping into both arms, the south exits and growth at the stone. Preserve the USA arm transfer offsets and timers.

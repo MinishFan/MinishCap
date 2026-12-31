@@ -12,7 +12,7 @@ The chapter numbers below are the ones shown in Inventory. Coordinates are USA r
 | 156 | Vaati Transfigured, `h140_0` | Reveal the outer eyes with arrows. Dodge falling rocks and cut dark patches with the sword to find more arrows. Match the four red eyes with four Links on the split tiles. Approach in formation, swing together, then attack the exposed core. |
 | 157 | Return to `h136_6`, then `h137_0` | Head north. After Ezlo speaks, stand in line with the statue and release a charged spin. One of the four rays must touch Zelda. |
 | 158 | Castle escape | Follow the escape route with Zelda. The encounter in the garden leads to the final battle. |
-| 159 | Vaati’s Wrath, `h139_0` | Hit an arm with the Cane of Pacci. Shrink at the north portal, walk into the overturned end and attack the red eye inside. Leave by the south passage, grow at the same portal and repeat for the other arm. Use the Flame Lantern in the second arm. |
+| 159 | Vaati’s Wrath, `h139_0` | Flip a hand with the Cane of Pacci. Shrink at the top-left stone and enter the [glowing ring in the palm](#wraths-arms). Hit the red eye, leave to the south and grow at the stone. Repeat for the other hand. Use the Flame Lantern in the second arm. |
 | 159 | Final volleys | Grow again. Form a horizontal line of four Links on the south panels. Face north and return all four shots together. Strike the exposed eye. Complete this sequence three times. |
 | 160 | Castle garden, `h137_1` | The falling cap leads into the ending sequence. |
 
@@ -34,9 +34,15 @@ Choose the split panels that match the red eyes. For a [side attack like the one
 
 ### Wrath’s arms
 
-An arm can dive beneath the arena. Watch for the orange mark, step away from it and fire the Cane when the hand surfaces. A buried hand cannot be flipped and does not obstruct a roll. The arm routine (`proof/assets/GBA-assets/tmc-master/src/enemy/vaatiArm.c`) uses the four offsets at `0xD12F8` to choose a spot one tile west, north, east or south of Link. A strike near the shrinking portal instead surfaces at (176,64).
+The **shrinking stone is in the top-left corner of the platform** at (48,40). It is visible from the start of the fight.
 
-Look for the gold ring on the overturned wrist. At Minish size walk into the ring, find [the red pupil among the decoys](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=681s) and strike it. Light the second chamber before attacking. The time inside is 30 seconds minus the whole seconds left on the overturned arm when Link enters.
+1. **Flip a hand** with the Cane of Pacci (**C** by default). If the arm dives, step away from the orange mark and wait for it to surface. The stone and the overturned palm both glow after a successful hit.
+2. **Shrink** at the stone. Walk up from below or tap the stone to approach it, then press **R** or use the on-screen **Shrink** button. The stone stays in the arena.
+3. **Enter the palm** while small. Walk into the centre of the glowing ring inside the gold cuff, or tap the ring. Entry is automatic. If the hand turns back over, grow at the stone and hit the hand again.
+4. **Strike [the moving red eye](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=681s)** with the sword. In the second arm, light the Flame Lantern (**L**) first. Either hand can be the first one.
+5. **Leave through the south passage** and grow at the same stone. Repeat for the other hand. After the second arm, grow again and head to the four southern panels.
+
+The hand stays overturned for 15 seconds of gameplay. The shrinking sequence pauses that timer. The time inside is 30 seconds minus the whole seconds left on the overturned arm when Link enters. Easy mode updates the objective and arrow for each step. The glow and tap controls also work in Normal mode.
 
 ### Wrath’s three knockdowns
 
@@ -56,11 +62,14 @@ With all four eyes down, run north and hit the core within 240 ticks. A normal h
 | Transfigured | `0x13AC0C`, `0xD0ABC`, `0xD0B74`, `0xD18B4` | Arrival at (176,216), layer 2. Health comparison values 240, 208 and 192. Eight eye offsets, four vulnerable eyes and a 16-tick simultaneous-hit window. |
 | Transfigured projectiles | `0x13269C`, `0xABCC4`, `0xABD70`, `0xABE04`, `0xABE88` | Three speeds, flight duration, rock coordinates, starting height, velocity, gravity and upper-layer tile substitutions. |
 | Victory and rescue | `0x13AC20`, `0xEBAF4`, `0xEADB8`, `0xEAE00` | Return to (168,120), scripted walk to (168,44) and the original north transfer. The barrier across tile row 13 closes after the rescue hint and lifts on purification. |
-| Wrath | `0x13AC34`, `Vaati3StartManager_Type1_Init` | Link arrives at (176,136). Vaati starts at (176,72). The portal manager is at (176,40). |
+| Wrath | `0x13AC34`, `Vaati3StartManager_Type1_Init` | Link arrives at (176,136). Vaati starts at (176,72). |
+| Shrinking stone | Object `0xEAB50`, manager `0xEAB60` | The USA records both specify (176,40). The 3D version moves the stone eight tiles west to (48,40) so it stays visible. Shrink and Grow both land at (48,59). |
 | Arm interiors | `0xD13EC`, `0x13AC48`, `sub_StateChange_Vaati3_Main` | Both rooms start Link at (152,184) with eight eyes at (152,104). Each real eye has 32 health. The first and second rooms follow the order of entry. Exit places Link eight pixels south of the arm. |
 | Defeat | `vaatiWrath.c`, `0xD1D98`, `Npc4EV3Defeated`, `0x13AC5C` | Three separate openings of eight health each. After the cap falls, the garden transfer lands at (168,136), facing west. |
 
 `dungeon.dark.vaati` stores phase, health, guards, revealed eyes, attacks, arm state, timers, doors and rescue progress separately from the rendered actors. Sealed-room retries use an interior spawn. A valid loaded position is retained. The final defeat sets the boss flag before the garden transfer.
+
+The arm routine (`proof/assets/GBA-assets/tmc-master/src/enemy/vaatiArm.c`) uses four offsets at `0xD12F8` to choose a spot one tile west, north, east or south of Link. The protected area around the portal moves with the stone. An arm targeting that area surfaces at (48,64). Older saves with Link inside the stone resume on its south side. A trapped open palm moves clear with its timer intact.
 
 ### Finding arrows during Transfigured
 
@@ -93,6 +102,9 @@ node proof/src/vaati-boss-test.cjs
 node proof/src/vaati-reborn-combat.cjs
 node proof/src/vaati-transfigured-test.cjs
 node proof/src/vaati-wrath-volley-test.cjs
+node proof/src/wrath-entrance-test.cjs
+node proof/src/wrath-portal-bounds.cjs
+node proof/src/wrath-stone-save.cjs
 node proof/src/boomerang-vaati-replay-test.cjs
 node proof/src/boomerang-vaati-replay-test.cjs --decline
 node proof/src/vaati-art-ending.cjs
@@ -103,6 +115,10 @@ node --run lint
 These checks passed. The ROM check compares the cartridge identity, regenerated tables, barrier and two special transfers. The CPU test uses fixed randomness, direct aiming and movement and equipment inputs from the statue platform through Reborn, Transfigured, Zelda’s rescue and the first escape room. It resumes at the Wrath arrival and completes both arms and all three knockdowns through the first garden dialogue. It also checks death recovery, keyboard and tap movement and reload in the three arenas and first arm. Isolated tests check all four armor masks against a solo sword strike, the unlit second arm against a spin and the timed arm exit.
 
 The individual combat tests cover saving during a warp, interrupting a barrage, restoring older battle saves, reloading partway through a volley, rejecting a second return from the same sword and recovering after a miss. Completed-save tests replay the final fight with both credits choices and check the return home with earned equipment intact.
+
+The entrance tests start at checkpoint 159. They tap the raised left palm at ×1 and the right palm next to the stone at ×5, defeat both eyes and tap the south exit at (152,211). They also check the Easy prompts, the right arm first in Normal mode and a hand closing and reopening. Eight save checks cover both sizes inside and outside the stone, including the former portal position. The local comparison in `proof/src/wrath-upper-left-comparison.png` shows the placement and both openings at the 47° camera angle.
+
+The USA check in `vaatiArm.c` uses a three-pixel tolerance on each axis around (hand X, hand Y + 2). A tap on the raised ring now sends Link to that point. On the way in, his feet and shadow follow the palm. The south exit still requires Y ≥ 211. A tap at the threshold routes through it because the closest pathfinding cell can end at Y = 210.
 
 The dialogue checks cover group 22 entries 45, 46, 47, 50, 52, 57, 56, 72, 67, 69, 70, 71, 81 and 89 in sequence. The escort between the two runs and the remainder of the ending are handled by [dark-ending.js](../src/dark-ending.js).
 

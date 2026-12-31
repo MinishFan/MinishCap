@@ -4,6 +4,10 @@
 const vaatiBoss=(()=>{
  const R=vaatiBossROM,V1=R.reborn,V2=R.transfigured,V3=R.wrath;
  const PLAZA='h137_0',FIRST=R.drop.to,SECOND='h140_0',LAST='h139_0';
+ // Move the stone eight tiles west for this arena's 3D camera. Keep the
+ // source manager's height on the map and its south-facing exit.
+ const portalStone={...darkROM.entities[LAST].find(e=>e.kind==='manager'&&e.subtype===3),x:48,type:1};
+ const palmY=a=>a.y+2,palmHeight=.89;
  const D=()=>darkCastle.state(),X=()=>hero.position.x*16,Y=()=>hero.position.z*16;
  const inside=id=>id==='h138_0'||id==='h138_1';
  const near=(x,y)=>hypot(X()-x,Y()-y),pick=a=>a[Math.floor(gameRandom()*a.length)];
@@ -85,7 +89,12 @@ const vaatiBoss=(()=>{
   let safe;
   if(room===FIRST)safe=s.returned?[168,120]:[R.drop.tx,R.drop.ty];
   else if(room===SECOND)safe=[176,216];
-  else if(room===LAST)safe=[176,136];
+  else if(room===LAST){
+   safe=[176,136];
+   // Older saves can have Link or an open palm on the new stone.
+   if(near(portalStone.x,portalStone.y)<10)placeAt(hero,portalStone.x,portalStone.y+19);
+   for(const [i,a] of s.body.hands.entries())if(s.body.flipped[i])clearPalm(a)
+  }
   else if(inside(room))safe=[R.enter.tx,R.enter.ty];
   else if(room===PLAZA)safe=s.rescue?[120,152]:[120,360];
   if(!safe)return;
@@ -131,9 +140,10 @@ const vaatiBoss=(()=>{
   }
   else if(room===LAST){
    build(3);
-   b.manager=darkROM.entities[room].find(e=>e.kind==='manager'&&e.subtype===3);
-   const e=b.manager,o=b.portal=portalArt.stone(e.x/16,e.y/16);
+   const e=portalStone,o=portalArt.stone(e.x/16,e.y/16);
    o.rotation.y=pi-(e.type2&3)*pi/2;o.scale.y=portalArt.height(room);
+   b.stoneLight=openingLight(active,1.23);
+   b.stoneLight.position.set(e.x/16,.08,e.y/16);
    aim={position:hero.position,viewHeight:16.5}
   }else if(inside(room)){
    b.orbs=s.body.inner.eyes.map(()=>eye(active,1.08));
@@ -498,11 +508,32 @@ const vaatiBoss=(()=>{
    const sign=i?1:-1,pivot=group(o,sign*1.26,1.63,-.26);
    const wing=model('VaatiWing'+i,pivot,sign*1.16,-.33,0,2.45,1.63,.8);
    wing.rotation.x=-1.24;paint(wing,0x7966bd,0x1e0f47);
-   b.wings.push({pivot,sign,targets:wingCycle(wing)});
+   b.wings.push({pivot,wing,sign,targets:wingCycle(wing)});
    b.hands.push(buildArm(i))
   }
   b.orbs=Array.from({length:form===2?8:4},()=>eye(o,form===2?.88:.81));
   b.shade=shadow(o,0,0,size*1.09)
+ }
+ // Matching light on the Minish stone and the open ends of the arms.
+ // Keep the rim level, independent of the claw's roll and the stone's scale.
+ function openingLight(parent,r){
+  const o=group(parent);
+  o.rim=trim(o,Array.from({length:17},(_,i)=>[r*cos(i*pi/8),0,r*sin(i*pi/8)]),
+   .059,0x88ffcd,0x45ffbc);
+  o.rim.castShadow=false;
+  o.sparks=Array.from({length:5},()=>{
+   const spark=portalChamber.glow(o,0xafffe5,.78);
+   b.materials.push(spark.material);return spark
+  });
+  o.pulse=t=>{
+   o.rim.scale.setScalar(1+.055*sin(t*.09));
+   o.sparks.forEach((p,i)=>{
+    const a=2*pi*i/5+t*.037,f=(t/48+i/5)%1;
+    p.position.set(r*cos(a),.04+f*(.65+r),r*sin(a));
+    p.material.opacity=sin(pi*f)
+   })
+  };
+  o.visible=false;return o
  }
  function buildArm(i){
   const root=group(active),claw=root.claw=group(root);
@@ -527,6 +558,8 @@ const vaatiBoss=(()=>{
    const t=k*2*pi/9;return [.54*cos(t),.36*sin(t),0]
   }),.115,gold,glow);
   root.mark=model('ShrinePool',root,0,0,0,.87,.07,.87);
+  root.mouth=openingLight(root,.41);
+  warpPool(root.mouth,0,0,.92,.07,.92,-.085,0x110627,0x0a0015);
   root.visible=!!s.body.started;
   return root
  }
@@ -548,11 +581,16 @@ const vaatiBoss=(()=>{
   hand.cuff.position.set(0,opening?-.42:0,opening?.125:-.43);
   hand.cuff.rotation.x=opening?pi/2:0;
   hand.cuff.scale.set(1,opening?1.5:1,1);
-  hand.mark.visible=opening||hidden&&a.time>30;
+  hand.mouth.visible=opening;
+  if(opening){
+   hand.mouth.position.set(x,palmHeight,palmY(a)/16);
+   hand.mouth.pulse(b.age)
+  }
+  hand.mark.visible=hidden&&a.time>30;
   if(hand.mark.visible){
-   hand.mark.position.set(x,opening?.837+.024*wave:.09,z+(opening?.125:0));
+   hand.mark.position.set(x,.09,z);
    hand.mark.rotation.y=m.age*.12;
-   paint(hand.mark,opening?0x190d32:0xffa718,opening?0x220d40:0xa54407)
+   paint(hand.mark,0xffa718,0xa54407)
   }
   if(hidden){
    for(const q of hand.joints)q.visible=false;
@@ -599,15 +637,22 @@ const vaatiBoss=(()=>{
   const f=m.form,root=b.body;
   if(!root)return;
   if(m.started&&!m.exploding)root.visible=!m.hidden;
-  if(f===3&&m.started&&!m.exploding){
-   // Fade the body at the portal, including its goldwork. The arms have
-   // independent wrist fittings and remain visible when they can hit Link.
-   const front=Y()<74&&abs(X()-m.x)<42;
+  if(f===3&&m.started){
+   // Only fade Wrath when he covers Link or an open palm. Using the
+   // upper-left stone leaves the boss and the attack lanes visible.
+   const covered=(x,y)=>abs(x-m.x)<34&&y<=m.y&&y>m.y-68;
+   const front=!m.dead&&!m.exploding&&(covered(X(),Y())||
+    m.hands.some((a,i)=>m.flipped[i]&&covered(a.x,palmY(a))));
+   b.stoneLight.visible=!m.dead&&!portalFilm.state&&(tiny||m.flipped.some(Boolean)||atStone());
+   if(b.stoneLight.visible)b.stoneLight.pulse(b.age);
    if(b.front!==front){
-    b.front=front;
+    b.front=front;b.shade.visible=!front;
     root.traverse(p=>{
      if(p.isMesh&&b.materials.includes(p.material)){
-      p.material.transparent=front;p.material.opacity=front?.26:1;p.material.needsUpdate=true
+      const wing=b.wings.some(w=>w.wing===p.parent);
+      const opacity=wing ? .72 : p.parent===b.shell ? .32 : .13;
+      p.castShadow=!front;
+      p.material.transparent=front;p.material.opacity=front?opacity:1;p.material.needsUpdate=true
      }
     })
    }
@@ -1222,11 +1267,16 @@ const vaatiBoss=(()=>{
   }
  }
  const buried=a=>a.mode==='burrow';
+ function clearPalm(a){
+  if(hypot(a.x-portalStone.x,palmY(a)-portalStone.y)<16){
+   a.x=portalStone.x;a.y=portalStone.y+24
+  }
+ }
  function handTick(m,i){
   if(!(m.arms&(1<<i)))return;
   const a=m.hands[i],sign=i?1:-1;
   if(m.flipped[i]){
-   if(tiny&&abs(X()-a.x)<=3&&abs(Y()-a.y-2)<=3&&grounded()){
+   if(tiny&&abs(X()-a.x)<=3&&abs(Y()-palmY(a))<=3&&grounded()){
     const n=m.arms===3?0:1;enterArm(m,i,n);
     begin(transfer({...R.enter,to:'h138_'+n}));return
    }
@@ -1251,7 +1301,9 @@ const vaatiBoss=(()=>{
    if(a.time===30){
     const [dx,dy]=pick(V3.burrow);
     a.x=clamp(X()+dx,32,W*16-32);a.y=clamp(Y()+dy,32,H*16-64);
-    if(a.x>=144&&a.x<=208&&a.y>=8&&a.y<=72){a.x=176;a.y=64}
+    if(abs(a.x-portalStone.x)<=32&&abs(a.y-portalStone.y)<=32){
+     a.x=portalStone.x;a.y=portalStone.y+24
+    }
    }
    if(a.time<90)return;
    a.mode='strike';a.time=0;a.tx=X();a.ty=Y();
@@ -1373,7 +1425,7 @@ const vaatiBoss=(()=>{
   if(room!==LAST||sequence||!s.body?.started)return;
   const m=s.body;
   for(const [i,a] of m.hands.entries())if(m.arms&(1<<i)&&!m.flipped[i]&&!buried(a)&&hypot(x*16-a.x,z*16-a.y)<19){
-   a.x=Math.round(a.x);a.y=Math.round(a.y);
+   a.x=Math.round(a.x);a.y=Math.round(a.y);clearPalm(a);
    m.flipped[i]=900;effect(a.x,a.y);sound(3);save();return true
   }
  }
@@ -1475,12 +1527,42 @@ const vaatiBoss=(()=>{
   while(frac>=1&&!sequence){frac--;step(m)}
   if(sequence)return true
  }
- function portal(){
-  if(room===LAST&&b?.manager&&near(b.manager.x,b.manager.y)<32)return {...b.manager,type:1}
+ function atStone(){return room===LAST&&!!s&&near(portalStone.x,portalStone.y)<32}
+ function portal(){if(atStone())return portalStone}
+ function tap(p){
+  if(struggle())return true;
+  if(!s?.body?.started||sequence||p===dest)return false;
+  const slope=viewAxis.z/viewAxis.y;
+  const x=p.x*16,y=(p.z-(p.y||0)*slope)*16;
+  if(inside(room)&&abs(x-152)<13&&y>=201){
+   // The last route sample before the south lip is y=210. Aim through it.
+   dest={x:152/16,z:216/16};return true
+  }
+  if(room!==LAST)return false;
+  // pickFloor projects raised surfaces north. Match the top and the
+  // footprint, then let normal walking reach the USA transfer rectangle.
+  const on=(u,v,h,r)=>abs(x-u)<=r&&y>=v-h*16*slope-r&&y<=v+r;
+  if(tiny)for(const [i,a] of s.body.hands.entries()){
+   if(s.body.flipped[i]&&on(a.x,palmY(a),palmHeight,10)){
+    dest={x:a.x/16,z:palmY(a)/16};return true
+   }
+  }
+  const e=portalStone;
+  if(on(e.x,e.y,portalArt.height(room),13)){
+   dest={x:e.x/16,z:(e.y+19)/16,facing:pi};return true
+  }
+  return false
  }
  function layer(){return room===SECOND?2:1}
  function ground(x,z){
   if(room===PLAZA&&abs(x-7.5)<1.9&&z>=5.5&&z<8.5)return .15;
+  // Lift tiny Link and his shadow over the fingers onto the open palm.
+  if(room===LAST&&tiny&&s?.body){
+   for(const [i,a] of s.body.hands.entries())if(s.body.flipped[i]){
+    const d=hypot(x-a.x/16,z-palmY(a)/16);
+    if(d<.76)return palmHeight*(1-T.MathUtils.smoothstep(d,.42,.76))
+   }
+  }
   return 0
  }
  function open(x,z){
@@ -1496,7 +1578,7 @@ const vaatiBoss=(()=>{
    if(nearActor(x,z,120,104,11))return false
   }
   if(inside(room)&&abs(x*16-152)<9&&z>=11.5)return true;
-  if(room===LAST&&b?.manager&&nearActor(x,z,b.manager.x,b.manager.y,10))return false
+  if(room===LAST&&nearActor(x,z,portalStone.x,portalStone.y,10))return false
  }
  function nearActor(x,z,u,v,r){return hypot(x*16-u,z*16-v)<r}
  function rollBlocked(touches){
@@ -1529,7 +1611,7 @@ const vaatiBoss=(()=>{
   if(room===FIRST&&s.returned)return 'Return to Zelda';
   const m=s.body;
   if(!m)return;
-  if(inside(room))return m.inner.won?'Leave through the south passage':!light()?'Light the Flame Lantern':'Strike the moving red eye';
+  if(inside(room))return m.inner.won?'Leave through the south passage':!light()?'Light the Flame Lantern • L':'Strike the moving red eye';
   if(busy())return 'Tap directions or attack repeatedly to break free';
   if(m.form===1){
    if(m.chargingMagic||m.shots.some(p=>p.type==='magic'))return 'Draw in the purple spell with the Gust Jar';
@@ -1539,13 +1621,13 @@ const vaatiBoss=(()=>{
   }
   if(m.stun)return 'Strike Vaati’s exposed eye';
   if(m.form===2)return (m.revealed&m.mask)===m.mask?'Match the red eyes with four Links':'Reveal the eyes with arrows';
-  if(tiny)return m.flipped.some(Boolean)?'Enter the overturned arm':'Grow at the north portal';
-  if(m.arms)return m.flipped.some(Boolean)?'Shrink at the north portal':'Turn over an arm with the Cane of Pacci';
+  if(tiny)return m.flipped.some(Boolean)?'Walk into the glowing ring on the palm':'Grow at the top-left stone • R';
+  if(m.arms)return m.flipped.some(Boolean)?'Shrink at the top-left stone • R':'Flip a hand with the Cane of Pacci • C';
   if(m.sparkCharge||m.shots.some(p=>p.type==='electric'))return 'Dodge the electric sweep';
   if(sanctuary.clones.length!==3)return 'Form four Links on the south panels';
   if(m.volleyTime)return 'Face north and swing as the four shots reach you';
   return 'Hold the line and watch for four blue shots'
  }
- return {here,reset,prepare,populate,update,animate,failScene,portal,ground,layer,open,rollBlocked,contact,pass,
-  splitRoom,panel,strike,cane,arrow,objective,advice,busy,struggle,tap:()=>struggle()}
+ return {here,reset,prepare,populate,update,animate,failScene,portal,portalStone,ground,layer,open,rollBlocked,contact,pass,
+  splitRoom,panel,strike,cane,arrow,objective,advice,busy,struggle,tap}
 })();
