@@ -132,6 +132,20 @@ Select a character to inspect a motion frame by frame. The original LA actors re
 
 The elders’ idle motions use a smaller sway to accommodate their tall hats. During gameplay all four characters blink. Vaati and the Forest Minish also move their mouths while speaking. These facial movements run in [animation.js](../src/animation.js) independently of the exported skeletal clips.
 
+### Humanoid Vaati
+
+The local `proof/assets/BlenderModels/MinishCast/VaatiStudio/` folder holds the editable character and review files. Open `Vaati-turntable.html` to rotate the model and play the idle, walk and casting clips. `Vaati-animated.blend` has the 38 original joints plus six cape joints, all five actions on the timeline and separate Blink and Talk shape keys. The one-handed pink flame in the studio portrait illustrates the supplied sculpture. The game retains the two-handed cast and purple magic.
+
+The cape hangs close to Vaati’s back at rest. The clasp and shoulders stay pinned while the lower folds, lining and embroidered eye follow his steps. Three joints across the middle and three at the hem carry the motion in each exported action. In the game [mantleMotion](../src/animation.js) also responds to travel and turning. Each actor has its own damped springs. The hem trails the middle, lifts as it swings out and settles after a stop. A teleport clears the previous motion.
+
+To check the motion locally, view the turntable from behind, change from Walk to Idle and turn the model. Compare the static profiles in `studio-review/Vaati-side-by-side.png`. The local `proof/src/vaati-art-drape-check.cjs` test covers travel, stopping, a quarter turn, settling and teleporting at 20, 30, 60 and 120 fps.
+
+The castle comparison matched Vaati’s position, facing and original animation frames across 1,557 simulation ticks. During that sequence and 378 additional movement checks the lower folds stayed clear of his hands, sleeves, tunic, belt, legs and sandals. The disappearance still carries the whole character through the floor. See the six-second comparison in `proof/src/vaati-art-motion/pass2/motion.png`. Reopening the animated Blender project confirmed that all six cape joints move in each of the five actions across the 403-frame timeline.
+
+The [castle](Castle.md) and Ezlo’s memory use the same head, robe and cap. The ending uses the cap on its own. Carlov’s figurine 005 uses the updated model. The three boss forms retain their original encounters and movement.
+
+The local export check sampled 257 poses and checked the visible eye at 0°, 20°, 35° and the 47° gameplay angle. The comparison against the previous character in the same client matched 221 actor placements and 5,525 collision checks across 15 scenes. The gallery check rotated figurine 005 through 13 positions and switched back to its original portrait. Matched captures are in `proof/src/vaati-art-review/pass3/`.
+
 ## Picori Blade
 
 Compare the sealed chest, break and handoff (`proof/src/picori-blade.png`) · Ceremony (`proof/src/test.html#16:58`) · Assembly gift (`proof/src/test.html#5:53`)

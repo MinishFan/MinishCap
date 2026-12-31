@@ -30,6 +30,14 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
   ?new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
   :new T.MeshStandardMaterial({map:albedoMap(maps[id]),alphaTest:.36,side:T.DoubleSide,roughness:.72});
  if(typeof daylight!=='undefined')daylight.prop(materials[id],key,id)
+ // Vaati and the Wishing Cap share a palette. The matching linear
+ // swatches give the cloth, circlet and jewel different highlights.
+ if(id==='palette'&&maps.finish){
+  const finish=albedoMap(maps.finish);
+  finish.colorSpace=T.NoColorSpace;
+  materials[id].roughnessMap=materials[id].metalnessMap=finish;
+  materials[id].roughness=materials[id].metalness=1
+ }
  if(id==='liquid'&&bottleTints[key])materials[id].color.setHex(bottleTints[key]);
  }
  let o=new T.Mesh(geo,materials[id]);o.name=name;o.userData.albedo=id;o.castShadow=o.receiveShadow=true;root.add(o);

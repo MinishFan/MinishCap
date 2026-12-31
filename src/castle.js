@@ -146,6 +146,9 @@ function* chargeMagic(orb,target,frames){
  face(vaati,target);cue(vaati,'shot');
  const a=vaati.animation,hand=name=>a.bones.find(b=>b.name===name);
  const left=hand('finger_L_a'),right=hand('finger_R_a'),v=new V();
+ const forward=new V(sin(vaati.rotation.y),0,cos(vaati.rotation.y));
+ const origin=vaati.position.dot(forward);
+ orb.launchPoint=new V();
  // Stretch the raised-arm part of the one-shot until the release cue.
  const charge=frames/60;
  yield {duration:charge,step(t){
@@ -153,14 +156,20 @@ function* chargeMagic(orb,target,frames){
   a.rate=t*frames<20?1:10/(frames-20);
   left.getWorldPosition(orb.position);right.getWorldPosition(v);
   orb.position.lerp(v,.5);
-  orb.position.z-=.18;orb.position.y+=.21;
+  orb.position.y+=.21;
+  // Keep the original launch point for timing. The Wizzrobe hands swing
+  // behind the head on the windup, then pass close to the long fringe.
+  orb.launchPoint.copy(orb.position);orb.launchPoint.z-=.18;
+  const reach=orb.position.dot(forward)-origin;
+  orb.position.addScaledVector(forward,Math.max(.43,1.04+.48*t-reach));
   orb.pulse(t,charge*t)
  }};
  a.rate=1;
  effects.vaatiShot='SE_ENE_WIZROBE/120_0005_SE_ENE_WIZROBE_SHOT';sound('vaatiShot')
 }
 function magicFlight(orb,point,speed){
- const from=orb.position.clone(),duration=from.distanceTo(point)*16/(speed*60);
+ const from=orb.position.clone(),duration=(orb.launchPoint||from).distanceTo(point)*16/(speed*60);
+ orb.launchPoint=null;
  return {duration,step(t){
   orb.position.lerpVectors(from,point,t);orb.pulse(1,time)
  }}

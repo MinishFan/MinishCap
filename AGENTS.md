@@ -240,3 +240,5 @@ Apply the same checks to all 13 Digging Cave entrances. Preserve the USA transfe
 Keep the waterfalls continuous from crest to pool. After fusions 12, 19, 21, 29 and 66, part the corresponding waterfall around its stone arch. Leave the swimming lane visible and preserve the USA triggers, depth, slopes and lily pad routes.
 
 Let Link walk and turn while using every equippable item. Keep the tool motion in his hands and animate his steps by distance. Preserve independent aim, collision checks, scripted transfers and item awards. Check keyboard, touch, gamepad and Replay ×5.
+
+Let Vaati’s cape hang from his shoulders at rest. The folds and embroidered eye should trail his steps, swing as he turns and settle when he stops. Check the game, Blender actions and turntable from the side and back.

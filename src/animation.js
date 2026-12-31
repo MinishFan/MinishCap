@@ -144,8 +144,72 @@ function frozen(p,pose='tremble'){
  }
 }
 function sampleBones(anim,frame,blend){
+ anim.cloth?.restore();
  if(anim.faces.length)expression(anim,frame);
  sampleJoints(anim.bones,anim.clip,frame,blend,0)
+}
+// The clips carry shoulder and step motion. Follow actual travel separately
+// so the hem swings past a turn and settles even when the animation changes.
+function mantleMotion(bones,scale=1){
+ const strips=['R','C','L'].map((side,i)=>{
+  const joint=level=>({
+   pos:bones.find(b=>b.name==='cloak_'+level+'_'+side).position,
+   x:0,back:0,vx:0,vb:0,dx:0,dy:0,dz:0
+  });
+  return {edge:i-1,mid:joint('mid'),hem:joint('hem')}
+ });
+ let lastX=0,lastZ=0,lastYaw,applied=false;
+ // Undo only the secondary offset before the next animation blend.
+ function restore(){
+  if(!applied)return;
+  for(const {mid,hem} of strips){undo(mid);undo(hem)}
+  applied=false
+ }
+ function undo(j){
+  j.pos.x-=j.dx;j.pos.y-=j.dy;j.pos.z-=j.dz
+ }
+ function swing(j,x,back,k,drag,h){
+  j.vx+=((x-j.x)*k-j.vx*drag)*h;
+  j.vb+=((back-j.back)*k-j.vb*drag)*h;
+  j.x+=j.vx*h;j.back+=j.vb*h
+ }
+ function drape(j,length){
+  // Limit inward travel at the legs. A swinging fold rises on an arc
+  // from its hanging length. The waist's local axes are down, back, left.
+  const x=length*.23*Math.tanh(j.x/(length*.23));
+  const back=Math.max(-length*.045,Math.min(length*.24,j.back));
+  const lift=(x*x+back*back)/(2*length)+Math.max(0,back)*.27;
+  j.dx=-lift*scale;j.dy=back*scale;j.dz=x*scale;
+  j.pos.x+=j.dx;j.pos.y+=j.dy;j.pos.z+=j.dz
+ }
+ function step(dt,x,z,yaw){
+  const dx=x-lastX,dz=z-lastZ,angle=yaw-(lastYaw??yaw);
+  const reset=lastYaw===undefined||dt>.25||Math.hypot(dx,dz)>16*dt;
+  lastX=x;lastZ=z;lastYaw=yaw;
+  const turn=Math.atan2(Math.sin(angle),Math.cos(angle));
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const side=(dz*s-dx*c)/Math.max(dt,.001);
+  const forward=(dz*c+dx*s)/Math.max(dt,.001);
+  const steps=Math.max(1,Math.ceil(120*dt)),h=dt/steps;
+  const impulse=Math.max(-1.3,Math.min(1.3,turn));
+  const lateral=Math.tanh(side/5)*.11,trail=Math.tanh(forward/5)*.105;
+  for(const {mid,hem,edge} of strips){
+   if(reset){
+    for(const j of [mid,hem])j.vx=j.vb=j.x=j.back=0
+   }else if(dt>0){
+    // Rotation drags the outside corner farther than the inside one.
+    mid.vx+=impulse*.65;hem.vx+=impulse*.95;
+    mid.vb-=impulse*edge*.46;hem.vb-=impulse*edge*.74;
+    for(let i=0;i<steps;i++){
+     swing(mid,lateral*.38,trail*.38,300,18,h);
+     swing(hem,mid.x+lateral*.62,mid.back+trail*.62,135,11,h)
+    }
+   }
+   drape(mid,.24);drape(hem,.47)
+  }
+  applied=true
+ }
+ return {restore,step}
 }
 function sampleJoints(bones,clip,frame,blend,first){
  const {values,offset,vary,frames}=clip;
@@ -219,6 +283,7 @@ function riggedModel(key,source){
   root.headSocket=socket
  }
  const a=root.animation={key,bones:joints,skeleton,faces,features,clock:17+(root.id*37)%199,clips:data.animations,previous:new V(),placed:false};
+ if(key==='Vaati'&&joints.some(b=>b.name==='cloak_hem_C'))a.cloth=mantleMotion(joints);
  selectMotion(a,key==='Playerlink'?'idle_bare':'wait',0);
  return root
 }
@@ -378,6 +443,7 @@ function advanceActor(o,dt,speaker){
  }
  if(o!==hero&&typeof townCastMotion!=='undefined')townCastMotion.pose(o,a,dt,speed,speaker);
  if(o!==hero&&typeof storyCastMotion==='function')storyCastMotion(o,dt,speaker);
+ a.cloth?.step(dt,pos.x,pos.z,o.rotation.y);
  if(o.attackPose)earlyEnemyMotion.pose(o,a,dt)
 }
 function animateCast(dt){

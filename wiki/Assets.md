@@ -105,12 +105,14 @@ The USA sprite guide (`proof/src/sprite_refs/README.md`) lists the frame and pal
 
 | Animated GLB | Adapted LA parts and original modeling |
 | --- | --- |
-| Vaati (`proof/assets/BlenderModels/MinishCast/Vaati.glb`) | Richard’s cape, Link’s ears and boots, Wizzrobe’s hands and a walk adapted from NpcMarin. The face, lavender hair, sleeves and cap with its gold band and red jewel follow the sprite. |
+| Vaati (`proof/assets/BlenderModels/MinishCast/VaatiStudio/Vaati-animated.glb`) | Link’s face, pointed ears and boot soles, Richard’s collar and Wizzrobe’s hands. The swept lavender fringe leaves one eye visible. A jeweled gold circlet follows the Wishing Cap, and a second eye decorates the back of the cloak. |
 | Forest Minish (`proof/assets/BlenderModels/MinishCast/ForestMinish.glb`) | The legs come from NpcQuadrupletGreen. The pointed ears, curled cap, green coat and feather tail follow the villagers’ sprite. |
 | Festari (`proof/assets/BlenderModels/MinishCast/Festari.glb`) | Adapted NpcRaccoon feet beneath red robes, a white beard and a tall red and white mitre. |
 | Gentari (`proof/assets/BlenderModels/MinishCast/Gentari.glb`) | A new body on the owl skeleton, with ochre robes, long white whiskers, a gold-trimmed red cap and a sewing needle threaded in red. |
 
-Each character uses one palette material. Vaati has 1,990 triangles, the Forest Minish has 1,706, Festari has 1,673 and Gentari has 1,729. The GLBs include the skeleton and motion clips for editing in Blender. The browser loads [sprite-cast-data.js](../src/sprite-cast-data.js) and shares the original LA skeleton definitions. `proof/src/sprite_cast.py` builds the geometry and skin weights from the existing LA library and the new shapes. `proof/src/export-cast.cjs` writes the GLBs and compares the animated vertices against the game at five points in each clip.
+Each character uses one palette material in the game. Humanoid Vaati has 7,944 triangles, the Forest Minish has 1,706, Festari has 1,673 and Gentari has 1,729. The browser loads [sprite-cast-data.js](../src/sprite-cast-data.js) and shares the original LA skeleton definitions. Vaati’s copy adds six [cape joints](Animations.md#humanoid-vaati) under the waist. The three Minish use `proof/src/sprite_cast.py` and `proof/src/export-cast.cjs`.
+
+For Vaati, run `proof/src/vaati-art.py` in a fresh Blender background process, then run `node proof/src/vaati-art-pack.cjs` from the project root. The packer writes the skinned actor and the matching [ending cap](../src/dark-art-data.js). A second texture stores roughness and metalness so the gold, ruby and cloth reflect light differently. The [animation notes](Animations.md#vaati-and-the-minish) cover the rig, pose checks and local turntable.
 
 ## Picori Festival
 
