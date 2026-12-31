@@ -100,3 +100,9 @@ The ROM comparisons verify the imported data. The browser uses a point collision
 Fusion 26 opens the [summit beanstalk](Beanstalks.md) at (152,40). [Grayblade’s dojo](DojoRooms.md) beyond the two switches and digging up buried mine items require later progression. The [bomb audit](Bombs.md) separates implemented openings from the rest of the cartridge. See [passage and save checks](Passages.md) for the tested entrances and the unused mountain record.
 
 The [post-credits circuit](OptionalEarly.md#post-credits-circuit) covers the return to Trilby and Crenel, five Pieces of Heart, Minish Kinstone partners and all eight buried mine prizes.
+
+### Returning from the mine dialogue
+
+The west miner walks from (128, 304) to (160, 304). After the completion sound and 30-frame wait, he uses the moved worker’s record for his idle direction and later conversations. The same worker keeps blocking his new spot, with one interaction and one collision. This follows the type change in the USA `MountainMinish4` script.
+
+The local check `node proof/src/cutscene-cave.cjs ascent` compares the grown vine, sword handoff, west exit and Cave of Flames introduction with their reloaded rooms. It also talks to the moved miner again. The counts matched, including all eight mine residents. Road combat runs during vine growth and pauses for route navigation. A falling rock can be airborne at different times after a reload, so its animation is excluded from the visible model count. Paired views are in `proof/src/cutscene-mine-review-pass1.png`.

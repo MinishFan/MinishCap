@@ -130,6 +130,10 @@ function* forestChat(e,o){
  yield* minishSpeech(o,group,num);
  yield wait(15)
 }
+function forestResident(e){
+ const o=journeySpawn(e,'ForestMinish','Forest Minish',1.12);
+ npc(o,()=>forestChat(e,o));journeyLocks.push(o)
+}
 function populateJourney(){
  if(!darkCastle.here()&&stage>=186&&!dungeon.dark?.ended){
   if(sanctuary.here())sanctuaryArt.populate();
@@ -173,8 +177,7 @@ function populateJourney(){
     if(!lists.includes(e.list))continue
    }
    if(e.list===0xdab64&&!jabberNut)continue;
-   const o=journeySpawn(e,'ForestMinish','Forest Minish',1.12);
-   npc(o,()=>forestChat(e,o));journeyLocks.push(o)
+   forestResident(e)
   }
   if(room==='barrel'&&e.kind==='object'){
    if(e.subtype===76){
@@ -333,8 +336,12 @@ function* gentari(p){
  function* hatOrElder(i){yield* textPages(i===2?E:'Gentari',17,ids[i])}
 }
 function* takeNut(fruit){
- yield* textPages(E,31,31);fruit.visible=false;
- jabberNut=true;yield* item(91);journeyGoal()
+ yield* textPages(E,31,31);retireActor(fruit);
+ jabberNut=true;yield* item(91);
+ // BarrelMinish exchanges the nut in 0xDAB44 for the resident in
+ // 0xDAB64. Keep the existing crates and their pushed positions.
+ for(const e of terrain.entities)if(e.list===0xdab64&&e.kind==='npc')forestResident(e);
+ journeyGoal()
 }
 
 

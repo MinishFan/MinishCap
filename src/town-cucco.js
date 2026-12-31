@@ -73,10 +73,8 @@ const townCucco=(()=>{
  function clearBirds(){
   if(heldStone?.o.kind==='cucco'){heldStone=null;release(hero)}
   for(const {p,shade,b} of flock){
-   p.removeFromParent();shade.removeFromParent();p.animation.skeleton.dispose();
+   retireActor(p);shade.removeFromParent();
    if(b.type===2)p.traverse(m=>{if(m.isMesh&&m.name.endsWith('MI_body'))m.material.dispose()});
-   const i=people.indexOf(p);if(i!==-1)people.splice(i,1)
-   const j=journeyLocks.indexOf(p);if(j!==-1)journeyLocks.splice(j,1)
   }
   flock=[];chase=null
  }

@@ -257,7 +257,7 @@ const skyCloud=(()=>{
   left.visible=right.visible=false;
   const both=sprite(n,'filled',p,2.52,true);sound(7);
   yield {duration:.8,step(t){both.scale.setScalar(2.52+.58*sin(pi*t));both.position.y=.38*sin(pi*t)}};
-  p.removeFromParent();a.visible=false;
+  p.removeFromParent();retireActor(a);
   const pile=piles.find(p=>!p.e.type2),wheel=wheels.find(w=>w.n===n);
   const script=records().find(e=>e.addr===a.userData.rom).script;
   const [x,y]=moves(script)[0],distance=hypot(X()-x,Y()-y);
@@ -286,7 +286,10 @@ const skyCloud=(()=>{
   for(const a of drafts)if(activeDraft(a.e))a.o.visible=true
  }
  function* depart(){
-  for(const o of tribe)o.visible=false;
+  // The departure scripts replace the two fusers. Neither the old
+  // interactions nor their airborne doubles belong on this island after.
+  for(const o of tribe)retireActor(o);
+  tribe.length=0;
   const [girl,uncle]=[1,2].map(n=>windPerson(records().find(e=>e.script==='WindTribespeopleGreatWhirlwindRevealed'+n),true));
   // Both event scripts continue into the same MoveToOffset after their sync.
   const a=girl.userData.script,b=uncle.userData.script;
@@ -321,7 +324,7 @@ const skyCloud=(()=>{
    const f=t*30;
    girl.position.y=uncle.position.y=base+f*(velocity+(f-1)*acceleration/2)/16
   }};
-  girl.visible=uncle.visible=false
+  retireActor(girl);retireActor(uncle)
  }
  function activeDraft(e){
   if(e.subtype===130)return room===ROOF||ready();
@@ -503,7 +506,10 @@ const skyCloud=(()=>{
   if(n===10)s.girl=true;
   if(n===11)s.sister=true;
   if(n===4&&s.siroc&&!s.stairs){
-   yield* follow(o,moves(script),speed(script));s.stairs=true;sound(7);face(o,hero)
+   yield* follow(o,moves(script),speed(script));s.stairs=true;
+   // Keep the speaking actor, now at the alternate tower spawn.
+   o.userData.rom=records().find(e=>e.list===0xf6584&&e.script===script).addr;
+   sound(7);face(o,hero)
   }else if(ops(script,'Wait').length)yield pause(script);
   save()
  }

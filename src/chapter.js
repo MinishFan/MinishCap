@@ -170,6 +170,15 @@ function npc(o,gen){
  }
  o.userData.talk=gen;return o
 }
+// A portal changes Link's size in the existing room. Keep each actor's
+// current position and stock, and refresh only the size-dependent parts.
+function bindPlayerSize(o,refresh){
+ o.userData.onPlayerResize=refresh;
+ refresh()
+}
+function fullSizeNpc(o,gen){
+ bindPlayerSize(o,()=>npc(o,!tiny&&o.visible?gen:null))
+}
 // Old saves can occupy a vendor, Epona or the milk cart. Only correct
 // a blocked market position, after all actors and terrain are in place.
 function restoreMarketPosition(){
@@ -199,7 +208,7 @@ function* opening(){
  yield* follow(zelda,route.slice(1,4),.75);aim=zelda;
  yield* follow(zelda,route.slice(4,6),.75);yield motion(zelda,route[6],.5);yield motion(zelda,route[7],.75);
  yield wait(30);yield motion(zelda,route[8],.75);
- yield* fadeTo('smith',40,96);hero.visible=false;makeHome(true);
+ yield* fadeTo('smith',40,96,()=>{hero.visible=false;makeHome(true)});
  yield motion(zelda,moves('ZeldaIntro')[0],.75);face(smith,zelda);
  yield* speak(Z,lines('ZeldaIntro')[0]);yield wait(30);yield* speak(S,lines('SmithIntro')[0]);yield* speak(Z,lines('ZeldaIntro')[1]);
  yield motion(smith,moves('SmithIntro')[0],.64);face(smith,zelda);cueOnce(smith,'call');yield* speak(S,lines('SmithIntro')[1]);
@@ -284,7 +293,11 @@ function smithAfterDelivery(){
   if(typeof fuserRooms!=='undefined')fuserRooms.populate();
   return
  }
- makeHome(false);zelda.visible=false;npc(smith,()=>speak(S,14))
+ // A save made before leaving the workshop resumes at the last MoveTo
+ // in SmithIntro2. A later visit still starts at the room-list mark.
+ const mark=stage===3?moves('SmithIntro2').at(-1):fromCast('SmithIntro2');
+ smith=actor(S,'MasterSmith',...mark,1.62);smith.rotation.y=-pi/2;
+ npc(smith,()=>speak(S,14))
 }
 function guardHomeArrival(){
  // Both stair arrivals face the same north trigger. Consume only the
@@ -319,30 +332,29 @@ function* homePassage(to){
  }else if((stage===4||visitingHome())&&to!=='field'){
   // Smith already gave the sword. A return visit must not replay it
   // or make Zelda leave the building again.
-  yield* fadeTo(to,to==='smith'?8:218,88);
-  if(to==='smith')smithAfterDelivery();
+  yield* fadeTo(to,to==='smith'?8:218,88,to==='smith'?smithAfterDelivery:null);
   setGoal(stage,...homeTask(stage),false)
  }else yield* events[stage]();
  if(homeMasks)guardHomeArrival()
 }
 function* homeVisit(){
- yield* fadeTo('smith',8,88);makeHome(false);
+ yield* fadeTo('smith',8,88,()=>makeHome(false));
  yield* follow(hero,moves('PlayerMoveToSmith').slice(0,2),.75);face(hero,smith);
  yield motion(smith,moves('SmithIntro2')[0]);face(smith,hero);
  yield* speak(S,9);yield motion(hero,moves('PlayerMoveToSmith')[2],.75);face(zelda,hero);
  yield* speak(Z,10);yield* speak(S,11);
  yield* follow(smith,moves('SmithIntro2').slice(1));face(smith,hero);
  cue(smith,'give');yield* item(52);release(smith);yield* speak(S,12);yield* speak(Z,13);
- yield* follow(zelda,moves('ZeldaTalkToSmith'));zelda.visible=false;
+ yield* follow(zelda,moves('ZeldaTalkToSmith'));retireActor(zelda);
  npc(smith,()=>speak(S,14));setGoal(3,...homeTask(3),false)
 }
 function* leaveHome(){
- yield* fadeTo('hall',218,88);zelda=princess(171,96);
- yield* follow(zelda,moves('ZeldaLeaveLinksHouse'));zelda.visible=false;
+ yield* fadeTo('hall',218,88,()=>{zelda=princess(171,96)});
+ yield* follow(zelda,moves('ZeldaLeaveLinksHouse'));retireActor(zelda);
  setGoal(4,...homeTask(4),false)
 }
 function* outside(){
- yield* fadeTo('field',656,412);zelda=princess(...chase[0]);aim=zelda;
+ yield* fadeTo('field',656,412,()=>{zelda=princess(...chase[0])});aim=zelda;
  yield wait(25);yield* speak(Z,lines('ZeldaOutsideLinksHouse')[0]);setGoal(5,'Catch up with Zelda',...regions('ZeldaOutsideLinksHouse')[0].slice(0,2),true,2.1)
 }
 function* lead(n){

@@ -58,6 +58,10 @@ The dust script (`proof/assets/GBA-assets/tmc-master/src/projectile/removableDus
 
 ## Verification
 
+In Hyrule Town, flip the pot by the library at (368,62). Shrink beside it, save while small, reload and grow again. All four street Minish appear at Minish size. Gorman leaves room for the resident at (312,266). Growing restores the conversations and wares at open stalls, including Beedle and the Goron Merchant. Repeating the spell keeps the same stock and removes the Minish from Link’s path. The Goron at Lon Lon Ranch also resumes talking to full-size Link while he is still at the ranch.
+
+The [cutscene checks](CutsceneReturns.md) compared the five exposed stumps and ten outdoor portal sites before and after the spell. They include the trees, nearby enemies and each portal’s exit, along with skips and an interrupted spell.
+
 The hidden-tree regression (`proof/src/portal-tree-sparkles-test.cjs`) checks all five sites at ×1 and ×5, including range boundaries, Ezlo’s arrival, dash impact, the leaf burst, save restoration and both size changes. The browser comparison (`proof/src/portal-tree-comparison.png`) shows each tree before and after the change, then its stump immediately after the reveal and on reload.
 
 Run `node src/portal-test.cjs` to check the ten locations, shaft depth, lip height, first viewing, repeat skip, six glyphs, both bounce sequences, exit coordinates, unchanged collision arrays, growth, locked sites and chapter changes during the spell, iris and fall. Audio checks count sound requests. The outdoor border test (`proof/src/outdoor-borders-test.cjs`) casts rays against the actual multi-cell tree and stump meshes.

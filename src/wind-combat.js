@@ -238,6 +238,7 @@ const windCombat=(()=>{
   roadTiles(windROM.changes[room].dirt[gate.flag]);
   for(const {actor} of opening){
    actor.visible=false;
+   windArt.gateFloor(actor.position.x,actor.position.z,actor.position.y);
    burst('stone',...actor.position.toArray(),.94)
   }
   (w.gates??={})[gate.key]=true;

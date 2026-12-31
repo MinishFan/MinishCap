@@ -15,6 +15,8 @@
 
 ## Development
 
+* [Returning to play after cutscenes](CutsceneReturns.md) covers restored scenery, NPCs, enemies, interactions and the checks for each region.
+
 [Find a task in the contributor checklist](TODO.md). Each item includes a starting point and a way to check the result.
 
 Start with [how to contribute](../README.md#contribute), the [project license](../LICENSE) and the [contributor instructions](../AGENTS.md). The [development index](Development.md) collects the detailed guides and work completed through version 35.

@@ -6,6 +6,21 @@ const townVisit={
 };
 const townHurdy='HurdyGurdyManFirstKinstone',townIntro='Npc4EFirstKinstone';
 const townParade=[townHurdy,'KidKinstone1','KidKinstone2','KidKinstone3'];
+// A world-event camera rebuilds the street, but is still the same visit.
+// Keep visit-local data and rebind it to the newly assembled actors.
+function townStreetReturn(){
+ const {flags,mail}=townVisit,deck=townBridge.current(),guardTalk=dungeon.road.guardTalk;
+ const stock=[],willing=new Map();
+ for(const {userData:d} of people){
+  if(d.piece&&d.slot!=null)stock[d.slot]=d.piece;
+  if(d.rom&&d.willing!=null)willing.set(d.rom,d.willing)
+ }
+ return ()=>{
+  townBridge.sync(deck);
+  townVisit.resume={flags,mail,guardTalk,stock,willing};
+  try{populateJourney()}finally{delete townVisit.resume}
+ }
+}
 function* townSpeech(p,group,n,...values){
  for(const page of textPages(p.userData.name,group,n,...values))yield {...page,actor:p}
 }
@@ -67,7 +82,7 @@ function populateCrenelTown(){
  const r=dungeon.road,v=townVisit,visit=typeof wildTown!=='undefined'&&wildTown.roster();
  const d=visit?{...crenelTownData.dialog,...visit.dialog}:crenelTownData.dialog;
  v.actors.clear();v.guards=[];v.pupils=[];v.birds=[];v.mail=null;
- v.flags={};v.spin=null;v.icon=null;v.westRail=null;
+ v.flags=v.resume?.flags||{};v.spin=null;v.icon=null;v.westRail=null;
  if(room==='dojo'){
   const e=crenelROM.entities.dojo.find(e=>e.script==='BladeBrothers'&&e.type===1);
   const master=townPerson(e,'FestivalTown13','Swiftblade',1.72);
@@ -78,7 +93,7 @@ function populateCrenelTown(){
  }
  // GuardWest clears MACHI_02_HEISHI_TALK when the USA street script
  // starts. A spin proof is valid only on the visit when he requested it.
- r.guardTalk=false;
+ r.guardTalk=v.resume?.guardTalk||false;
  v.westRail=westGateRail(r.gate);
  const residents=visit?.residents||[...crenelROM.entities.returnTown,
   ...wildROM.townBefore.residents.filter(e=>e.list===0xef7a0&&!dungeon.town?.libraryQuest)];
@@ -91,9 +106,10 @@ function populateCrenelTown(){
   }
   if(visit&&wildTown.extra(e,d))continue;
   if(s==='Postman'){
-   // The item check runs on entry. The first fusion cutaway restores the
-   // existing cast, so the courier starts on the next proper town visit.
-   if(r.kinstone&&r.fused)townPostman(e,d.Postman);
+   // script_Postman checks for the bag at street entry. The tutorial
+   // gives it after that check. A saved visit with the bag can have a
+   // courier even if Link declined the first match.
+   if(v.resume?v.resume.mail:r.kinstone)townPostman(e,d.Postman);
    continue
   }
   if(s==='Anju'){
@@ -183,6 +199,13 @@ function townPostman(e,entry){
  npc(p,talk);journeyLocks.push(p);
  townVisit.mail={p,talk,speed:ops('Postman','SetEntitySpeed')[0][0]/256,
   route:11,cursor:0,point:null,stop:false,blocked:0,hop:0,wait:0,layer:1}
+ const previous=townVisit.resume?.mail;
+ if(previous){
+  Object.assign(townVisit.mail,previous,{p,talk});
+  p.position.copy(previous.p.position);p.rotation.y=previous.p.rotation.y;
+  p.visible=previous.p.visible;p.userData.airborne=!!previous.hop;
+  if(previous.hop)p.userData.talk=null
+ }
 }
 function nextMailStop(m){
  // postman.c sub_0806076C. Negative commands switch decks, jump,
@@ -473,7 +496,7 @@ function* firstTownFusion(p,interact){
  pair.removeFromParent();
  // World event 58 uses the same room and camera landmark as the actual
  // playable Heart Piece entrance. Return to the player's exact position.
- const x=hero.position.x*16,y=hero.position.z*16,tree=crenelROM.fusionTree;
+ const x=hero.position.x*16,y=hero.position.z*16,tree=crenelROM.fusionTree,resume=townStreetReturn();
  yield* fadeTo('field',tree.x,tree.y,()=>{
   hero.visible=false;populateCrenelTree();
   aim={position:new V((tree.scrollX+120)/16,0,(tree.scrollY+80)/16),offsetZ:0,
@@ -486,12 +509,17 @@ function* firstTownFusion(p,interact){
  flash=.5;stopper.visible=false;sound(7);
  burst('leaf',tree.x/16,.86,tree.y/16,.86);
  yield wait(120);
- yield* fadeTo('returnTown',x,y,populateJourney);
+ yield* fadeTo('returnTown',x,y,resume);
  const man=townVisit.actors.get(townHurdy);
  townVisit.icon.visible=false;face(hero,man);face(man,hero);
  yield* townSpeech(man,...f.finish);
  const leave=townProcession(true);
  yield leave(ops(townIntro,'Wait')[0][0]);hero.rotation.y=pi/2;yield leave();
+ for(const name of townParade){
+  retireActor(townVisit.actors.get(name));
+  townVisit.actors.delete(name)
+ }
+ townVisit.icon.removeFromParent();townVisit.icon=null;
  dungeon.road.fused=true;
  journeyGoal()
 }

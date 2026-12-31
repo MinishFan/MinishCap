@@ -390,7 +390,7 @@ const bootsQuest=(()=>{
    else{
     dungeon.rupees-=60;hud();mushroom.visible=false;selection.visible=false;carrying=false;
     cue(syrup,'give');yield* item(56,'ItemSleepyMushroom');hero.rotation.y=pi;
-    yield* show(syrup,45,script[2]);w.mushroom=true;journeyGoal()
+    yield* show(syrup,45,script[2]);w.mushroom=true;stockRedPotion();journeyGoal()
    }
   }
   if(carrying)putBack();
@@ -484,6 +484,14 @@ const bootsQuest=(()=>{
   const p=roadPoint(brew(type).name,e.x,e.y,()=>buyPotion(type));
   Object.assign(p.userData,{rom:e.addr,script:e.script})
  }
+ // The mushroom and the fusion reward share one counter position.
+ function stockRedPotion(){
+  if(!townFusion.done(20))return;
+  const [display,e]=fuserRoomsROM.potion;
+  const o=asset('RedPotionBottle',active,display.x/16,display.y/16,.78,.85);
+  o.userData.rom=display.addr;
+  potionPoint(e,36)
+ }
  function hut(){
   const e=entry('Syrup');
   syrup=person(e,'Syrup','NpcSyrup',1.96,null);
@@ -499,12 +507,7 @@ const bootsQuest=(()=>{
    selection=roadPoint('Wake-up mushroom',item.x,item.y,function*(){
     if(carrying)putBack();else yield* selectMushroom()
    })
-  }else if(townFusion.done(20)){
-   const [display,e]=fuserRoomsROM.potion;
-   const o=asset('RedPotionBottle',active,display.x/16,display.y/16,.78,.85);
-   o.userData.rom=display.addr;
-   potionPoint(e,36)
-  }
+  }else stockRedPotion()
  }
  function populate(){
   rem=remCounter=talon=malon=syrup=mushroom=displayPair=keyObject=patrol=slumber=selection=null;

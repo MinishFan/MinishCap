@@ -17,6 +17,12 @@ If the shape matches, choose **Fuse** to spend one piece. A cancellation or a mi
 | Teacher and shared matches | Look for a willing partner and check the shape. | Treasure chests, golden enemies and terrain changes appear at the recorded destinations. |
 | Graveyard ghost, 49 | This partner is outside Hyrule Town at global progress 6. The ghost in town is a different actor. | Unlocks [Borlov’s second level](TownGames.md). Its gate was tested with an advanced save. |
 
+## Returning from a world event
+
+The Postman checks for the Kinstone Bag on entry, as in the USA `script_Postman.inc`. The tutorial awards it after that check. If you save with the bag and reload before making the first match, the Postman starts his route. Once the procession leaves, the four actors and the fusion prompt clear the bridge.
+
+After Stamp’s scene, the carpenter’s visit to Mutoh or Gorman’s postgame construction, the Postman resumes his route. Residents keep their current offers and the guard remembers a request to demonstrate the Spin Attack. The Goron Merchant at (544,504) uses the same model as in fusion 51. A cutaway preserves each unsold half and leaves a sold-out rug empty. Leave town and return after the next required milestone to restock it.
+
 ## Data and coverage
 
 The importer (`proof/src/town-fusion.py`) reads 109 actor records covering 59 town and connected-room partner IDs plus one ranch partner. It reads the 18 shared matches at `0xCA11C`, eight piece shapes, original halves and completed sprites, and 37 world-event records including the tutorial, rental events and Borlov’s external unlock. The [runtime](../src/town-fusion.js) uses the USA minimum progress, willingness percentage, offer sequence and three dialogue references for each partner. Groups 13 and 71 supply the conversations. Stamp and the merchant use group 14 in their arrival scenes. The extended importer (`proof/src/fuser.py`) supplies the full 119 partner rows, all 100 event headers and 51 further actor records, including delayed NPCs, walls and Scrubs. The matching code restores the original speaker after a remote scene rebuilds the room. The browser uses its own random stream.
@@ -28,6 +34,10 @@ The game applies the recorded terrain changes at the ranch, South Hyrule Field, 
 After match 15 the South Hyrule Field teleporter at (584,264) leads to [Wind Tribe Tower](CloudTops.md#wind-tribe-and-gregal) at (184,88). Visit before reaching the tower from Cloud Tops to help Gregal. For match 25, return to Nayru from global progress 7 after the rental match and bring piece 111. Her [Royal Valley butterfly](OptionalFusions.md#joy-butterfly-in-royal-valley) grants faster swimming.
 
 ## Verification
+
+With `PICORI_RELEASE` pointing to `src`, the local `proof/src/fusion-cast-test.cjs` compared 25 returns with fresh room loads. The checks cover visible actors, solid objects, enemy records and scenery, allowing the scripted follow-up conversations for Percy, the carpenter and the Oracles. They include the seven Goron reveals and five beanstalks. The previews left the visit flags for Goron Cave and Veil Falls Top unset.
+
+`proof/src/fusion-cast-vendor-test.cjs` checked the merchant’s 48-bone rig and 120-frame idle motion, walked up from both sides, declined a sale and bought each of the three halves. The paired views in `proof/src/fusion-cast-pass2.png` show the Postman and the merchant’s stall with and without stock at the same camera angle.
 
 - ROM comparison (`proof/src/town-fusion-rom-test.cjs`) reads the cartridge independently and checks both actor formats, coordinates, offer order, messages, matching halves and event references.
 - Partner coverage (`proof/src/town-partners-test.cjs`) checks 64 fuser IDs across 30 locations, including the 60 original partners, the Lake Woods Cave wall and Dampé, Spookter and Gina in [Royal Valley](RoyalValley.md). It forces willingness for the town groups to isolate the story gates.

@@ -26,6 +26,8 @@ The North Hyrule Field entity list (`proof/assets/GBA-assets/tmc-master/data/map
 
 Compare the two replacements (`proof/src/maid-smith.png`) · View the maid’s animations (`proof/src/motions.html#CastleMaid`) · View Smith’s animations (`proof/src/motions.html#MasterSmith`)
 
+The workshop now stages Smith and Zelda before the opening fade. Link stays out of that shot until the view moves upstairs. On the sword delivery visit, both characters are waiting when Link arrives. Zelda is already at her hall and field marks as those rooms fade in. The paired views in `proof/src/cutscene-home-comparison.png` check the two workshop arrivals.
+
 The maid wears the apron from HylianF020. Smith uses the grey-haired HylianM030 with a red vest. Both come from the supplied Echoes of Wisdom archive. These are casting choices for the Minish Cap roles. The castle exporter (`proof/src/castle.py`) fits the shared Hylian motions to each model. Neither selection duplicates a festival costume.
 
 Coordinates below are room pixels. The message numbers refer to the USA prologue group 16. The [chapter](../src/chapter.js) still uses item group 5, message 52 for the delivery sword.
@@ -33,7 +35,7 @@ Coordinates below are room pixels. The message numbers refer to the USA prologue
 | Scene | Actor positions | Dialogue |
 | --- | --- | --- |
 | Zelda visits the workshop (`proof/src/test.html#16:2`) | Smith starts at (184,80) and steps to (184,92) to call Link. | 2 and 4, then 5 off screen |
-| Sword delivery (`proof/src/smith-workshop.png`) | Smith enters at (128,80), speaks at (128,92) and hands over the sword at (132,92). The workshop checkpoint retains its original entry mark at (128,80). | 9, 11, 12 and 14. Repeat conversation uses 14. |
+| Sword delivery (`proof/src/smith-workshop.png`) | Smith enters at (128,80), speaks at (128,92) and hands over the sword at (132,92). Loading the handoff checkpoint keeps him at (132,92). Returning through the hall places him at (128,80). | 9, 11, 12 and 14. Repeat conversation uses 14. |
 | Guest room (`proof/src/castle-maid.png`) | The maid starts at (88,80) and walks to (72,80). The checkpoint restores her at (72,80). | 95 and 96. Repeat conversation uses 96. |
 | Royal Assembly (`proof/src/smith-assembly.png`) | Smith starts at (184,120) and moves to (152,120). The checkpoint restores him at (152,120). | 91, 81, 85, 89 and 94. Repeat conversation uses 94. |
 

@@ -78,3 +78,7 @@ The landing check (`proof/src/flame-landing-test.cjs`) walks and taps off the le
 The ROM comparison checks the imported records. It does not prove that every movement or scene plays identically on GBA hardware. Browser movement, contact distances, the cart bends, steering between updrafts, portal effects, moving-platform contacts and camera framing are 3D adaptations. Rollobites wait near their spawn until engaged. The [art comparisons](FlamePuzzles.md), [enemy comparisons](FlameEnemies.md) and [boss comparisons](Gleerok.md) document the asset choices.
 
 The bag keeps the mine’s chart, compass, keys and treasure separate from Deepwood Shrine. Chapters 61–67 cover the compass, first Small Key, Cane, lower mines, Big Key, Gleerok and Fire Element. Restoring an earlier chapter retains [permanent blasted routes](Bombs.md) but restores its own puzzle and equipment state.
+
+### Returning to play
+
+The local check `node proof/src/cutscene-cave.cjs flame` compares the outward, return and second outward cart rides and the Gleerok introduction with reloading at each stop. The route pauses combat for navigation. The separate `dragon` run plays the fight by keyboard, checks the Fire Element and Heart Container and takes the warp. Both runs found matching room fixtures, visible models and enemy records on reload, excluding loose drops.

@@ -6,6 +6,8 @@
 
 [Boss fights](BossFights.md) collects the current combat guides, gameplay references, USA data checks and Easy mode verification.
 
+[Returning to play after cutscenes](CutsceneReturns.md) records room changes, temporary actors, Minish transformations and the checks against a reloaded save.
+
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
 
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.

@@ -10,7 +10,10 @@ const sky=(()=>{
   52:'Graves',67:'CastleUnderground',104:'RoyalCrypt',112:'PalaceOfWinds',113:'PalaceOfWindsBoss',
   136:'DarkHyruleCastle',137:'DarkHyruleCastleOutside',138:'VaatisArms',139:'Vaati3',140:'Vaati2',141:'DarkHyruleCastleBridge'};
  const here=(id=room)=>Object.hasOwn(R.rooms,id);
- const state=()=>dungeon.sky??={};
+ // Fusion cutaways need the target's terrain and event flags. Work on
+ // a copy so a camera visit cannot consume an arrival or change rooms.
+ let preview;
+ const state=()=>preview??(dungeon.sky??={});
  const X=()=>hero.position.x*16,Y=()=>hero.position.z*16;
  const index=(x,z)=>Math.floor(x)+W*Math.floor(z);
  const milestone=n=>dropletsQuest.milestone(n);
@@ -28,17 +31,21 @@ const sky=(()=>{
  const busy=()=>here()&&!!region?.busy?.();
  function reset(){
   region?.reset?.();skyArt.reset?.();skyActors.reset();
-  region=arrivals=exits=top=upper=mask=null
+  preview=region=arrivals=exits=top=upper=mask=null
  }
  function prepare(id,codes,types,blocked){
   region=modules.find(m=>m.here(id));
   if(!region)throw Error('Missing route for '+id);
   top=types;upper=codes;mask=blocked;
   exits=[...R.exits[id],...R.seams[id]];
+  if(townRent.previewing)preview=structuredClone(dungeon.sky||{});
   const s=state();
-  layerTo(s.arriving||(s.room===id?s.layer:1));delete s.arriving;
-  s.room=id;(s.visited??={})[id]=true;
-  sanctuary.state().lit=[];
+  if(preview)layerTo(1);
+  else{
+   layerTo(s.arriving||(s.room===id?s.layer:1));delete s.arriving;
+   s.room=id;(s.visited??={})[id]=true;
+   sanctuary.state().lit=[]
+  }
   region.prepare?.(id,codes,types,blocked)
  }
  function layerTo(l){state().layer=dungeon.town.layer=l===2?2:1}

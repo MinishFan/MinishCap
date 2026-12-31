@@ -111,7 +111,7 @@ const fuserRooms=(()=>{
  }
  function* reveal(){
   dest=null;
-  disguise.visible=false;disguise.userData.talk=null;disguise=null;
+  retireActor(disguise);disguise=null;
   burst('leaf',7.5,1,5.5,2);
   houseGuest(R.roster.h34_8.find(e=>e.script==='MoblinLady'));
   yield wait(60);sound(3);percy().revealed=true;yield wait(30);journeyGoal()
@@ -141,6 +141,7 @@ const fuserRooms=(()=>{
   const bottle=asset('ItemBottle',hero,0,.54,.72,.92);
   yield {...wait(24),step(t){bottle.rotation.z=2.28*sin(pi*t)}};
   bottle.removeFromParent();face(dog,dish);sound(3);
+  retireActor(dish);dish=null;
   dungeon.town.dogFood=false;dungeon.road.dogBottle=true;
   yield* item(32,'ItemBottle');yield wait(60);journeyGoal()
  }

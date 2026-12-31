@@ -50,15 +50,23 @@ const darkStory=(()=>{
   const [x,y]=spots('Npc4EThirdSanctuary')[0];
   const tablet=adj.sanctuary.entities.find(e=>e.script==='CutsceneMiscObjectTextBoard');
   const obj=people.find(o=>o.userData.name==='Read tablet');
+  const wind=active.children.find(o=>o.userData.wind);
+  const water=active.children.find(o=>o.userData.water);
+  retireActor(people.find(o=>o.userData.name==='Place sword'));
+  if(wind&&water){
+   // Settle the last element into the same pose as the other plinths
+   // before the camera moves north and the tablet breaks.
+   wind.position.y=water.position.y;wind.rotation.copy(water.rotation)
+  }
+  yield* pan(x,y,.76);
   // gPlayerMacroSanctuary holds the equipped sword and releases a spin.
-  const camera=pan(x,y,.76);yield* camera;
   yield* roadItems.demo();release(hero);
   const beam=roadItems.spark(active);
   yield {duration:.55,step(t){
    beam.position.set(x/16,hero.position.y+.74,(Y()+(tablet.y-Y())*t)/16);
    beam.rotation.z=10*t;beam.scale.setScalar(1.42+.2*sin(24*t))
   }};
-  beam.removeFromParent();if(obj)obj.visible=false;
+  beam.removeFromParent();retireActor(obj);
   s.tablet=false;sound('crack');burst('stone',tablet.x/16,1.3,tablet.y/16,1.3);
   yield {...wait(w[0]),exclamation:true};
   const base=aim.position.x;
@@ -114,6 +122,7 @@ const darkStory=(()=>{
   yield {...wait(w[3]),step(t){mage.scale.y=Math.max(.001,1-t)}};
   mage.visible=false;soundtrack.cue(null);
   yield {duration:.34,step(t){curtain.style.opacity=t}};
+  retireActor(king);retireActor(mage);
   yield wait(waits(picture)[0]);aim=null;
   curtain.style.opacity=0;
   yield* pages(E,picture,3);

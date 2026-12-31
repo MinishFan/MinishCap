@@ -49,11 +49,30 @@ The browser stores the marker separately as `minishCompleted`. It survives **Sta
 
 The browser check (`proof/src/sky-browser-test.cjs`) starts with an empty profile, imports the chapter 161 save from `src/run-v29-release`, reloads and checks the Triforce, bedroom and chapter list. Run it with `RUN_DIR=run-v29-release`. The loading tests (`proof/src/demo-test.cjs`) cover an earlier active chapter with a completed archive, the older castle handoff, a fresh start and blocked storage.
 
+## Returning to play after a cutscene
+
+The Four Sword ceremony leaves all four Elements at their resting angles on the altar. The sword and tablet prompts disappear after use. Once the fake king reveals himself and Vaati leaves, the stained-glass room keeps its statues and the **Examine stained glass** interaction. The two temporary characters leave the room’s character list.
+
+The tower preview, third-bell failure and restoration scenes use their own scripted casts. Normal castle encounters resume after the preview or retry. Zelda’s escape still uses the rubble, disabled warps and escort route. Once you continue from the credits, the bedroom, stairs, Smith’s workshop and South Hyrule Field use their ordinary postgame occupants.
+
+The local `proof/src/return-endgame.cjs` check compares visible terrain and prop mesh counts, character lists and positions, altar poses and living enemy rosters with the same room loaded from a save. It covers the ceremony and gallery, castle staff, tower preview, bridge retry, Vaati’s forms, the arm exits, Zelda’s escape and the route from the bedroom into the field. The latter had eleven Octoroks in the test save. A save taken on the open rooftop doorway needs a step away and a fresh approach to trigger the transfer. Paired 47° views of the altar and gallery are in `proof/src/return-endgame-pairs.png`.
+
+Two rematches from a completed bedroom save reached the ending through the castle, one with each save choice. One run also backed out before the bridge warning, re-entered and reloaded on the bridge. Both retained the collection, equipment, Ezlo and the arrows left after combat.
+
 ## Source and verification
 
 [The scene controller](../src/dark-ending.js) uses the USA actor lists, transition records, positions, waits, movement targets and English message references. The extractor (`proof/src/dark-ending-rom.cjs`) reads the supplied retail USA ROM and the matching `tmc-master` scripts. It also supplies the script and message tables used by the earlier Sanctuary, castle and Vaati scenes.
 
-From the workspace root in PowerShell, set `$env:PICORI_RELEASE=(Resolve-Path src).Path` and run `node proof/src/postgame-ending-test.cjs`. The regression checks compare the 125 script lists and their English messages against the supplied source. They also cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, all 25 staff cards, the save prompt and chapter replay.
+The regression checks compare the 125 script lists and their English messages against the supplied source. They also cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, all 25 staff cards, the save prompt and chapter replay. With the local proof tools and completed save available, run these checks from the workspace root.
+
+```powershell
+$env:PICORI_RELEASE = (Resolve-Path src).Path
+foreach ($suite in 'dark-story','dark-enemies','vaati-boss','postgame-ending') {
+    node proof/src/return-endgame.cjs $suite
+}
+node proof/src/return-rematch.cjs --reload --backtrack
+node proof/src/return-rematch.cjs --decline
+```
 
 The local rematch check (`proof/src/postgame-replay-route.cjs`) uses a completed bedroom save and repeatable game inputs. It covered two successive victories with a bridge reload and a third run with a retreat before the first warning. Both credits choices and an immediate export and reload kept Ezlo, the collection, the Mirror Shield and the ammunition remaining after battle. The browser comparison (`proof/src/postgame-home-compare.png`) shows Link beside the bed after continuing.
 

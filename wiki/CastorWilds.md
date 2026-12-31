@@ -45,6 +45,8 @@ Run `proof/src/castor-dig-test.cjs` for both digging rewards, shield theft and r
 
 ## Sources and checks
 
+The local `proof/src/wind-scene-returns.cjs reunion` check compared visible scenery, Link and Ezlo, other actors and active enemies after Ezlo returned to Link’s head and after the throne scene returned control in Western Wood. Both scenes matched the same saves after reload. See [the Boots checks](Boots.md#verification) for the ranch and [Wind Ruins](WindRuins.md#verification) for the three statue fusions.
+
 The [map audit](WildMaps.md) covers 12 new travel and quest rooms. The [workshop flashback](Reunion.md) has its own source records. The game uses USA tile and collision data, with state changes for furniture, locked doors, movable stones, chests and bomb damage. The six diagonal walkways in Castor Wilds use the upper collision layer. Saves preserve which path Link occupies. The 3D surfaces, steps, bridges and vegetation use the local LA assets. GBA backgrounds appear only in the comparison tools.
 
 The charge threshold and speeds come from `src/item/itemPegasusBoots.c` in the supplied `tmc-master`. The two speeds are 3 and 2.5 pixels per frame at normal and Minish size. The browser maps the item to the existing run control. Room transitions reset charge. The green swamp uses tile type 62. The return shortcut uses the original movable-object manager’s destination, stored by record address.

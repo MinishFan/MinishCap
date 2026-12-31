@@ -32,6 +32,8 @@ Before shrinking, charge the Pegasus Boots and dash north against the wall betwe
 
 ### Returning the books
 
+When Sturgeon leaves with the third book, the desk copies and his temporary character leave the ground floor together. Both librarians, the visitor and the note remain available. The [cutscene check](CutsceneReturns.md) compares them with a fresh visit.
+
 Only normal-sized Link can pick up a fallen book. Walk into it or interact with it. For the two shelf books, either push south in two stages or use Interact close to the book. The staircase scene plays after the third return. Sturgeon collects the books from left to right and carries them upstairs. Shrink again and speak to **Jotori before getting the Flippers** for a one-time 50 Rupees. Use the restored ladders to visit Elder Librari.
 
 ## Optional Mysterious Wall in Lake Woods Cave

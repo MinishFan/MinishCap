@@ -254,6 +254,7 @@ const portalFilm=(()=>{
   tiny=shrinking;hero.scale.setScalar(tiny?.23:1);
   clear();
   if(temple){yield* dropletsEntry.enter();return}
+  for(const p of people)p.userData.onPlayerResize?.();
   hero.position.y=footing(hero.position.x,hero.position.z)+.04;
   if(!tiny)cue(hero,'land');
   feet.scale.set(1.84*hero.scale.x,1.4168*hero.scale.x,1);

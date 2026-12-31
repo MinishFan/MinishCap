@@ -283,6 +283,9 @@ const windArt=(()=>{
    if((i+(v>>3))%2===0)ivy(a,b,.25,i,.35)
   }
  }
+ function gateFloor(x,z,base=0){
+  put('ObjHorseNeckPedestal',x,z,1.03,.04,1.04,base+.012,0,0xc6a265)
+ }
  function outdoors(id){
   const rocks=new Set(windROM.entities[id].filter(e=>e.kind==='manager'&&e.subtype===15&&e.type===9)
     .map(e=>(e.y>>4)*W+(e.x>>4)));
@@ -322,7 +325,7 @@ const windArt=(()=>{
    }else if(c>0&&c<15&&!(t>=389&&t<=408)){
     for(let n=0;n<4;n++)if(c&(8>>n))put('ObjCaveRock',x+(n%2-.5)*.51,z+((n>>1)-.5)*.51,.49,.35,.49,-.02,n,0xc8bb90)
    }else if(t===10||t===29){
-    put('ObjHorseNeckPedestal',x,z,1.03,.04,1.04,.012,0,0xc6a265)
+    gateFloor(x,z)
    }else if((t===9||t===11)&&i%23===1)put('FieldFlower3',x,z,.47,.23,.47,.023,i,0xffeab3)
   }
   if(id==='ruins4'){
@@ -415,5 +418,5 @@ const windArt=(()=>{
   if(id==='darknutHall')arch(8.5,.57);
   if(id==='darknut')for(const x of [3.5,13.5])pier(x,1.26,1.37,1.9,brass)
  }
- return {floor,build,height,gates}
+ return {floor,build,height,gates,gateFloor}
 })();

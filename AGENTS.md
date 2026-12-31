@@ -244,3 +244,5 @@ Let Link walk and turn while using every equippable item. Keep the tool motion i
 Let Vaati’s cape hang from his shoulders at rest. The folds and embroidered eye should trail his steps, swing as he turns and settle when he stops. Check the game, Blender actions and turntable from the side and back.
 
 When Ezlo’s story returns to North Hyrule Field, restore the five hollow trees with their current Kinstone seals, the bridge, signs, rocks and ordinary enemies before the field fades in. Keep the ambush cleared and save checkpoint 49, Ezlo’s past, only after the final dialogue.
+
+After cutscenes, check scenery, trees, NPCs and living enemies at the first playable frame and after reload. Restore the current story and fusion state before the fade-in. Remove temporary actors and prompts, preserve cleared encounters and refresh size-dependent interactions when Link shrinks or grows.

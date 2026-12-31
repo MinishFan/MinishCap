@@ -237,7 +237,8 @@ const townFusion=(()=>{
  // Postman's current path and bridge deck across the scene change.
  function* cutaway(id,e,p){
   const from=room,here=hero.position.clone(),angle=hero.rotation.y,addr=p.userData.rom;
-  const deck=townBridge.current(),location=p.position.clone(),mail=id===44?{...townVisit.mail}:null;
+  const deck=townBridge.current(),location=p.position.clone();
+  const resume=from==='returnTown'?townStreetReturn():()=>{townBridge.sync(deck);populateJourney()};
   const s=dungeon.town,{layer,room:lastRoom}=s;
   const [x,y]=R.cameos[id];
   let actorHere;
@@ -258,12 +259,9 @@ const townFusion=(()=>{
   s.layer=layer;s.room=lastRoom;
   let speaker;
   yield* fadeTo(from,here.x*16,here.z*16,()=>{
-   townBridge.sync(deck);populateJourney();hero.rotation.y=angle;
+   resume();hero.rotation.y=angle;
    speaker=people.find(o=>o.userData.rom===addr);
-   if(speaker){
-    speaker.position.copy(location);
-    if(mail)Object.assign(townVisit.mail,mail,{p:speaker,talk:townVisit.mail.talk})
-   }
+   if(speaker)speaker.position.copy(location)
   });
   return speaker
  }
@@ -303,7 +301,7 @@ const townFusion=(()=>{
   if(room==='ranch'&&!done(41)){
    const p=townPerson(R.ranch,'GoronWorker1','Goron',1.72,pi);
    journeyLocks.push(p);
-   if(!tiny)npc(p,()=>say(p,R.goronLines[done(47)?0:1]))
+   fullSizeNpc(p,()=>say(p,R.goronLines[done(47)?0:1]))
   }
   if(!dungeon.road?.fused)return;
   if(!dungeon.road.allFusions&&total()===100)dungeon.road.allFusions=true;
@@ -312,6 +310,7 @@ const townFusion=(()=>{
   for(const p of people){
    const k=fuserData.actors[p.userData.rom];
    if(k>=77&&k<=94||k>=109&&k<=111)p.userData.fuser=k;
+   if(townVisit.resume?.willing.has(p.userData.rom))p.userData.willing=townVisit.resume.willing.get(p.userData.rom);
    if(p.userData.fuser)offer(p)
   }
   for(const [id,e] of byRoom[room]||[]){

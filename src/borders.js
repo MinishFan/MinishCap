@@ -148,6 +148,9 @@ const outdoorBorders=(()=>{
  function decorate(id,types,tiles,{put,timber,flower,planters}){
   if(!areas.has(id))return;
   const town=inTown(id),tree=portalArt.treeRecord(id);
+  // The breakable statue seal covers open ground. Dress the exposed
+  // cliff edge once, so the ivy survives the third fusion and reload.
+  const openEdge=i=>groundCodes[i]!==15||id==='wilds'&&types[i]===16418;
   function fit(key,x,z,w,d,h,y,turn=0){
    const o=put(key,x,z,w,y,turn,h);
    o.scale.z=d/cache[key].size.z;
@@ -317,9 +320,8 @@ const outdoorBorders=(()=>{
     const partial=c<15;
     fit('ObjCaveRock',x+(partial?c===5?.25:-.25:0),z,partial?.51:1.04,.92,.79,-.08)
    }else if(t===427&&m<180||cliff(t)){
-    const verge=groundCodes[i+W]!==15||groundCodes[i-W]!==15||
-     groundCodes[i-1]!==15||groundCodes[i+1]!==15;
-    if(!verge||i%4===0||t!==427&&groundCodes[i+W]!==15)continue;
+    const verge=openEdge(i+W)||openEdge(i-W)||openEdge(i-1)||openEdge(i+1);
+    if(!verge||i%4===0||t!==427&&openEdge(i+W))continue;
     const h=forestBankRise(x,z)*.85;
     if((i*17)%11<4)put('ShrineIvy',x,z,.78,h-.135,turn,.26);
     else put('LAGrassSingle',x,z,.35+.21*Math.sin(turn)**2,h-.055,turn,.23);

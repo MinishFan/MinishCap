@@ -1107,15 +1107,19 @@ const shrineFight=(()=>{
   yield {duration:.42,step(t){small.scale.y=height*(1-t*.982)}};
   small.visible=false;yield wait(60);yield wait(120);
   for(const s of small.children)if(s.isMesh)s.material.dispose();
-  yield* fadeTo('dBoss',entry.x*16,entry.z*16);
-  revealing=true;
-  try{spawnDungeon()}finally{revealing=false}
-  hero.visible=feet.visible=true;
+  // Restore the shutter and surviving jars under the curtain. Only the
+  // Chuchu and its shadow wait for the landing cue after Link looks up.
+  yield* fadeTo('dBoss',entry.x*16,entry.z*16,()=>{
+   revealing=true;
+   try{spawnDungeon()}finally{revealing=false}
+   hero.visible=feet.visible=true;hero.rotation.y=pi;
+   const boss=enemies[0];
+   boss.actor.visible=boss.shade.visible=false
+  });
   const e=enemies[0],a=e.actor,q=e.position;
-  a.visible=e.shade.visible=false;
   // sub_08026358: turn east when the 120-frame timer hits 96,
   // south at 91, then face the arena at zero.
-  hero.rotation.y=pi;yield wait(24);
+  yield wait(24);
   hero.rotation.y=pi/2;yield wait(5);
   hero.rotation.y=0;yield wait(91);
   hero.rotation.y=pi;aim=a;yield wait(31);

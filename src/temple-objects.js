@@ -298,5 +298,5 @@ const templeObjects=(()=>{
 
   return false
  }
- return {reset,prepare,populate,blocked,closed,strike,update,pairedTarget,jarBreak,doors,chests,stones,plates,warps}
+ return {reset,prepare,populate,blocked,closed,strike,update,sync,pairedTarget,jarBreak,doors,chests,stones,plates,warps}
 })();

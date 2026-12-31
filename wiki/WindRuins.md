@@ -57,6 +57,10 @@ The game uses the supplied LA scenery, weapons and character rigs, the EOW Busin
 
 ## Verification
 
+The three gate battles uncover five stone floor panels as the rocks break. The panel at the Tektite ladder and both pairs at the Armos and Spiny Beetle gates use the same positions and models as a restored save. The western cliff keeps its ivy as the last Castor statue opens the passage. The underlying movement masks still change at the original script steps.
+
+The local `proof/src/wind-scene-returns.cjs` checks for `wind-combat` and `wind-fusion` compared visible scenery, actors and living enemies with a reload after the Bow chest appeared, the Bow award, the gates, the Darknut ambush and chest reveal, and each statue fusion. They exclude temporary drops and debris. The paired browser views are in `proof/src/wind-return-pass2.png`.
+
 | Command | Coverage |
 |---|---|
 | `node src/wind-rom-test.cjs` | Independent comparison of both layers, exits, actor records and conditional tile changes |

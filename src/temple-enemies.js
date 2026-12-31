@@ -779,7 +779,9 @@ const templeEnemies=(()=>{
   yield {duration:39/60,step(t){pose(e,0,12*(1-t*t))}};
   sound('chuLand');flash=.12;cue(a,'land','wait',.55);
   yield wait(33);cue(a,'wait');soundtrack.cue(soundtrack.fight);
-  yield wait(60);aim=prev;state().blueSeen=true;journeyGoal()
+  yield wait(60);aim=prev;state().blueSeen=true;
+  // Restore starts with this exact charge and movement course.
+  electric(e);rememberBlue(e);journeyGoal()
  }
  function* blueDeath(e){
   const p=e.position,h=e.head.position,prev=aim;
@@ -801,6 +803,8 @@ const templeEnemies=(()=>{
   }};
   aim=prev;set(72);temple.mark(0,false);delete state().blueFight;
   if(state().battles)delete state().battles[16];
+  // Raise the Lantern chest and clear its footprint before the save.
+  templeObjects.sync();
   soundtrack.cue(soundtrack.track(room));journeyGoal()
  }
  function rise(e){action(e,'rise',.75);cue(e.actor,'land','wait',.75);sound('chuPop')}

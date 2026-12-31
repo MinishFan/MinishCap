@@ -15,6 +15,8 @@ Use the numbers shown in **Inventory → Chapters**. Coordinates below are room-
 
 One tested line through the cemetery starts with Link on the rightmost panel at (408,280). Go west to (344,280), north to (344,264), west to (152,264), north to (152,184), east to (264,184), then north to (264,168). The other two Links finish at (216,152) and (232,168). Defeat nearby Ghini before charging so a hit does not break the formation.
 
+Reloading after you receive the Graveyard Key keeps Dampé in his house. You can still hear his follow-up line. The crows' theft moves him outside. After opening the gate, he has one more line there before he returns home on the next visit. The local scene check verified the hut reload, theft, key recovery, gate and both follow-up lines.
+
 ## Return to North Hyrule Field
 
 After Gustaf sends Link back to (240,188), go south through the open gate. Enter the woods at (120,652) and take the south exit immediately. Climb the eastern stairs and leave the valley at (479,608). Link arrives in North Hyrule Field at (8,80).

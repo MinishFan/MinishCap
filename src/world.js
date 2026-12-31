@@ -55,6 +55,17 @@ function actor(name,key,x,y,height=1.54){
  let p=asset(key,active,x/16,y/16,height,groundHeight(x/16,y/16)+.04);p.userData.name=name;
  p.userData.character=true;people.push(p);return p
 }
+// A cutscene can finish without a room change. Retire only its temporary
+// actors and interaction targets, leaving the room's residents in place.
+function retireActor(o){
+ if(!o)return;
+ for(const list of [people,journeyLocks]){
+  const i=list.indexOf(o);
+  if(i>=0)list.splice(i,1)
+ }
+ if(near===o)near=null;
+ o.visible=false;o.removeFromParent();o.animation?.skeleton.dispose()
+}
 function sceneFor(id,x,y){
  stopMovingTool();
  flippers.reset();

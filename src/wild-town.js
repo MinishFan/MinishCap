@@ -248,11 +248,12 @@ const wildTown=(()=>{
   const s=e.script;
   if(s==='GuardPatrolling'){patrol(e,d);return true}
   if(s==='SmallTownMinish'){
-   if(tiny){
-    const p=townPerson(e,'ForestMinish','Town Minish',.32);
-    journeyLocks.push(p);
-    npc(p,()=>speak(p,d.small[e.type]))
-   }
+   const p=townPerson(e,'ForestMinish','Town Minish',.32);
+   journeyLocks.push(p);
+   bindPlayerSize(p,()=>{
+    p.visible=tiny;
+    npc(p,tiny?()=>speak(p,d.small[e.type]):null)
+   });
    return true
   }
   if(s==='Ghost'){

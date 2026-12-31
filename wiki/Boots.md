@@ -69,6 +69,8 @@ Neither supplied actor set contained a cow model. The ranch herd uses an origina
 
 ## Verification
 
+With fusion 20 complete, buying the Wake-Up Mushroom frees the right counter for the Red Potion immediately. Without that fusion the counter stays empty. The local `proof/src/wind-scene-returns.cjs boots-quest` check compared the visible actors and scenery against a reload after Rem fell asleep, the Minish conversation, Talon’s key handoff, the mushroom sale and the Boots award. With `FUSION=20` it also checked the insufficient funds reply and a successful Red Potion purchase before leaving the shop.
+
 `node src/boots-quest-test.cjs` passed. It checks actor positions, dialogue order, both directions through the tiny entrances, arrival saves, partially and fully cleared ranch stones, the dropped key across a reload, all five cows and replay of the quest checkpoints. It tests the insufficient funds and decline branches before purchasing the mushroom and completing Rem’s scene.
 
 Open the comparison (`proof/src/test.html?boots=1#road`) to view the cartridge backgrounds alongside the 3D scenes. The comparison runs in a separate test session.

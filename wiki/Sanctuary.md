@@ -76,3 +76,5 @@ The ritual stages Link at (232, 292), inserts the blade at (232, 312), sends the
 | `node src/controls-test.cjs` | Remapping, storage, buttons and analogue movement, switching devices, pause and disconnect. |
 
 The tests compare imported data and playable outcomes. They do not establish frame-by-frame equivalence on original hardware. After opening the gate, follow the south road for [Vaati’s encounter](Reunion.md) and the [route to Castor Wilds](CastorWilds.md). Later infusions and the stained-glass reveal are outside this chapter. The map audit lists 17 exits to areas outside the imported route. See [release notes](Release.md) for the offline ZIP and public Site.
+
+The local check `node proof/src/cutscene-cave.cjs ritual` pauses road combat for travel and compares the live room with a reload after Melari awards the White Sword, the first infusion, the clone lesson and the double switch. The cast, fixtures and visible model counts matched at each return to play.

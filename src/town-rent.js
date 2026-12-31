@@ -128,16 +128,13 @@ const townRent=(()=>{
    const e=street.find(e=>e.prop===prop),p=gorman(e.x,e.y);
    Object.assign(p.userData,{rom:e.addr,script:e.script});
    journeyLocks.push(p);
-   if(!tiny)npc(p,()=>landlord(p));
    const path=db.paths[prop];
+   // The west end of the cat patrol is two pixels from a Town Minish.
+   // Only shorten it while that resident is visible.
+   const neighbor=prop===49&&people.find(o=>o.userData.script==='SmallTownMinish'&&
+    hypot(o.position.x-p.position.x,o.position.z-p.position.z)<.5);
    if(path){
-    // The west end of the cat patrol is two pixels from a Town Minish.
-    // Turn a little early on visits where that resident is present.
-    const neighbor=prop===49&&people.find(o=>o.visible&&o.userData.script==='SmallTownMinish'&&
-     hypot(o.position.x-p.position.x,o.position.z-p.position.z)<.5);
-    const limit=neighbor?(e.x+12)/16:0;
-    if(limit)p.position.x=limit;
-    patrol={p,path,index:0,turn:0,remaining:0,limit}
+    patrol={p,path,index:0,turn:0,remaining:0,limit:0}
    }else{
     // Both rental doors land four pixels north of the landlord. Step
     // aside on arrival, then return to the recorded spot once it clears.
@@ -147,11 +144,17 @@ const townRent=(()=>{
      u.x+=h.x>u.x?-1:1
     }
    }
+   bindPlayerSize(p,()=>{
+    npc(p,tiny?null:()=>landlord(p));
+    if(!path||!neighbor)return;
+    patrol.limit=tiny?(e.x+12)/16:0;
+    if(p.position.x<patrol.limit)p.position.x=patrol.limit
+   })
   }
   if(level>=5&&s.eastTenant&&(!s.carpenterFused||returning)){
    const e=street.find(e=>e.prop===56);
    const p=townPerson(e,'FestivalTown4','Carpenter',1.57);
-   if(!tiny)npc(p,()=>carpenter(p,e));
+   fullSizeNpc(p,()=>carpenter(p,e));
    journeyLocks.push(p)
   }
  }
@@ -166,8 +169,9 @@ const townRent=(()=>{
   yield {...line,html:'Shall I build a house for '+name+'?',question:true};
   if(!(yield* roadChoice('Build it','Not now')))return;
   (dungeon.dlc??={}).oracleHouse=true;
+  const resume=townStreetReturn();
   yield* fadeTo('returnTown',thirdExit.tx+16,thirdExit.ty+6,()=>{
-   hero.rotation.y=-.78*pi;populateJourney()
+   hero.rotation.y=-.78*pi;resume()
   });
   sound(7);
   yield* townPeople.housewarming(resident(),thirdDoor);
@@ -260,11 +264,12 @@ const townRent=(()=>{
   else s.carpenterFused=true;
   // The cutaway is a world event, never a playable visit or a save.
   // Resume at the original pixel without advancing the construction.
+  const resume=from==='returnTown'?townStreetReturn():populateJourney;
   cutaway=true;
   try{
    yield* worldEvent(data);
    cutaway=false;returning=true;
-   yield* fadeTo(from,x*16,z*16,()=>{hero.rotation.y=angle;populateJourney()})
+   yield* fadeTo(from,x*16,z*16,()=>{hero.rotation.y=angle;resume()})
   }finally{cutaway=returning=false}
   const speaker=people.find(o=>o.userData.rom===e.addr);
   if(speaker){

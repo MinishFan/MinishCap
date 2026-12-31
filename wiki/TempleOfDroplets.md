@@ -22,6 +22,12 @@ Resume **89 · Temple of Droplets** in Inventory → Chapters to start at the La
 | 100 · Water Element | Take the Water Element. Collect the Heart Container north of the warp to increase maximum health and refill it. |
 | 101 · Temple Cleared | The green warp returns to the foyer at (264,232). Step onto the middle pad at (264,200) to leave for Lake Hylia. |
 
+### Returning to Lake Hylia
+
+After the Water Element and the island vision, play the Ocarina outdoors at full size. The Octoroks south of Link can interrupt the tune. Step sideways as a rock approaches, then step back to dodge the next one. You can keep playing as you move.
+
+The local `proof/src/temple-cast-ocarina.cjs` check used these steps to reach the Hyrule Town crest, confirmed the Water Element infusion and checked later flights to Veil Falls and Cloud Tops. Reloading the island checkpoint did not replay the vision.
+
 ## Controls and saves
 
 * Press **L**, **RB + L3** or the Lantern touch button to toggle the flame. You can also [equip the Lantern on X](ControlsReference.md#equip-an-item-on-x) in Inventory or Settings, resume play and press **X** or keyboard **H**. Face a wick, a web, ice or the frozen tail. The light follows Link in dark rooms.

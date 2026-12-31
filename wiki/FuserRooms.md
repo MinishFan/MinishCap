@@ -8,7 +8,7 @@ For Tingle, use the Cane at (952,392) and move north as the pit launches Link. T
 |---|---|---|
 | South Hyrule Field | Speak to Tingle at (952,280) after the takeover. | His three brothers appear when you visit their areas. Fusing alone does not set the conversation flag. |
 | Lon Lon Ranch, Trilby Highlands, Lake Hylia | Visit Ankle at (184,264), Knuckle at (184,120) and David Jr. at (328,264). | The four siblings alternate greetings and the number of fusions remaining. At 100, ask for a count to collect the Tingle Trophy once. |
-| Trilby Highlands | Enter the hollow tree at (64,904) and fuse with Percy. | Fusion 33 clears the forest wall in Western Wood. Percy leaves the treehouse and waits outside his house at (104,88). |
+| Trilby Highlands | Enter the hollow tree at (64,904) and fuse with Percy. | Fusion 33 clears the forest wall in Western Wood. Percy stays for a follow-up conversation. When you leave, find him outside his house at (104,88). |
 | Western Wood | Enter at (144,72). Talk to the woman, obtain the Pegasus Boots and light the two lamps with the Flame Lantern. | Speak to the revealed Moblin Lady for 50 Rupees. Leave and re-enter to collect 100 Mysterious Shells from Percy, or 100 Rupees with all figurines. |
 | Lake Hylia | Enter Stockwell’s house at (288,56). Equip the dog food from his shop on X and press **H** or tap **X** at the dish at (152,88). | The empty bottle is awarded once. Flip the jar at (192,62) with the Cane of Pacci. Shrink to speak and fuse with the dog, then grow again before leaving. |
 | Minish Village and Minish Woods | Fuse with Gentari, then visit Belari. | Fusion 28 plays Belari’s invention scene. He trades normal bombs for Remote Bombs in either direction. Press the bomb button once to plant a Remote Bomb and again to detonate it. |
@@ -16,6 +16,8 @@ For Tingle, use the Cane at (952,392) and move north as the pit launches Link. T
 | Wind Tribe tower and Smith’s workshop | Talk to the tower’s active residents or visit Smith after the ending. | These partners retain their story actors and offer additional matches. |
 
 ## Verification
+
+After the second lamp lights, the Moblin Lady replaces her disguise. After Link pours the dog food, the dish prompt disappears and he keeps the empty bottle. The local `proof/src/fuser-rooms-test.cjs` checks both changes through reload, including the bottle action at the dish.
 
 In Percy’s Treehouse, hold Up just to Percy’s left at x = 104. Link now stops at the near edge of the desk around y = 81. Both side paths remain open. After fusion 33, re-enter and try the same route without Percy. The [furniture checks](InteriorDesign.md#furniture-collisions-and-old-saves) still apply to all 3,328 occupied pixels.
 

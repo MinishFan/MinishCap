@@ -167,3 +167,9 @@ node src/text.cjs
 | `node src/shrine-fight-game-test.cjs` | In-game movement and attacks, encounter triggers, revival, item pickups and the exit warp from individual room starts. |
 
 The walkthrough run (`proof/src/deepwood-walkthrough.log`) covers the whole chapter. The shorter tests isolate individual encounters, room transitions and reloads. Gameplay comparison (`proof/src/test.html#shrines`) · Inventory preview (`proof/src/test.html#shrinebag`) · Map preview (`proof/src/test.html#shrinemap`)
+
+### Return from the Chuchu cutaway
+
+The arena shutter and surviving pots are in place before the woods shot fades back into the shrine. Link faces into the room from the first frame. The Big Green Chuchu and its shadow still wait for the landing cue.
+
+The local check `node proof/src/cutscene-cave.cjs shrine` inspects the first returning frame and compares play with reload after the Small Key, Gust Jar, boss introduction, victory, Earth Element and warp. The room fixtures, visible cast and enemy records matched. Loose pickup effects are transient. See the paired browser views in `proof/src/cutscene-shrine-review-pass1.png`.

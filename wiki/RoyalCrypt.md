@@ -59,3 +59,7 @@ Rooms 3, 5 and 6 have zero map origins and no route to the six linked rooms in t
 The local `proof/src/wind-crypt-actors.cjs` check loads the two unused enemy layouts directly. Room 5 has four green Rupee Like lures. They take one Rupee every 65 ticks. The check covers two successive bites and escape. Room 6 contains six Flying Pots that shake for 30 ticks, rise six pixels, then hold their chosen direction for ten ticks before launching. The two sensor blades check alignment within 14 pixels, travel along one axis and return to their starting points. The test also checks the Rope windup and sprint in connected room 2.
 
 The timing references are the corresponding enemy routines in `tmc-master/src/enemy/`. The props and actors use the existing LA meshes. `proof/src/sky-rom-test.cjs` checks the area records against the supplied USA cartridge. `proof/src/wind-crypt-review.cjs` renders before and after views with the same camera. The local test scripts and comparison images stay out of the web build.
+
+### Returning to the Crypt
+
+The entrance Gibdos show their bomb and Small Key during the arrival fade. A released item also appears immediately on reload, retaining its normal collection delay. The local `proof/src/temple-cast-handoff.cjs sky-crypt` check compared 48 scene returns against reloads, including combat, Gustaf's gift and the return warp. The visible character, enemy and ROM object counts matched. The route test confirmed five bombs and one Small Key with no duplicate awards.

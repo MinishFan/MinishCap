@@ -76,6 +76,8 @@ The 3D camera, contact distances, enemy movement, leap arcs, lever pulls and cin
 
 ## Comparisons and repeatable checks
 
+The local `proof/src/wind-scene-returns.cjs` checks for `mazaal` and `fort-roof` replayed Mazaal’s defeat, the Heart Container pickup, the tablet scene and the Ocarina transfer to Wind Ruins. Visible models and active enemies matched the same saves after reload. These checks cover individual scenes using battle and roof setups.
+
 West rooms and Mitts (`proof/src/fort-west.png`) · East rooms, Big Key and rooftop (`proof/src/fort-east.png`) · Mazaal and both interiors (`proof/src/mazaal.png`)
 
 Each sheet pairs the local USA view with the Three.js camera centered on the same position. Regenerate the views with west (`proof/src/test.html?fortView=1#road`), east (`proof/src/test.html?fortView=2#road`) and boss (`proof/src/mazaal-review/test.html?reunion=1#road`). The inventory check (`proof/src/test.html?fortBag=1#road`) exercises the three floors, ownership, chapter count and Ocarina selection in a disposable browser session.

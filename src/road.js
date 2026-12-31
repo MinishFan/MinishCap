@@ -210,7 +210,7 @@ function showWindCrest(e){
 function* windcrest(e,o){
  const r=dungeon.road;
  yield* textPages('Wind Crest',63,50);
- burst('stone',...o.position.toArray());sound('crack');o.visible=false;
+ burst('stone',...o.position.toArray());sound('crack');retireActor(o);
  showWindCrest(e);sound(7);
  const first=!Object.keys(r.crests).length;
  r.crests[room]=true;
@@ -562,7 +562,7 @@ function* beanAction(slot){
   const segment=vineSegment(index);
   yield {...wait(b.stepFrames),step(t){segment.scale.setScalar(t)}}
  }
- sprout.visible=false;sound(3);yield wait(b.secretFrames);journeyGoal()
+ retireActor(sprout);sprout=null;sound(3);yield wait(b.secretFrames);journeyGoal()
 }
 function* fillBottle(kind='water'){
  const mineral=kind==='mineral';

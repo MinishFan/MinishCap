@@ -423,7 +423,9 @@ const townPeople=(()=>{
     follow();yield wait(i===3?30:15)
    }
   }
-  sound('libraryStairs');stack.removeFromParent();clerk.visible=false;
+  sound('libraryStairs');stack.removeFromParent();
+  for(const book of books)retireActor(book);
+  books=[];townVisit.actors.delete(e.script);retireActor(clerk);
   yield wait(15);aim=null;yield wait(30);yield wait(15);sound(3)
  }
  function* returns(p){
@@ -836,7 +838,7 @@ const townPeople=(()=>{
   yield motion(guest,[door.x,door.y],.65);
   guest.position.y+=.085; // Top tread is level with the door sill.
   yield motion(guest,[door.x,door.y-9],.65);
-  guest.removeFromParent();people.splice(people.indexOf(guest),1);
+  retireActor(guest);
   yield motion(hero,[tx,ty]);
   hero.rotation.y=pi
  }

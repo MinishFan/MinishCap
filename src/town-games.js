@@ -396,10 +396,8 @@ const townGames=(()=>{
    }
    point.userData.marketDisplay=true;
    journeyLocks.push(point);
-   if(!tiny){
-    point.userData.approach=()=>target()===i;
-    npc(point,()=>speakToShop(i,type))
-   }
+   point.userData.approach=()=>target()===i;
+   fullSizeNpc(point,()=>speakToShop(i,type))
   })
  }
  function street(){
@@ -419,7 +417,7 @@ const townGames=(()=>{
    if(!(e.flags&(1<<level))||people.some(p=>p.userData.rom===e.addr))return;
    const p=townPerson(e,key,name,height);
    p.userData.type2=e.type2;
-   if(!tiny)npc(p,function*(){
+   fullSizeNpc(p,function*(){
     const angle=p.rotation.y;
     face(p,hero);yield* action(p);p.rotation.y=angle
    });
@@ -429,18 +427,19 @@ const townGames=(()=>{
   resident(db.collector,'FestivalTown8','Herb',1.32,collector);
   resident(db.neighbor,'FestivalTown11','Townsperson',1.32,neighbor);
   if(!townFusion.done(51))return;
-  const merchant=resident(db.merchant,'NpcTarin','Goron Merchant',1.72,greeting);
+  const merchant=resident(db.merchant,'GoronWorker2','Goron Merchant',1.72,greeting);
   if(!merchant)return;
   // GoronMerchantShopManager rerolls unsold pieces on each entry.
   // Restock all three only on a later visit after that dungeon clears.
   const s=state(),shop=s.goronShop??={level:0,sold:0};
   const restock=[dungeon.earth,dungeon.fire,level>=5,s.lv4Clear||level>=6];
-  if(shop.sold===7&&restock[shop.level]){
+  const stock=townVisit.resume?.stock;
+  if(!stock&&shop.sold===7&&restock[shop.level]){
    shop.sold=0;shop.level++
   }
   db.stock.forEach(([min,count,x,y],slot)=>{
    if(shop.sold&(1<<slot))return;
-   const piece=min+random(count),o=group(active);
+   const piece=stock?.[slot]??min+random(count),o=group(active);
    placeAt(o,x,y);
    Object.assign(o.userData,{name:'Kinstone piece',piece,slot,reach:1.75});
    o.display=townRent.stone(townFusionData.shapes[piece],0,o,.89);
@@ -453,7 +452,7 @@ const townGames=(()=>{
    o.display.material=stallMaterials.get(piece);
    o.display.position.y=.69;
    people.push(o);
-   if(!tiny)npc(o,()=>purchase(o,merchant,shop))
+   fullSizeNpc(o,()=>purchase(o,merchant,shop))
   })
  }
  function* greeting(p){

@@ -98,3 +98,9 @@ The combat module adapts AI steering, collision volumes, camera timing, effects 
 In the [fountain passage to the Power Bracelets](DropletsEntry.md), the blades at (56, 104) and (216, 104) glow when they charge. Move out of their row. A clink marks the turn after 72 pixels. The two blades return at three quarters of a pixel per tick, giving you time to reach the Cane socket. The same sensor routine handles [Fortress room 25](FortressOfWinds.md#blade-and-roller-warnings).
 
 Inside the Temple, the roller meshes in rooms 7, 38 and 49 now turn around their axles. Their USA type-2 and type-8 half-extents at `0xFD4C8` and `0xFD4F8` are 3 × 24 and 24 × 3 pixels. The library cave test in `proof/src/droplets-traps-test.cjs` covers the opposing sensors, contact damage, the Cane launch and the return route. The Temple test covers the diving route.
+
+## Returning from the Big Blue Chuchu scenes
+
+The three sparks and electric bands appear as soon as the introduction ends. A save at that moment keeps the first movement course. In room 16, the Lantern chest rises before the victory checkpoint. If Link is standing on its footprint, he faces the lid from (136,128) on both the live return and a reload.
+
+The local `proof/src/temple-cast-rng.cjs` test compared 450 frames with and without a reload using the same seed. The course, positions, state and random draw counts agreed on every frame. The Temple combat test also cleared all three rounds and reopened the room after collecting the Lantern.

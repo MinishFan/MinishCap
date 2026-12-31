@@ -262,7 +262,11 @@ const ascent=(()=>{
     yield motion(hero,[px(),py()+speed*ops(name,'WalkSouth')[0][0]],speed)
    }
    yield motion(p,moves('MountainMinish4')[0],1);p.rotation.y=-pi/2;
-   sound('rockSlide');yield wait(30);r.mineOpen=true;journeyGoal()
+   sound('rockSlide');yield wait(30);r.mineOpen=true;
+   // MountainMinish4 changes type after walking aside. Keep the same
+   // actor and collision, with the moved record's idle and repeat talk.
+   p.userData.rom=data.moved.addr;p.rotation.y=(4-data.moved.type)*pi/4;
+   npc(p,()=>miner(p,data.moved));journeyGoal()
   }
  }
  function populateMine(){

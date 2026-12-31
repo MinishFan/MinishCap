@@ -692,7 +692,9 @@ const skyCrypt=(()=>{
    const owner=actors.find(a=>a.id===(e.type2&255)&&a.e.x===e.x&&a.e.y===e.y);
    falling(e,e.type2>>8,e.pointer>>>16,owner)
   }
-  sync();
+  // Show enemy-held items and released keys even during the arrival
+  // fade. New drops have age zero, so this cannot award a pickup.
+  sync();collect(0);
   if(n===0)tomb();
   const p=hero.position;
   if(sealed())startFight();

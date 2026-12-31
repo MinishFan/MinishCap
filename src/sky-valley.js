@@ -558,7 +558,9 @@ const skyValley=(()=>{
   if(room===main)populateMain();
   if(room===maze)mazeRoom();
   if(room===hut){
-   if(!s.talked&&!s.lost||s.key===2)inhabit(record('DampeInside2'),'Dampé','NpcDanpei',1.42,58,keeper);
+   // The theft on leaving the hut moves Dampé outside. Taking the
+   // key alone leaves him here for his follow-up line, even on reload.
+   if(!s.lost||s.key===2)inhabit(record('DampeInside2'),'Dampé','NpcDanpei',1.42,58,keeper);
    const table=actors().find(e=>e.kind==='object'&&e.subtype===77);
    const occupied=group(active,table.x/16,0,table.y/16);solid.push(occupied)
   }

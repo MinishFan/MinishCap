@@ -97,4 +97,10 @@ Separate fixtures check both Lakitu with keyboard input and Gregal before and af
 
 The supplied Echoes of Wisdom townspeople and storyteller provide the Wind Tribe rigs. Link’s Awakening assets supply the chests, Piranhas, ghost and cloud components. Compare the cloud islands (`proof/src/sky-art-comparison-1.png`), tower and Palace (`proof/src/sky-art-comparison-2.png`) and middle layer (`proof/src/sky-art-comparison-4.png`) with their cartridge backgrounds.
 
+After Siroc's audience, Hailey walks from (136,248) to (104,248). The same actor takes the alternate USA record `0xF6584` at the end of the walk. Reloading leaves one Hailey beside the stairs. The local scene check compared visible character, enemy and ROM object counts across 110 returns from the summit, clouds and tower route. The Palace test also verified the Wind Element, the exit warp and the one-time roof scene.
+
+The fifth pinwheel sends Gale and Hailey up the Great Whirlwind. The route test checked that their former island positions, the airborne doubles and the spent fusion prompts no longer appear in the scene or block movement after they leave.
+
+Kinstone previews of the sky route use a copy of the active sky state. A brief view of Veil Falls cannot record a visit, consume an arrival layer or clear the player's lit sanctuary panels.
+
 The Cloud Piranha (`proof/assets/GBA-assets/tmc-master/src/enemy/cloudPiranha.c`) and Lakitu (`proof/assets/GBA-assets/tmc-master/src/enemy/lakitu.c`) scripts supply the jump parameters, damage windows and suction resistance. Swimming, attack timing, the Octorok rider, flight steering, landing recovery, camera motion and ghost removal are 3D adaptations. The checks cover route outcomes and selected dialogue identifiers. Frame timing, every collision sample and every optional conversation remain unverified. Charged arrows have their own speed and effect but share existing enemy damage handlers.
