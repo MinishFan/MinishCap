@@ -31,7 +31,7 @@ All six keys share the castle counter. Each lock takes one. The table gives a ro
 
 * **Room 38.** Charge at (104,168), between the first two cannon lanes. After a volley passes, walk west to (88,168), then east to (200,168). Face north and hold **G**. The four shields send the next volley back together. The posts drop after the camera moves.
 * **Room 36.** On the upper floor start at (120,136). Step on each blue tile once. Use the first route below. The button at (72,120) resets a failed attempt.
-* **Room 39.** Wait for the Blade Trap to pause at (88,168) before charging at (56,56). Walk east to (168,56). Keep both pairs aligned as you weave through the stones. Go east to x = 184, south to y = 104, west to x = 168, south to y = 136, east to x = 200, south to y = 168, west to x = 168 and south to y = 200. All four buttons reveal the chest at (120,216).
+* **Room 39.** Stand at (56,56) and start charging near the end of the Blade Trap’s pause at (88,168). Walk east across the panels to (168,56). Take one more step east to (184,56) before turning south. In Easy mode the arrow follows the gaps between the stones. Keep the two pairs in line through (184,104), (168,104), (168,136), (200,136), (200,168) and (168,168). Walk south to (168,200). All four buttons reveal the Small Key chest at (120,216).
 * **Room 52.** Clear the flying skulls. Charge on (152,264) and move north to (152,216) for a vertical line. After a volley passes move to (144,104). Swing east at the nearer shots and turn west during the cut to send back the other pair. Alternatively, start at (104,216). Walk west to x = 88, south to y = 248, east to x = 136, north to y = 232, east to x = 168, south to y = 264 and west to x = 152. Charge another spin. Just after a volley fires, walk north to (152,152). Release the spin as the next shots approach from both sides. All four statues must be stunned together.
 * **Room 31.** The throne shakes for 32 ticks when the Darknut falls. For the **Compass**, go east to 32 and open the chest from (80,64). Return to 31 and stand beside the throne at (104,72) or (168,72). Press **E** to push or **Shift + E** to pull toward Link. The stairs at (136,72) lead to room 45. The direction the throne moved persists in flags 0x6f and 0x70.
 
@@ -52,7 +52,13 @@ On the south balcony in area 137, room 6, hit (552,216) and (264,216) to extend 
 
 In **room 23** select (120,248), (152,248), (168,296) and (104,296) in order. To avoid lighting extra panels, step around the rectangle along y = 232, x = 184, y = 312 and x = 88. Walk north to (104,152), then swing north. Wait for the camera to show the gate.
 
-In **room 18** use the four panels along y = 56 from x = 168 to x = 216. Time the crossing with the fire bar. Run south to y = 102, west to x = 90, south to y = 168 and east to x = 152. Push twice to the south. The east path opens at y = 200.
+In **room 18**, charge the sword on the left panel at **(168,56)**. Keep it charged until the fire bar points just to the right of straight up. Hold **Shift** and run east across the panels to **(216,56)**. Release the sword when all four Links appear.
+
+1. Keep running south to **(216,102)**. Turn west toward **(84,102)**, then south toward **(84,172)**. Cutting diagonally toward the stone puts the leftmost copy into the wall.
+2. With tap-to-walk, wait at that outside corner if the flames are sweeping across the bottom. In Easy mode the arrow stays there until the sweep passes. If a hit breaks the formation, return to the panels and charge again.
+3. Walk east to **(152,168)**. Line up the four Links across the north face and push south twice. Follow the open lane east along **y = 200**, then take the lower doorway at **(240,236)**.
+
+The coordinates follow the rightmost Link. If you finish on a different panel, the Easy arrow shifts each turn to match the Link you control.
 
 | Tower | Puzzle |
 | --- | --- |
@@ -72,6 +78,12 @@ In **room 9**, unlock the four stones in the west column. Cross the south side. 
 In area 141, the bridge shutter starts open under Link at (136,280). It closes behind him when he moves north past y = 272. In room 5 form a line from (120,360) to (216,360). Move north to y = 72. Once all four switches are pressed, the gate stays open as Link leaves the row and moves to x = 168.
 
 ## Verification and limits
+
+The room 18 check previously started after a fixed delay. The fire bar hit Link on the westward run, costing a heart and breaking the formation. A separate Easy mode check found that the old arrow aimed directly at the block, breaking the row against the wall even at full health. Only the guidance changed. The fire bar, collision masks and block rules stayed intact.
+
+The [local regression checks](Development.md#progression-regression-checks) cover both doors, all three game speeds, a retry after taking a hit, both pushes and a saved reload. The tap check follows the floor targets from both panel directions and waits out the sweep.
+
+Room 39 had the same problem. Going straight south from the last panel broke the formation at the first row of stones. Keyboard movement and tap destinations now reach the four switches and Small Key at ×1, ×2 and ×5. Chrome comparisons of both rooms are stored locally in `proof/src/castle-fire-guide-review.png`.
 
 Run `node src/dark-flight-test.cjs` to test the two exterior flights in both directions. It also checks that walking stops at the wall and dropping out of the air over the rim costs a heart and returns Link to the upper walkway. These two rooms keep the player on the second layer in a current. Flight can cross tile types 936 and 937 while collision 24 still blocks walking.
 

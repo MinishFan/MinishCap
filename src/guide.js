@@ -3,10 +3,11 @@ function guideChuchu(){
  if(room==='dBoss')return shrineFight.enemies.find(e=>e.kind==='Chuchu'&&e.hp>0);
  if(room==='h96_16'&&templeEnemies.blue?.hp>0)return templeEnemies.blue
 }
-// These cues change faster than quest milestones. Read the battle directly
+// These cues change faster than quest milestones. Read the room directly
 // so that a new opening never causes an autosave or advances the chapter.
 function guideBossHint(){
  switch(room){
+  case 'h136_18':return guideCastleFireRow()?.hint;
   case 'h139_0':
   case 'h138_0':
   case 'h138_1':
@@ -162,7 +163,7 @@ function drawGuide(){
  // actor height it appears a row above the required panel.
  // Gyorg's rotating panels live on its own upper layer. Before the
  // first selection the generic room tile can still be empty sky.
- const floor=!sanctuary.clone&&(dungeon.sanctuary?.lit?.length||
+ const floor=sanctuary.clone?(room==='h136_18'||room==='h136_39'):(dungeon.sanctuary?.lit?.length||
   gyorg.panel(x,z)||
   landTypes?.[Math.floor(z)*W+Math.floor(x)]===789||
   room==='sanctuary'&&(stage===72||stage===73));

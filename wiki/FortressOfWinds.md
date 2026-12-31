@@ -55,7 +55,8 @@ The first and fifth north doors in the entrance hall lead to optional rewards. S
 | Blue Stalfos | Inside 36 pixels it prepares to leap. Move away from its landing spot during the 15-tick pause at the top. The Gust Jar and Cane can still remove its head. |
 | Spark | Watch for a gold flash by the wall. A Boomerang destroys the Spark and releases a Fairy after 14 ticks. |
 | Wallmaster and Floormaster | The falling hand marks a single spot for 90 ticks. Leave that shadow before it descends. A crawling hand can correct its course every four ticks, so keep moving or stun it. |
-| Wind Wizzrobe and Torch Trap | The green wind spell travels straight along a row or column. Sidestep once the caster raises its hands. The four torches fire separately from the spells. Each timer pauses within 32 pixels of its torch. Clearing the fight disables the traps. |
+| Darknut in room 16 | Face the knight and hold **G** through the sweep. Release the shield and strike as its sword passes. The shield still covers the front while the blade rises. |
+| Wind Wizzrobe and Torch Trap | Sidestep as the caster raises its hands. In room 35, shoot when the caster is visible. If a spell hits Link, wait for him to recover before firing again. The four torches fire separately from the spells. Each timer pauses within 32 pixels of its torch. Clearing the fight disables the traps. |
 | Moldorm | Give the entire winding body room in the exterior tunnels. The three segments follow the head around bends at eight-tick intervals. |
 
 The [Fortress gameplay reference](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=7381s) shows the contrast between the electric Spark and the pale skulls above the levers. The client keeps the LA actors and their native motion. The timing references are the matching routines in `tmc-master/src/enemy/`, including `wallMaster2.c` for the ground hand and `wizzrobeWind.c` for the casters. Flight paths, visual scale and contact radii are 3D adaptations. The room records, collision grids, shutters and reward flags stay separate from the visuals.
@@ -63,6 +64,7 @@ The [Fortress gameplay reference](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=
 Local checks use `PICORI_RELEASE` set to the absolute path of `src/`. The scripts and images stay under the ignored `proof/src/` folder.
 
 - `fort-rom-test.cjs` compared 33 maps, 66 layers, 376 actors and 23 conditional records with the supplied USA cartridge.
+- `fort-enemies-test.cjs` checked the Darknut’s guard, sweep and recovery, then both Wizzrobes. A Bow input during hit recovery spent no arrow. Reloading after the first defeat left one Wizzrobe and a closed shutter. After the second defeat the shutter opened and the chest awarded 80 shells once. Both encounters and south exits also passed in Easy mode at ×5.
 - `wind-fort-wave.cjs` checked Wizzrobe damage and the shutter after reloading a fight, a Floormaster carrying Link to the hall, skull variants, the Boomerang Fairy, both ways to disarm Stalfos and defeat records across death.
 - `wind-fort-details.cjs` checked Wallmaster targeting and recovery, the Stalfos jump, Moldorm segment delay and a wind spell after Link stepped aside. `wind-fort-review.cjs` renders matched camera views.
 

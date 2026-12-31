@@ -1,6 +1,35 @@
 'use strict';
 // Local USA pixels. A target can be an object to hit or a place to stand.
 // Never change the quest, puzzle state, tap destination or camera here.
+// Either end of a horizontal formation can belong to a copy. Measure
+// each turn from the rightmost Link, then mark the player's own lane.
+function guideRowOffset(){
+ return 16*Math.max(0,...sanctuary.clones.map(c=>c.dx))
+}
+function guideCastleFireRow(){
+ const s=dungeon.dark;
+ if(!s||s.escape||stage>=186)return;
+ const block=s.puzzles?.blocks?.['1_193'],x=sky.X(),y=sky.Y();
+ if(y>=200||block?.[1]>=15){
+  const lane=x<196&&y>=196&&y<208;
+  return {target:lane?[200,200]:[240,236],hint:'Go east to the lower doorway'}
+ }
+ const copies=sanctuary.clones;
+ if(copies.length!==3)return {hint:roadItems.splitReady?
+  'Hold Shift and cross as the flames pass 12 o’clock':'Hold Space on the left panel to charge the sword'};
+ const offset=guideRowOffset(),right=x+offset;
+ const run='Hold Shift and follow the bends around the fire bar';
+ if(y<98)return {target:[216-offset,102],hint:run};
+ if(y<128&&right>94)return {target:[84-offset,102],hint:run};
+ // Walkers can arrive as the flames sweep from four to eight o'clock.
+ // The outside corner is beyond the tip's reach for the entire sweep.
+ const phase=darkEnemies.firebars[0]?.phase;
+ const wait=right<96&&phase>=352&&phase<704;
+ if(y<164||wait)return {target:[84-offset,172],hint:
+  y>=164?'Wait at the corner until the flames pass':run};
+ return {target:[152-offset,block?184:168],hint:block?
+  'Push the block south once more':'Line up above the block and push south twice'}
+}
 function guideCastle(){
  const r=darkROM.rooms[room],s=dungeon.dark;
  if(!r||!s||stage>=186)return null;
@@ -158,7 +187,17 @@ function guideCastle(){
   case 35:return [269,72];
   case 36:return f(96)?[269,88]:board(120,136,'dwwdssdwwwawasawwdddsd',[72,120]);
   case 37:return [184,205];
-  case 39:return loop?[120,317]:f(100)?[120,216]:split([[56,56],[72,56],[152,56],[168,56]],[168,200]);
+  case 39:{
+   if(loop)return [120,317];
+   if(f(100))return [120,216];
+   if(copies.length!==3)return split([[56,56],[72,56],[152,56],[168,56]]);
+   // The pairs must clear each row of stones before turning sideways.
+   const offset=guideRowOffset(),right=x+offset;
+   if(y<100)return [184-offset,right<181?56:104];
+   if(y<132)return [168-offset,right>171?104:136];
+   if(y<164)return [200-offset,right<197?136:168];
+   return [168-offset,right>171?168:200]
+  }
   case 42:return [3,72];
   case 54:return [184,3];
   case 52:return f(105)?north:split([[104,216],[104,248],[152,232],[152,264]],
@@ -170,7 +209,7 @@ function guideCastle(){
   case 46:return [184,56];
   case 32:return x<136?(f(95)?[3,136]:[80,40]):[269,88];
   case 33:case 30:case 43:case 44:return [104,56];
-  case 18:return y>=200||blocks['1_193']?.[1]>=15?[240,236]:split(row(168,56),[152,blocks['1_193']?184:168]);
+  case 18:return guideCastleFireRow()?.target||split(row(168,56));
   // First reach the red warp, then the blue warp to wake the tower guards.
   case 23:return f(88)?north:split([[120,248],[152,248],[168,296],[104,296]],
    [104,152],[[1,232],[0,184],[1,312]]);

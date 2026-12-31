@@ -14,7 +14,7 @@ Before watering the first plant, climb the separate western vine for 20 Rupees (
 2. Walk north to the green water and press **E** to fill the bottle. Return south and grow at the same rock. Take the timber stairs down, leave the cave and head west. Bomb the cracked wall north of the two whirlwinds.
 3. Approach the mushroom by the pit. Face it and [hold **F** until the cap reaches the jar](Mushrooms.md). Link launches automatically. Use **E** for a manual pull up close. Climb the ladder. Hold **F** facing the Helmasaurs to pull off their masks. Exit at the far right.
 4. Walk south to the lip above the first whirlwind. Follow the flight to the western ledge and climb the ladder. Sweep the Gust Jar across the ash piles to reveal the second rock portal. Use the movement keys to aim while holding **F**.
-5. Shrink and follow the narrow passage northwest. Carry the bean back from the north end with **E**. Walk around low branches or throw the bean and lift it again. Plant it in the hole at the north wall. Grow at the portal, then [equip Mt. Crenel Mineral Water on X](ControlsReference.md#equip-an-item-on-x). Return to the planted bean and press **H** or tap **X** to water it. Climb the green vine.
+5. Shrink and follow the narrow passage northwest. Carry the bean back from the north end with **E**. Walk around low branches or throw the bean and lift it again. Plant it in the hole at **(280,40)**. Grow at the portal at **(280,200)**, then [equip the bottle of Mt. Crenel Mineral Water on X](ControlsReference.md#equip-an-item-on-x). Return to the planted bean and press **H** or tap **X**. If you see “Equip mineral water”, check which bottle is assigned. **E** only shows the hint here. Climb the green vine.
 
 Base, mushroom cave and ridge (`proof/src/crenel-climb.png`) · [Entrances](Entrances.md) · Growing the second vine (`proof/src/ascent-vine.png`) · Giant twigs (`proof/src/ascent-twigs.png`)
 
@@ -78,6 +78,8 @@ Earlier chapters keep their inventory and NPC state. In particular, replaying ch
 The script importer (`proof/src/text.cjs`) includes the Mt. Crenel scripts (`proof/assets/GBA-assets/tmc-master/data/scripts/mtCrenel`). [ascent.js](../src/ascent.js) uses the USA dialogue selectors, the player paths in `PlayerAtMelari` and `PlayerPlaceBrokenSword`, and the miner’s region check and movement. The seven miners and Melari retain their imported positions. The west miner moves from (128, 304) to (160, 304). The [actor notes](MineCast.md) document the LA skeletons and tool timing. Link uses the LA ladder, carry and airborne motions. All three merchants use the supplied Echoes of Wisdom Business Scrub.
 
 The continuous route test (`proof/src/ascent-test.cjs`) uses normal movement, inputs and dialogue choices after an initial first-vine save with 40 Rupees. It disables wandering combat and bats to isolate progression. The separate enemy and bomb tests cover combat. The side-room test (`proof/src/ascent-side-test.cjs`) checks the spring’s choices, all three merchants, return trips from both small caves, an interrupted block puzzle and the guarded exit.
+
+The [green bean regression check](Development.md#progression-regression-checks) reloads the planted bean, checks the Easy arrow at the portal, planting hole and vine, then climbs to the Cave of Flames. The Chrome bottle check also grew the green vine with touch **X** using mineral water in the fourth bottle. Plain water and **Interact** left the bean untouched. Only the equipped mineral water was consumed.
 
 ```powershell
 node src/ascent-rom-test.cjs

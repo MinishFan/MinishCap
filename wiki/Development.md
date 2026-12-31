@@ -66,6 +66,20 @@ Download version 28 (`proof/release/The-Minish-Road.zip`) · [Play](https://mini
 
 [Version 8](Release.md#version-8--27-december-2026) introduced the 47° camera, outdoor lighting and more of Hyrule Town, including the inn, the shops and the Minish route across the clothesline. Download the version 8 archive (`proof/release/The-Minish-Road-v8.zip`).
 
+## Progression regression checks
+
+Run these checks from the repository root in a workspace with the local `proof/` tools. The three route tests default to the playable `src/` client. Set `PICORI_RELEASE` to an absolute path only to test a different build.
+
+| Route | Local command | Result |
+|---|---|---|
+| [Mt. Crenel](Ascent.md) | `node proof/src/ascent-test.cjs` | Passed through the Cave of Flames entrance and seven checkpoint reloads. The old test pressed Interact to water the green bean. The bottle must be equipped and used. |
+| [Fortress of Winds](FortressOfWinds.md) | `node proof/src/fort-enemies-test.cjs` | Passed both fights, the reward and reloads. The old inputs struck a raised shield and tried to fire the Bow while Link was staggered. |
+| [Dark Hyrule Castle](DarkPuzzles.md) | `node proof/src/dark-puzzles-test.cjs` | All 11 groups passed. The crossing now starts from the visible fire bar position. Easy mode guides the whole formation around the obstacles in rooms 18 and 39. |
+
+The route tests use the game simulation and input handlers. Additional checks include `bottle-x-quest-test.cjs` in Chrome, `fort-enemies-test.cjs --duels-x5`, `castle-four-formation.cjs` and `castle-check-plates.cjs` at ×1, ×2 and ×5, and `castle-fire-guide-check.cjs` for tap destinations in both panel orders. All live under `proof/src/` and stay out of Git.
+
+The longer `guide-castle-test.cjs` uses archived saves between legs. It waits for the Ocarina performance and both moving traps, then checks the current credits panel. It verified 47,302 guide samples across 71 rooms, 12 formations, all three Vaati fights, 25 staff cards and the return to bed. Separate Easy ×5 checks reloaded chapters 142–161.
+
 ## Lint coverage
 
 Follow the [lint setup](../README.md#linting) from the repository root. The [pull request check](../.github/workflows/lint.yml) installs the locked development dependencies and runs the same lint command. These tools stay outside the playable site.
@@ -189,7 +203,8 @@ For [interaction prompts](ControlsReference.md#interaction-prompts), keep the ac
 | B or Bomb | Take out a bomb or lift a lit one. Throw with B, E or Space. Use Shift + B to place it at your feet. |
 | Hold Space or Slash | Release at the first chime for a Spin Attack. After the first infusion, hold through the second chime and cross two glowing tiles to split. |
 | ← or Interact | Fuse with the Hurdy-Gurdy Man. Use Left or Right to select a dialogue choice, then E to confirm. |
-| E at Mt. Crenel | Fill the bottle, carry a green bean, water a planted bean or push a marked stone. |
+| E at Mt. Crenel | Fill the bottle, carry or plant the green bean, or push a marked stone. |
+| H or touch X at Mt. Crenel | Equip the bottle of [Mt. Crenel Mineral Water](Ascent.md) on X and use it beside the planted green bean at normal size. |
 | E in the shrine | Push, open, pull a lever, spring from a mushroom or board and leave a lily pad. |
 | E in the mine | Ride a cart, push a pillar or roll, lift and throw a Rollobite. Shift + E pulls a pillar. |
 | C | Fire the Cane of Pacci. Flip jars, platforms and carts, charge small holes for a high jump or target Gleerok’s shell. |
