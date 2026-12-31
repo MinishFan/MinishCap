@@ -56,16 +56,15 @@ heartRooms.register((()=>{
    // Saves made when the fairy departs keep Link north of the trigger.
    // Walking back to the stairs should not summon her a second time.
    visited=hero.position.z*16<168;
-   fairy=asset('NpcGreatFairy',active,event.x/16,event.y/16,3.54,.34);
-   fairy.userData.rom=event.addr;fairy.visible=false
+   fairy=springFairy(event)
   }
  }
  function* visit(){
   const say=id=>textPages('Great Fairy',5,id);
   const options=id=>source.groups[5][id].split(/\{Choice:[^}]+\}/).slice(1).map(s=>s.trim());
-  visited=true;dest=null;stopRoll();
+  visited=true;dest=null;stopRoll();frameSpring(fairy);
   yield* follow(hero,[[120,hero.position.z*16],[120,144]]);
-  hero.rotation.y=pi;aim=fairy;fairy.visible=true;cue(fairy,'heel_st','wait');yield wait(48);
+  hero.rotation.y=pi;fairy.visible=true;cue(fairy,'heel_st','wait');yield wait(48);
   if(dungeon.road.fairyWallet){
    yield* say(144);
    cue(fairy,'heel_st','heel_lp');sound(3);yield wait(36);

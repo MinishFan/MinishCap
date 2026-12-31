@@ -817,7 +817,7 @@ function nearest(){
 $('fuseTown').onclick=()=>townFusion.fuse();
 function prompts(){
  townFusion.tick();
- $('location').hidden=windCap.active||room==='court'&&!!sequence;
+ $('location').hidden=windCap.active||!!aim?.hideLocation||room==='court'&&!!sequence;
  $('controls').hidden=!!sequence;
  updateQuestVisibility();
  $('marker').hidden=true;
@@ -934,14 +934,15 @@ function simulate(dt){
  feet.visible=hero.visible&&!flippers.swimming&&!flippers.falling&&!windCap.active&&!flames.inPit&&!/^ev_(sleep|wakeup|outbed)/.test(hero.animation.name);feet.position.set(hero.position.x,footing(hero.position.x,hero.position.z)+.034,hero.position.z);
  // Hold a minimum vertical span for the garden cast on wide screens.
  const zoom=aim?.zoom??(aim?.viewHeight?Math.min(1,2*camera.top/(aim.viewHeight+(innerHeight<540?3:0))):tiny&&!townRoute.macro()&&!windRoute.large(room)?1.95:1);
- camera.zoom+=(zoom-camera.zoom)*(1-Math.exp(-4*dt));camera.updateProjectionMatrix();
+ const cameraDt=dt*(aim?.cameraSpeed??1);
+ camera.zoom+=(zoom-camera.zoom)*(1-Math.exp(-4*cameraDt));camera.updateProjectionMatrix();
  const p=aim?.position||hero.position;
  // Centre rooms that fit and follow Link along any axis that overflows.
  const look=small?new V(p.x,0,p.z):new V(p.x,groundHeight(p.x,p.z),p.z+(aim?.offsetZ??-1.42));
  const clampView=(v,max,edge)=>max<=2*edge?max/2:Math.min(max-edge,Math.max(edge,v));
  look.x=clampView(look.x,W,camera.right/camera.zoom);
  look.z=clampView(look.z,H,viewHalfDepth());
- focus.lerp(look,1-Math.exp(-7*dt));
+ focus.lerp(look,1-Math.exp(-7*cameraDt));
  camera.position.copy(focus).add(viewOffset);camera.lookAt(focus);camera.updateMatrixWorld();
  daylight.follow(focus);
  $('flash').style.opacity=flash*2;prompts()

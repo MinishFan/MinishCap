@@ -248,3 +248,5 @@ When Ezlo’s story returns to North Hyrule Field, restore the five hollow trees
 After cutscenes, check scenery, trees, NPCs and living enemies at the first playable frame and after reload. Restore the current story and fusion state before the fade-in. Remove temporary actors and prompts, preserve cleared encounters and refresh size-dependent interactions when Link shrinks or grows.
 
 In Vaati’s Wrath, keep the shrinking stone visible at the top left of the platform at (48,40) from the start. Use that position for collision, Shrink, Grow, the Easy arrow and the arm’s protected area. Mark the opening in each overturned palm and keep tiny Link visible as he enters. Check walking and tapping into both arms, the south exits and growth at the stone. Preserve the USA arm transfer offsets and timers.
+
+Keep the Great Fairy visible over the pool at Mt. Crenel, in Minish Woods and in Royal Valley. Check the entrance, dialogue and repeat healing on desktop and phones, including when Link backs away after throwing a bomb. Preserve the USA event at (120,72) and restore the normal camera and room title when she leaves.

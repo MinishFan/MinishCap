@@ -524,8 +524,8 @@ const skyValley=(()=>{
  }
  function* spring(){
   const s=state(),name='Great Dragonfly Fairy',say=id=>textPages(name,5,id);
-  s.visitedSpring=true;
-  yield* follow(hero,[[120,sky.Y()],[120,144]]);hero.rotation.y=pi;aim=fountain;
+  s.visitedSpring=true;frameSpring(fountain);
+  yield* follow(hero,[[120,sky.Y()],[120,144]]);hero.rotation.y=pi;
   fountain.visible=true;cue(fountain,'heel_st','wait');yield wait(48);
   if(s.quiver){
    yield* say(144);yield* heal();yield* say(127)
@@ -592,8 +592,7 @@ const skyValley=(()=>{
   }
   if(room===fairy){
    const e=record('GreatFairyArrows');
-   fountain=asset('NpcGreatFairy',active,e.x/16,e.y/16,3.54,.34);fountain.visible=false;
-   fountain.userData.rom=e.addr;
+   fountain=springFairy(e);
    if(sky.Y()>=200)s.visitedSpring=false
   }
  }

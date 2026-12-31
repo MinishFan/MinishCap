@@ -1,4 +1,28 @@
 'use strict';
+// The LA rig floats up and back on its own. Stage it over the water
+// without moving the USA event or the point Link faces at (120,72).
+function springFairy(e){
+ const fairy=room==='greatFairy'?actor('Great Fairy','NpcGreatFairy',e.x,e.y,2.65):
+  asset('NpcGreatFairy',active,e.x/16,e.y/16,2.65);
+ const parts=[...fairy.children];
+ const pose=group(fairy,0,-.2/fairy.scale.y,2.4/fairy.scale.z);
+ pose.rotation.x=-.22;pose.add(...parts);
+ fairy.userData.rom=e.addr;fairy.visible=false;
+ return fairy
+}
+function frameSpring(fairy){
+ const position=fairy.position.clone();
+ // At Crenel, Link can back away while the fuse burns. The camera has
+ // ten ticks to reach the pool instead of the walk up to the other springs.
+ const bomb=room==='greatFairy';
+ if(bomb)position.z=Math.min(9.4,Math.max(position.z,hero.position.z-2.3));
+ // Keep the wings clear of the north edge and allow for phone rotation.
+ const halfHeight=Math.max(5.8,position.z*viewAxis.y-.6);
+ aim={position,hideLocation:true,cameraSpeed:bomb?3:1,get zoom(){
+  const halfWidth=Math.max(4.5,abs(hero.position.x-position.x)+1.5);
+  return Math.min(camera.top/halfHeight,camera.right/halfWidth)
+ }}
+}
 // A single room-local overlay. Saved flags are kept in dungeon.road and
 // static room grids are decoded afresh on every visit.
 const ascent=(()=>{
@@ -8,7 +32,7 @@ const ascent=(()=>{
  miniature=id=>/^pm[0-3]$/.test(id)||id==='mine'||id==='rockCrack'||id==='beanCave',
  px=()=>hero.position.x*16,py=()=>hero.position.z*16,
  at=(x,y)=>Math.floor(y/16)*W+Math.floor(x/16),
- point=(e)=>[e.x,e.y],list=()=>crenelROM.entities[room],
+ list=()=>crenelROM.entities[room],
  object=id=>list().filter(e=>e.kind==='object'&&e.subtype===id);
  let dust,crew,runner,sword,bean,climbing,carriedBean,blocks,switchStone,mushrooms,giant,bridge;
  // The bottle purchase can leave Link short of the Grip Ring's 40
@@ -207,8 +231,8 @@ const ascent=(()=>{
  }
  function* fountain(){
   const r=R(),name='Great Fairy';
-  yield wait(10);face(hero,giant);giant.visible=true;cue(giant,'heel_st','wait');sound(2);
-  yield {...wait(50),step:t=>giant.position.y=.12+1.22*t};
+  frameSpring(giant);yield wait(10);
+  face(hero,giant);giant.visible=true;cue(giant,'heel_st','wait');sound(2);yield wait(50);
   if(!r.bigBag){
    yield* textPages(name,5,128);
    const answer=yield* roadOptions(['Golden Bomb','Silver Bomb','Neither']);
@@ -222,7 +246,7 @@ const ascent=(()=>{
    yield* textPages(name,5,144);cue(giant,'heel_st','heel_lp');flash=.35;hp=maxHearts();yield wait(60);
    yield* textPages(name,5,127)
   }
-  cue(giant,'depop');yield wait(48);giant.visible=false;journeyGoal()
+  cue(giant,'depop');yield wait(48);giant.visible=false;aim=null;journeyGoal()
  }
  function forge(on){
   for(const p of crew){p.rotation.y=p===crew[0]?pi/2:-pi/2;mineForge(p,on)}
@@ -528,7 +552,7 @@ const ascent=(()=>{
   if(room==='pm2'&&typeof ascentRain!=='undefined')ascentRain.populate();
   if(room==='greatFairy'){
    const e=list().find(e=>e.script==='GreatFairyBombs');
-   giant=actor('Great Fairy','NpcGreatFairy',...point(e),3.7);giant.visible=false
+   giant=springFairy(e)
   }
   if(room==='rockCrack'){
    const e=list().find(e=>e.kind==='npc');
