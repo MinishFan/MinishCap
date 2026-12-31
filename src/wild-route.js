@@ -303,10 +303,7 @@ const wildRoute=(()=>{
   if(room==='ranch')ranchCane.populate();
   landmarks();if(!windROM.rooms[room])wildChests.populate();
   for(const e of R.entities[room])if(e.script==='Windcrest')spawnWindCrest(e);
-  for(const e of R.tileEntities[room])if(e.type===5){
-   const x=e.paramC%64,y=e.paramC>>6;
-   roadPoint('Read sign',16*x+8,16*y+8,()=>textPages('Sign',e.paramD>>8,e.paramD&255))
-  }
+  for(const e of R.tileEntities[room])if(e.type===5)readSign(e);
   if(windRoute.here()){windRoute.populate();recoverGrass()}else roadEnemies.spawn(R.entities[room])
  }
  // A MOVEABLE_OBJECT_MANAGER stores the socket coordinates in the low

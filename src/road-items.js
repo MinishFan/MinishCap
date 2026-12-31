@@ -315,6 +315,7 @@ const roadItems=(()=>{
   }
   if(!demonstration&&!s.hit&&s.age>=7/60){
    s.hit=true;
+   cutSignposts(spinReach,true);
    clearGround(p.x,p.z,spinReach,false);
    roadStrike(p.x,p.z,spinReach,true)
   }

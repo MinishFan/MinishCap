@@ -45,6 +45,7 @@ The [nearby actions](Controls.md#interaction-prompts) follow the last input devi
 | Situation | What to use |
 | --- | --- |
 | Talk, read, open a chest, lift or throw | Use the displayed Interact binding. Shop prompts can also show the price, the item to put back or the total at checkout. |
+| Wooden direction sign | A sword hit removes the board, its **Read** prompt and its collision for this visit. Saving on the cleared square places Link beside the restored sign on reload. Royal Valley keeps the current maze step. |
 | Fusion partner | Use **←** on the keyboard, **D-pad left** on the controller or tap **Fuse**. The left stick remains available for walking. |
 | Bottle required | **Find** means the required contents are missing. **Equip** opens Inventory. Once equipped, use the displayed item control. |
 | Swimming | Use Interact for **Stroke** and the sword control for **Dive** or **Surface**. At the lake portal you can tap **Shrink** directly. |
@@ -186,6 +187,7 @@ The [HUD](../src/game.js) reads the target’s action and any alternate action. 
 Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
 
 - `interaction-prompts-test.cjs` checked 53 prompt states, including keyboard and gamepad swaps, catching a Fairy with an empty bottle, finding and equipping water, and swimming at ×5.
+- `sign-cut-test.cjs` checked 40 sign placements and story or maze states, including saving on a cleared square. It also checked a return trip through Hyrule Town, the next Royal Valley sign and a touch attack at Easy ×5. `sign-cut-review.cjs` compared the intact, breaking, cleared and restored signs in North Hyrule Field and Eastern Hills in Chrome.
 - `interaction-prompts-review.cjs` checked 24 Chrome views across 1152×720, 720×404 and 390×844. Touch checks included opening Smith’s chest, diving, opening Inventory from the water prompt and asking Ezlo for advice.
 - `town-prompts-test.cjs` checked the tutorial, Oracle rentals, ordinary partners, shops and replayed fusions. Chrome touch events activated ten town prompts across 390×844 and 720×404 views.
 - `wind-binding-review.cjs` checked Inventory, control lessons, symbols used as key bindings, choices and device changes while a dialogue was open. Gamepad input was simulated.

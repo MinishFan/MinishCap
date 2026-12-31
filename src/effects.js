@@ -3,22 +3,28 @@
 // the transforms of its live particles, never a timer or a renderer.
 const effectBursts=[];
 let impactModels,lastLeafCut=-Infinity;
-// Split the actual jar surface into six irregular ceramic shards once.
-// Retain the source UVs and normals so both sides keep the pot's glaze.
-function jarShards(){
+// Split the native surface once, preserving its UVs, normals and finish.
+function propShards(key){
  // Mayor Hagen’s masks can trigger the pot effect in a room with no jars.
- if(!cache.ObjDungeonPot)asset('ObjDungeonPot',new T.Group());
- const mesh=cache.ObjDungeonPot.root.children[0],g=mesh.geometry;
+ if(!cache[key])asset(key,new T.Group());
+ const {root,size}=cache[key],mesh=root.children[0],g=mesh.geometry;
  const pos=g.attributes.position,parts=Array.from({length:6},()=>[]);
  const point=new V(),center=new V();
  for(let i=0;i<g.index.count;i+=3){
   const tri=g.index.array.subarray(i,i+3);
   center.set(0,0,0);
   for(const index of tri)center.add(point.fromBufferAttribute(pos,index));
-  const a=Math.atan2(center.x,center.z)+.21*sin(center.y*2.7);
-  parts[Math.floor(6+a*3/pi)%6].push(...tri)
+  if(key==='ObjSignboard'){
+   // Break the flat board across its width, with a separate lower post.
+   center.multiplyScalar(1/3);
+   const col=center.x<-size.x*.16?0:center.x>size.x*.16?2:1;
+   parts[col+(center.y>size.y*.68?3:0)].push(...tri)
+  }else{
+   const a=Math.atan2(center.x,center.z)+.21*sin(center.y*2.7);
+   parts[Math.floor(6+a*3/pi)%6].push(...tri)
+  }
  }
- return parts.map(indices=>{
+ return parts.filter(indices=>indices.length).map(indices=>{
   const part=g.clone().setIndex(indices),bounds=new T.Box3();
   for(const index of indices)bounds.expandByPoint(point.fromBufferAttribute(pos,index));
   bounds.getCenter(center);part.translate(-center.x,-center.y,-center.z);
@@ -56,7 +62,7 @@ function burst(kind,x,y,z,scale=1,actor=null){
  const models=impactModels??=buildImpactModels();
  const root=group(active,x,y,z),parts=[];
  root.name='Impact '+kind;root.scale.setScalar(scale);
- const leaf=kind==='leaf',enemy=kind==='enemy',chip=kind==='chip',jar=kind==='jar';
+ const leaf=kind==='leaf',enemy=kind==='enemy',chip=kind==='chip',jar=kind==='jar',sign=kind==='sign';
  const duration=leaf?.92:enemy?.96:chip?.47:.79;
  const fx={kind,root,age:0,duration,parts};
  const seed=x*17.57+z*13.39;
@@ -70,14 +76,15 @@ function burst(kind,x,y,z,scale=1,actor=null){
   effects.stoneBreak='SE_ENE_ANGLER/037_0013_SE_ENE_ANGLER_ROCK_CRASH';sound('stoneBreak')
  }
  if(!enemy){
-  if(jar)models.jar??=jarShards();
-  const fragments=jar?models.jar:leaf?models.leaf:models.stone;
+  if(jar)models.jar??=propShards('ObjDungeonPot');
+  if(sign)models.sign??=propShards('ObjSignboard');
+  const fragments=sign?models.sign:jar?models.jar:leaf?models.leaf:models.stone;
   for(let i=0;i<fragments.length;i++){
    const mesh=fragments[i].clone(),p=mesh.position;
    const a=seed+i*pi/3,n=.5+.5*cos(seed+7.86*i);
-   const size=(leaf?.66:.32)*(1+.31*n);
+   const size=(leaf?.66:sign?.53:.32)*(1+.31*n);
    let up=(leaf?3.7:3.1)+2.4*n,speed=1.15+1.54*(1-n),bounced=false,settled=false;
-   p.set(.13*sin(a),chip?0:jar?.42:leaf?.28:.21,.13*cos(a));
+   p.set(.13*sin(a),chip?0:sign?.74:jar?.42:leaf?.28:.21,.13*cos(a));
    mesh.rotation.set(.36*n,a,.12);
    particle(mesh,(t,dt)=>{
     if(!settled){
@@ -128,7 +135,7 @@ function burst(kind,x,y,z,scale=1,actor=null){
    })
   }
  }
- if(enemy||jar||kind==='stone'){
+ if(enemy||jar||sign||kind==='stone'){
   for(let i=0;i<7;i++){
    const a=seed+2*pi*i/7;
    const puff=new T.Sprite(models.puffs[enemy?1+i%2:0]);

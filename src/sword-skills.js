@@ -121,7 +121,7 @@ const swordSkills=(()=>{
  function landing(){
   dojoRooms.performed(3);
   const p=hero.position;
-  cutNearby();roadStrike(p.x,p.z,1.84,true);
+  cutNearby(true);roadStrike(p.x,p.z,1.84,true);
   burst('chip',p.x,p.y,p.z,.67);sound(4)
  }
  function update(dt){

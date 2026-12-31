@@ -188,7 +188,7 @@ const sanctuary=(()=>{
    const p=roadPoint('Extend bridge',lever.x,lever.y,function*(){yield* openBridge();p.visible=false})
   }
   for(const e of R.tileEntities[room]){
-   if(e.type===5)roadPoint('Read sign',16*(e.paramC%64)+8,16*(e.paramC>>6)+8,()=>textPages('Sign',e.paramD>>8,e.paramD&255));
+   if(e.type===5)readSign(e);
    if(e.type!==10||dungeon.road.broken[e.addr])continue;
    const i=e.tileY*W+e.tileX,x=e.tileX+.5,z=e.tileY+.5;
    // The four trees at the ranch seam remain sword-cuttable when

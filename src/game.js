@@ -150,6 +150,7 @@ Object.assign(effects,{
  bell:'SE_MAPOBJ/008_0136_SE_MAP_BIGTOWER_MOVE_STOP',
  doorOpen:'SE_MAPOBJ/008_0005_SE_MAP_DOOR_OPEN_UP',doorClose:'SE_MAPOBJ/008_0133_SE_MAP_DOOR_CLOSE',
  chestOpen:'SE_MAPOBJ/008_0013_SE_MAP_TBOX_OPEN',
+ signBreak:'SE_MAPOBJ/008_0134_SE_MAP_WOODBOX_CRASH',
  rockSlide:'SE_MAPOBJ/008_0012_SE_MAP_ROCK_SLIDE',
  rockCrash:'SE_ENE_ANGLER/037_0013_SE_ENE_ANGLER_ROCK_CRASH',
  dig:'SE_PLAYER/005_0033_SE_PL_ITEM_DIG1',goronEat:'SE_ENE_DODONGO/056_0002_SE_ENE_DODONGO_EAT',
@@ -487,7 +488,7 @@ function inventoryChapters(){
  ...chapters.map(([id,title,description],i)=>({id,title,description,unlocked:id<=high&&(id<128||!!archive.starts[id]),current:stage>=id&&stage<(chapters[i+1]?.[0]??Infinity)}))]
 }
 function gameSnapshot(){
- const bank=flippers.savePosition(),p=palaceMotion.jumpOrigin()||bank||flames.savePosition();
+ const bank=flippers.savePosition(),p=signSavePosition(palaceMotion.jumpOrigin()||bank||flames.savePosition());
  return {stage,goal:{...goal},tiny,maidVisits,room,x:p.x*16,y:p.z*16,
   townLayer:p.layer??townBridge.current(),
   ...journeyFlags(),escort:castlePassenger(),dungeon:structuredClone(dungeon),shrineLayer:bank?.shrineLayer??shrineLayer,hp}

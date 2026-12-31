@@ -670,7 +670,7 @@ function populateRoadActors(){
   if(e.type!==5)continue;
   const x=e.paramC%64,z=e.paramC>>6;
   if(landTypes[z*W+x]!==374&&!(room==='crenel'&&landTypes[z*W+x]===85))continue;
-  roadPoint('Read sign',16*x+8,16*z+8,()=>textPages('Sign',e.paramD>>8,e.paramD&255))
+  readSign(e)
  }
  ascent.populate();
  if(typeof bombCaves!=='undefined')bombCaves.populate();

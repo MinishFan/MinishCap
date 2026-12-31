@@ -464,7 +464,8 @@ const skyValley=(()=>{
    sign=model('ObjSignboard',x,z,.93,1.29,.43);sign.userData.rom=e.addr;
    landTypes[sky.index(x,z)]=u16(data,j);
    solid.push(sign);
-   point(sign,'Read',function*(){face(hero,sign);yield* sky.say('Sign',e.paramD)})
+   point(sign,'Read',function*(){face(hero,sign);yield* sky.say('Sign',e.paramD)});
+   registerSign(sign,sign)
   }
   if(m.chest&&!state().chests?.[R.extraTiles[maze][0].paramA]){
    const e=R.extraTiles[maze][0];chest(...center(e.paramC),e.paramA,e.paramB&255,e.paramB>>>8)

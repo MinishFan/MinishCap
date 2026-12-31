@@ -111,6 +111,11 @@ function loadTerrain(id){
  if(typeof finishHouse==='function')finishHouse(id);
  waterfalls.build(id);
  packScenery();
+ // The first trips through the field and the woods precede the regular
+ // road roster. Their boards already use the same sign records.
+ if(blade&&(id==='field'||id==='woods')&&!onCrenelRoad(id)){
+  for(const e of crenelROM.tileEntities[id])if(e.type===5)readSign(e)
+ }
  scene.background.setHex(0x171f24)
 }
 // Test both sides of a step. Sampling the sloped render at two nearby
@@ -348,6 +353,46 @@ function inSwordReach(x,z,radius){
  return hypot(dx,dz)<=radius&&abs(groundHeight(x,z)-p.y)<.79&&
   dx*sin(hero.rotation.y)+dz*cos(hero.rotation.y)>-.57
 }
+// The board, its reading point and the cleared square belong to this
+// visit. sceneFor replaces things and reloads the original terrain.
+function registerSign(board,reader){
+ const {x,z}=board.position,i=(z|0)*W+(x|0);
+ board.userData.animatedPanel=true; // keep the board out of the static batch
+ (things.signposts??=new Map()).set(i,{board,reader})
+}
+function readSign(e){
+ const x=e.paramC%64,z=e.paramC>>6,post=things.signposts?.get(z*W+x);
+ if(post&&(!post.board.visible||people.includes(post.reader)))return;
+ const reader=roadPoint('Read sign',16*x+8,16*z+8,()=>textPages('Sign',e.paramD>>8,e.paramD&255));
+ if(post)post.reader=reader
+}
+function cutSignposts(radius,radial=false){
+ if(!things.signposts)return;
+ for(const [i,{board,reader}] of things.signposts){
+  if(!board.visible)continue;
+  const {x,y,z}=board.position;
+  if(!onHeroLevel(y)||(radial?distance(board.position)>radius:!inSwordReach(x,z,radius)))continue;
+  retireActor(board);
+  if(reader!==board)retireActor(reader);
+  // The maze uses the visible board itself as its solid. Ordinary
+  // boards occupy a full square of the lower collision grid.
+  if(groundCodes[i]===15)groundCodes[i]=0;
+  burst('sign',x,y,z);
+  sound('signBreak')
+ }
+}
+function signSavePosition(p){
+ const post=things.signposts?.get((p.z|0)*W+(p.x|0));
+ if(!post||post.board.visible)return p;
+ // On reload the sign will stand here again. Save beside it without
+ // moving Link in the live room, favoring the south reading position.
+ const {x,z}=post.board.position;
+ for(const [u,v] of [[x,z+1],[x+1,z],[x-1,z],[x,z-1]]){
+  if(playerStep(u,v,p.layer,p.x,p.z)&&abs(groundHeight(u,v,p.layer)-groundHeight(x,z,p.layer))<.55)
+   return {x:u,z:v,layer:p.layer}
+ }
+ return p
+}
 function cutFoliage(i){
  const x=i%W+.5,z=Math.floor(i/W)+.5;
  // LoadDestructibleTile restores each cleared tree separately. Ordinary
@@ -376,7 +421,8 @@ function bootsStep(x,z){
  if(!tiny&&bootsCanCut(i))cutFoliage(i);
  return true
 }
-function cutNearby(){
+function cutNearby(radial=false){
+ cutSignposts(1.92,radial);
  // Only foliage is registered in the cut batch. Loose rocks have their own
  // collision lifetime, from the ROM spawn until Link actually lifts them.
  for(const i of cutInstances.keys()){

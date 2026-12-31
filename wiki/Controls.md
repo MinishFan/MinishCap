@@ -39,6 +39,7 @@ In [Carlov’s figurine gallery](TownGames.md#figurine-gallery), press left or r
 
 Approach an object or character and look for the button beside the action. The button follows your [keyboard or gamepad assignments](#equipment-and-remapping) in both Normal and Easy mode. You can also tap the action itself. If two actions appear, pick the one you want.
 
+- Face a wooden direction sign and choose **Read sign** to see its message. A sword slash or Spin Attack breaks the sign and clears the path. Leave the map and return, or reload your save, to read it again.
 - Beside a small jar, choose **Lift jar** or **Push**. After lifting it, face the landing spot and choose **Throw**. For a heavy pot the choices are **Push pot** and **Pull**.
 - At Deepwood Shrine’s south mushroom, choose **Short jump** or **Long jump**. The return trip has one destination.
 - For a [Kinstone match](ControlsReference.md#interaction-prompts), use **Fuse** beside the partner. The conversation remains available separately.

@@ -561,9 +561,7 @@ function earlyRoadActors(){
   spawnSplitStones(wildROM.tileEntities.ranch)
  }
  if(room==='castleNorth')spawnSplitStones(sanctuaryROM.tileEntities.castleNorth);
- for(const e of src.tileEntities[room]||[])if(e.type===5){
-  roadPoint('Read sign',16*(e.paramC%64)+8,16*(e.paramC>>6)+8,()=>textPages('Sign',e.paramD>>8,e.paramD&255))
- }
+ for(const e of src.tileEntities[room]||[])if(e.type===5)readSign(e);
  // roomInit.c substitutes the smaller eastern roster and worksite only
  // after the shrine. Keep the pre-Jar Octoroks and fourth Acro-Bandit.
  roadEnemies.spawn(room==='east'?crenelROM.firstEastEnemies:src.entities[room])

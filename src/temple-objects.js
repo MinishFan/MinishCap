@@ -244,10 +244,11 @@ const templeObjects=(()=>{
    if(e.type===5){
     const x=(e.paramC&63)+.5,z=(e.paramC>>6)+.5;
     const o=shrineModel('ObjSignboard',active,x,z,.93,1.29,.43,floor(x,z));
-    point('Read',o,function*(){
+    const reader=point('Read',o,function*(){
      if(hero.position.z<z||abs(hero.position.x-x)>.85)return;
      hero.rotation.y=pi;yield* textPages('Sign',e.paramD>>>8,e.paramD&255)
-    })
+    });
+    registerSign(o,reader)
    }
   }
   for(const e of templeROM.entities[room]){

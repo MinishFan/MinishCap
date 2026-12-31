@@ -160,7 +160,7 @@ function buildNature(id){
    if(id!=='north'||room==='castleNorth')portalArt.hidePortal(tree)
    continue
   }
-  if(kind===374){put('ObjSignboard',x,z,1.02,-.05);continue}
+  if(kind===374){registerSign(put('ObjSignboard',x,z,1.02,-.05));continue}
   if(kind===353){
    const offset=offsets.get(i);
    const blade=offset?put('LAGrassSingle',x+offset[0],z+offset[1],.36,-.024,0,.18):

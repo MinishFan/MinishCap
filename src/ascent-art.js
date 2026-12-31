@@ -129,7 +129,7 @@ const ascentArt=(()=>{
    }
    if(t===1051)continue;
    if(outer&&t===983){if(!entrances.omit(i))crenelScenery.root(x,z,i);continue}
-   if(t===374){put('ObjSignboard',x,z,.93,1.32,.43);continue}
+   if(t===374){registerSign(put('ObjSignboard',x,z,.93,1.32,.43));continue}
    if(t===1021){portalArt.stone(x,z);continue}
    if(t===118||t===112&&['cc5','cc9'].includes(id)){cavernLamp(x,z);continue}
    if(t===112&&id.startsWith('cc')){put('ObjRock',x,z,.88,.79,.87,-.04,.61*i,0xc38953);continue}

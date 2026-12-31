@@ -325,7 +325,7 @@ function buildRoadArt(id){
     }
    }else if(t===456){
     ladder(x,z+1.46,.74,.08,1.89)
-   }else if(t===374)put('ObjSignboard',x,z,.95,1.29,.43);
+   }else if(t===374)registerSign(put('ObjSignboard',x,z,.95,1.29,.43));
    else if(t===85||t===375){
     const rock=stone('ObjRock',x,z,.98,-.04,.23,0xffcb84);
     registerRock(i,rock)
