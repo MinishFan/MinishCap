@@ -1,4 +1,72 @@
 'use strict';
+// All four Darknut ranks use the supplied Master Stalfon rig. Keep the
+// armour, shield and sword atlases intact and separate each actor's tell.
+const darknutFight=(()=>{
+ const iron=['.13,.24,.31','.72,.39,.105'],silver=['.64,.72,.84','.31,.014,.032'],
+  red=['.67,.022,.021','1.,.51,.086'],black=['.047,.051,.081','1.,.56,.092'];
+ function equip(o,type){
+  const [steel,trim]=[iron,silver,red,black][type]||silver;
+  const parts=[];
+  for(const mesh of o.children)if(mesh.isMesh){
+   const helmet=mesh.name.startsWith('helmet_'),shield=mesh.name.startsWith('shield_'),
+    blade=mesh.name.startsWith('sword_');
+   const mat=mesh.material=mesh.material.clone();
+   parts.push(mat);
+   if(blade){o.userData.blade=mat;continue}
+   if(shield)o.userData.shield=mat;
+   else mat.color.setHex([0x688594,0xd1ddeb,0xff655c,0x303141][type]);
+   // Preserve the model's stamped relief. Use the existing colour
+   // separations for metal, trim, crest and visor.
+   const paint=helmet?`
+    float ridge=smoothstep(.22,.6,texel.g);
+    vec3 helm=mix(steel*lightness,trim,ridge);
+    float crest=step(.49,vMapUv.x)*step(.4,vMapUv.y)*step(vMapUv.y,.54);
+    helm=mix(helm,trim*lightness,crest);
+    if(vMapUv.x<.49&&vMapUv.y>.4&&vMapUv.y<.56&&texel.r>.12&&texel.g<.04)
+     helm=vec3(2.4,1.35,.04);
+    diffuseColor.rgb=helm;`
+    :shield?`
+    float crest=smoothstep(.025,.069,texel.r);
+    diffuseColor.rgb=mix(steel*.61,trim*clamp(5.*texel.r,.5,1.2),crest);`
+    :`
+    float band=smoothstep(.015,.083,texel.r-texel.g);
+    diffuseColor.rgb=mix(steel*min(lightness*1.6,1.16),trim*lightness,band);`;
+   mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec3 texel=diffuseColor.rgb/diffuse,steel=vec3(${steel}),trim=vec3(${trim});
+     float lightness=clamp(1.7*sqrt(max(texel.r,texel.g)),0.,1.18);
+     ${paint}
+    `)
+   };
+   mat.customProgramCacheKey=()=> 'darknut-'+type+'-'+mesh.name
+  }
+  return parts
+ }
+ function signal(o,mode,age){
+  const {blade,shield}=o.userData;
+  const armed=mode==='swing'&&age<.21,wind=mode==='guard';
+  shield.emissive.setHex(wind?0x622709:0);
+  blade.emissive.setHex(armed?0xffba57:0).multiplyScalar(armed?.21+.77*sin(pi*age/.21):0)
+ }
+ // The USA slash (0x1293e0) has six consecutive footprints. Sweep each
+ // through the current model's facing. Use the short sides of the south-facing hitboxes
+ // (0x1294c0), expanded by Link's five-pixel contact radius.
+ const widths=[8,8,8,8,6,2];
+ function cuts(o,age,left,end){
+  if(age<.21||age>=end)return false;
+  const sample=Math.min(5,Math.floor(6*(age-.21)/(end-.21)));
+  const yaw=o.rotation.y+(left?1:-1)*(2.5-sample)*pi/6;
+  const dx=hero.position.x-o.position.x,dz=hero.position.z-o.position.z;
+  return dx*sin(yaw)+dz*cos(yaw)>0&&abs(dx*cos(yaw)-dz*sin(yaw))*16<=widths[sample]+5
+ }
+ // darkNut.c changes the armour hit type to 0x51 on frame four.
+ function exposed(mode,age,end){
+  return mode==='recover'||mode==='swing'&&age>=(.21+end)/2
+ }
+ return {equip,signal,cuts,exposed}
+})();
+
 // Area 4 and 5 encounters. Keep the fight managers' completion flags
 // separate from enemyLife's per-life list of ordinary defeated records.
 const windCombat=(()=>{
@@ -56,6 +124,7 @@ const windCombat=(()=>{
   const e={record,id:record.subtype,actor,shade,position:actor.position,origin:actor.position.clone(),
    state:'idle',age:0,timer:0,hp,hit:0};
   earlyEnemyMotion.bind(actor,e);
+  if(e.id===5)e.tint=darknutFight.equip(actor,record.type);
   targets.push(e);return e
  }
  function populate(){
@@ -313,7 +382,7 @@ const windCombat=(()=>{
    }
    if(e.slot===2||e.state==='wake')return stop(e)
   }
-  if(e.id===5&&!blast&&e.state!=='recover'&&e.state!=='swing'&&
+  if(e.id===5&&!blast&&!darknutFight.exposed(e.state,e.age,.49)&&
       sin(a.rotation.y)*(x-p.x)+cos(a.rotation.y)*(z-p.z)>.04){
    if(e.state==='hunt')cue(a,'guard_lp',null,.25);
    return stop(e)
@@ -485,7 +554,7 @@ const windCombat=(()=>{
    case 'swing':
     if(e.age>.21&&e.age<.49){
      if(distance(e.position)>1.12)walk(e,4.25,dt);
-     contact(e,2.1,true)
+     if(darknutFight.cuts(a,e.age,e.left,.49))contact(e,2.1,true)
     }
     if(e.timer<=0)change(e,'recover',.8,'wait');
     break;
@@ -493,6 +562,7 @@ const windCombat=(()=>{
     if(e.timer<=0)change(e,'hunt',.32,'walk');
     break
   }
+  if(!e.hit)darknutFight.signal(a,e.state,e.age)
  }
  // Armos store their live position for sub_080300E8. The south exit is
  // relative to the statue Link entered, including the runner in room 5.

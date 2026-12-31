@@ -186,6 +186,15 @@ function mute(){
 function updateQuestVisibility(){
  const timed=townCucco.playing;
  $('quest').hidden=!easyMode||!!sequence||!goal?.label||timed;
+ if(!$('quest').hidden){
+  const task=$('task'),hint=guideBossHint();
+  if(hint||task.dataset.battle){
+   const label=gameControls.hint(hint||goal.label);
+   if(task.textContent!==label)task.textContent=label;
+   if(hint&&!task.dataset.battle)task.dataset.battle='1';
+   if(!hint)delete task.dataset.battle
+  }
+ }
  $('invObjective').hidden=!easyMode;
  $('cuccoScore').hidden=!timed||!!sequence
 }

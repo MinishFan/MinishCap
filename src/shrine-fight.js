@@ -11,8 +11,30 @@ const shrineFight=(()=>{
 
  // Keep the donor maps as the texture detail, using palettes read from
  // the corresponding USA sprites. Every enemy needs its own hit flash.
- function model(key,parent,x,z,h){
+ // The shrine boss has a round cap and a low, spreading foot. Keep this
+ // reshape local to the green actor, preserving the Zol rig and UVs.
+ let greenBody;
+ function greenShape(source){
+  if(greenBody)return greenBody;
+  const g=greenBody=source.clone(),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i),r=hypot(p.getX(i),p.getZ(i));
+   const foot=1-clamp(y/.19),round=Math.sqrt(Math.max(0,.285**2-((y-.731)*.82)**2));
+   const blend=clamp((y-.385)*9)*(1-clamp((y-.686)*17));
+   // Round the four lobe tips and leave a narrow neck below the cap.
+   const lobe=1+.22*foot+.13*foot*sin(y*34)-.19*clamp((y-.12)*8)*clamp((.44-y)*10);
+   const width=(1-blend)*lobe+blend*round/Math.max(.001,r);
+   p.setXYZ(i,p.getX(i)*width,y,p.getZ(i)*width)
+  }
+  delete g.morphAttributes.position;
+  g.computeVertexNormals();
+  return g
+ }
+ let madderShell;
+ function model(key,parent,x,z,h,style){
+  const green=style==='green',madder=style==='madder';
   const o=asset('Shrine'+key,parent,x,z,h);
+  if(green){o.userData.strain={value:0};o.userData.drain={value:0}}
   for(const s of o.children)if(s.isMesh){
    const part=s.name.split('_')[0],eye=part==='eye';
    const palette={
@@ -44,12 +66,40 @@ const shrineFight=(()=>{
    // stretch and airborne poses without moving them in screen space.
    let detail='';
    if(key==='Jelly'&&part==='body'){
-    detail=[
+    if(!green)detail=[
      // Deepen the foot. The body colour also drives blue variants.
      'diffuseColor.rgb*=mix(vec3(.29,.48,.65),vec3(1.2,1.31,1.4),smoothstep(.0,.92,rest.y));',
      'float smile=abs(rest.y-.675-.59*rest.x*rest.x);',
      'if(rest.z>.12&&abs(rest.x)<.19) diffuseColor.rgb=mix(vec3(.042,.002,.023),diffuseColor.rgb,smoothstep(.008,.015,smile));'
     ].join('\n');
+    if(green){
+     s.geometry=greenShape(s.geometry);
+     mat.roughness=.27;
+     detail=[
+      'vec2 face=vec2(abs(rest.x),rest.y);',
+      'float cap=smoothstep(.43,.64,rest.y);',
+      'float band=1.-smoothstep(.007,.023,abs(rest.y-.461));',
+      'diffuseColor.rgb*=mix(vec3(.18,.58,.68),vec3(1.7,1.42,.51),cap);',
+      'diffuseColor.rgb+=vec3(.18,.28,.018)*(band+.8*smoothstep(.04,.13,rest.y)*(1.-smoothstep(.13,.21,rest.y)));',
+      'float pull=drain*(1.-smoothstep(.08,.38,rest.y));',
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.112,.004),pull);',
+      'totalEmissiveRadiance+=vec3(.56,.087,.001)*pull;',
+      'if(rest.z>0.){',
+      'float smile=abs(rest.y-.686-(.30-1.42*strain)*rest.x*rest.x);',
+      'float mouth=(1.-smoothstep(.181,.191,face.x))*(1.-smoothstep(.009,.015,smile));',
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.002,.21),mouth);',
+      'float streak=length((face-vec2(.237,.632))*vec2(1.,.19));',
+      'diffuseColor.rgb+=vec3(.39,.62,.082)*(1.-smoothstep(.006,.026,streak));',
+      'float spot=length((face-vec2(.191,.752))*vec2(.78,1.5));',
+      'diffuseColor.rgb+=vec3(.48,.16,.03)*(1.-smoothstep(.017,.024,spot));',
+      'vec2 glint=rest.xy-vec2(-.105,.942);',
+      'glint.y-=.4*glint.x;',
+      'float shine=1.-smoothstep(.022,.031,length(glint*vec2(.5,1.3)));',
+      'shine+=1.-smoothstep(.009,.017,length(rest.xy-vec2(-.166,.915)));',
+      'totalEmissiveRadiance+=vec3(.81,1.,.51)*shine;',
+      '}'
+     ].join('\n')
+    }
     if(!s.geometry.morphAttributes.position){
      const attr=s.geometry.attributes.position.clone();
      for(let i=0;i<attr.count;i++){
@@ -61,16 +111,57 @@ const shrineFight=(()=>{
     s.updateMorphTargets();o.userData.foot=s.morphTargetInfluences
    }
    if(key==='Jelly'&&eye)detail='if(length(vec2(rest.y-.84,abs(rest.x)-.119))>.074)diffuseColor.rgb=vec3(.9,.02,.28);';
+   if(green&&eye)detail=[
+    'float r=length(vec2(rest.y-.84,abs(rest.x)-.119));',
+    'diffuseColor.rgb=mix(vec3(1.,.78,.008),vec3(.79,.002,.41),smoothstep(.067,.073,r));',
+    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.002,.05),smoothstep(.086,.091,r));'
+   ].join('\n');
+   if(green&&part==='pupils')detail=[
+    'vec2 uv=rest.xy-vec2(sign(rest.x)*.119,.854);',
+    'totalEmissiveRadiance+=vec3(1.-smoothstep(.007,.011,length(uv-vec2(-.008,.014))));'
+   ].join('\n');
    if(key==='Slug'&&!eye)detail='diffuseColor.rgb*=.55+.9*rest.y;if(rest.y>.68 && rest.y<.81)diffuseColor.rgb=vec3(.02,.13,.69);';
    if(key==='Puff'&&part==='mushroom')detail='if(rest.y<.51 || pigment.r>.34) diffuseColor.rgb=vec3(1.,.86,.75);';
    if(key==='Beetle'&&part==='body')detail='if(tone<.032)diffuseColor.rgb=vec3(.01,.004,.015);';
+   if(madder&&key==='Segment'){
+    // The LA Tail export stores its 16 foot triangles first and its 400
+    // shell triangles last. Replace the raised trim with gold markings.
+    // The original geometry remains intact for the Temple and Octorok.
+    if(!madderShell){
+     madderShell=s.geometry.clone();
+     const faces=madderShell.index.array;
+     madderShell.setIndex([...faces.slice(0,48),...faces.slice(-1200)])
+    }
+    s.geometry=madderShell;
+    detail=[
+     'float fleck=length(rest.yz-vec2(.418,.009));',
+     'diffuseColor.rgb*=mix(vec3(.23,.36,.6),vec3(1.,1.4,1.3),smoothstep(.23,.53,rest.y));',
+     'if(rest.y<.12)diffuseColor.rgb=vec3(1.,.51,.005);',
+     'if(abs(rest.x)>.15)diffuseColor.rgb=mix(vec3(1.,.51,.005),diffuseColor.rgb,smoothstep(.047,.063,fleck));'
+    ].join('\n')
+   }
+   if(madder&&key==='Head'&&eye)detail=[
+    'float r=length(vec2((rest.z-.518)*.78,rest.y-.517));',
+    'diffuseColor.rgb=mix(vec3(.94,.006,.003),vec3(1.,.62,.016),smoothstep(.054,.066,r));',
+    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.004,.02),smoothstep(.088,.098,r));'
+   ].join('\n');
+   if(madder&&key==='Head'&&part==='body')detail=[
+    'float stripe=abs(rest.z-.245-.48*abs(rest.x));',
+    'if(rest.y>.42)diffuseColor.rgb=mix(vec3(.77,.91,.89),diffuseColor.rgb,smoothstep(.022,.035,stripe));',
+    'if(rest.z>.654&&rest.y>.228&&rest.y<.532)diffuseColor.rgb=vec3(.93,.003,.006);'
+   ].join('\n');
    const tint=key==='Pesto'&&part==='wing'?'.83':eye?'1.05':
     key==='Puff'||key==='Pesto'||key==='Beetle'?'(.05+1.53*sqrt(tone))':'(.52+.92*tone)';
-   const rim=key==='Jelly'&&part==='body'?.42:key==='Slug'&&!eye?.22:
+   const rim=green&&part==='body'?.24:key==='Jelly'&&part==='body'?.42:key==='Slug'&&!eye?.22:
     key==='Segment'||key==='Head'&&!eye||key==='Tail'&&part==='core'?.21:
     part==='carapace'||part==='mushroom'||part==='wing'?.18:0;
    mat.customProgramCacheKey=()=>tint+detail+rim;
    mat.onBeforeCompile=g=>{
+    if(green&&part==='body'){
+     g.uniforms.strain=o.userData.strain;
+     g.uniforms.drain=o.userData.drain;
+     g.fragmentShader='uniform float strain,drain;\n'+g.fragmentShader
+    }
     g.vertexShader='varying vec3 rest;\n'+g.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrest=position;');
     g.fragmentShader='varying vec3 rest;\n'+g.fragmentShader.replace('#include <map_fragment>',[
      '#include <map_fragment>',
@@ -104,7 +195,8 @@ const shrineFight=(()=>{
   0x18:['Madderpillar','Head',1.03,32],0x13:['Chuchu','Jelly',4.38,7]
  };
  function enemy(record){
-  const {subtype:type,x,y}=record,[kind,key,h,health]=types[type],a=model(key,active,x/16,y/16,h);
+  const {subtype:type,x,y}=record,[kind,key,h,health]=types[type];
+  const a=model(key,active,x/16,y/16,h,type===19?'green':type===24?'madder':'');
   const p=a.position;p.y=base(p);
   const e={kind,record,actor:a,position:p,hp:health,state:'move',age:0,timer:0,turn:0,
    dir:pi/2*(enemies.length%4),hit:0,shield:0,air:0,suck:0,scale:a.scale.x,
@@ -115,7 +207,9 @@ const shrineFight=(()=>{
   if(type===18)e.shield=240;
   if(type===24)initWorm(e);
   if(type===19){
-   e.phase=0;e.timer=2.2;e.head={position:p.clone()};e.direction=1;e.yaw=0;
+   e.phase=0;e.head={position:p.clone()};e.direction=1;e.yaw=0;
+   e.ticks=e.contacts=e.cooldown=e.hops=0;
+   pursue(e);
    a.rotation.order='YXZ';a.visible=e.shade.visible=!!dungeon.intro
   }
   return e
@@ -341,15 +435,24 @@ const shrineFight=(()=>{
  // Record corners in distance space. Each segment follows the same turns
  // on the ROM grid, including when the head accelerates after a stun.
  const step=.72;
+ // USA 0xCCDC8. The order of the three allowed directions depends on
+ // the current heading. Neither the patrol nor the rush homes in on Link.
+ const exits=[[1,0,3],[0,2,1],[2,1,3],[0,3,2]];
+ const rippleAt=[0,36,48,58,65,69,71];
  function initWorm(e){
   const p=e.position;
-  e.parts=[e.actor];e.trail=[];e.moved=0;e.dir=pi/2;
+  e.parts=[e.actor];e.trail=[];e.moved=0;e.dir=pi/2;e.heading=1;e.last=-1;
   for(let i=1;i<=6;i++){
-   const a=model(i===6?'Tail':'Segment',active,p.x-i*step,p.z,i===6?.79:.69);
+   const a=model(i===6?'Tail':'Segment',active,p.x-i*step,p.z,i===6?.79:.69,'madder');
    a.position.y=p.y;
+   if(i!==6)a.scale.setScalar(1.11);
    e.parts.push(a)
   }
-  e.tail=e.parts[6];cue(e.tail,'closed');
+  e.plates=e.parts.map(s=>s.children.find(m=>m.name.startsWith('body_'))?.material);
+  e.plates[0].color.setHex(0x133758);
+  e.tail=e.parts[6];
+  e.core=e.tail.children.find(m=>m.name.startsWith('core_')).material;
+  cue(e.tail,'closed');
   e.trail.push({x:p.x-6*step,z:p.z,d:-6*step});
   chooseTurn(e)
  }
@@ -357,15 +460,19 @@ const shrineFight=(()=>{
   const p=e.position;
   e.trail.push({x:p.x,z:p.z,d:e.moved});
   while(e.trail.length>2&&e.trail[1].d<e.moved-6*step)e.trail.shift();
-  const options=[];
-  for(const turn of [0,1,-1,2]){
-   if(turn===2&&options.length)break;
-   const dir=e.dir+turn*pi/2,x=p.x+Math.round(sin(dir)),z=p.z+Math.round(cos(dir));
+  const order=exits[e.heading],sign=gameRandom()<.5?-1:1;
+  const start=Math.floor(gameRandom()*16)%3;
+  let next=null;
+  for(let i=0;i<4;i++){
+   if(i===3&&next)break;
+   const heading=i===3?(e.heading+2)%4:order[(start+sign*i+3)%3];
+   const dir=pi-heading*pi/2,x=p.x+Math.round(sin(dir)),z=p.z+Math.round(cos(dir));
    if(!valid(x,z)||x<4||x>14||z<4||z>11)continue;
-   const priority=gameRandom()*2+(e.state==='rage'?distance({x,z}):0);
-   options.push({x,z,dir,priority})
+   next={x,z,dir,heading};
+   if(e.heading-e.last!==heading-e.heading)break
   }
-  const next=options.sort((a,b)=>a.priority-b.priority)[0];
+  if(e.heading!==e.last)e.last=e.heading;
+  if(next)e.heading=next.heading;
   e.target=next;e.dir=next?.dir??e.dir
  }
  function crawl(e,meters){
@@ -397,28 +504,40 @@ const shrineFight=(()=>{
    if(e.age>1.99&&!done){done=true;shrineTune();shrineEvent('miniboss',e)}
    return
   }
-  if(e.state==='stagger'&&e.timer<=0){
-   enter(e,'open',2);sound('wormOpen');cue(e.tail,'open');cue(a,'piyo')
-  }else if(e.state==='open'&&e.timer<=0){
-   enter(e,'rage',6);cue(e.tail,'close','closed');release(a)
-  }else if(e.state==='rage'&&e.timer<=0)enter(e,'move');
+  // The tail opens after its 71-tick delay. The USA unfurling and
+  // closing frame streams add 16 and 8 ticks outside the damage window.
+  if(e.state==='stagger'&&!e.opening&&e.age*60>=71-1e-8){
+   e.opening=true;cue(e.tail,'open','wait',16/60)
+  }
+  if(e.state==='stagger'&&e.timer<=1e-8){
+   enter(e,'open',2);sound('wormOpen');cue(a,'piyo')
+  }else if(e.state==='open'&&e.timer<=1e-8){
+   enter(e,'closing',8/60);cue(e.tail,'close','closed',8/60)
+  }else if(e.state==='closing'&&e.timer<=1e-8){
+   enter(e,'rage',6);release(a);sound('wormWake')
+  }else if(e.state==='rage'&&e.timer<=1e-8)enter(e,'move');
   if(e.state==='move'||e.state==='rage')crawl(e,dt*(e.state==='move'?2.34375:3.8671875));
+  const rush=e.state==='rage',hit=e.hit>0;
+  const heat=[0xd71722,0xfa2819,0xff4821,0xfa2819][Math.floor(e.timer*15)&3];
   e.parts.forEach((s,i)=>{
-   const ripple=e.state==='stagger'&&i<e.age*6;
+   const ripple=e.state==='stagger'&&e.age*60>=rippleAt[i]-1e-8;
    const open=e.state==='open'&&i===6;
-   s.position.y=base(s.position)+(open?.11+.09*sin(e.age*17):0);
+   const lift=open?.34+.07*sin(e.age*17):i===6&&e.opening&&e.state==='stagger'?.34*clamp((e.age*60-71)/16):
+    i===6&&e.state==='closing'?.34*clamp(e.timer*60/8):0;
+   s.position.y=base(s.position)+lift;
    // Send a contraction down the same six joints as the red signal.
    // Curling the shell exposes the donor's red core rather than washing
    // every petal out to the same colour.
-   const pressure=ripple?sin(pi*clamp((e.age-i/6)*3)):
+   const pressure=ripple?sin(pi*clamp((e.age*60-rippleAt[i])/16)):
     open?.13+.15*sin(e.age*10):.19*sin(e.moved*5-i*1.2);
    s.userData.restScale??=s.scale.x;
    const k=s.userData.restScale;
    s.scale.set(k*(1-.08*pressure),k*(1+.23*pressure),k);
-   paint(s,open?(e.hit>0?0xffffcc:0x471300):ripple||e.state==='rage'?0xcd1404:0);
-   if(open&&!e.hit){
-    const glow=s.children.find(m=>m.name.startsWith('core_')).material.emissive;
-    glow.setRGB(1+.36*sin(e.age*10),.038,.003)
+   const warm=ripple||rush||e.state==='closing'||e.state==='open';
+   if(e.plates[i])e.plates[i].color.setHex(hit?0xff6515:warm?(i?rush?heat:0xe32917:0x70182b):i?0x14eaff:0x133758);
+   paint(s,hit?0xdf4c02:open?0x381100:ripple?0x541000:0);
+   if(open&&!hit){
+    e.core.emissive.setRGB(.8+.34*sin(e.age*10),.018,.001)
    }
    if(e.state==='move'||e.state==='rage')touch(e,i?.57:.68,s.position,!i)
   })
@@ -431,96 +550,145 @@ const shrineFight=(()=>{
     enter(e,'dying');e.next=6;sound('wormDeath');e.shade.visible=false
    }
   }else if(e.state==='move'&&inSwordReach(p.x,p.z,1.88)){
-   enter(e,'stagger',71/60);sound('block');cue(e.actor,'damage','piyo');
+   e.opening=false;enter(e,'stagger',87/60);sound('block');cue(e.actor,'damage','piyo');
    burst('chip',p.x,p.y+.5,p.z,.71)
   }else if(e.parts.some(a=>inSwordReach(a.position.x,a.position.z,1.73)))sound('block')
  }
 
  // Big Green Chuchu. The weak point belongs to the head, not the root.
- // Depleting the foot lets gravity roll the head towards the room centre.
+ // The foot returns to its starting column before the head falls.
  function jellyPose(e,lean=0,air=0){
   const a=e.actor,p=e.position,h=e.head.position;
-  const s=Math.sin(lean),stretch=1-.075*e.suck;
+  const s=sin(lean),f=e.age*60;
+  const landing=e.state==='land'?sin(pi*clamp(f/20)):0;
+  const brace=e.state==='crouch'?sin(pi*clamp(f/20)):0;
+  const wave=e.state==='move'&&e.timer>1?sin(pi*2*(e.timer-1)*60/e.pulse):0;
+  const exposed=e.state==='down',dizzy=e.state==='wobble'||e.state==='fall';
+  const recoil=e.state==='rise'&&f<45?sin(f*pi/8)*.055:0;
+  const stretch=1-.075*e.suck-.12*landing-.08*brace+.047*wave+recoil;
   a.userData.foot[0]=e.suck;e.lean=lean;
+  a.userData.strain.value=dizzy||exposed||e.state==='rise'?1:Math.max(brace,landing,e.suck*.64);
+  a.userData.drain.value=e.cooldown>0?.5+.5*cos(e.contacts*pi/2):0;
   // Keep the eyes in view as it rolls onto its side. These local turns
   // affect only the mesh. The 56-pixel head offset stays in room space.
   a.rotation.set(0,e.yaw,lean,'YXZ');
   a.rotateY(lean*.63);a.rotateX(-.32*(1-abs(s)));
-  const landing=e.state==='land'?sin(Math.min(pi,e.age*13)):0;
-  const width=1+.13*landing+.046*e.suck*sin(e.age*17);
+  const width=1+.13*landing+.09*brace+.046*e.suck*sin(e.age*17)-.03*wave-recoil;
   a.scale.set(e.scale*width,e.scale*stretch,e.scale*width);
-  const squint=e.state==='crouch'?.48:e.state==='down'?.58+.26*sin(e.age*8):
-   Math.max(.96*landing,clamp(1-abs(e.age*60-59)/4));
+  const squint=exposed?.89+.08*sin(e.age*8):dizzy?.42+.28*sin(e.age*13):
+   Math.max(.56*brace,.96*landing,clamp(1-abs(f-59)/4));
   for(const lids of a.userData.lids)lids[0]=squint;
-  p.y=base(p)+air+abs(s)*.97;
+  const radius=1.13*(1-.44*e.suck+.49*s*s)*(1+.53*landing-.43*clamp(air/6));
+  e.shade.scale.set(radius*2,radius*1.54,1);
+  p.y=base(p)+air+abs(s)**3*.97;
   h.set(p.x-3.5*s*cos(e.yaw),p.y+3.5*cos(lean)*stretch,p.z+3.5*s*sin(e.yaw))
  }
- function jumpSplash(e,scale=1){
-  const p=e.position;
+ function jumpSplash(e,scale=1,p=e.position){
   sound('chuLand');burst('chip',p.x,p.y,p.z,1.56*scale);
   flash=.105
  }
  function rise(e){
-  enter(e,'rise',.76);cue(e.actor,'pop',null,.76);sound('chuPop')
+  // sub_08026C40 starts the recovery with 45 ticks of trembling.
+  enter(e,'rise',65/60);cue(e.actor,'wait');sound('chuPop')
  }
  function insideArena(p){
   p.x=Math.max(4.21,Math.min(W-4.21,p.x));
   p.z=Math.max(4.21,Math.min(H-4.21,p.z))
  }
- function jelly(e,dt,sucking){
+ // USA 0xCC24F sets the number of pulses before a 60-tick pause.
+ // The last phase doubles the pulse count and shortens each stroke.
+ const pursuit=[2,2,4,4,4,6,6,8],openings=[150,180,210,250];
+ function pursue(e){
+  const fast=e.phase===2;
+  e.pulse=fast?22:64;
+  const beats=(1+pursuit[Math.floor(gameRandom()*8)])*(fast?2:1);
+  enter(e,'move',(60+(fast?7:16)+(beats-1)*e.pulse)/60);
+  e.dir=angle(e.position,hero.position);
+  // The Zol walk contains a second, purely visual jump. Keep the
+  // breathing loop grounded while the foot pulses towards Link.
+  cue(e.actor,'wait')
+ }
+ function windUp(e){
+  enter(e,'crouch',20/60);cue(e.actor,'crouch',null,20/60)
+ }
+ function jelly(e,sucking){
   const a=e.actor,p=e.position;
   if(e.state==='dead')return;
-  if(e.state==='move'||e.state==='crouch'){
-   const pull=sucking&&aimAt(p,5.55,.61);
-   e.dir=angle(p,hero.position);
-   if(pull){
-    e.suck=clamp(e.suck+dt*60/144);
-    if(e.suck>=1){
-     enter(e,'wobble',1.04);release(a);e.direction=p.x<=W*.5?-1:1;
-     sound('chuFall');e.yaw=0;return
+  if(e.cooldown)e.cooldown--;
+  if(e.state==='move'||e.state==='crouch'||e.state==='land'){
+   // sub_08027AA4 counts contacts, not time spent holding the jar.
+   // Three ticks of immunity per contact, one width step every three hits.
+   if(!e.cooldown&&sucking&&aimAt(p,gust.range,.61)&&clearGustLine(p)){
+    e.cooldown=3;e.contacts++;
+    e.suck=Math.floor(e.contacts/3)/16;
+    if(e.contacts===48){
+     e.hops=0;e.direction=p.x>e.record.x/16?1:-1;e.yaw=0;
+     enter(e,'wobble',1);cue(a,'wait');sound('chuFall')
     }
-   }else e.suck=clamp(e.suck-.125*dt);
+   }
+  }
+  if(e.state==='move'||e.state==='crouch'){
    if(e.state==='move'){
-    const speed=(.47+.19*e.phase)*(1+.84*sin(e.age*4));
-    if(distance(p)>.7)move(e,dt*speed*(pull?.29:1));
-    insideArena(p);
-    if(e.timer<=0){enter(e,'crouch',.56);cue(a,'crouch',null,.56)}
-   }else if(e.timer<=0){
-    enter(e,'leap',56/60);e.jumpDir=e.dir;
-    e.speed=Math.min(5.625,(distance(p)+.42)*60/56);
+    if(Math.round(e.age*60)%128===0)e.dir=angle(p,hero.position);
+    if(e.timer>1&&Math.round((e.timer-1)*60)%e.pulse<e.pulse/2){
+     move(e,(e.phase===2?1:.75)/16);
+     insideArena(p)
+    }
+    if(e.timer<=1e-8){
+     if(e.phase===2&&gameRandom()<.75)e.hops=4;
+     windUp(e)
+    }
+   }else if(e.timer<=1e-8){
+    enter(e,'leap',56/60);e.dir=angle(p,hero.position);
     sound('chuHop');cue(a,'leap',null,56/60)
    }
-   e.yaw=e.dir;
+   e.yaw=.59*sin(angle(p,hero.position));
    jellyPose(e,sin(e.age*7)*(.055+e.suck*.104));
    touch(e,1.21-.48*e.suck,p,false)
   }else if(e.state==='leap'){
    const t=clamp(e.age*60/56);
-   e.dir=e.jumpDir;move(e,e.speed*dt,true);insideArena(p);
+   // 0x180 horizontal speed, vertical speed 7 and gravity 0x4000.
+   // Lock the heading at launch and let a close target be overshot.
+   if(e.timer>1e-8){move(e,1.5/16,true);insideArena(p)}
    jellyPose(e,0,24.5*t*(1-t));
-   if(e.timer<=0){
-    jumpSplash(e);enter(e,'land',.55);cue(a,'land',null,.55);
+   if(e.timer<=1e-8){
+    jumpSplash(e);enter(e,'land',20/60);cue(a,'land',null,20/60);
     touch(e,1.84,p,false)
    }
   }else if(e.state==='land'){
    jellyPose(e);
-   if(e.timer<=0){release(a);enter(e,'move',[3.6,2.52,1.94][e.phase])}
+   if(e.timer<=1e-8){
+    if(e.hops){e.hops--;windUp(e)}
+    else pursue(e)
+   }
   }else if(e.state==='wobble'){
-   jellyPose(e,sin(11*e.age)*(.17+.49*e.age));
-   if(e.timer<=0){enter(e,'fall',.46);e.startLean=e.lean}
+   // sub_08027064 recentres first, then tracks Link north or south.
+   const home=e.record.x/16,d=home-p.x,step=3/128;
+   if(abs(d)>step){p.x+=Math.sign(d)*step;e.timer=1}
+   else{
+    p.x=home;p.z+=Math.max(-step,Math.min(step,hero.position.z-p.z));insideArena(p)
+   }
+   jellyPose(e,sin(8*e.age)*(.17+.42*clamp(1-e.timer)));
+   if(e.timer<=1e-8){
+    e.direction=hero.position.x<home?1:-1;
+    enter(e,'fall',37/60);e.startLean=e.lean
+   }
   }else if(e.state==='fall'){
-   const t=clamp(e.age/.46);
-   jellyPose(e,e.startLean+(e.direction*pi/2-e.startLean)*t*t);
-   if(e.timer<=0){
-    enter(e,'down',3.56);jumpSplash(e,.81);cue(a,'damage',null,.59);
+   const f=e.age*60,t=clamp((f-15)/22);
+   const draw=e.startLean*(1-clamp(f/15))-.24*e.direction*clamp(f/15);
+   jellyPose(e,draw+(e.direction*pi/2-draw)*t*t);
+   if(e.timer<=1e-8){
+    enter(e,'down',openings[Math.floor(gameRandom()*4)]/60);
+    jumpSplash(e,.81,e.head.position);cue(a,'damage',null,.59);
     touch(e,1.17,e.head.position,false)
    }
   }else if(e.state==='down'){
    jellyPose(e,e.direction*pi/2+sin(e.age*11)*(e.timer<.68?.071:.017));
-   if(e.timer<=0)rise(e)
+   if(e.timer<=1e-8)rise(e)
   }else if(e.state==='rise'){
-   const t=clamp(e.age/.76);e.suck=1-t;
+   const t=clamp((e.age*60-45)/20);e.suck=1-t;
    jellyPose(e,e.direction*(1-t*t*(3-2*t))*pi/2);
-   if(e.timer<=0){enter(e,'move',[2.7,1.93,1.32][e.phase]);release(a)}
+   if(e.timer<=1e-8){e.contacts=0;e.suck=0;windUp(e)}
   }
  }
  function strikeJelly(e){
@@ -533,7 +701,7 @@ const shrineFight=(()=>{
    cue(e.actor,'damage',null,.25);
    if(e.hp<=0){
     if(++e.phase>2){
-    e.hp=0;done=true;enter(e,'dead');shrineEvent('boss',e)
+     e.hp=0;done=true;enter(e,'dead');shrineEvent('boss',e)
     }else{
      e.hp=[7,9,7][e.phase];rise(e)
     }
@@ -611,7 +779,7 @@ const shrineFight=(()=>{
   e.timer-=dt;e.age+=dt;e.turn-=dt;
   if(e.hit>0&&(e.hit-=dt)<=1e-10){e.hit=0;paint(a)}
   if(e.parts)worm(e,dt);
-  else if(e.kind==='Chuchu')jelly(e,dt,sucking);
+  else if(e.kind==='Chuchu')jelly(e,sucking);
   else {
    const suck=sucking&&aimAt(p)&&clearGustLine(p);
    if(e.state==='thrown')eject(e,dt);
@@ -636,13 +804,20 @@ const shrineFight=(()=>{
       (e.kind!=='Puffstool'||e.shield>0&&!suck))
     touch(e,.65)
   }
-  e.shade.position.set(p.x,base(p)+.014,p.z)
+  // The head casts the contact shadow once the body lies on its side.
+  const at=e.kind==='Chuchu'&&e.lean?e.head.position:p;
+  e.shade.position.set(at.x,base(at)+.014,at.z)
  }
  function update(dt,sucking=false){
   if(room==='dBoss'&&!dungeon.intro&&!dungeon.boss&&enemies.length){
    shrineEvent('intro',enemies[0]);return
   }
-  for(const e of enemies)updateOne(e,dt,sucking);
+  for(const e of enemies){
+   if(e.kind!=='Chuchu'){updateOne(e,dt,sucking);continue}
+   // Keep ROM contact and motion counters at 60 Hz across display rates.
+   e.ticks+=dt*60;
+   while(e.ticks>=1-1e-8){e.ticks--;updateOne(e,1/60,sucking)}
+  }
   if(room==='d8'&&!done&&!dungeon.cleared.d8&&enemies.every(e=>e.hp<=0)){
    done=true;shrineEvent('clear')
   }

@@ -10,6 +10,23 @@ The before (`proof/src/chuchu-before.log`) and after (`proof/src/chuchu-after.lo
 
 The frame comparison (`proof/src/chuchu-guide-comparison.png`) shows the landing and the first visible Chuchu. The Edge test (`proof/src/chuchu-guide-review.cjs`) starts both views from the same ledge and checks arrow position, direction and visibility. The gameplay test (`proof/src/guide-early-test.cjs`) also checks the hint, a partial reload, the chest and Normal mode.
 
+### Reading the Spiny Chuchus
+
+The [Cane ambush at 3:33](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=213s) shows silver Chuchus switching between a bounce and a ball of spikes. In the B1 fight, watch each creature separately. The gold eyes and purple markings stay on the supplied Zol rig as it squashes. When silver spines spread out, back away or deflect them with a sword strike and swing again. A bomb can hit through the spines.
+
+Each Chuchu tracks its own recovery. Within 40 USA pixels it can raise its spines. From farther away, a Chuchu within 64 pixels can crouch for 14 ticks and leap along its chosen heading. Sidestep the jump and strike as it lands. Two or more can attack together. Defeating all eight reveals the Cane of Pacci chest.
+
+The [ambush code](../src/flame-enemies.js) uses the USA `spinyChuchu.c` jump speed, height, gravity and 90/120-tick initial and repeat jump delays. Animation 2 at `0xCBAE5` gives a 24-tick warning. In animation 3 at `0xCBAFD`, the extended attack lasts 68 ticks, then retracts over eight. The next recovery uses the four values at `0xCBA60`. The client retains the existing staggered arena arrivals and uses its own ground movement, contact radius and sword reach. Outdoor Chuchus keep their own behaviour.
+
+The local comparison in `proof/src/spiny-review-pass3.png` shows the entrance, approach and overlapping spikes. From the project root, set `$env:PICORI_RELEASE = (Resolve-Path src).Path` and run the checks below with the local cartridge and tools.
+
+| Check | Coverage |
+| --- | --- |
+| `node proof/src/spiny-attack-test.cjs` | USA attack cells, keyboard drop, Easy ×5 landing, Ezlo’s hint, eight defeats and collecting the Cane |
+| `node proof/src/flame-guide-test.cjs` | Timed bomb against raised spines, wave completion flag and chest |
+| `node proof/src/guide-early-test.cjs` | Arrow before the first arrival, staggered wave, partial reload and Normal mode |
+| `node proof/src/flame-enemies-test.cjs` | All three ambushes and the original spawn positions |
+
 ## Combat
 
 | Room | Encounter | Action |

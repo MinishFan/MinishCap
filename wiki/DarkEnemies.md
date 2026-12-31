@@ -8,7 +8,7 @@
 
 **154 · Three Darknuts.** Walk north from the south door. Ezlo reacts to the second chime. **The 10,800-frame countdown begins at this point**, giving about three minutes at 60 frames per second. The camera moves to the three Darknuts at (136,88), (168,88) and (200,88). Their shields block arrows and frontal hits. The black guard in the middle has 26 HP. The red guards on either side have 20 HP each.
 
-When a Darknut winds up, use Roc’s Cape to jump over it. Turn on landing and strike its back. You can also detonate a Remote Bomb beside its shield. Move in quickly, especially against the black Darknut. The red guards are stunned for 45 frames and the black guard for eight. A normal bomb explosion has the same effect.
+Watch each knight’s shield and sword separately. The shield brightens while the knight guards. A flash along the raised blade warns of the cut. Step around the swing or use Roc’s Cape to jump over it. Turn on landing and strike its back. The front also opens during the second half of the cut and recovery. You can detonate a Remote Bomb beside its shield. Move in quickly, especially against the black Darknut. The red guards are stunned for 45 frames and the black guard for eight. A normal bomb explosion has the same effect.
 
 After the last guard falls, go through the north door at (168,40). **Entering the rooftop platform stops the timer.** Defeating the guards alone leaves it running. The handoff puts Link at (120,360) in area 137, room 0.
 
@@ -48,6 +48,12 @@ The four tower encounters become active only after the blue warp fight. The prev
 
 On entry to a guarded tower room, Link walks through the door at 1.25 pixels per frame and takes six further steps. The engine retains the fractional landing coordinate. From the east, Link stops at x = 215.75. This places him inside the northwest trigger, whose eastern limit is x = 216. Reloading a valid position keeps it. A save stranded behind a sealed door returns Link to floor inside the arena.
 
+### Reading a Darknut’s attack
+
+The [Castor Wilds and Fortress](../src/wind-combat.js), [Palace](../src/palace-enemies.js) and castle encounters share the LA Master Stalfon rig. The [silver knight at 6:40](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=400s) informed the Fortress knight’s silver armour and burgundy trim. The [black knight at 18:07](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=1087s) informed the charcoal plates, gold shield and bright yellow visor. The shield and blade cues follow each knight’s own guard and swing clips, including when all three attack at different times.
+
+The USA `DarkNutSwordSlash_UpdateType0` table at `0x1293e0` has four directions with six successive hitboxes each. The browser maps the six short half-widths of the south-facing set to the left and right sword animations. The attack sweeps across the direction the knight faced on guard. The opposite side stays clear until the blade reaches it. The fourth sample opens the front of the armour, following the change to hit type `0x51` in `darkNut.c`. Arrows still bounce. This adapts the directional footprints to continuous 3D facing and keeps the existing lunge distances and clip timing.
+
 ### Crossing the pit in room 17
 
 Stand south of a Bob-omb in either side lane. Hold the Gust Jar toward it until it sits at the nozzle. Keep holding the jar, walk to the middle of the south bank, face the cracked stones and release. A central hit clears all three, even with an empty Bomb Bag. Releasing early interrupts the pull. A live Bob-omb can explode in Link’s hands.
@@ -64,7 +70,18 @@ The LA Degu Ghini and closed door use their original meshes, skin weights and na
 
 ## Verification
 
-Run `node src/dark-enemies-test.cjs` and `node src/palace-enemies-test.cjs` from the workspace root. The castle test (`proof/src/dark-enemies-test.cjs`) verifies the USA image by SHA-1 and independently reads definitions and placement bytes.
+Run these checks from the workspace root with the local proof tools. The castle test verifies the USA image by SHA-1 and independently reads definitions and placement bytes.
+
+```powershell
+$env:PICORI_RELEASE = (Resolve-Path src).Path
+node proof/src/wind-combat-test.cjs
+node proof/src/palace-enemies-test.cjs
+node proof/src/dark-enemies-test.cjs
+node proof/src/darknut-arc-test.cjs
+node proof/src/darknut-armour-review.cjs
+```
+
+The directional test checked all 24 USA slash pointers, the six half-widths, 96 facing and timing samples, a frontal block during the draw and a successful counter on the follow-through. The local comparison (`proof/src/darknut-armour-pairs.png`) shows eight matched poses with Link hidden for visibility.
 
 - Checked 125 ordinary and 15 encounter records across 23 enemy types, along with 16 animated models. The two static prop meshes and the separate Vaati boss encounters have their own behavior.
 - Exercised all ten fights with damaging attacks, deaths, repaired saves, valid reloads, keyboard movement, tap routes, restored HP, completion flags and gate reveals. Checked all eight scripted tower approaches and ten saves stranded at closed doors. The test uses direct combat calls to finish encounters after the live damage checks.

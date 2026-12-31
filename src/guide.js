@@ -1,4 +1,78 @@
 'use strict';
+function guideChuchu(){
+ if(room==='dBoss')return shrineFight.enemies.find(e=>e.kind==='Chuchu'&&e.hp>0);
+ if(room==='h96_16'&&templeEnemies.blue?.hp>0)return templeEnemies.blue
+}
+// These cues change faster than quest milestones. Read the battle directly
+// so that a new opening never causes an autosave or advances the chapter.
+function guideBossHint(){
+ switch(room){
+  case 'd0':{
+   if(dungeon.miniboss)break;
+   const worm=shrineFight.enemies.find(e=>e.hp>0);
+   if(!worm)break;
+   if(worm.state==='stagger')return 'Move around to the tail';
+   if(worm.state==='open')return 'Slash the exposed tail';
+   if(worm.state==='closing'||worm.state==='rage')return 'Dodge until the segments turn blue';
+   return 'Strike the armored head'
+  }
+  case 'dBoss':
+  case 'h96_16':{
+   const chu=guideChuchu();
+   if(!chu)break;
+   const mode=room==='dBoss'?chu.state:chu.mode;
+   if(mode==='down')return 'Slash the fallen head';
+   if(mode==='wobble'||mode==='fall')return 'Step aside as it topples';
+   if(mode==='rise')return 'Back away as it gets up';
+   if(mode==='jump'||mode==='leap')return 'Move clear of the landing';
+   if(chu.charge>0)return 'Keep back until the sparks fade';
+   return 'Vacuum the base with the Gust Jar • F'
+  }
+  case 'f1':{
+   if(dungeon.flame?.cane||!flames.inCaneArena())break;
+   const foes=flameEnemies.enemies;
+   if(foes.some(e=>e.caneAmbush&&e.hp>0&&e.spines.visible))return 'Deflect the spikes or use a bomb';
+   if(foes.some(e=>e.caneAmbush&&e.hp>0&&e.state==='leap'))return 'Sidestep and strike as they land';
+   break
+  }
+  case 'gleerok':{
+   const b=gleerok.state;
+   if(!b||dungeon.flame.boss)break;
+   if(b.mode==='quake')return b.broken?'Dodge the falling rocks and rising lava':'Dodge the falling rocks';
+   if(b.mode==='sink'||b.broken)return 'Retreat along the neck to dry ground';
+   if(b.mode==='flip')return 'Wait for the neck to land';
+   if(b.mode==='open')return gleerok.safe(hero.position.x,hero.position.z)?
+    'Strike the exposed heart':'Walk onto the fallen neck';
+   return gleerok.flippable?'Flip the shell from the side • C':'Dodge the flames until the shell cools'
+  }
+  case 'fort22':{
+   const b=mazaal.state,s=dungeon.fort?.mazaal;
+   if(!b||tiny||s?.down||s?.fall||dungeon.fort.boss)break;
+   if(b.hands.some(h=>h.state==='stun'))return 'Slash the fallen bracelet';
+   if(b.mode==='ray')return 'Shoot the open palm to stop the ray • V';
+   if(b.hands.some(h=>h.state==='guard'))return 'Shoot the pink palm with the Bow • V';
+   return 'Dodge until a palm opens'
+  }
+  case 'h96_14':{
+   const b=templeBoss.battle,s=dungeon.temple;
+   if(!b||s.boss)break;
+   if(b.mode==='burn')return 'Dodge the burning Octorok';
+   if(b.frozen)return s.lit?'Touch the tail with the lit Lantern':'Light the Lantern behind the tail • L';
+   if(b.shots.some(p=>p.kind===0&&!p.returned))return 'Face the snout and slash the rock back';
+   if(b.mode==='vacuum')return 'Move across the pull of the snout';
+   if(b.mode==='charge')return 'Step out of the charge';
+   return b.dark&&!s.lit?'Light the Lantern to see through the ink • L':'Watch the snout for a rock'
+  }
+  case 'h113_0':{
+   const g=dungeon.palace?.gyorg;
+   if(!g||g.phase<0)break;
+   if(!(g.phase&1)&&g.mask&&g.mask!==255&&sanctuary.clones.length===2)
+    return 'Line up and strike all three open eyes';
+   return gyorg.objective()
+  }
+ }
+}
+
 // A display-only destination. All helper coordinates are local USA pixels.
 // Never replace goal, which also owns automatic story triggers and saves.
 function guideTarget(){
@@ -79,10 +153,16 @@ function drawGuide(){
  if(near&&hypot(near.position.x-x,near.position.z-z)<1.6)return;
  // Keep the tip close to the floor when tracing a formation. At the
  // actor height it appears a row above the required panel.
+ // Gyorg's rotating panels live on its own upper layer. Before the
+ // first selection the generic room tile can still be empty sky.
  const floor=!sanctuary.clone&&(dungeon.sanctuary?.lit?.length||
+  gyorg.panel(x,z)||
   landTypes?.[Math.floor(z)*W+Math.floor(x)]===789||
   room==='sanctuary'&&(stage===72||stage===73));
- const height=floor?.22:1.85;
+ // A standing Chuchu's vulnerable foot is well below its face.
+ const chu=guideChuchu();
+ const foot=chu&&!(chu.charge>0)&&['move','crouch','land'].includes(room==='dBoss'?chu.state:chu.mode);
+ const height=(floor||foot) ? .22 : 1.85;
  const [sx,sy]=project(x,groundHeight(x,z)+height,z);
  const [px,py]=project(p.x,p.y+height,p.z);
  const [left,top,angle]=guidePlacement(sx,sy-22,px,py-22,innerWidth,innerHeight);

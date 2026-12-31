@@ -142,8 +142,16 @@ function guideFlames(x,y){
    break;
   case 'gleerok':{
    const boss=gleerok.state;
-   if(!s.boss&&boss)return [boss.x*16,(boss.z-(boss.mode==='open'?.5:0))*16];
-   break
+   if(s.boss||!boss)break;
+   // The fallen neck only connects one bank to the heart. Point at that
+   // bank first, and back at the same bank while the bridge retracts.
+   if(boss.mode==='open'||boss.mode==='sink'){
+    if(boss.mode==='open'&&!boss.broken&&gleerok.safe(x/16,y/16))
+     return [boss.x*16,boss.z*16-8];
+    const side=boss.turn/8;
+    return [boss.x*16+[0,96,0,-96][side],boss.z*16+[-96,0,96,0][side]]
+   }
+   return [boss.x*16,boss.z*16]
   }
  }
 }

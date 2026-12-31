@@ -4,7 +4,7 @@
 const templeBoss=(()=>{
  const D=octoData,[spawn,element,,warp,heart]=D.extra,arena='h96_14',gallery='h96_8';
  const unit=Math.PI/128,rand=n=>Math.floor(gameRandom()*n);
- const frost=0x074784;
+ const frost=0x082852;
  const X=()=>hero.position.x*16,Z=()=>hero.position.z*16;
  const state=()=>temple.state(),chased=()=>temple.flag(0x9b)||state().boss;
  const activeRoom=()=>b?.root===active&&b.room===room;
@@ -17,15 +17,33 @@ const templeBoss=(()=>{
  const focusOn=o=>{aim={position:o.position,offsetZ:0,zoom:.88}};
  const step=(n,fn)=>({duration:n/60,step:t=>fn(n*t,t)});
  const patch=new Set();
- let b;
+ let b,flowerMesh;
+ // FieldFlower1 is a pair of white blooms. Keep one bloom's original
+ // vertices and UVs, without changing the flower clusters on the map.
+ function blossom(socket){
+  if(!flowerMesh){
+   const mesh=asset('FieldFlower1',new T.Group()).children[0];
+   const g=mesh.geometry,uv=g.attributes.uv,p=g.attributes.position,indices=[];
+   for(let i=0;i<g.index.count;i+=3){
+    const j=g.index.getX(i);
+    if(uv.getX(j)>.5&&p.getX(j)+p.getZ(j)<0)
+     indices.push(j,g.index.getX(i+1),g.index.getX(i+2))
+   }
+   flowerMesh=mesh.clone();
+   flowerMesh.geometry=g.clone().setIndex(indices).translate(.26,0,.28)
+  }
+  const bloom=flowerMesh.clone();
+  bloom.position.set(0,1.036,-.104);bloom.rotation.x=.21;
+  bloom.scale.setScalar(.32);socket.add(bloom);return bloom
+ }
  function choose(weights,values){
   let r=rand(256);
   for(let i=0;i<weights.length;i++)if((r-=weights[i])<0)return values[i];
   return values.at(-1)
  }
  function freezeSkin(material,ice,head,breath){
-  // Keep the supplied eyes, surface pattern and highlights. Remap the
-  // red shell to blue in the albedo, so it still responds to light.
+  // The GBA palettes change the shell separately from the warm feet
+  // and ivory muzzle. Keep these masks pinned to the native bind pose.
   material.customProgramCacheKey=()=>head?'octo-shell':'octo-eyes';
   material.onBeforeCompile=shader=>{
    shader.uniforms.octoIce=ice;
@@ -35,19 +53,48 @@ const templeBoss=(()=>{
    shader.fragmentShader='uniform float octoIce; uniform vec3 octoBreath; varying vec3 shellPoint;\n'+shader.fragmentShader.replace('#include <map_fragment>',[
     '#include <map_fragment>',
     'float shell = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));',
-    'vec3 blue = sqrt(shell) * vec3(.064,.55,1.08);',
+    'vec3 blue = sqrt(shell) * vec3(.042,.47,1.05);',
     // Keep the markings in bind space as the LA head and snout expand.
     head?`vec3 os=shellPoint;
      float row=abs(os.y-.647-.035*cos(os.x*17.));
      float spots=length(vec2(row,.67*abs(mod(os.x+.058,.116)-.058)));
      float freckles=(1.-smoothstep(.021,.029,spots))*smoothstep(.13,.25,abs(os.x));
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.51,.19),freckles*.81);
-     blue+=freckles*vec3(.39,.48,.42);`:'',
-    'diffuseColor.rgb = mix(diffuseColor.rgb,blue,octoIce);'
+     float shellMask=smoothstep(.18,.28,os.y);
+     float crown=smoothstep(.725,.947,os.y);
+     vec2 sprig=vec2(os.x,os.z+.145);
+     float angle=atan(sprig.y,sprig.x);
+     float leaf=length(sprig)-.243-.037*cos(7.*angle);
+     float calyx=crown*(1.-smoothstep(-.008,.008,leaf));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.65,.32),freckles*.93);
+     float veins=abs(sin(3.5*angle+.9*sin(length(sprig)*14.)));
+     vec3 greens=mix(vec3(.015,.18,.042),vec3(.13,.54,.028),veins);
+     greens=mix(vec3(.24,.115,.045),greens,smoothstep(.03,.16,veins));
+     diffuseColor.rgb=mix(diffuseColor.rgb,greens,calyx);
+     // Broad facets and a thin frost edge follow the head through its inhale.
+     vec2 pane=mat2(.8,.6,-.6,.8)*(sprig+vec2(.24,-.31)*os.y)*6.5;
+     vec2 tile=fract(pane);
+     float side=step(1.,tile.x+tile.y);
+     float hue=fract(dot(floor(pane),vec2(.38,.71))+side*.27);
+     float edge=min(min(tile.x,1.-tile.x),min(tile.y,1.-tile.y));
+     edge=min(edge,abs(tile.x+tile.y-1.));
+     float sheen=1.-smoothstep(.0,.038,edge);
+     blue=blue*(.69+.57*hue)+vec3(.58,.8,1.)*(.04+sheen*.18+hue*hue*.36);
+     blue+=freckles*vec3(.39,.48,.42);
+     vec3 rose=diffuseColor.rgb*vec3(1.,.51,.7)+vec3(.11,.005,.075);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(rose,blue,shellMask),octoIce);`:
+    `float lip=smoothstep(.384,.421,shellPoint.z);
+     float opening=1.-smoothstep(.062,.092,length(vec2(shellPoint.x,shellPoint.y-.249)));
+     vec3 porcelain=mix(vec3(1.,.82,.64),vec3(.024,.003,.018),opening);
+     float band=smoothstep(.25,.275,shellPoint.z)*(1.-smoothstep(.36,.374,shellPoint.z));
+     float paint=band*smoothstep(.03,.29,shell)*(1.-smoothstep(.35,.8,diffuseColor.g));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.9,.76),paint);
+     vec3 face=mix(blue,diffuseColor.rgb+vec3(.11,.005,.075),smoothstep(.325,.375,shellPoint.z));
+     diffuseColor.rgb=mix(diffuseColor.rgb,face,octoIce);
+     diffuseColor.rgb=mix(diffuseColor.rgb,porcelain,lip);`
    ].join('\n'));
    if(head)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
      float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);
-     totalEmissiveRadiance+=rim*(vec3(.17,.032,.006)+octoIce*vec3(.4,.83,1.13));
+     totalEmissiveRadiance+=rim*(vec3(.17,.032,.006)+octoIce*shellMask*vec3(.36,.8,1.1));
      totalEmissiveRadiance+=octoBreath*(.18+rim)*smoothstep(.25,.68,shellPoint.y);`)
   }
  }
@@ -58,7 +105,8 @@ const templeBoss=(()=>{
   // The GBA crown follows the head, independently of torso turns. Attach
   // LivelyWood's actual leaf cluster in the LA head joint's local frame.
   const head=b.body.animation.bones.find(bone=>bone.name==='head');
-  b.crown=asset('BushLeaves',head,0,-.015,-.85,.403);b.crown.rotation.y=-.24;
+  b.crown=asset('BushLeaves',head,0,-.015,-.85,.38);b.crown.rotation.y=-.24;
+  b.bloom=blossom(b.body.headSocket);
   b.ice={value:0};b.breath={value:new T.Color(0)};
   b.size=b.body.scale.x;
   b.shade=shadow(active,x/16,z/16,2.77);
@@ -69,6 +117,7 @@ const templeBoss=(()=>{
    b.tail=asset('ShrineTail',active,x/16,z/16,1.56);
    b.parts.push(...b.segments,b.tail);
    b.fire=shrineFire(active,0,0,0,1.65);b.fire.visible=false;
+   b.embers=Array.from({length:4},()=>{const f=b.fire.clone();active.add(f);return f});
    b.flare=new T.PointLight(0xff7c1d,0,5);b.fire.add(b.flare)
   }
   for(const o of b.parts)o.traverse(m=>{
@@ -86,7 +135,10 @@ const templeBoss=(()=>{
    if(!m.isMesh)return;
    const mat=m.material;
    mat.color.copy(m.userData.octoColor);
-   if(m.parent===b.crown){
+   if(m===b.bloom){
+    mat.color.setHex(frozen?0x80eaff:0xffffff);
+    mat.emissive.setHex(frozen?0x1381ad:0x402708)
+   }else if(m.parent===b.crown){
     mat.color.setRGB(frozen?.16:1.04,frozen?1.18:1.45,frozen?4.8:1);
     mat.emissive.setHex(frozen?0x3886c7:0x0b3709);mat.roughness=frozen?.16:.36
    }else if(o===b.body){
@@ -96,7 +148,7 @@ const templeBoss=(()=>{
     const tip=m.name.startsWith('core');
     mat.color.setHex(tip?0xff9630:0xc2f551);mat.emissive.setHex(frozen?(tip?0xe5400c:0x73600b):0)
    }else{
-    mat.color.setHex(0x7ce667);mat.emissive.setHex(frozen?0x25570b:0x124013)
+    mat.color.setHex(0x38dc7c);mat.emissive.setHex(frozen?0x117531:0x0b5621)
    }
   });
   if(b.tail)cue(b.tail,frozen?'open':'close',frozen?'wait':'closed')
@@ -106,14 +158,18 @@ const templeBoss=(()=>{
   const flash=b.damage>0&&Math.floor(b.damage/3)%2===0;
   o.rotation.y=yaw;o.position.set(x/16,ground+.036,z/16);
   b.shade.position.set(x/16,ground+.022,z/16);
-  const squash=b.windup||0;
+  const rush=b.mode==='charge'&&b.timer>0?1-b.timer/60:0;
+  const squash=b.windup||rush*.86;
   const inhaling=b.mode==='windup',release=b.body.animation.name==='attack_ed';
   const pulse=inhaling?squash*(.53+.47*cos(Math.min(1,b.timer/46)*pi)):0;
-  b.breath.value.setHex([0xffae33,0x55ffdc,0xc673ff,0xa7fbff][b.attack]||0).multiplyScalar(pulse);
+  b.breath.value.setHex(rush?0xff522d:[0xffae33,0x55ffdc,0xc673ff,0xa7fbff][b.attack]||0)
+   .multiplyScalar(rush?rush*(.76+.24*cos(clock*.58)):pulse);
   const spring=release?sin(Math.min(1,b.body.animation.frame/32)*pi):0;
   b.crown.rotation.x=.06*sin(clock*.102)+squash*.22-spring*.4;
   b.crown.rotation.z=.09*cos(clock*.072)+(b.mode==='burn'?.29*sin(clock*.35):0);
-  o.scale.set(b.size*(1+squash*.09),b.size*(.79-squash*.13),b.size);
+  const tense=!!(b.mode==='vacuum'||b.mode==='ice'||b.mode==='smoke');
+  const reach=tense?.13+.016*cos(clock*.46):.055+.06*squash;
+  o.scale.set(b.size*(1+squash*.09),b.size*(.745-squash*.13),b.size*(1+reach));
   for(const m of o.children)if(m.isMesh)
    m.material.emissive.setHex(flash?0xff500b:b.frozen?frost:0);
   if(!b.tail)return;
@@ -122,7 +178,7 @@ const templeBoss=(()=>{
   const count=4-Math.floor(b.phase/2);
   let u=x-51.2*sin(yaw),v=z-51.2*cos(yaw);
   for(let i=0;i<4;i++){
-   const link=b.segments[i];link.visible=i<count;
+   const link=b.segments[i];link.visible=i<count&&(b.mode!=='burn'||b.fuse>4*i);
    if(!link.visible)continue;
    link.position.set(u/16,ground+.46+.08*sin(.13*clock-i),v/16);
    link.rotation.y=yaw;
@@ -135,11 +191,22 @@ const templeBoss=(()=>{
   // central bud while the lantern can ignite it.
   if(b.frozen)for(const m of b.tail.children)if(m.isMesh&&m.name.startsWith('core'))
    m.material.emissive.setHex(0xff6214).multiplyScalar(.69+.31*cos(.145*clock));
-  b.tail.visible=b.grow>.15;
+  b.tail.visible=b.grow>.15&&b.mode!=='burn';
   b.fire.visible=b.mode==='burn';
+  for(const [i,f] of b.embers.entries()){
+   f.visible=b.fire.visible&&!b.fuse;
+   if(!f.visible)continue;
+   const a=yaw+pi/4+i*pi/2;
+   f.position.set((x+34*sin(a))/16,ground+3.1+.25*sin(clock*.32+i),(z+34*cos(a))/16);
+   f.rotation.set(-.37*cos(yaw),clock*.21,.37*sin(yaw));
+   f.scale.set(1.92,2.69+.72*cos(i*4+clock*.44),1.92)
+  }
   if(b.fire.visible){
-   b.fire.position.copy(b.tail.position);b.fire.position.y+=1;
-   b.fire.scale.setScalar(1+.19*sin(clock*.63));b.flare.intensity=4+2*cos(.51*clock)
+   // Follow each segment towards the body at two pixels per tick.
+   const r=(51.2+(b.fuse||0)*2)/16;
+   b.fire.position.set(x/16-r*sin(yaw),ground+.48,z/16-r*cos(yaw));
+   b.fire.rotation.set(-.36*cos(yaw),0,.36*sin(yaw));
+   b.fire.scale.setScalar(2.64+.29*sin(clock*.63));b.flare.intensity=4+2*cos(.51*clock)
   }
  }
  function placeFrozen(){
@@ -334,7 +401,13 @@ const templeBoss=(()=>{
   return !!(b.body?.visible&&!state().boss&&hypot(x*16-b.x,z*16-b.z)<D.hitboxes[0][6])
  }
  function exitLocked(){return room===gallery?!chased():room===arena&&!state().water}
- function dark(){return activeRoom()&&room===arena&&b.dark>0}
+ function dark(){return activeRoom()&&room===arena&&(b.dark>0||b.fade>0)}
+ // OctorokBossObject type 4 waits 0x30c ticks, then restores eight
+ // light units per tick. The smoke attack subtracts one unit per tick.
+ function darkness(){
+  if(!dark())return 0;
+  return b.mode==='smoke'?1-b.timer/255:b.dark?1:b.fade/32
+ }
  function remove(q,breakUp=false){
   q.o.removeFromParent();q.shade?.removeFromParent();
   b.shots.splice(b.shots.indexOf(q),1);
@@ -347,10 +420,10 @@ const templeBoss=(()=>{
  }
  function shoot(kind,x,z,dir=0){
   const ice=kind===2,large=kind===0,air=kind===3;
-  const o=asset(ice?'ObjBlueQuartz':'ObjOctorokRock',active,x/16,z/16,ice?.665:large?1.13:air?.78:.4);
+  const o=ice?shrineModel('ObjBlueQuartz',active,x/16,z/16,.49,.59,.78,0,dir,0xa6efff,0x71d9ff):
+   shrineModel('ObjOctorokRock',active,x/16,z/16,large?1.23:air?.83:.44,0,0,0,0,0xffcb96,large?0x522311:0x3c200b);
   const shade=shadow(active,x/16,z/16,large?.56:air?.47:.22);
   shade.position.y=pivot(x,z)+.025;o.position.y=pivot(x,z)+(air?10:.63);
-  if(ice)o.rotation.y=dir;
   b.shots.push({o,shade,x,z,dir,kind,speed:kind===1?2+rand(512)/256:2,
    lift:1.5+rand(8192)/65536,bounces:0,age:0})
  }
@@ -432,7 +505,12 @@ const templeBoss=(()=>{
   const q=b.shots.find(q=>q.kind===0&&!q.returned&&hypot(q.x/16-x,q.z/16-z)<=radius+.37&&
    (radial||inSwordReach(q.x/16,q.z/16,radius+.37)));
   if(!q)return false;
-  q.returned=true;q.speed=4;q.dir+=pi;q.bounces=0;
+  // The USA rock takes the blade's knockback direction in 32 steps.
+  // A spin sends it out along the radius from Link to the point of contact.
+  q.returned=true;q.speed=4;q.bounces=0;
+  const facing=radial?Math.atan2(q.x-X(),q.z-Z()):hero.rotation.y;
+  q.dir=Math.round(facing/(8*unit))*8*unit;
+  q.o.traverse(m=>{if(m.isMesh)shrineTint(m,0xffecaf,0xcb7015)});
   burst('chip',q.x/16,.6,q.z/16,.34);sound('block');
   return true
  }
@@ -448,6 +526,7 @@ const templeBoss=(()=>{
   if(room!==arena||!activeRoom()||sequence||!b.frozen||b.mode==='burn'||state().boss)return false;
   if(!state().lantern||!state().lit||hypot(b.tx/16-x,b.tz/16-z)>radius+D.hitboxes[4][6]/16)return false;
   b.mode='burn';b.timer=120;b.turn=0;b.windup=0;
+  b.fuse=(4-Math.floor(b.phase/2))*4;b.bounce=null;
   clearShots();sound('crack');cue(b.body,'walk');return true
  }
  function* changePhase(){
@@ -484,7 +563,7 @@ const templeBoss=(()=>{
   aim=null;b.mode='recover';b.timer=150;b.index=0;b.combo=-1
  }
  function* victory(){
-  clearShots();b.mode='dead';b.dark=0;b.damage=0;b.windup=0;
+  clearShots();b.mode='dead';b.dark=b.fade=0;b.damage=0;b.windup=0;
   const s=state(),x=b.x,z=b.z;
   focusOn(b.body);sound('crack');cue(b.body,'damage','wait');
   yield step(241,(n,t)=>{
@@ -522,16 +601,27 @@ const templeBoss=(()=>{
   if(!valid(p.x,p.z))placeAt(hero,...roadStart);
   release(hero);b.expel=true;waitForTurn()
  }
+ // Keep the three suction lanes visible at the edges of the pull.
+ // Smoke travels outwards from the muzzle, with a much wider spread.
+ function vapor(smoke){
+  const sprites=(impactModels??=buildImpactModels()).puffs;
+  for(let i=-1;i<=1;i++){
+   const mote=new T.Sprite(sprites[smoke?1:2]);
+   const a=b.yaw+unit*i*(smoke?45:16),r=smoke?72:213+25*cos(b.clock*.12+i);
+   // Smoke always starts on the mouth axis before fanning outward.
+   const origin=smoke?b.yaw:a,x=r*sin(origin),z=r*cos(origin);
+   mote.position.set((b.x+x)/16,.7,(b.z+z)/16);
+   mote.scale.setScalar(.08);active.add(mote);
+   b.stream.push({mote,x,z,a,age:0,smoke})
+  }
+ }
  function vacuum(){
   const x=X()-b.x,z=Z()-b.z,dist=hypot(x,z);
-  if(b.timer%4===0){
-   const a=b.yaw+unit*(rand(30)-15);
-   const mote=asset('ObjBlueQuartz',active,0,0,.24);
-   b.stream.push({mote,a,age:0})
-  }
+  if(b.timer%4===0)vapor(false);
   if(dist>240||abs(delta(Math.atan2(x,z),b.yaw))>=unit*16)return;
   if(dist<=72){begin(swallowed());return}
-  const u=(X()-x*2.5/dist)/16,v=(Z()-z*2.5/dist)/16;
+  // The pull is parallel to the snout. Lateral input can escape the cone.
+  const u=(X()-sin(b.yaw)*2.5)/16,v=(Z()-cos(b.yaw)*2.5)/16;
   if(valid(u,v))placeAt(hero,u*16,v*16)
  }
  function recoil(angle,ticks){
@@ -543,13 +633,14 @@ const templeBoss=(()=>{
   const minX=32+box[2],minZ=32+box[3],maxX=496-box[2],maxZ=240-box[3];
   const x=clip(b.x+dx,minX,maxX),z=clip(b.z+dz,minZ,maxZ);
   const edge=x!==b.x+dx||z!==b.z+dz;
-  if(edge&&b.mode==='burn'){
-   b.yaw=Math.atan2(x!==b.x+dx?-dx:dx,z!==b.z+dz?-dz:dz);
-   b.falling=30;sound('block')
+  if(edge&&b.mode==='burn'&&!b.recoil){
+   b.bounce=Math.atan2(x!==b.x+dx?-dx:dx,z!==b.z+dz?-dz:dz);
+   recoil(b.yaw+pi,24);
+   b.falling+=30;sound('block')
   }
   if(hypot(x-X(),z-Z())<43){
    roadHurt();
-   if(!edge&&b.mode==='burn')b.yaw+=pi;
+   if(!edge&&b.mode==='burn'&&!b.recoil)b.yaw+=pi;
    if(b.mode==='charge'&&!edge){waitForTurn();return false}
    return true
   }
@@ -559,7 +650,7 @@ const templeBoss=(()=>{
   // The final pattern chains directly into its next command. A
   // NO_ATTACK command sends it back through aim without a random wait.
   if(b.phase===4&&b.combo>=0){attack();return}
-  b.mode='wait';b.timer=b.frozen?(b.phase===1?30:10):b.dark?1:choose(D.weights,D.delays);
+  b.mode='wait';b.timer=b.frozen?(b.phase===1?30:10):dark()?1:choose(D.weights,D.delays);
   b.windup=0;b.turn=0;
   // rock() has just queued the native recoil. Returning to the AI's
   // waiting state on that same tick must not discard the release pose.
@@ -570,7 +661,7 @@ const templeBoss=(()=>{
   if(!b.phase)attack=0;
   else if(b.phase===4){
    if(b.combo<0){
-    if(b.dark||!rand(4)){
+    if(dark()||!rand(4)){
      b.mode='charge';b.timer=60;sound('spit');cue(b.body,'attack_st','walk');return
     }
     let pattern=rand(4);
@@ -589,18 +680,32 @@ const templeBoss=(()=>{
  }
  function advance(){
   b.clock++;if(b.damage)b.damage--;
+  if(b.mode!=='smoke'){
+   if(b.dark){if(!--b.dark)b.fade=32}
+   else if(b.fade)b.fade--
+  }
   if(b.recoil){
    if(landBody(2,b.recoil.angle)||!--b.recoil.ticks)b.recoil=null;
    if(!sequence){draw();shots()}
    return
   }
-  if(b.dark)b.dark--;if(b.timer>0)b.timer--;
-  if(b.falling>0)b.falling--;
-  if(b.falling&&b.clock%(b.mode==='burn'?8:4)===0)fall();
+  if(b.timer>0&&b.mode!=='burn')b.timer--;
+  if(b.falling>0){
+   b.falling--;
+   if(b.clock%(b.mode==='burn'?8:4)===0)fall()
+  }
   for(let i=b.stream.length-1;i>=0;i--){
-   const q=b.stream[i],r=178-4*++q.age;
-   q.mote.position.set((b.x+r*sin(q.a))/16,.73+.38*sin(q.age*.3),(b.z+r*cos(q.a))/16);
-   if(r<52){q.mote.removeFromParent();b.stream.splice(i,1)}
+   const q=b.stream[i],t=++q.age,drift=.31*sin(t*.17+q.a*5);
+   const a=q.smoke?q.a:Math.atan2(q.x-45*sin(b.yaw),q.z-45*cos(b.yaw)),speed=q.smoke?.5:-2.5;
+   q.x+=speed*sin(a);q.z+=speed*cos(a);
+   const rise=q.smoke?t*.065:.89+.25*cos(t*.17);
+   // Blend the particles into the shorter LA mouth while leaving the
+   // 72-pixel capture radius and the actual pull direction untouched.
+   const lip=q.smoke?clip(1-t/9):clip((114-hypot(q.x,q.z))/42);
+   q.mote.position.set((b.x+q.x-26*lip*sin(b.yaw))/16+drift*cos(a),
+    .52+rise+.63*lip,(b.z+q.z-26*lip*cos(b.yaw))/16-drift*sin(a));
+   q.mote.scale.setScalar(q.smoke?1.26*sin(pi*t/45):.21+.12*sin(t*.15));
+   if(q.smoke?t>=45:b.mode!=='vacuum'||hypot(q.x,q.z)<72){q.mote.removeFromParent();b.stream.splice(i,1)}
   }
   if(b.expel){b.expel=false;roadHurt();if(sequence)return}
   if(gap(b.x,b.z)<44&&!hurt){roadHurt();if(sequence)return}
@@ -610,7 +715,7 @@ const templeBoss=(()=>{
    case 'wait':
     if(!b.timer){
      b.mode='aim';b.turn=0;
-     b.turns=!b.phase||b.frozen||b.dark||b.combo>=0?0:choose(D.turnWeights,D.turnCounts)
+     b.turns=!b.phase||b.frozen||dark()||b.combo>=0?0:choose(D.turnWeights,D.turnCounts)
     }
     break;
    case 'aim':{
@@ -629,7 +734,7 @@ const templeBoss=(()=>{
     break;
    case 'charge':
     if(!b.timer&&landBody(2)){
-     b.falling=60;recoil(b.yaw+pi,32);sound('block');waitForTurn()
+     b.falling=(b.falling||0)+60;recoil(b.yaw+pi,32);sound('block');waitForTurn()
     }
     break;
    case 'windup':
@@ -646,19 +751,27 @@ const templeBoss=(()=>{
     vacuum();if(!b.timer&&!sequence)waitForTurn();
     break;
    case 'ice':
-    if(!b.timer)waitForTurn();
-    else if(!(b.timer%4)){
-     const a=b.yaw+unit*(rand(15)-7);
+    if(!(b.clock%4)){
+     const a=b.yaw+unit*(rand(2)?1:-1)*rand(8);
      shoot(2,b.x+80*sin(a),b.z+80*cos(a),a)
     }
+    if(!b.timer)waitForTurn();
     break;
    case 'smoke':
-    if(!b.timer)waitForTurn();
-    else if(!(b.timer%12))burst('enemy',(b.x+60*sin(b.yaw))/16,1,(b.z+60*cos(b.yaw))/16,1);
+    if(!b.timer){waitForTurn();b.timer=120}
+    else if(!(b.timer%4))vapor(true);
     break;
    case 'burn':
+    if(b.fuse){b.fuse--;break}
+    // Burning_SubAction2 turns at 0x180. The 120 movement ticks
+    // exclude the recoil and the turn towards the reflected heading.
+    if(b.bounce!=null){
+     const diff=delta(b.bounce,b.yaw);
+     if(abs(diff)>7*unit){b.yaw+=Math.sign(diff)*1.5*unit;break}
+     b.yaw=b.bounce;b.bounce=null
+    }
     if(!b.timer)begin(changePhase());
-    else landBody(2);
+    else{b.timer--;landBody(2)}
     break
   }
   if(sequence)return;
@@ -691,5 +804,5 @@ const templeBoss=(()=>{
   while(b.frac>=1&&!sequence){b.frac-=1;advance()}
   return !!sequence
  }
- return {reset,populate,update,strike,flame,blocked,exitLocked,light,dark,get battle(){return b}}
+ return {reset,populate,update,strike,flame,blocked,exitLocked,light,dark,darkness,get battle(){return b}}
 })();

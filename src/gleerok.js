@@ -62,32 +62,42 @@ const gleerok=(()=>{
   // The molten shell and exposed blue-and-bone torso are separate. A Cane
   // hit launches only the shell, leaving the central heart in place.
   const core=group(b.root,b.x,-.16,b.z-.5),shell=group(b.root,b.x,-.16,b.z-.5);
-  shrineModel('ObjCaveRock',core,0,0,2.79,.62,2.79,0,0,0x646edc,0x080e48);
+  shrineModel('ObjCaveRock',core,0,0,2.85,.74,2.85,0,0,0x4246c8,0x0c125c);
+  b.ribs=[];
   for(let i=0;i<6;i++){
    const a=i*Math.PI/3,q=group(core,0,0,0);
    q.rotation.y=a;
-   shrineModel('GleerokPlate',q,0,.92,1.31,.42,.76,.19,0,0xffeee5,0x696051);
-   shrineModel('TreeThorn',q,0,.69,.27,.54,.32,.49,0,0xff644c,0x931608).rotation.x=.98
+   shrineModel('GleerokPlate',q,0,.92,1.07,.42,.92,.35,.32,0xfff3e8,0xb7a891);
+   shrineModel('GleerokSpine',q,-.12,.73,.32,.64,.34,.64,-.32,0xff281a,0x930309).rotation.x=1.28;
+   b.ribs.push(q)
   }
-  b.heart=shrineModel('GleerokHeart',core,0,0,.86,.86,.86,.29,0,0xff4940,0x821000);
-  shrineModel('ObjSplitCaveRock',shell,0,0,2.95,1.41,2.87,.02,.4,0xff712d,0xaa2000);
-  for(let i=0;i<7;i++){
-   const q=group(shell);
-   q.rotation.y=2*Math.PI*i/7;
-   shrineModel('TreeThorn',q,0,.76,.7,.91,.7,.86,0,0xff833d,0xc43205).rotation.x=.53
+  shrineModel('GleerokHeart',core,0,0,1.15,.42,1.15,.51,0,0x351847,0x210b22);
+  b.heart=shrineModel('GleerokHeart',core,0,0,.72,.72,.72,.61,0,0xff4940,0x821000);
+  // The molten rim, dark vent and five fins turn with the carapace.
+  // These are reduced copies of the supplied Degu Tail core and thorn.
+  const rock=shrineModel('ObjSplitCaveRock',shell,0,0,3.03,1.39,3.02,0,.4,0xff712d,0xaa2000);
+  const rim=shrineModel('GleerokHeart',shell,0,0,1.46,.53,1.46,1.05,0,0xff833d,0xc43205);
+  shrineModel('GleerokHeart',shell,0,0,1.13,.37,1.13,1.26,0,0x3e110e,0x1d0712);
+  b.vent=shrineModel('GleerokHeart',shell,0,0,.54,.42,.54,1.41,0,0xffca34,0xffbb17);
+  const fins=group(shell);
+  for(let i=-2;i<=2;i++){
+   const q=group(fins);
+   q.rotation.y=i*1.17;
+   const fin=shrineModel('GleerokSpine',q,0,.91,.85,i?1.14:1.55,.76,.76,0,0xff712d,0xaa2000);
+   fin.rotation.x=i?.87:.65
   }
-  shrineModel('TreeThorn',shell,0,0,.97,1.76,.94,1.01,Math.PI,0xff6a38,0xc52c04);
   privatePaint(shell);
+  b.crust=[rock,rim,fins].map(q=>q.getObjectByProperty('isMesh',true).material);
   b.shell=shell;b.core=core
  }
  function dragon(){
   shell();
   for(let i=0;i<5;i++){
    const q=group(b.root);
-   shrineModel('GleerokPlate',q,0,0,1.12,.84,.89,-.41,0,0xffede0,0xa99d98);
-   shrineModel('GleerokPlate',q,0,-.24,1.04,.82,.52,-.4,0,0x5067fe,0x151b7c);
+   shrineModel('GleerokPlate',q,0,0,1.03,.86,.89,-.41,0,0xffede0,0xb9afa1);
+   shrineModel('GleerokPlate',q,0,-.23,1.03,.79,.53,-.42,0,0x5067fe,0x171b61);
    for(const sign of [-1,1]){
-    const spine=shrineModel('TreeThorn',q,.43*sign,-.04,.18,.44,.2,.08,0,0xf33c26,0x840503);
+    const spine=shrineModel('GleerokSpine',q,.4*sign,-.04,.22,.46,.24,.08,0,0xffbe29,0xbc4d08);
     spine.rotation.z=-sign*1.04
    }
    b.segments.push(q)
@@ -95,7 +105,7 @@ const gleerok=(()=>{
   const joint=b.joint=group(b.root);
   b.head=asset('GleerokHead',joint,0,-.55,-1.62,-.54);
   for(const sign of [-1,1]){
-   const horn=shrineModel('TreeThorn',b.head.headSocket,sign*.67,1.02,.52,1.39,.51,1.03,0,0xff4647,0x85070a);
+   const horn=shrineModel('GleerokSpine',b.head.headSocket,sign*.67,1.02,.52,1.39,.51,1.03,0,0xff4647,0x85070a);
    horn.rotation.set(-1.07,0,-sign*.66)
   }
   privatePaint(b.core,true);
@@ -115,7 +125,10 @@ const gleerok=(()=>{
      shader.fragmentShader='varying vec3 skull; uniform float breath;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
        #include <map_fragment>
        float ivory=dot(diffuseColor.rgb/max(diffuse,vec3(.0001)),vec3(.3,.56,.14));
-       diffuseColor.rgb=diffuse*vec3(1.,.88,.80)*min(1.,ivory*1.89+.055);
+       float crown=(1.-smoothstep(.72,1.14,skull.z))*smoothstep(.84,1.26,skull.y);
+       vec3 helm=mix(vec3(1.,.91,.82),vec3(.88,.034,.017),crown);
+       diffuseColor.rgb=diffuse*helm*min(1.,ivory*1.89+.07);
+       totalEmissiveRadiance+=vec3(.32,.012,.008)*crown;
        float snout=smoothstep(.78,2.1,skull.z);
        float jaw=1.-smoothstep(.42,.91,skull.y);
        totalEmissiveRadiance+=vec3(1.,.195,.012)*breath*snout*(.29+1.5*jaw);
@@ -155,28 +168,39 @@ const gleerok=(()=>{
   core.visible=extent>0;
   core.position.y=-1.52+1.36*rise;
   hitFlash();
-  const period=exposed&&b.remaining<120?26:44;
+  const retreat=b.mode==='open'&&b.remaining<120;
+  const period=retreat?26:44;
   const pulse=b.tick%period/period;
   const beat=sin(pi*clip(pulse*5))+.57*sin(pi*clip((pulse-.28)*6));
+  for(const [i,rib] of b.ribs.entries()){
+   rib.rotation.y=i*pi/3+.09*beat;
+   rib.rotation.x=retreat?-.14-.11*sin(b.tick*.57):-.04*beat
+  }
   heart.scale.setScalar((1+.23*beat+.2*sin(pi*b.inv/hitDuration))*(exposed?1:.76));
   const gem=heart.children[0].material;
   gem.emissive.setHex(b.inv?0xffdda0:0x9a0a02);
-  gem.emissiveIntensity=b.inv?1:1+.93*beat;
+  gem.emissiveIntensity=b.inv?1:1+(retreat?2.45:.93)*beat;
   shell.visible=!exposed&&extent>.18&&(b.mode!=='flip'||b.elapsed<70);
   const t=b.mode==='flip'?clip(b.elapsed/70):0;
-  shell.position.y=core.position.y+2.99*4*t*(1-t);
+  // Q8.8 gravity 24, initial speed 3 px/tick. Pause the shell at the
+  // apex while it turns, then break it into eight chips on landing.
+  const flight=t?Math.min(b.elapsed,32)+Math.max(0,b.elapsed-38):0;
+  shell.position.y=core.position.y+flight*(3-flight*12/256)/16;
   shell.rotation.x=t*2*Math.PI;shell.rotation.y=-turn*unit;
   let color=0;
   for(let n=0,i=0;i<r.crust.length&&b.arm>=n+r.crust[i];i+=2){
    n+=r.crust[i];color=r.crust[i+3]||203
   }
-  shell.traverse(m=>{if(m.isMesh){
-   const hot=b.arm<paletteTime||b.mode==='intro';
-   m.material.emissive.setHex(hot?[0xb12204,0xc63505,0xe4490e,0x802801][(color-204)&3]:0x341e29);
-   m.material.color.setHex(hot?0xff8440:0xc2bed8);
-   m.material.roughness=hot?.25:.63;
-   m.material.emissiveIntensity=hot?1.2+.22*sin(.14*b.tick):.77
-  }});
+  const hot=b.arm<paletteTime||b.mode==='intro';
+  b.vent.visible=hot;
+  b.vent.scale.setScalar((.57+.07*sin(b.tick*.23))*(1-clip((b.arm-paletteTime+32)/32)));
+  const heatColor=[0xb12204,0xc63505,0xe4490e,0x802801][(color-204)&3];
+  for(const [i,mat] of b.crust.entries()){
+   mat.emissive.setHex(hot?(i?0xff6908:heatColor):i?0x666f89:0x252842);
+   mat.color.setHex(hot?0xff8440:i===1?0x101e43:0xd9d8ed);
+   mat.roughness=hot?.25:.63;
+   mat.emissiveIntensity=hot?1+.2*sin(.14*b.tick):.85
+  }
   for(let i=0;i<=5;i++){
    const q=i===5?joint:segments[i];
    const a=(turn+angleDiff(turn,b.yaw)*(i/5))*unit;
@@ -185,6 +209,8 @@ const gleerok=(()=>{
    q.visible=s>0;
    q.position.set(tx,-.34+(y+.34)*rise,tz);
    q.rotation.y=Math.PI-a;
+   if(retreat)q.rotation.z=.085*sin(.57*b.tick-i);
+   else q.rotation.z=0;
    q.scale.setScalar(s);
    if(i===5)break;
    // The cold outer plates stay intact during the original five-cell
@@ -223,17 +249,19 @@ const gleerok=(()=>{
   if(abs(gap)>5)b.turn=(32+b.yaw-Math.sign(gap)*5)%32;
   return abs(diff)<=speed
  }
+ const shellUp=()=>!!b&&['track','charge','sweep','windup'].includes(b.mode);
+ const flippable=()=>shellUp()&&b.arm>=paletteTime;
  // The Cane uses the wide carapace hitbox. The first joint intercepts a
  // frontal shot. After the flip it becomes the start of the walkable neck.
  function cane(x,z){
-  if(!b||!['track','charge','sweep','windup'].includes(b.mode))return false;
+  if(!shellUp())return false;
   const q=b.segments[0].position;
   if(hypot(x-q.x,z-q.z)<=r.hitboxes[2][6]/16){
    burst('chip',x,.7,z,.43);sound('block');return true
   }
   const [ox,oz,,,,,w,h]=r.hitboxes[0];
   if(abs(16*(x-b.x)-ox)>w||abs(16*(z-b.z)-oz)>h)return false;
-  if(b.arm<paletteTime){burst('chip',x,.9,z,.36);sound('block');return true}
+  if(!flippable()){burst('chip',x,.9,z,.36);sound('block');return true}
   b.target=Math.round(b.turn/8)*8%32;
   b.start=b.turn;
   for(const seg of b.segments)seg.children[1].visible=true;
@@ -288,9 +316,27 @@ const gleerok=(()=>{
   const yaw=b.yaw*unit,x=p.x+sin(yaw),z=p.z-cos(yaw);
   const target=hero.position;
   const distance=hypot(x-target.x,z-target.z);
-  const frames=kind===2?24:Math.max(16,Math.min(96,Math.round(distance*8)+(kind===1?random(31)-15:0)));
+  // GleerokProjectile_Init stores distance in sixteenths of a pixel.
+  // The short sweep scatters impacts by up to 511 units on either side.
+  const scatter=kind===1?random(512)*(b.tick&1?-1:1):0;
+  const frames=kind===2?24:Math.ceil(Math.max(32,Math.min(1024,Math.round(distance*256)+scatter))/32);
   const o=shrineModel('GleerokFlame',b.root,x,z,.62,.68,.62,p.y,0,0xff8828,0xff4002);
-  const light=shrineModel('ObjBlueQuartz',o,0,0,1.56,2.1,1.56,.28,0,0xffda7c,0xffcc34);
+  // Keep the donor texture, but brighten its centre to white and leave
+  // a golden edge so the stream remains distinct against the lava.
+  const mesh=o.getObjectByProperty('isMesh',true);
+  if(!b.fireFinish){
+   b.fireFinish=mesh.material.clone();
+   b.materials.push(b.fireFinish);
+   b.fireFinish.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+     #include <normal_fragment_maps>
+     float centre=smoothstep(.35,.91,abs(normal.z));
+     totalEmissiveRadiance+=vec3(.36,.79,.64)*centre;
+    `)
+   }
+  }
+  mesh.material=b.fireFinish;
+  const light=shrineModel('ObjBlueQuartz',b.root,x,z,.31,.7,.31,p.y,0,0xffda7c,0xffbb2f);
   b.hazards.push({kind,o,light,dx:sin(yaw)/8,dz:-cos(yaw)/8,y:p.y,frames,age:0});
   noise('shot')
  }
@@ -305,7 +351,7 @@ const gleerok=(()=>{
   b.hazards.push({kind:3,o,shadow,age:0})
  }
  function clearHazards(){
-  for(const a of b.hazards){a.o.removeFromParent();a.shadow?.removeFromParent()}
+  for(const a of b.hazards){a.o.removeFromParent();a.shadow?.removeFromParent();a.light?.removeFromParent()}
   b.hazards.length=0
  }
  // gleerokProjectile.c, sub_080A90D8. The rolling flame paints each
@@ -355,6 +401,7 @@ const gleerok=(()=>{
    if(kind===3){
     // Drop from 160 px with Q8.8 gravity 24, including the initial -1 px/f.
     q.y=10-(n+24*n*(n-1)/512)/16;
+    shadow.scale.x=shadow.scale.z=(.39+.024*n)/cache.ObjCaveRock.size.x;
     o.rotation.x+=.12;o.rotation.z+=.05;
     if(q.y<=0){
      extinguish(q.x,q.z);
@@ -364,27 +411,33 @@ const gleerok=(()=>{
    }else{
     const tail=n-frames;
     if(tail<=0||(kind===2&&tail<=15)){
+     q.x+=a.dx;q.z+=a.dz;
      if(kind!==2&&n%31===0){
       const direction=Math.atan2(a.dx,-a.dz);
       const delta=Math.atan2(p.x-q.x,q.z-p.z)-direction;
-      const next=direction+Math.sign(sin(delta))*unit;
+      const next=direction+Math.max(-unit,Math.min(unit,Math.atan2(sin(delta),cos(delta))));
       a.dx=sin(next)/8;a.dz=-cos(next)/8
      }
-     q.x+=a.dx;q.z+=a.dz;
      q.y=.08+a.y*clip(1-n/frames)
     }
     if(tail===0||kind===2&&tail>0&&tail<=15)ignite(a,q);
     o.rotation.y+=.32;
-    light.scale.y=1.36+.32*sin(n*.55);
-    if(tail<0&&q.y<p.y+1.17&&hypot(q.x-p.x,q.z-p.z)<.53){
-     flames.hurt(1,q);remove=true
-    }
+    // Trailing light follows the projectile in flight and points upward
+    // on landing. A rolling shot can still hit until its 15th ground tick.
+    const moving=tail<=0||kind===2&&tail<=15;
+    light.position.copy(q);
+    light.position.y+=.23;
+    light.rotation.set(moving?-1.31:0,Math.atan2(a.dx,a.dz),0,'YXZ');
+    light.scale.y=(.68+.13*sin(n*.55))/cache.ObjBlueQuartz.size.y;
+    if((kind===2?tail<=15:tail<r.flare)&&q.y<p.y+1.17&&hypot(q.x-p.x,q.z-p.z)<.53&&flames.hurt(1,q)!==false)remove=true;
+    // On the rim the newly lit floor takes over contact and dousing.
     if(kind!==2&&tail===0&&b.floor[a.tile]===844)remove=true;
     const life=kind===2?31:r.flare+r.embers;
+    light.visible=tail<=life-r.embers;
     if(tail>life-r.embers)o.scale.multiplyScalar(.84);
     if(tail>=life||q.x<5||q.x>=19||q.z<2||q.z>=16)remove=true
    }
-   if(remove){o.removeFromParent();shadow?.removeFromParent();b.hazards.splice(i,1)}
+   if(remove){o.removeFromParent();shadow?.removeFromParent();light?.removeFromParent();b.hazards.splice(i,1)}
   }
   floorHazards();
   if(b.flood>0&&Math.max(abs(p.x-b.x),abs(p.z-b.z+.5))<4+b.flood)flames.hurt(1,{x:b.x,z:b.z-.5})
@@ -427,13 +480,13 @@ const gleerok=(()=>{
   if(--b.lock<=0)attack()
  }
  function charge(){
-  if(b.elapsed<=34){
-   if(b.elapsed<10)turnToward(bearing(),.35);
-   if(b.elapsed===34){
-    fireball(0);
-    if(--b.burst){b.elapsed=0;cue(b.head,'rush_sign','rush_sign_lp',.49)}
-    else resume()
-   }
+  // sub_0802DCE0 aligns the jaw with Link before each shot, then locks
+  // that heading through the six-cell charge. A sidestep beats one aim.
+  if(b.elapsed===1&&!turnToward(bearing(),.125)){b.elapsed=0;return}
+  if(b.elapsed===34){
+   fireball(0);
+   if(--b.burst){b.elapsed=0;cue(b.head,'rush_sign','rush_sign_lp',.49)}
+   else resume()
   }
  }
  function sweep(){
@@ -522,7 +575,13 @@ const gleerok=(()=>{
    case 'quake':quake();break;
    case 'rise':
     b.extent=clip(b.elapsed/60);
-    if(b.elapsed>=r.rise){change('track');attack()}
+    if(b.elapsed>=r.rise){
+     // sub_0802E4C0 sets the attack counter to eight on resurfacing.
+     // Later phases seed the repeat guard to force a rolling sweep.
+     b.shots=8;
+     if(b.phase){b.sweep=0;b.repeat=3}
+     attack()
+    }
     break
   }
   draw();hazards()
@@ -637,5 +696,6 @@ const gleerok=(()=>{
   reset();aim=null;
   yield* flames.victory()
  }
- return {populate,reset,intro,update,strike,extinguish,cane,valid,height,safe,get state(){return b}}
+ return {populate,reset,intro,update,strike,extinguish,cane,valid,height,safe,
+  get flippable(){return flippable()},get state(){return b}}
 })();

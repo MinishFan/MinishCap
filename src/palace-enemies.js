@@ -53,6 +53,7 @@ function createDungeonCombat(R,route,options={}){
  const alive=a=>a.hp>0&&!a.carry&&a.o.visible&&a.mode!=='cloudless';
  const fighting=()=>!!wave;
  function reset(){
+  for(const a of actors)if(a.armour)for(const mat of a.armour)mat.dispose();
   wave=delay=trigger=null;recordList=managers=[];
   actors.length=shots.length=traps.length=0
  }
@@ -169,11 +170,7 @@ function createDungeonCombat(R,route,options={}){
   if(id===34)o.animation.bomber=a;
   if(flying(id))a.air=flyingHeight(a);
   if(id===1)tint(o,0x68cdff,0x0b54a3);
-  if(id===5&&e.type===2&&R===palaceROM){
-   // The Palace Darknut uses USA palette 0x176. Leave the sword and
-   // shield on their own LA materials.
-   o.traverse(m=>{if(m.isMesh&&m.name.endsWith('__MI_body'))shrineTint(m,0xff655c,0x421019)})
-  }
+  if(id===5)a.armour=darknutFight.equip(o,e.type);
   if(id===21||id===70){
    const hand=o.getObjectByName('attach_R');
    a.weapon=asset(id===21?'ObjMoblinSpearWeapon':'ItemBow',hand,0,id===21?.19:.06,id===21?.41:.52);
@@ -291,7 +288,7 @@ function createDungeonCombat(R,route,options={}){
   }
   if(id===5){
    const x=hero.position.x-p.x,z=hero.position.z-p.z;
-   if(kind==='arrow'||a.mode!=='recover'&&x*sin(o.rotation.y)+z*cos(o.rotation.y)>=-.08){
+   if(kind==='arrow'||!darknutFight.exposed(a.mode,a.age,.52)&&x*sin(o.rotation.y)+z*cos(o.rotation.y)>=-.08){
     sound('block');burst('chip',p.x,p.y+.77,p.z,.39);return true
    }
   }
@@ -494,7 +491,8 @@ function createDungeonCombat(R,route,options={}){
   }else if(a.mode==='swing'){
    if(a.age>.21&&a.age<.52){
     if(d>1.14)move(a,dt*4.25);
-    if(a.dx*(hero.position.x-a.p.x)+a.dz*(hero.position.z-a.p.z)>-.2)contact(a.p,2.13)
+    if(a.dx*(hero.position.x-a.p.x)+a.dz*(hero.position.z-a.p.z)>0&&
+     darknutFight.cuts(a.o,a.age,a.left,.52))contact(a.p,2.13)
    }
    if(a.timer<=0)change(a,'recover',.87,'wait')
   }else if(a.mode==='recover'&&a.timer<=0)change(a,'idle',.39,'walk')
@@ -712,6 +710,7 @@ function createDungeonCombat(R,route,options={}){
    const y=level(p.x,p.z);p.y=y+.04+a.air;
    a.shade.position.set(p.x,y+.035,p.z);
    lateFoeMotion.combat(a,d)
+   if(id===5)darknutFight.signal(a.o,a.mode,a.age)
   }
   missiles(dt);trapsStep(dt);
   if(!sequence)checkEnd(dt);

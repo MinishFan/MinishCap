@@ -281,11 +281,7 @@ const darkEnemies=(()=>{
  function onSpawn(a){
   const {id,o,e}=a;
   if(id===5){
-   // USA palettes 0x21, 0x175, 0x176, 0x177. Preserve the metallic
-   // sword and shield finish as in the Palace encounter.
-   o.traverse(m=>{if(m.isMesh&&m.name.endsWith('__MI_body'))shrineTint(m,
-    [0xbce0ff,0xff9f84,0xff655c,0x303141][e.type],
-    [0x111a22,0x2a1005,0x421019,0x070817][e.type])});
+   // The shared Darknut rig applies the four USA ranks at spawn.
    a.timer=.31+.12*e.type
   }
   if(id===9){

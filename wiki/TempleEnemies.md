@@ -2,9 +2,27 @@
 
 ## Getting the Flame Lantern
 
-In room 16, enter through the north shutter and push the lever on the south wall. The light brings down the Big Blue Chuchu. Wait for the sparks to go out, aim at its base and hold the Gust Jar. Keep out of the landing area during its jumps. When it topples, hit the exposed head with the sword. Repeat for all three phases, then open the large chest at (136, 112) for the Flame Lantern.
+In room 16, enter through the north shutter and push the lever on the south wall. The light brings down the Big Blue Chuchu.
+
+1. Circle the room while the Chuchu crackles with white-blue electricity. Both touching it and hitting it with a sword cost one heart before any charm protection. When it crouches, move across its path. Watch the shadow below it and expect repeated leaps in the last round.
+2. Once the sparks go out, aim the Gust Jar at its foot. Look for [the orange flashes and blue droplets flowing into the jar at 10:28](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=628s). Keep aiming as it lands. Airborne and electrified periods interrupt suction. The uncharged foot can still deal half a heart on contact.
+3. When the base empties, the Chuchu reels towards the middle of the room and tips towards Link’s side. Step clear of the head, then swing at it while the gold sparks circle above it. Repeat for three rounds. Open the large chest at (136, 112) for the Flame Lantern.
 
 The lever sets flag 70. The USA type-4 Chuchu record at `0xE4C08` puts its base at (136, 104). Its accompanying Ezlo record selects message `11:6` while the fight is active. The three health thresholds are 7, 9 and 7. The death sequence clears room flag 0 and sets flag 72 to reveal the chest. Opening the chest gives item 15, shows message `5:15` and sets flag 71. A save between victory and pickup retains the unopened chest.
+
+### Blue Chuchu timing and saves
+
+The [combat module](../src/temple-enemies.js) uses the supplied USA cartridge and the routines in `enemy/chuchuBoss.c`, `object/chuchuBossStartParticle.c` and `collision.c`. Times below use 60 game ticks per second.
+
+| USA reference | Encounter behavior |
+| --- | --- |
+| `0xCC24F`, `sub_08026580`, `sub_08026634` | The weighted movement table picks 2, 4, 6 or 8 plus one pulse. The third round doubles the count, quickens the pulses and can chain four more leaps. Each leap commits to its direction at takeoff. |
+| `0x121EA0`, `ChuchuBossStartParticle_Type3` | Charge lasts 600 ticks. The next opening lasts 420 or 300 ticks, including time in the air. |
+| `0xB7B74`, rows `0x7C` and `0x7E`, `sub_08017DD4` | A charged sword strike shocks Link. Arrows do not conduct the shock. Contact with the discharged foot costs two quarters. |
+| `sub_08027AA4`, `sub_08027064` | Three suction contacts remove one of 16 steps of width. A full drain returns the base towards X 136 at 3/8 pixel per tick before the fall. |
+| `0xCC278`, `0xCC2DC` | The head stays open for 150, 180, 210 or 250 ticks unless the current damage threshold is reached first. |
+
+`dungeon.temple.blueFight` records the position, phase, health, charge, suction progress, jump chain and fall timers. A reload continues the active fight. Older saves with just `blueSeen` start the encounter in the first round. Victory clears this temporary record. The 3D client uses its own crouch and landing clip durations, movement bounds and contact radii.
 
 ## Other encounters
 
@@ -36,9 +54,20 @@ The table uses decimal USA room numbers and flag IDs. The five enemy lists come 
 
 ## Sources and checks
 
-`proof/src/temple-enemies.py` reads the supplied retail USA ROM and extracts the LA rolling spike. The project reuses LA rigs and native motions for combat. The Blue Chuchu uses the existing recolored Zol rig with Spark effects. The Madderpillar uses Hiploop, Tail and DeguTail. Scissors Beetles use the existing Hidy rig with detachable jaws. The map images in the comparison sheet (`proof/src/temple-enemies-comparison.png`) serve as references only.
+`proof/src/temple-enemies.py` reads the supplied retail USA ROM and extracts the LA rolling spike. The project reuses LA rigs and native motions for combat. The Blue Chuchu keeps the Zol rig, weights, textures and jump, landing and damage clips. Its electric bands follow the deforming foot. Three LA Spark meshes mark charge, suction and stun. The sampled model totals 4,144 triangles including the sparks. The Madderpillar uses Hiploop, Tail and DeguTail. Scissors Beetles use the existing Hidy rig with detachable jaws. The map images in the comparison sheet (`proof/src/temple-enemies-comparison.png`) serve as references only.
 
-Run `node src/temple-enemies-test.cjs` from the workspace. The test checks 121 room enemy and projectile records against ROM bytes, five additional FightManager lists, the blue Chuchu and the rail programs. Gameplay tests cover all five groups, death and reload under each shutter, keyboard and tap movement, timed secrets, swimming under spikes, projectiles, web removal and all three Chuchu phases through the chest and reload. Room 39 sets flag 87 as soon as the ninth torch lights and plays its secret cue 60 frames later.
+From the project root, run the local checks against the playable client.
+
+```powershell
+$env:PICORI_RELEASE = (Resolve-Path src).Path
+node proof/src/temple-enemies-test.cjs
+node proof/src/blue-chu-test.cjs
+node proof/src/blue-chu-play.cjs
+```
+
+The temple test checks 121 room enemy and projectile records against ROM bytes, five additional FightManager lists, the blue Chuchu and the rail programs. Gameplay tests cover all five groups, death and reload under each shutter, keyboard and tap movement, timed secrets, swimming under spikes, projectiles, web removal and all three Chuchu phases through the chest and reload. Room 39 sets flag 87 as soon as the ninth torch lights and plays its secret cue 60 frames later.
+
+The Blue Chuchu checks compare the timing tables and collision rows, resume suction, flight, wobble and stun from saves, and exercise both chained and single jumps. Eight targeted runs use direct positioning to verify all three rounds through the lantern award and reload. Five additional runs start inside the room with ten hearts and use movement, aim, Gust Jar and sword inputs to clear the fight. Compare the six paired poses in `proof/src/blue-chu-compare3.png`.
 
 Open `src/test.html?templeEnemies#road` for ten matched camera views. Supply a room number after `templeEnemies=` for a single view, or 116 for the toppled Chuchu.
 

@@ -522,29 +522,106 @@ const templeEnemies=(()=>{
  }
 
 
+ // USA chuchuBoss.c 0xCC24F / 0xCC278, chuchuBossStartParticle.c 0x121EA0.
+ const blueSteps=[2,2,4,4,4,6,6,8],blueStuns=[150,180,210,250],blueGaps=[420,300];
+ const drawBlue=table=>table[Math.floor(gameRandom()*table.length)];
+ // The base and shoulder are one continuous piece of the LA Zol. Keep
+ // the current on the animated skin, even with a nearly empty foot.
+ function blueSkin(e){
+  e.current={value:0};
+  for(const part of e.actor.children)if(part.isMesh){
+   const mat=part.material,body=part.name.startsWith('body');
+   if(body){mat.color.setHex(0x197fea);mat.roughness=.14}
+   else if(part.name.startsWith('eye'))mat.color.setHex(0xffdf26);
+   else continue;
+   const shader=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+   mat.customProgramCacheKey=()=>key+'-temple-blue';
+   mat.onBeforeCompile=(g,renderer)=>{
+    shader(g,renderer);
+    g.uniforms.blueCharge=e.current;
+    g.fragmentShader='uniform float blueCharge;\n'+g.fragmentShader.replace('#include <normal_fragment_maps>',[
+     '#include <normal_fragment_maps>',
+     body?`
+     // Keep the eyes, smile and crown clear of the crackling band.
+     float level=rest.y+.043*abs(fract(rest.x*5.+rest.z*4.)-.5)*2.;
+     float glaze=smoothstep(.35,.91,rest.y);
+     diffuseColor.rgb*=mix(vec3(.32,.68,.78),vec3(.7,1.67,1.48),glaze);
+     if(rest.z>.12&&abs(rest.x)<.19){
+      float mouth=1.-smoothstep(.007,.016,abs(rest.y-.675-.59*rest.x*rest.x));
+      totalEmissiveRadiance+=mouth*vec3(.48,.004,.119);
+     }
+     if(blueCharge<0. && rest.y<.34){
+      float pull=(1.-smoothstep(.18,.34,rest.y))*(-blueCharge);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.29,.035),pull);
+      totalEmissiveRadiance+=vec3(.83,.145,.012)*pull;
+     }
+     if(blueCharge>0. && rest.y<.64){
+      float bolt=abs(fract(level*2.9+blueCharge*.035)-.5);
+      float tip=1.-smoothstep(.012,.053,bolt);
+      float halo=1.-smoothstep(.035,.145,bolt);
+      totalEmissiveRadiance+=(tip*vec3(1.1,1.15,.85)+halo*vec3(.03,.46,.74))*(1.-smoothstep(.47,.59,rest.y));
+     }`:`
+     float iris=length(vec2(rest.y-.84,abs(rest.x)-.119));
+     diffuseColor.rgb=mix(vec3(1.,.72,.035),vec3(.74,.001,.21),smoothstep(.062,.07,iris));`
+    ].join('\n'))
+   }
+  }
+ }
+ // Only simulation data belongs in a save. Continue old adventures that
+ // have blueSeen but no combat snapshot at the start of the first round.
+ const blueFields=['phase','hp','charge','drained','wait','mode','age','timer','yaw','turn','lean','start',
+  'hit','speed','steps','repeat','slide','contact','course'];
+ function rememberBlue(e){
+  if(!e.hp)return;
+  const saved=state().blueFight??={};
+  for(const key of blueFields)saved[key]=e[key];
+  saved.x=e.position.x;saved.z=e.position.z
+ }
+ const blueWindup=42/60;
+ function blueMove(e){
+  // sub_08026580. The last phase pulses more rapidly. A chained leap
+  // skips both the walking pulses and the stationary 60-tick pause.
+  const fast=e.phase===2;
+  e.steps=e.repeat?0:(drawBlue(blueSteps)+1)*(fast?2:1);
+  e.slide=fast?20:64;
+  e.course=Math.atan2(hero.position.x-e.position.x,hero.position.z-e.position.z);
+  action(e,'move',e.repeat?0:(e.steps*e.slide+60)/60);
+  cue(e.actor,'wait')
+ }
  // TempleOfDropletsManager_Type1 loads the type-4 Chuchu only after the
  // lever and light ray. Death releases room flag 0 and enables the chest.
  function startBlue(intro){
   const r=data.blue,x=r.x/16,z=r.y/16,a=model('Jelly',x,z,4.38);
-  for(const part of a.children)if(part.isMesh&&part.name.startsWith('body'))part.material.color.setHex(0x288eee);
   const e=blue=add(r,a,data.hp[0]);e.phase=0;e.charge=600;e.drained=0;e.wait=0;
+  blueSkin(e);e.repeat=e.contact=0;
   e.head={position:e.position.clone()};e.scale=a.scale.x;e.yaw=0;e.turn=1;
   e.sparks=Array.from({length:3},()=>asset('EnemySpark',active,x,z,.49));
   for(const s of e.sparks){
    s.visible=false;skins.push(s);s.userData.rest=s.scale.x;
    for(const m of s.children)if(m.isMesh)m.material=m.material.clone()
   }
-  a.rotation.order='YXZ';cue(a,'wait');
-  action(e,'move',2.7);pose(e);
+  a.rotation.order='YXZ';
+  const saved=state().blueFight;
+  if(!intro&&saved&&saved.hp>0&&data.hp[saved.phase]&&valid(saved.x,saved.z)){
+   for(const key of blueFields)e[key]=saved[key];
+   e.position.x=saved.x;e.position.z=saved.z;
+   const clip={jump:'leap',land:'land',crouch:'crouch',rise:'land'}[e.mode];
+   cue(a,clip||'wait',null,clip?e.age+e.timer:0)
+  }else blueMove(e);
+  pose(e,e.lean||0,e.mode==='jump'?24.5*(e.age*60/56)*(1-e.age*60/56):0);
   if(intro){
    e.actor.visible=e.shade.visible=false;begin(blueIntro(e))
-  }else soundtrack.cue(soundtrack.fight)
+  }else{electric(e);soundtrack.cue(soundtrack.fight)}
  }
  function pose(e,lean=0,air=0){
   const a=e.actor,p=e.position,h=e.head.position,s=sin(lean),stretch=1-.075*e.drained;
   a.userData.foot[0]=e.drained;e.lean=lean;
-  a.rotation.set(0,e.yaw,lean,'YXZ');a.rotateY(lean*.63);a.rotateX(-.32*(1-abs(s)));
-  a.scale.set(e.scale,e.scale*stretch,e.scale);
+  // Roll the face towards the elevated camera as the body tips over.
+  a.rotation.set(0,e.yaw,lean,'YXZ');a.rotateY(lean*(47/90));a.rotateX(-.32*(1-abs(s)));
+  const squeeze=e.mode==='crouch'?.16*Math.min(1,e.age/blueWindup):
+   e.mode==='land'?.18*Math.max(0,1-e.age/.34):0;
+  const wide=e.scale*(1+squeeze*.72);
+  a.scale.set(wide,e.scale*stretch*(1-squeeze),wide);
   p.y=ground(p.x,p.z)+.037+air+abs(s)*.97;
   h.set(p.x-3.5*s*cos(e.yaw),p.y+3.5*cos(lean)*stretch,p.z+3.5*s*sin(e.yaw))
  }
@@ -589,6 +666,7 @@ const templeEnemies=(()=>{
  }
  function* blueDeath(e){
   const p=e.position,h=e.head.position,prev=aim;
+  for(const a of e.sparks)a.visible=false;
   aim=e.head;cancelGust();sound('chuDeath');cue(e.actor,'damage',null,2.1);
   let step=-1;
   yield {duration:250/60,step(t){
@@ -604,35 +682,61 @@ const templeEnemies=(()=>{
     burst('enemy',h.x,h.y,h.z,1.72);sound('chuDeath')
    }
   }};
-  aim=prev;set(72);temple.mark(0,false);
+  aim=prev;set(72);temple.mark(0,false);delete state().blueFight;
   if(state().battles)delete state().battles[16];
   soundtrack.cue(soundtrack.track(room));journeyGoal()
  }
- function rise(e){action(e,'rise',.76);cue(e.actor,'land','wait',.76);sound('chuPop')}
+ function rise(e){action(e,'rise',.75);cue(e.actor,'land','wait',.75);sound('chuPop')}
  function electric(e){
   // ChuchuBossStartParticle type 3. It remains charged for 600 frames.
   const charged=e.charge>0;
   // Keep the arc continuous through crouch, jump and landing. The last
   // half second brightens before the body returns to its cool blue.
   const phase=charged?(600-e.charge)/60:0;
+  const pulling=gust.active&&e.charge<0&&e.wait===3&&e.mode!=='jump';
+  e.current.value=charged?1+Math.floor(phase*12)%28:pulling?-.65-.35*sin(e.contact*.38):0;
   for(let i=0;i<e.sparks.length;i++){
-   const a=e.sparks[i];a.visible=charged;if(!charged)continue;
+   const a=e.sparks[i];a.visible=charged||pulling||e.mode==='down';if(!a.visible)continue;
+   if(pulling){
+    // Reuse the round LA Spark meshes for the droplets on their way
+    // into the jar. Reach and aim use the same test as the foot.
+    const t=(e.contact/23+i/3)%1,h=hero.position,u=hero.rotation.y,p=e.position;
+    a.position.set(p.x+t*(h.x+.82*sin(u)-p.x),p.y+.39+.24*sin(t*pi+i),
+     p.z+t*(h.z+.82*cos(u)-p.z));
+    a.scale.setScalar(a.userData.rest*(.7-.41*t));paint(a,0x0662ce);
+    continue
+   }
+   if(!charged){
+    // ChuchuBossStartParticle type 10 spins above the exposed head.
+    const h=e.head.position,t=e.age*4+i*pi*2/3;
+    a.position.set(h.x+.79*sin(t),h.y+2.01+.08*cos(t*2),h.z-.78+.57*cos(t));
+    a.scale.setScalar(a.userData.rest*(e.timer<.68?.49:.73));a.rotation.z=t;
+    paint(a,0xffac0c);continue
+   }
    const t=phase*6+i*pi*2/3;
-   const radius=1.09+.18*sin(3*t);
-   a.position.set(e.position.x+sin(t)*radius,e.position.y+.29+.41*i,e.position.z+cos(t)*radius);
+   const radius=1.22+.16*sin(3*t);
+   a.position.set(e.position.x+sin(t)*radius,e.position.y+.47+.72*i,e.position.z+cos(t)*radius);
    a.rotation.z=t*2;
    a.scale.setScalar(a.userData.rest*(1+.19*sin(3*phase+i*2)+.32*Math.max(0,1-e.charge/30)));
-   paint(a,sin(3*t)>.36?0xebffff:0x4393ff)
+   paint(a,sin(3*t)>.36?0xecffff:0xffbc12)
   }
   for(const m of e.actor.children)if(m.isMesh){
    const body=m.name.startsWith('body');
    m.material.emissive.setHex(e.hit?0xff7963:charged?
-    body?0x1388e9:m.name.startsWith('eye')?0xffce52:0:0);
-   m.material.emissiveIntensity=e.hit?1:body?.56+.21*sin(phase*17):.48
+    body?0x0338a9:m.name.startsWith('eye')?0xfa3d72:0:e.mode==='down'&&body?0x1440ba:0);
+   m.material.emissiveIntensity=e.hit?1:body?.39+.13*sin((phase||e.age)*17):.2
   }
-  const squint=e.hit?.86:e.mode==='crouch'?.58*sin(pi*e.age/.56):
+  const squint=e.hit?.86:e.mode==='crouch'?.58*sin(pi*e.age/blueWindup):
    e.mode==='land'?Math.max(0,1-e.age*5):e.mode==='down'?.58:0;
   for(const lids of e.actor.userData.lids||[])lids[0]=Math.max(0,squint)
+ }
+ // Charged collision row 0x7E uses sub_08017DD4 on Link and the sword.
+ // Contact with the discharged foot is two quarters (0x7C), not four.
+ function blueContact(e){
+  if(e.charge>0){
+   burst('chip',hero.position.x,hero.position.y+.6,hero.position.z,.48);
+   sound('block');roadHurt(1,1.5)
+  }else roadHurt(.5,1)
  }
  function updateBlue(e,dt){
   const p=e.position,a=e.actor,h=hero.position,m=e.mode;
@@ -643,62 +747,93 @@ const templeEnemies=(()=>{
   if(inMotion){
    if(e.charge>0){
     e.charge=Math.max(0,e.charge-dt*60);
-    if(!e.charge)e.charge=-(gameRandom()<.5?420:300)
+    if(!e.charge)e.charge=-drawBlue(blueGaps)
    }else if((e.charge+=dt*60)>=0)e.charge=600
   }else e.charge=0;
-  if(m==='move'||m==='crouch'){
+  if(m==='move'||m==='crouch'||m==='land'){
    const pull=facing(p)&&e.charge<0;
    if(pull){
-    e.drained=Math.min(1,e.drained+dt*60/144);e.wait=3;
+    // sub_08027AA4 counts a contact every three ticks. Three contacts
+    // remove one of sixteen steps in the width of the foot.
+    e.contact=Math.min(144,e.contact+dt*60);
+    e.drained=Math.floor(e.contact/9)/16;e.wait=3;
     if(e.drained>=1){
-     action(e,'wobble',1.04);release(a);e.turn=p.x<=W*.5?-1:1;e.yaw=0;
+     action(e,'wobble',1);release(a);e.turn=p.x<=data.blue.x/16?-1:1;e.yaw=0;
+     e.repeat=0;
      e.charge=0;electric(e);sound('chuFall');return
     }
-   }else if((e.wait-=dt)<=0)e.drained=Math.max(0,e.drained-dt*.42);
-   e.yaw=Math.atan2(h.x-p.x,h.z-p.z);
+   }else if((e.wait-=dt)<=0){
+    e.contact=Math.max(0,e.contact-dt*60*36);e.drained=Math.floor(e.contact/9)/16
+   }
+  }
+  if(m==='move'||m==='crouch'){
+   const facingLink=Math.atan2(h.x-p.x,h.z-p.z);
+   e.yaw=facingLink;
    if(m==='move'){
-    moveBlue(p,e.yaw,dt*(.47+.19*e.phase)*(1+.84*sin(e.age*4))*(pull?.29:1));
-    if(e.timer<=0){action(e,'crouch',.56);cue(a,'crouch',null,.56)}
+    const tick=Math.floor(e.age*60+.0001);
+    if(tick%128<dt*60)e.course=facingLink;
+    if(e.timer>1&&tick%e.slide<e.slide/2)moveBlue(p,e.course,dt*60*(e.phase===2?1:.75)/16);
+    if(e.timer<=0){
+     // sub_08026634. Three chances in four to chain four jumps in
+     // the last round. Each takeoff acquires its own direction.
+     if(e.repeat)e.repeat--;
+     else if(e.phase===2&&gameRandom()>=.25)e.repeat=4;
+     action(e,'crouch',blueWindup);cue(a,'crouch',null,blueWindup)
+    }
    }else if(e.timer<=0){
-    action(e,'jump',56/60);e.speed=Math.min(5.625,(distance(p)+.42)*60/56);
+    action(e,'jump',56/60);e.speed=1.5*60/16;
     sound('chuHop');cue(a,'leap',null,56/60)
    }
    pose(e,sin(e.age*7)*(.055+e.drained*.104));
-   if(canHit(p,(e.charge>0?1.46:1.16)-.48*e.drained))roadHurt()
+   if(canHit(p,(e.charge>0?1.46:1.16)-.48*e.drained))blueContact(e)
   }else if(m==='jump'){
    const t=Math.min(1,e.age*60/56);moveBlue(p,e.yaw,e.speed*dt);
    pose(e,0,24.5*t*(1-t));
    if(e.timer<=0){
     sound('chuLand');flash=.105;action(e,'land',.55);cue(a,'land',null,.55);
-    if(canHit(p,1.48))roadHurt()
+    if(canHit(p,1.48))blueContact(e)
    }
   }else if(m==='land'){
-   pose(e);if(e.timer<=0){cue(a,'wait');action(e,'move',[2.7,1.93,1.32][e.phase])}
+   pose(e);if(e.timer<=0)blueMove(e)
   }else if(m==='wobble'){
-   pose(e,sin(11*e.age)*(.17+.49*e.age));
+   // sub_08027064: reel towards the initial X at 0x60, then track
+   // Link on the other axis before committing to the sideways fall.
+   const dx=data.blue.x/16-p.x,dz=h.z-p.z,step=dt*60*.375/16;
+   if(abs(dx)>step){
+    if(moveBlue(p,dx<0?-pi/2:pi/2,step))e.timer=1
+   }
+   else{
+    p.x=data.blue.x/16;
+    if(abs(dz)>step)moveBlue(p,dz>0?0:pi,step);
+    e.turn=h.x<p.x?1:-1
+   }
+   pose(e,sin(11*e.age)*(.17+.49*(1-e.timer)));
    if(e.timer<=0){action(e,'fall',.46);e.start=e.lean}
   }else if(m==='fall'){
    const t=Math.min(1,e.age/.46);
    pose(e,e.start+(e.turn*pi/2-e.start)*t*t);
    if(e.timer<=0){
-    action(e,'down',3.56);sound('chuLand');cue(a,'damage',null,.59);
-    if(canHit(e.head.position,1.17))roadHurt()
+    // Keep the idle pulse while prone. The LA damage clip lifts the
+    // whole head and should play only on actual sword contact.
+    action(e,'down',drawBlue(blueStuns)/60);sound('chuLand');cue(a,'wait');
+    if(canHit(e.head.position,1.17))blueContact(e)
    }
   }else if(m==='down'){
    pose(e,e.turn*pi/2+sin(e.age*11)*(e.timer<.68?.071:.017));
    if(e.timer<=0)rise(e)
   }else if(m==='rise'){
-   const t=Math.min(1,e.age/.76);e.drained=1-t;
+   const t=Math.min(1,e.age/.75);e.drained=1-t;
    pose(e,e.turn*(1-t*t*(3-2*t))*pi/2);
-   if(e.timer<=0){e.charge=600;cue(a,'wait');action(e,'move',[2.7,1.93,1.32][e.phase])}
+   if(e.timer<=0){e.charge=600;e.drained=e.contact=e.wait=0;e.repeat=1;blueMove(e)}
   }
   electric(e)
  }
  function moveBlue(p,theta,d){
   const x=p.x+sin(theta)*d,z=p.z+cos(theta)*d;
-  if(x>=3.9&&x<=W-3.9&&z>=3.3&&z<=H-3.3&&valid(x,z)){p.x=x;p.z=z}
+  if(x>=3.9&&x<=W-3.9&&z>=3.3&&z<=H-3.3&&valid(x,z)){p.x=x;p.z=z;return true}
+  return false
  }
- function hitBlue(e,test,strength){
+ function hitBlue(e,test,strength,blade){
   const h=e.head.position;
   if(e.mode==='down'&&test(h,.68)){
    if(e.hit)return true;
@@ -708,9 +843,13 @@ const templeEnemies=(()=>{
     if(++e.phase>2){action(e,'dead');begin(blueDeath(e))}
     else{e.hp=data.hp[e.phase];rise(e)}
    }
+   rememberBlue(e);return true
+  }
+  if(e.position.y-hero.position.y<1.6&&test(e.position,.53)){
+   if(blade&&e.charge>0&&!hurt&&!rolling)blueContact(e);
+   else sound('block');
    return true
   }
-  if(e.position.y-hero.position.y<1.6&&test(e.position,.53)){sound('block');return true}
   return false
  }
 
@@ -725,7 +864,7 @@ const templeEnemies=(()=>{
    if(!e.hp)continue;
    if(e.id===58&&test(e.position)){shatter(e);found=true}
    if(e.id===24&&hitWorm(e,test,power))found=true;
-   if(e.id===19&&hitBlue(e,test,power))found=true;
+   if(e.id===19&&hitBlue(e,test,power,mode==='sword'||mode==='spin'))found=true;
    if(sequence)break
   }
   return found
@@ -775,8 +914,13 @@ const templeEnemies=(()=>{
    e.hit=Math.max(0,e.hit-dt);e.age+=dt;e.timer-=dt;
    if(e.id===58)flyingPot(e,dt);
    if(e.id===24)updateWorm(e,dt);
-   if(e.id===19)updateBlue(e,dt);
+   if(e.id===19){updateBlue(e,dt);rememberBlue(e)}
    const p=e.position;rockShadow(e.shade,p,ground(p.x,p.z));
+   if(e.id===19&&e.mode==='jump'){
+    // Keep the landing footprint readable at the apex of a high leap.
+    const width=2.96-.13*Math.max(0,p.y-ground(p.x,p.z));
+    e.shade.scale.set(width,.84*width,1)
+   }
    if(sequence)return true
   }
   complete();ticks+=dt*60;

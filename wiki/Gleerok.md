@@ -4,9 +4,11 @@
 
 Break the corner pots before entering the pit. Walk over the loose hearts and Fairies to recover. The four fixed hearts restore one heart each and the two Fairies refill health. A jar thrown into the shaft loses its contents.
 
-Drop through the pit on B2. When Gleerok’s shell cools from orange to grey, aim just past its neck and press **C**. From the south rim, standing one tile right of the centre line and facing north works when the head is facing south. A head-on shot can bounce off the first joint.
+Drop through the pit on B2. Watch the yellow glow in the centre of Gleerok’s orange shell. When it dies away and the spikes turn grey, aim just past the neck and use the Cane of Pacci (**C** by default). From the south rim, stand one tile right of the centre line and face north when Gleerok looks south. A head-on shot can bounce off the first joint.
 
-Run along the fallen neck and face the glowing heart. Press **Space** to strike. Retreat when the body starts shaking. Move along the outside edge to dodge falling stones and the next volley. A missed opening leads to a short quake. Breaking the heart’s first two damage thresholds also makes the lava expand.
+Gleerok aims each shot separately. Watch the glow travel up the neck, sidestep once the jaws stop following you, then move again for the second shot. After each of the first two successful rounds, the next attack is a [sweeping stream of fire](https://www.youtube.com/watch?v=ifZOB3ipric&t=167s). The white-hot balls can still hurt Link as they roll along the ground.
+
+Run along the [fallen neck](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=262s) and face the glowing heart. Press **Space** to strike. When the heart beats faster and the plates start shaking, retreat along the neck. Watch for [growing shadows on the shore](https://www.youtube.com/watch?v=ifZOB3ipric&t=185s) under the falling stones. A missed opening leads to a short quake. Breaking the heart’s first two damage thresholds also makes the lava expand.
 
 Gleerok’s sweep leaves burning tiles on the rim. **Swing the sword** as you retreat, or aim the Gust Jar along the trail. Bomb blasts and falling rocks can clear it too. Clearing a flame can release a heart that restores one heart. Flooding removes flames without rolling for pickups. Compare the sweep and recovery with version 24 (`proof/src/gleerok-embers-comparison.png`).
 
@@ -24,6 +26,9 @@ The USA room is area 81, room 0. The entry is at (192, 248) on layer 2 and enemy
 | --- | --- |
 | Arrival | Link glances left, right and north. Frame 90 starts the 45-tick exclamation at (+12, −24). The camera moves to the basin for the rumble, rise and 11 neck gestures. |
 | Opening | The shell cools over 352 ticks. The Cane tests the first joint and the 18 × 16 half-extents of the shell centred eight pixels above the boss origin. |
+| Aimed fire | In `sub_0802DCE0` the head tracks Link before the charge. The browser turns by 1/8 of a direction unit per tick, then holds the heading for the 34-tick charge and repeats for the second shot. |
+| Return from the lava | `sub_0802E4C0` sets the attack counter to eight. Missing the first opening gives a short sweep on return. Later rounds force the rolling stream by resetting the previous sweep and repeat counter. |
+| Sweep contact | The short sweep uses the distance to Link with a random offset of 0–511 sixteenths of a pixel. The long sweep gives each projectile 24 ticks in the air and 15 ticks rolling along the floor. A direct hit consumes that shot. The trail remains until cleared. |
 | Crossing | The fallen neck supplies temporary ground heights and a safe route over lava. A 360-tick timer counts through zero. The final 120 ticks warn Link to retreat. |
 | Damage | Three health thresholds of 240, 240 and 245 start from 255 each round. The current sword deals four points per hit, requiring four, four and three hits respectively. Bombs do not damage the heart. |
 | Quake | A missed opening gives 240 ticks of falling rocks. After a successful round, the lava waits 207 ticks, advances for 601 ticks, holds and retracts. |
@@ -37,7 +42,9 @@ The intro completion flag is `dungeon.flame.gleerokIntro`. Rebuilding the room m
 
 ## Models and visual checks
 
-The supplied LA `EnemyTurtleRock` provides the skinned jaw, eyes, head and neck plates. The 22-bone export keeps eight native motions for idle, wind-up, stun, damage and defeat. The shell uses the existing cave rock meshes and thorn pieces. `EnemyDeguTail` provides the exposed core and `EnemyDeguFlame` the fireball. The game tints these meshes to match the USA enemy. The exclamation is the original thought-bubble animation from graphics bank 119.
+The supplied LA `EnemyTurtleRock` provides the skinned jaw, eyes, head and neck plates. The 22-bone export keeps eight native motions for idle, wind-up, stun, damage and defeat. The shell uses the existing cave rock meshes and thorn pieces. `EnemyDeguTail` provides the exposed core and `EnemyDeguFlame` the fireball. The red brow, ivory mask and gold barbs distinguish the head from the walkable plates. The exclamation is the original thought-bubble animation from graphics bank 119.
+
+The local Blender script `proof/src/gleerok-reduce.py` joins the eight ridges of the original Turtle Rock plate into one continuous scale and simplifies the repeated scales, thorns and core. The assembled boss uses 7,872 triangles, down from 16,668, excluding projectiles and terrain. The head retains the original mesh, weights and clips. The comparison sheet `proof/src/gleerok-review-pass3.png` pairs nine views at the 47° camera angle. These staged poses show the two shell states, attack cues, Cane impact, exposed heart, retreat warning and quake.
 
 Open the model study (`proof/src/gleerok.html`). The left column in the study assembles the USA sprites. The other columns show the same poses in the game camera and from the side.
 
@@ -69,6 +76,19 @@ The following captures use inventory fixtures to show the equipment and floor co
 
 ## Local checks
 
-- `node src/gleerok-test.cjs` checks all 19 masks, 13 chest coordinates, the opening, shielded hits, the missed opening, both floods, damage thresholds and the handoff to the reward scene. It also checks the continuous floor, rim geometry, all 11 flashes, the return to normal colors and the drained basin. A damage recorder keeps the stationary test character alive during the long timing checks.
-- `node src/gleerok-input-test.cjs` starts with a five-heart checkpoint at the landing. It drives movement, **C**, **Space** and **E** through the game’s keyboard handlers with live damage. It checks all three openings, the Fire Element, full healing after the Heart Container and the exit back to the entrance at stage 67.
+Run from the project root with the local `proof/` folder present. These focused checks use the playable scripts under `src/`.
+
+```powershell
+$env:PICORI_RELEASE = (Resolve-Path src).Path
+node proof/src/gleerok-attack-test.cjs
+node proof/src/gleerok-test.cjs
+node proof/src/gleerok-input-test.cjs
+node proof/src/gleerok-embers-test.cjs
+node proof/src/flame-guide-test.cjs
+```
+
+The attack test compares the timing, threshold, angle, hitbox and rock tables with the supplied USA cartridge. It checks the Cane opening, separate aiming for each shot, the return sweep in all three rounds, rolling contact and projectile cleanup. The embers and guide tests cover clearing fire and supplies on the rim.
+
+- `gleerok-test.cjs` checks all 19 masks, 13 chest coordinates, the opening, shielded hits, the missed opening, both floods, damage thresholds and the handoff to the reward scene. It also checks the continuous floor, rim geometry, all 11 flashes, the return to normal colors and the drained basin. A damage recorder keeps the stationary test character alive during the long timing checks.
+- `gleerok-input-test.cjs` starts with a five-heart checkpoint at the landing. It drives movement, **C**, **Space** and **E** through the game’s keyboard handlers with live damage. It checks all three openings, the Fire Element, full healing after the Heart Container and the exit back to the entrance at stage 67.
 - The local browser checks rendered the reference comparisons, selected the Cane and opened each of the four map floors.

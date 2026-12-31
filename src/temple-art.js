@@ -164,7 +164,7 @@ const templeArt=(()=>{
      points.push([e.x/16,e.y/16,3]);
     for(const [x,z] of templePuzzles.lights())points.push([x,z,4])
    }
-   u.opacity.value=room==='h9_0'?skyValley.darkness()/256:1;
+   u.opacity.value=room==='h9_0'?skyValley.darkness()/256:room==='h96_14'?templeBoss.darkness():1;
    u.ratio.value=(camera.right-camera.left)/(camera.top-camera.bottom);
    for(let i=0;i<centers.length;i++){
     const c=centers[i],spot=points[i];

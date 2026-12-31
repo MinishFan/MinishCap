@@ -17,37 +17,65 @@ const mazaal=(()=>{
  const poses={},surfaces=[];
  // Each inset is part of the existing mask or wrist mesh. Keep its
  // colour on the inlay even while the hand folds towards the camera.
- const charge={value:new V()},bracelets={value:new V()};
+ const charge={value:new V()},bracelets={value:new V()},gaze={value:new V()};
  function enamel(material){
   material.onBeforeCompile=g=>{
-   g.uniforms.faceCharge=charge;g.uniforms.bracelets=bracelets;
-   g.vertexShader='attribute float panel; varying vec4 inlay;\n'+g.vertexShader.replace(
-    '#include <begin_vertex>','#include <begin_vertex>\ninlay=vec4(position*16.,panel);');
-   g.fragmentShader='varying vec4 inlay; uniform vec3 faceCharge,bracelets;\n'+g.fragmentShader.replace('#include <normal_fragment_maps>',`
+   g.uniforms.faceCharge=charge;g.uniforms.bracelets=bracelets;g.uniforms.eyeAim=gaze;
+   g.vertexShader='attribute float panel; attribute vec3 engraving; varying vec4 inlay;\n'+g.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\ninlay=vec4(engraving*16.,panel);');
+   g.fragmentShader='varying vec4 inlay; uniform vec3 faceCharge,bracelets,eyeAim;\n'+g.fragmentShader.replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     vec3 surface=inlay.xyz;
     float glint=clamp(dot(normal,normalize(vec3(-.44,.55,.72))),0.,1.);
-    totalEmissiveRadiance+=pow(glint,8.)*vec3(.44,.27,.12)*diffuseColor.rgb;
-    if(abs(inlay.w)==1.){
+    float edgeLight=pow(glint,9.);
+    totalEmissiveRadiance+=edgeLight*vec3(.61,.43,.22)*diffuseColor.rgb;
+    if(inlay.w==3.){
+     totalEmissiveRadiance+=vec3(1.,.22,.012);
+    }else if(abs(inlay.w)==1.){
      vec3 jewel=inlay.w<0.?vec3(1.,.26,.06):vec3(.05,.73,1.);
      float strength=inlay.w<0.?bracelets.x:bracelets.y;
      float band=length(surface.xy);
      if(surface.z>4.35 && band<6.45){
-      float iris=1.-smoothstep(4.7,6.45,band);
-      float ring=smoothstep(2.2,3.8,band)*iris;
-      totalEmissiveRadiance+=jewel*(.22+1.4*strength)*ring;
-      totalEmissiveRadiance+=vec3(.06,.68,.18)*.29*iris*min(1.,diffuseColor.g*6.);
+      // The bracelet blinks shut while it cannot take an arrow.
+      vec2 uv=surface.xy;
+      float iris=smoothstep(.04,.64,5.75-length(uv*vec2(1.,strength>.55?1.:1.12)));
+      float pupil=length((uv-vec2(inlay.w<0.?eyeAim.x:eyeAim.y,0.))*vec2(1.38,.84));
+      vec3 enamelColor=mix(vec3(1.,.66,.018),vec3(.74,.018,.27),smoothstep(1.75,2.36,pupil));
+      enamelColor*=1.-.57*smoothstep(3.82,5.1,pupil);
+      enamelColor+=vec3(1.)*(1.-smoothstep(.72,1.22,length(uv-vec2(-1.6,1.54))));
+      vec3 face=mix(.07*jewel,enamelColor,iris);
+      if(strength<0.)face=jewel*(.08+.42*(1.-smoothstep(.35,.8,abs(uv.y))));
+      if(strength< -1.5)face=vec3(.014,.007,.018);
+      float rim=smoothstep(5.5,6.25,band);
+      diffuseColor.rgb=mix(face,vec3(.94,.48,.06),rim);
+      totalEmissiveRadiance=face*(.44+max(0.,strength))+(rim*.57)*jewel;
      }else if(abs(surface.y)>11.5 && surface.z>2.65){
-      totalEmissiveRadiance+=jewel*strength*.73;
+      totalEmissiveRadiance+=jewel*max(0.,strength)*.73;
      }
     }else if(inlay.w==2.){
      float side=surface.x<0.?faceCharge.x:faceCharge.y;
      float pupil=distance(vec2(abs(surface.x),surface.y),vec2(12.1,18.55));
      if(pupil<4.2 && surface.z>4.3){
-      totalEmissiveRadiance+=(1.-smoothstep(1.7,4.2,pupil))*(vec3(.08,.75,1.)*side*1.6+diffuseColor.rgb*.61);
+      totalEmissiveRadiance+=(1.-smoothstep(1.7,4.2,pupil))*(vec3(.08,.75,1.)*side*3.1+diffuseColor.rgb*.61);
      }
-     if(abs(surface.x)<3.1 && surface.y<5.6 && surface.z>5.0)
-      totalEmissiveRadiance+=vec3(.01,.83,.68)*faceCharge.z;
+     if(abs(surface.x)<3.1 && surface.y<5.6 && surface.z>5.0){
+      float rim=smoothstep(.5,2.8,abs(surface.x));
+      totalEmissiveRadiance+=vec3(1.,.61,.03)*faceCharge.z*(rim+.13);
+     }
+     if(surface.z>5.2 && abs(surface.x)>5. && surface.y>20. && surface.y<32.)
+      diffuseColor.rgb=vec3(.2,.72,.095);
+     if(surface.y>39. && surface.z>=-1.1){
+      float d=distance(surface.xy,vec2(0.,39.));
+      float angle=atan(surface.x,surface.y-39.);
+      float motif=abs(fract(angle*2.55)-.5)*7.+abs(d-21.);
+      if(motif<3.2)diffuseColor.rgb*=motif<1.65?vec3(1.,.85,.57):vec3(.5,.32,.13);
+     }
+     // Let the two temple ornaments pick up the casting eye's light.
+     if(distance(vec2(abs(surface.x),surface.y),vec2(11.,35.))<4.4 && surface.z>4.3)
+      totalEmissiveRadiance+=vec3(.01,.72,1.)*(.25+side+.62*faceCharge.z);
+    }else{
+     float groove=abs(surface.x-4.9);
+     if(groove<.6 && surface.z>3.6)diffuseColor.rgb*=.39;
     }
    `)
   }
@@ -65,19 +93,41 @@ const mazaal=(()=>{
     linear.toArray(colors,3*i)
    }
    const geo=poses[name]=new T.BufferGeometry();
+   // Bow the original bevelled casting around its centre. Keep the
+   // unbent coordinates for the enamel and the scripted eye locations.
+   geo.setAttribute('engraving',new T.BufferAttribute(xyz.slice(),3));
+   for(let i=0;i<xyz.length;i+=3){
+    const x=xyz[i],y=xyz[i+1];
+    if(name==='head')xyz[i+2]-=.073*x*x+.022*(y-1.42)**2;
+    else if(name==='finger')xyz[i+2]-=.32*x*x;
+    else xyz[i+2]-=.11*(x*x+y*y)
+   }
    geo.setAttribute('position',new T.BufferAttribute(xyz,3));
    const panel=name==='head'?2:name==='left'?-1:name==='right'?1:0;
    geo.setAttribute('panel',new T.BufferAttribute(new Float32Array(n).fill(panel),1));
    geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.computeVertexNormals()
   }
   if(!surfaces.length){
-   const metal=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.43,metalness:.22});
+   const metal=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.32,metalness:.32});
    const lit=metal.clone();lit.emissive.setHex(0xf64612);
    enamel(metal);enamel(lit);surfaces.push(metal,lit)
   }
   const mesh=new T.Mesh(poses[name],surfaces[0]);
   mesh.castShadow=mesh.receiveShadow=true;mesh.name='Mazaal '+name;parent.add(mesh);
   return mesh
+ }
+ // The warning follows the impact centre, independently of fist height.
+ function impactMark(){
+  if(!poses.ring){
+   const g=poses.ring=new T.RingGeometry(1.33,1.43,32);
+   const n=g.attributes.position.count;
+   g.setAttribute('panel',new T.BufferAttribute(new Float32Array(n).fill(3),1));
+   g.setAttribute('engraving',g.attributes.position);
+   g.setAttribute('color',new T.BufferAttribute(new Float32Array(3*n).fill(.17),3))
+  }
+  const ring=new T.Mesh(poses.ring,surfaces[0]);
+  active.add(ring);ring.rotation.x=-pi/2;ring.visible=false;
+  return ring
  }
  function assemble(){
   const p=b.record;
@@ -87,8 +137,9 @@ const mazaal=(()=>{
   b.jewelHeight=b.jewel.scale.y;
   b.shade=shadow(active,p.x/16,p.y/16,2.4);
   b.ray=group(active);b.ray.visible=false;
-  for(let i=0;i<24;i++){
-   const shard=shrineModel('ObjBlueQuartz',b.ray,0,.45*i,.24,.25,.68,.35,0,0x85e6ff,0x488eff);
+  for(let i=0;i<10;i++){
+   const shard=shrineModel('ObjBlueQuartz',b.ray,0,0,.48,.55,.72,.35,0,0xbcffff,0x3ebfff);
+   shard.visible=false;
    shard.userData.baseScale=shard.scale.clone()
   }
   const old=status().hands||[];
@@ -96,14 +147,16 @@ const mazaal=(()=>{
    const pivot=group(active),rig=group(pivot),fingers=[];
    const wrist=part(k?'right':'left',rig);rig.scale.x=dir;
    for(let i=0;i<4;i++){
-    const joint=part('finger',rig);joint.position.set(17/16,(i-1.5)*7.8/16,0);fingers.push(joint)
+    const joint=part('finger',rig);joint.position.set(17/16,(i-1.5)*7.8/16,0);
+    joint.scale.x=[.92,1.18,1.07,.84][i];fingers.push(joint)
    }
    const shade=shadow(active,0,0,1.52),box=R.hitboxes[k?1:3];
    const restored=old[k]?.remaining>0;
    const v=restored?old[k]:{remaining:0,damage:0};
-   const hand={dir,pivot,rig,wrist,fingers,shade,box,v,
+   const hand={dir,pivot,rig,wrist,fingers,shade,box,v,mark:impactMark(),
     state:restored?v.damage>=11?'broken':'stun':'guard',
     x:restored?v.x:p.x+dir*48,z:restored?v.z:p.y+16,air:6,age:0,hurt:0,fold:0};
+   if(restored)hand.air=0;
    rest(hand);return hand
   });
   status().hands=b.hands.map(h=>h.v)
@@ -118,29 +171,55 @@ const mazaal=(()=>{
   return {x:h.x+box[0],z:h.z+box[1],width:box[6],depth:box[7]}
  }
  function pose(h){
-  const fallen=h.state==='stun',u=eye(h);
+  const broken=h.state==='broken',fallen=h.state==='stun'||broken,u=eye(h);
   const sweep=h.state==='sweep',impact=h.state==='land',t=h.age;
   const raised=h.state==='track'||h.state==='pause';
-  const clench=raised?1:h.state==='lift'?clamp(t/24):h.state==='slam'?1-clamp(t/20):0;
+  const clench=raised?1:h.state==='lift'?clamp(t/24):h.state==='slam'?1:0;
   const recoil=impact?sin(pi*t/10):0;
-  const anticipation=sweep?clamp(t/30):clench;
-  h.rig.rotation.x=fallen?-1.26:-.94+.34*clench-.18*recoil;
-  h.rig.rotation.y=h.dir*(sweep?-.27*anticipation:.16*clench);
-  h.rig.rotation.z=h.dir*(sweep?.14*anticipation:fallen?.023*sin(t*.17):0);
-  h.pivot.position.set(u.x/16,(h.air+9)/16,u.z/16);
+  const guarding=h.state==='guard',tracking=guarding?clamp((X()-u.x)/64,-1,1):0;
+  const turn=sweep?clamp((t-30)/40):h.state==='crush'?1:0;
+  h.rig.rotation.x=fallen?-1.31:-.93+.26*clench-.19*recoil+.05*sin(.064*t);
+  h.rig.rotation.y=h.dir*(-.39*turn+.31*clench)+.21*tracking;
+  h.rig.rotation.z=h.dir*(turn*.98+clench*.63+(fallen?.023*sin(t*.17):0));
+  const smash=h.state==='slam'||h.state==='pause'||h.state==='track'||impact;
+  const contact=smash||h.state==='lift'?strikePoint(h):turn?{x:h.x-18*h.dir,z:h.z+10}:u;
+  const weight=smash?clamp((80-h.air)/80):turn;
+  const ease=clamp(t/10);
+  const shiftX=(h.shiftX||0)*(1-ease)+ease*(contact.x-u.x)*weight;
+  const shiftZ=(h.shiftZ||0)*(1-ease)+ease*(contact.z-u.z)*weight;
+  h.pivot.position.set((u.x+shiftX)/16,(h.air+9-2*recoil)/16,(u.z+shiftZ)/16);
+  h.mark.visible=h.pivot.visible&&smash&&!impact;
+  if(h.mark.visible)h.mark.position.set(contact.x/16,.052,contact.z/16);
   h.pivot.rotation.z=h.hurt>0?.051*sin(h.hurt*2):0;
-  h.shade.position.set((u.x+6*h.dir)/16,.025,u.z/16);
+  h.shade.position.set(contact.x/16,.025,contact.z/16);
   h.shade.visible=h.pivot.visible;
   h.wrist.material=surfaces[+(h.hurt>0)];
-  const light=fallen?.79+.21*sin(.19*t):.16+.63*anticipation+.12*sin(.11*t);
-  if(h.dir<0)bracelets.value.x=light;else bracelets.value.y=light;
+  const light=broken?-2:fallen?.83+.21*sin((h.v.remaining<90?.48:.19)*t):guarding?.16+.12*sin(.11*t):-1;
+  if(h.dir<0){bracelets.value.x=light;gaze.value.x=-tracking*1.25}
+  else{bracelets.value.y=light;gaze.value.y=tracking*1.25}
+  if(broken){
+   // sub_0803B480 releases smoke every 32 ticks. Reuse the room's
+   // dust material and cycle three puffs without allocating each tick.
+   if(!h.smoke){
+    const shared=impactModels??=buildImpactModels();
+    h.smoke=Array.from({length:3},()=>{
+     const puff=new T.Sprite(shared.puffs[2]);h.pivot.add(puff);return puff
+    })
+   }
+   for(const [i,puff] of h.smoke.entries()){
+    const f=((b.age+i*32)%96)/96;
+    puff.visible=true;puff.position.set(.13*sin(8*f),.55+f*1.56,.18-.36*f);
+    puff.scale.setScalar(.43*sin(pi*f)**.68)
+   }
+  }else if(h.smoke)for(const puff of h.smoke)puff.visible=false;
   for(let i=0;i<4;i++){
    // Close from the outer finger in. Spread the fingers when the palm
    // sweeps across the room, then close around Link during the grab.
    const knuckle=h.fingers[i],rest=h.state==='guard'?.12*sin(t*.105+i*.96):0;
    const curl=h.fold+.32*sin(h.fold*pi)*(i/3-.5);
-   knuckle.rotation.y=-curl*(1.12+.09*i)+rest+.14*recoil;
-   knuckle.rotation.z=(i-1.5)*(sweep?.16*clamp(1.3-h.fold):.03*(1-clamp(h.fold)))
+   knuckle.material=h.wrist.material;
+   knuckle.rotation.y=-curl*(1.33+.09*i)+rest+.14*recoil;
+   knuckle.rotation.z=(i-1.5)*(sweep?.21*clamp(1.3-h.fold):.095*(1-clamp(h.fold)))
   }
  }
  function draw(){
@@ -152,8 +231,10 @@ const mazaal=(()=>{
   const s=status(),ray=b.mode==='ray'&&!s.down&&!s.fall;
   const focus=ray?clamp(b.elapsed/30):0;
   charge.value.set(ray&&b.chosen.dir<0?focus:0,ray&&b.chosen.dir>0?focus:0,
-   s.down?.72+.22*sin(.12*b.age):0);
-  b.mask.rotation.y=ray?focus*(b.ray.visible?b.ray.rotation.y*.105:b.chosen.dir*.085):0;
+   s.down?.72+.22*sin((s.down<180?.38:.12)*b.age):0);
+  b.mask.rotation.y=ray?focus*b.chosen.dir*.11:s.down?0:.115*clamp((X()-b.x)/100,-1,1);
+  b.mask.rotation.x=s.down?-.94:-.83+.037*sin(b.age*.058);
+  b.mask.rotation.z=s.fall?.046*sin(.39*b.age):s.down?0:.024*sin(.043*b.age);
   b.jewel.scale.y=b.jewelHeight*(1+.31*focus+.054*sin(.15*b.age));
   for(const h of b.hands)pose(h)
  }
@@ -225,7 +306,7 @@ const mazaal=(()=>{
    b.south.visible=false;b.intro=true
   }else{
    b.x=s.x??184;b.z=72;b.lift=s.down?0:10;
-   if(s.down||s.fall)for(const h of b.hands)h.pivot.visible=false;
+   if(s.down||s.fall)for(const h of b.hands)h.pivot.visible=h.state==='broken';
    b.atMouth=s.down&&tiny&&atMouth();
    plan('ready',90)
   }
@@ -379,13 +460,13 @@ const mazaal=(()=>{
    burst('chip',u,.78,v,.59);
    // sub_0803B1B8 resets bracelet health to 0xff and breaks below 0xf5.
    if(h.v.damage<=10)continue;
-   h.pivot.visible=h.shade.visible=false;h.state='broken';
+   h.state='broken';h.hurt=0;
    h.v.remaining=1500;
    burst('enemy',u,.74,v,1.42);sound('bombBoom');itemDrops.spawn(94,u,v);
    if(b.hands.every(o=>o.state==='broken')){
     const s=status();s.fall=120;s.x=b.x;
     for(const hand of b.hands)hand.v.remaining=1800;
-    b.ray.visible=false;clearBugs()
+    clearRay();clearBugs()
    }
    journeyGoal()
   }
@@ -400,9 +481,11 @@ const mazaal=(()=>{
  }
  function beetle(h){
   if(b.bugs.filter(o=>o.hp&&o.hand===h).length>=3)return;
-  // sub_0803B724 chooses one of eight columns and eight rows on each side.
-  const x=(h.dir===1?56:200)+Math.floor(gameRandom()*8)*16;
-  const z=92+Math.floor(gameRandom()*8)*10;
+  // sub_0803B724 takes both coordinates from the same random word.
+  if(!h.spawns)return;
+  h.spawns--;
+  const roll=Math.floor(gameRandom()*0x100000000);
+  const x=(h.dir===1?200:56)+(roll&112),z=92+((roll>>>16)&7)*10;
   const actor=asset('ShrineBeetle',active,x/16,z/16,.53,4);
   cue(actor,'walk');b.bugs.push({actor,hp:1,hand:h,age:0})
  }
@@ -419,6 +502,10 @@ const mazaal=(()=>{
   }
  }
  function motionState(h,name){
+  // Start the next wrist movement from its last drawn position. The
+  // offsets are visual only and never feed into combat or save data.
+  const u=eye(h);
+  h.shiftX=h.pivot.position.x*16-u.x;h.shiftZ=h.pivot.position.z*16-u.z;
   h.state=name;h.age=0;h.fromX=h.x;h.fromZ=h.z
  }
  function plan(mode,ticks){
@@ -432,7 +519,7 @@ const mazaal=(()=>{
   b.chosen=hand;b.pattern=move;
   if(move==='guard'){plan('ready',45);return}
   if(move==='ray'){
-   plan('ray',30+80);sound(6);
+   plan('ray',30+80+10);sound(6);
    for(const h of hands)if(h!==hand)motionState(h,'protect');
    return
   }
@@ -443,9 +530,7 @@ const mazaal=(()=>{
    hand.strikes=move==='slam'?3:1;
    motionState(hand,'lift');
    const other=hands.find(h=>h!==hand);
-   if(other&&(move==='combo'||move==='double')){
-    other.strikes=1;other.chain=move==='combo'?'sweep':'lift';motionState(other,'wait')
-   }
+   hand.follow=other&&(move==='combo'||move==='double')?other:null
   }
  }
  function* shrink(){
@@ -456,58 +541,90 @@ const mazaal=(()=>{
   }};
   tiny=true;feet.scale.set(1.84*.23,1.4168*.23,1);hud();journeyGoal()
  }
+ function clearRay(){
+  b.ray.visible=false;
+  for(const item of b.ray.children)item.visible=false
+ }
  function beam(){
   const h=b.chosen,d=h.dir;
   if(h.state!=='guard'||b.remaining<=0){
-   b.ray.visible=false;b.glow=0;
+   clearRay();b.glow=0;
    for(const other of b.hands)if(other.state==='protect')motionState(other,'guard');
    plan('ready',90);return
   }
   const time=b.elapsed;
-  b.glow=time<30&&time%8<4?1:0;
-  if(time<30)return;
-  // sub_08034B38 emits a fan from one eye over 80 frames.
-  const step=time-30,angle=(d===1?40-step:step-40)*pi/128;
-  const u=b.x+13*d,v=b.z+16;
-  const dx=X()-u,dz=Y()-v,s=sin(angle),c=cos(angle);
-  b.ray.visible=true;b.ray.position.set(u/16,0,v/16);b.ray.rotation.y=angle;
-  const length=Math.min((174-v)/Math.max(c,.05),abs((s>0?334-u:34-u)/(s||.01)));
-  for(const item of b.ray.children){
-   item.visible=item.position.z*16<length;
-   item.rotation.z=b.age*.14;
-   const width=1.19+.44*sin(3*item.position.z-.41*b.age);
-   item.scale.x=width*item.userData.baseScale.x;item.scale.y=width*item.userData.baseScale.y
-  }
-  const along=dx*s+dz*c;
-  if(along>=0&&along<length&&abs(dx*c-dz*s)<8&&!tiny&&!rolling&&!hurt){
-   b.ray.visible=false;begin(shrink())
+  if(time<=30)return;
+  // Each tick in sub_08034B38 creates a separate projectile. Track the
+  // last ten emissions analytically, including the tail after firing stops.
+  const u=b.x+13*d,v=b.z+19;
+  b.ray.visible=true;
+  for(const [age,item] of b.ray.children.entries()){
+   const step=time-30-age;
+   item.visible=step>0&&step<80;
+   if(!item.visible)continue;
+   const angle=d*(40-step)*pi/128;
+   const x=u+8*age*sin(angle),z=v+8*age*cos(angle);
+   const height=.33+(b.lift/16+1.31)*(1-age/9);
+   item.position.set(x/16,height,z/16-(1-age/9)*.81);
+   item.rotation.set(.72,b.age*.15,angle);
+   item.scale.copy(item.userData.baseScale).multiplyScalar(1+.22*sin(.8*age-.38*time));
+   if(far(x,z)<8&&!tiny&&!rolling&&!hurt){
+    clearRay();begin(shrink());return
+   }
   }
  }
+ // Cartridge offsets 0xCFD19 aim the fist, not the bracelet's arrow box.
+ function strikePoint(h){return {x:h.x-16*h.dir,z:h.z+12}}
  function grapple(h){
-  if(hurt||rolling||sequence)return;
-  roadHurt();
-  if(sequence)return;
-  const q=eye(h);
+  if(hurt||rolling||sequence||tiny)return;
+  h.pounds=2;h.prev=hero.position.clone();
+  motionState(h,'crush');
   begin((function*(){
-   const p=hero.position.clone();
+   const x=h.x,z=h.z;
    cue(hero,'dmg_air');sound('crack');
-   yield {duration:.38,step(t){
-    h.fold=.6+.7*t;pose(h);
-    hero.position.lerpVectors(p,new V(q.x/16,1,q.z/16),t)
+   // Follow the captured hand back to its attack station.
+   yield {duration:68/60,step(t){
+    h.x=x+(h.restX-x)*t;h.z=z+(h.restZ-z)*t;
+    h.fold=.6+.7*clamp(t*4);
+    carry(h,clamp(t*4))
    }};
+   yield wait(30);
+   yield* pound(h,33,1)
+  })())
+ }
+ function carry(h,mix=1){
+  pose(h);
+  hero.position.set((h.x-17*h.dir)/16,(h.air+9)/16,(h.z+10)/16);
+  if(mix<1)hero.position.lerp(h.prev,1-mix)
+ }
+ function* pound(h,height,speed){
+  yield timed(Math.ceil((height-h.air)/speed),()=>{h.air=Math.min(height,h.air+speed);carry(h)});
+  yield timed(Math.ceil(height/4),()=>{h.air=Math.max(0,h.air-4);carry(h)});
+  sound('roadLand');burst('stone',hero.position.x,.16,hero.position.z,.95)
+ }
+ function crush(h){
+  // sub_0803ACC0 applies ModHealth(-4) on each landing. Apply each
+  // between cutscenes so lethal hits use the normal arena recovery.
+  roadHurt(.5,.5);
+  if(sequence)return;
+  begin((function*(){
+   if(--h.pounds){
+    yield wait(12);yield* pound(h,42,2);return
+   }
+   yield wait(60);
    const from=hero.position.clone();
-   const target=new V(q.x/16,.04,Math.min(10.25,q.z/16+2.25));
-   if(!valid(target.x,target.z))target.copy(p);
+   const target=new V(from.x,.04,Math.min(10.25,from.z+2.25));
+   if(!valid(target.x,target.z))target.copy(h.prev);
    yield {duration:.42,step(t){
     h.fold=1.3*(1-t);pose(h);hero.position.lerpVectors(from,target,t);
     hero.position.y+=1.34*sin(pi*t)
    }};
-   release(hero);motionState(h,'return')
+   release(hero);hurt=.5;motionState(h,'return')
   })())
  }
  function handTick(h,index){
   if(h.hurt>0)h.hurt--;
-  const t=++h.age,home=R.hover[((b.age>>4)+3+2*index)&7]-4;
+  const t=++h.age,home=R.hover[((b.age>>4)+3+2*(1-index))&7]-4;
   rest(h);
   switch(h.state){
    case 'broken':case 'stun':
@@ -526,43 +643,57 @@ const mazaal=(()=>{
     break;
    case 'guard':h.air=home;h.fold=.03*(1+sin(t*.19));break;
    case 'protect':h.fold=.92;break;
-   case 'wait':if(t>76)motionState(h,h.chain);break;
    case 'lift':
     h.fold=clamp(t/16);h.air=Math.min(80,home+t*2);
     if(h.air>=80)motionState(h,'track');
     break;
    case 'track':{
-    const x=clamp(X()-h.dir*11,46,322),z=clamp(Y()-2,b.z+8,162);
+    const x=clamp(X()+h.dir*16,24,344),z=clamp(Y()-12,b.z+8,162);
     const dist=hypot(x-h.x,z-h.z),mix=Math.min(1,2.5/Math.max(.1,dist));
     h.x+=(x-h.x)*mix;h.z+=(z-h.z)*mix;
-    if(dist<=9||t>=50)motionState(h,'pause');
+    if(dist<=8||t>=180)motionState(h,'pause');
     break
    }
    case 'pause':if(t>=10)motionState(h,'slam');break;
    case 'slam':
     h.air=Math.max(0,80-t*4);
     if(!h.air){
-     const q=eye(h);sound('roadLand');burst('stone',q.x/16,.18,q.z/16,.94);
+     const q=strikePoint(h);sound('roadLand');burst('stone',q.x/16,.18,q.z/16,.94);
      if(far(q.x,q.z)<23)roadHurt();
+     // Signal the second hand on impact. Link can interrupt the chain
+     // by stunning the unused bracelet before the first fist lands.
+     if(h.follow?.state==='guard'){
+      const next=h.follow;next.strikes=1;next.follow=null;
+      motionState(next,b.pattern==='combo'?'sweep':'lift')
+     }
+     h.follow=null;
      motionState(h,'land')
     }
     break;
    case 'land':if(t>=10)motionState(h,--h.strikes?'lift':'return');break;
+   case 'crush':crush(h);break;
    case 'sweep':{
-    const q=eye(h);
-    const z=clamp(Y(),88,160);
-    if(t<=30){
-     h.z+=(z-h.z)*.14;h.x+=(b.x+96*h.dir-h.x)*.14;h.fold=.75*t/30
-    }else if(t<=99){
-     h.x-=h.dir*2.7;
-     if(far(q.x,q.z)<18&&!tiny)grapple(h)
-    }else motionState(h,'return');
+    // The wrist rises north for 30 ticks, arcs towards Link in
+    // 32-direction steps and commits to his column on reaching his row.
+    h.air=home;
+    if(t<=30){h.z-=.5;h.fold=.61*t/30;h.target=null;break}
+    if(h.target===null){
+     const a=Math.min(16,Math.floor((t-30)/4))*pi/16;
+     h.x+=2*h.dir*cos(a);h.z+=2*sin(a);
+     h.fold=.6*(1-clamp((t-30)/32));
+     if(t>=62&&(h.z>=Y()||t>=94))h.target=X()
+    }else{
+     h.x-=h.dir*2;
+     if((h.x-h.target)*h.dir<0){motionState(h,'return');break}
+    }
+    if(t>=62&&far(h.x-18*h.dir,h.z+10)<17)grapple(h);
     break
    }
    case 'summon':
     h.air=t<16?home+1.6*t:t<26?32:Math.max(0,32-4*(t-26));
     h.fold=clamp(t/16);
     if(t===34){
+     h.spawns=3;
      const q=eye(h);sound('roadLand');
      burst('stone',q.x/16,.2,q.z/16,.84);if(far(q.x,q.z)<23)roadHurt()
     }
@@ -635,7 +766,7 @@ const mazaal=(()=>{
    const obj=group(active,x,groundHeight(x,z),z);
    if(core)obj.userData.rom=record.addr;
    obj.name=core?'Mazaal core':'Mazaal pillar';
-   const shade=core?0xffc442:0x95ffaf;
+   const shade=core?0xbd6b19:0x95ffaf;
    shrineModel('ObjPedestal',obj,0,0,1.02,.16,1.02,.02,0,shade,core?0x604212:0x224c28);
    shrineModel('StonePillar',obj,0,0,.92,1.48,.94,.13,0,shade,core?0x773b0a:0x154628);
    shrineModel('ObjPedestal',obj,0,0,.99,.24,.99,1.49,0,0xffed57,0xbe8219);
@@ -644,7 +775,9 @@ const mazaal=(()=>{
     for(const dir of [-1,1]){
      b.crystals.push(shrineModel('ObjBlueQuartz',obj,dir*.54,.04,.28,.6,.35,.74,.27,0x78edff,0x0b80f0))
     }
-    const facet=shrineModel('ObjBlueQuartz',obj,0,.47,.74,.81,.41,.42,.1,0xe7ffe5,0xaaffff);
+    shrineModel('GleerokHeart',obj,0,.48,.78,.88,.38,.43,0,0xffac20,0xbd6001);
+    const facet=shrineModel('GleerokHeart',obj,0,.58,.58,.67,.35,.54,0,0x68dfff,0x00a1ff);
+    shrineModel('GleerokHeart',obj,-.085,.76,.19,.16,.09,.91,0,0xffffff,0xbfffff);
     b.core=group(obj,0,1.82,.12);
     shrineModel('ObjBlueQuartz',b.core,0,0,.51,.73,.51,-.22,.3,0xfeffe8,0x55beff);
     b.face=facet

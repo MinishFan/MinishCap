@@ -37,7 +37,100 @@ const flameEnemies=(()=>{
    m.material=palettes.get(base)
   }
  }
- let pending=false,wave=false;
+ let pending=false,wave=false,spinyPalette;
+ // Only the eight Cane guards use the silver dungeon palette. Keep the
+ // Zol's original eyes, UVs and weights, including its squash on landing.
+ function caneGuard(e){
+  const body=e.actor.children.find(o=>o.name.startsWith('body_low'));
+  const eyes=e.actor.children.find(o=>o.name.startsWith('eye_low'));
+  const spikes=e.spines.children[0];
+  if(!spinyPalette){
+   const mat=body.material.clone();
+   mat.roughness=.24;
+   mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 jelly;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\njelly=position;');
+    shader.fragmentShader='varying vec3 jelly;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec3 silver=vec3(.48,.53,.61)*(.48+diffuseColor.b);
+     vec3 v=vec3(abs(jelly.x),jelly.yz);
+     float mouth=length((v.xy-vec2(0.,.284))/vec2(.13,.047));
+     float mark=(1.-smoothstep(.85,1.08,mouth))*step(.26,v.z);
+     diffuseColor.rgb=mix(silver,vec3(.116,.018,.17),mark);
+    `)
+   };
+   const iris=eyes.material.clone();
+   iris.onBeforeCompile=shader=>{
+    const tag='#include <normal_fragment_maps>';
+    shader.fragmentShader=shader.fragmentShader.replace(tag,tag+`
+     diffuseColor.rgb=mix(vec3(.09,.007,.16),diffuseColor.rgb,smoothstep(.54,.65,abs(normal.z)));
+    `)
+   };
+   spinyPalette={mat,iris}
+  }
+  const {mat,iris}=spinyPalette;
+  body.material=mat;eyes.material=iris;
+  shrineTint(spikes,0xe1eaff,0x535f77);
+  e.caneAmbush=spiny;
+  e.jumpWait=90;
+  e.spineWait=0;
+  e.timer=.4
+ }
+ // SpinyChuchu actions 2–7. Each creature has a separate jump timer
+ // and spine recovery. Their attacks can overlap around the Cane chest.
+ function spiny(e,dt,d,move){
+  const p=e.position,a=e.actor,s=e.spines,t=Math.round(e.age*60);
+  function contact(radius){
+   if(e.contact||d>radius||!sameFloor(p))return;
+   e.contact=true;
+   if(!guardIncoming(p.x-hero.position.x,p.z-hero.position.z))flames.hurt(1,p)
+  }
+  if(e.state==='spines'){
+   // Animations 2 and 3. The two large-hitbox cells last 4+64 ticks.
+   // The next two cells retract for 5+3 ticks before hit type 0x5c.
+   if(t<100){
+    if(t>=24&&!e.stabbed){sound('spinyStab');e.stabbed=true}
+    const unfold=Math.min(1,t/24,(100-t)/8);
+    const k=.74+unfold*(.70+.07*sin(.18*t));
+    s.scale.setScalar(k);s.position.set(0,-.55*k,-.13*k);
+    if(t>=24&&t<92)contact(1.17)
+   }else{
+    s.visible=false;
+    e.spineWait=[10,20,30,20][Math.floor(gameRandom()*4)];
+    change(e,'rest',10/60,'jump_ed')
+   }
+  }else if(e.state==='wind'){
+   if(t>=14){e.total=25/60;change(e,'leap',e.total,'jump');sound('roadZol')}
+  }else if(e.state==='leap'){
+   // Velocity 1.125 px/tick, gravity 24/256 and speed 0x140/256.
+   const step=dt*60*1.25/16;
+   move(e,e.dx*step,e.dz*step);
+   e.air=Math.max(0,t*(1.125-(t-1)*12/256)/16);
+   contact(.77);
+   if(t>=25){
+    e.air=0;e.jumpWait=120;
+    change(e,'rest',8/60,'jump_ed');sound('roadLand')
+   }
+  }else if(e.state==='rest'||e.state==='stun'){
+   if(e.timer<=1e-8){e.contact=false;change(e,'idle');release(a)}
+  }else{
+   e.jumpWait=Math.max(0,e.jumpWait-dt*60);
+   e.spineWait=Math.max(0,e.spineWait-dt*60);
+   if(e.timer>1e-8)return;
+   if(!e.spineWait&&d<=40/16){
+    face(a,hero);e.contact=e.stabbed=false;
+    s.visible=true;s.scale.setScalar(.74);s.position.set(0,-.41,-.1);
+    change(e,'spines',24/60,'jump_st')
+   }else if(!e.jumpWait&&d<=64/16){
+    face(a,hero);e.dx=sin(a.rotation.y);e.dz=cos(a.rotation.y);
+    change(e,'wind',14/60,'jump_st')
+   }else{
+    if(!(t&7)||t===1)face(a,hero);
+    const step=dt*60*.125/16;
+    move(e,step*sin(a.rotation.y),step*cos(a.rotation.y))
+   }
+  }
+ }
  function reset(){
   party.reset();
   for(const e of special){
@@ -52,6 +145,7 @@ const flameEnemies=(()=>{
  }
  function spawn(records){
   party.spawn(records);
+  if(room==='f1')for(const e of party.enemies)if(e.id===11)caneGuard(e);
   // The five Keese on the far side of the west cart route have their
   // own home rectangles. Their airspace includes the track itself.
   if(room==='f6')for(const e of party.enemies)if(e.id===8){

@@ -1,5 +1,7 @@
 # Big Octorok, the Gyorg Pair and Vaati
 
+> These timings and test results belong to the first motion update. See [Boss fights](BossFights.md) for the current attack cues and checks.
+
 For the current Vaati models, see [Vaati’s attack cues and visual checks](VaatiBoss.md#art-review). The earlier comparison in `proof/src/last-boss-motion.png` covers 16 battle poses. Each row shows version 34 on the left and the first motion update on the right, with the same room, camera, attack and game tick.
 
 | Rows | What to watch for |

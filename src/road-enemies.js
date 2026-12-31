@@ -1110,7 +1110,8 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    }
    e.timer-=dt;e.age+=dt;
    if(e.band){bandUpdate(e,dt);continue}
-   if(e.slug)slugFrame(e,dt,d);
+   if(e.caneAmbush)e.caneAmbush(e,dt,d,stepToward);
+   else if(e.slug)slugFrame(e,dt,d);
    else if(e.electric)electricChu(e,dt,d);
    else if(e.green)greenChuchu(e,dt,d);
    else if(e.tail||e.id===28)crawl(e,dt,d);

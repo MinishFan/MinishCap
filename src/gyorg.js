@@ -56,23 +56,56 @@ const gyorg=(()=>{
  function finish(obj,body,shade,eye=false,mark=''){
   for(const mesh of obj.children){
    const mat=mesh.material=mesh.material.clone();b.materials.push(mat);
-   mat.roughness=eye?.24:.46;
-   if(!eye){
+   mat.roughness=eye?.21:.44;
+   if(eye){
+    // Keep the LA Minigler pupil and shade the iris and lower eyelid
+    // around its centre in the original eye atlas.
+    mat.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec2 iris=(vMapUv-vec2(.123,.131))*15.;
+      float rim=smoothstep(.58,.82,length(iris));
+      vec3 sclera=mix(vec3(1.,.75,.18),vec3(.59,.032,.013),rim);
+      float dark=smoothstep(.03,.17,diffuseColor.r);
+      float glint=1.-smoothstep(.064,.112,length(iris+vec2(.15,.16)));
+      diffuseColor.rgb=diffuse.r>.6?mix(vec3(.006,.002,.013),sclera,dark)+glint:diffuse;
+     `)
+    };
+    mat.customProgramCacheKey=()=> 'gyorg-iris'
+   }else{
     mat.color.setHex(shade);
     mat.onBeforeCompile=shader=>{
      const paint=mark==='mantle'?
-      'vec2 q=gyorgUV/vec2(120.,80.); float rim=smoothstep(.43,1.,abs(q.x));'+
-      'float streak=abs(q.y-.29+.37*abs(q.x));'+
-      'diffuseColor.rgb*=mix(vec3(1.13,.95,.81),vec3(.59,.48,.92),rim);'+
-      'diffuseColor.rgb+=vec3(.81,.28,.09)*rim*(1.-smoothstep(.018,.056,streak));'
+      'vec2 q=vec2(abs(gyorgUV.x)/120.,gyorgUV.y/80.);'+
+      'float rim=smoothstep(.38,.96,q.x);'+
+      'float ridge=q.y+.46*q.x; float streak=abs(ridge-.24);'+
+      'float scallop=smoothstep(.33,.38,ridge+.084*cos(37.*q.x));'+
+      'diffuseColor.rgb*=mix(vec3(1.09,.94,.79),vec3(.38,.18,.51),max(rim,scallop));'+
+      'diffuseColor.rgb+=vec3(.87,.21,.062)*rim*(1.-smoothstep(.021,.067,streak));'+
+      'diffuseColor.rgb+=vec3(.66,.13,.057)*rim*(1.-smoothstep(.009,.046,abs(ridge-.128)));'
       :mark==='gills'?
-      'vec2 q=gyorgUV; float g=abs(q.y+0.27+0.31*q.x*q.x);'+
-      'float lines=1.0-smoothstep(0.013,0.043,abs(g-0.09));'+
-      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.018,.009),lines*smoothstep(.22,.38,abs(q.x)));'
+      'vec2 q=gyorgUV; float g=abs(q.y+.25+.29*abs(q.x));'+
+      'float lines=1.-smoothstep(.014,.049,abs(g-.078));'+
+      'float outer=smoothstep(.82,.96,length(q));'+
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.29,.12),outer);'+
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.018,.021),lines*smoothstep(.28,.6,abs(q.x)));'
       :mark==='spiral'?
       'vec2 q=gyorgUV; float r=length(q); float angle=atan(q.y,q.x);'+
-      'float spiral=abs(fract(r*1.73-angle/6.283)-0.5);'+
-      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.012,.007),(1.-smoothstep(.05,.12,spiral))*(1.-smoothstep(.47,.67,r)));':'';
+      'float spiral=abs(fract(r*1.89-angle/6.283)-.5);'+
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.011,.018),(1.-smoothstep(.086,.18,spiral))*(1.-smoothstep(.68,.87,r)));'
+      :mark==='bead'?
+      'float r=length(gyorgUV);'+
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.032,.72,1.),1.-smoothstep(.44,.62,r));'+
+      'diffuseColor.rgb+=vec3(1.05,1.,.91)*(1.-smoothstep(.15,.36,r));'
+      :mark==='deck'?
+      'float r=length(gyorgUV);'+
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.04,.31,.73),smoothstep(.72,.91,r));'+
+      'diffuseColor.rgb+=vec3(.32,.44,.47)*(1.-smoothstep(.02,.06,abs(r-.67)));'
+      :mark==='brood'?
+      'vec2 q=vec2(abs(gyorgUV.x),gyorgUV.y); float r=distance(q,vec2(31.,-33.));'+
+      'diffuseColor.rgb*=1.-.73*smoothstep(48.,86.,q.x);'+
+      'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.79,.18),1.-smoothstep(14.,17.,r));'+
+      'diffuseColor.rgb*=smoothstep(6.,9.,r);':'';
      if(mark){
       shader.vertexShader='varying vec2 gyorgUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
        '#include <begin_vertex>\n gyorgUV=position.xz;');
@@ -84,7 +117,12 @@ const gyorg=(()=>{
       shader.uniforms.wingStroke=body.stroke;
       shader.vertexShader='uniform float wingStroke;\n'+shader.vertexShader.replace('gyorgUV=position.xz;',
        'gyorgUV=position.xz; float tip=smoothstep(69.,120.,abs(position.x));'+
-       'transformed.y+=tip*(4.+4.8*sin(wingStroke-tip*1.28+position.z*.019));')
+       'transformed.y+=tip*(5.+7.8*sin(wingStroke-tip*1.28+position.z*.019));'+
+       'transformed.z+=tip*tip*9.;')
+     }else if(mark==='horn'||mark==='fin'){
+      const axis=mark==='horn'?'x':'z';
+      shader.vertexShader=shader.vertexShader.replace('gyorgUV=position.xz;',
+       'gyorgUV=position.xz; transformed.'+axis+'+=1.75*pow(max(0.,position.y*.5),2.6)-.27*position.y;')
      }
      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
       '#include <map_fragment>\n diffuseColor.rgb = diffuse * clamp(texture2D(map, vMapUv).r * 1.65 + 0.21, 0.2, 1.18);'+paint)
@@ -98,10 +136,14 @@ const gyorg=(()=>{
  function body(blue){
   const root=group(active),shell=group(root),skins=[],tail=[],eyes=[],plates=[];
   const o={root,shell,skins,tail,eyes,plates,fins:[],stroke:{value:0}};
-  const paint=blue?[0x143e99,0x458edd,0x83dcff,0xd1f4ee]:[0xbc3026,0xec6d57,0xffac78,0xffdf9f];
+  const paint=blue?[0x102e71,0x236ec7,0x79dfee,0xd1f4ee]:[0xa42226,0xe56451,0xffac78,0xffdc98];
   function part(id,parent,x,y,z,w,h,d,c,eye,mark){
    const g=shrineModel(id,parent,x,z,w,h,d,y);
    return finish(g,o,c,eye,mark)
+  }
+  function horn(side,x,y,z,w,h){
+   const tip=part('GyorgFang',shell,x*side,y,z,w,h,w,0xffe2a2,false,'horn');
+   tip.scale.x*=-side;tip.rotation.x=-1.24
   }
   if(!blue){
    part('GyorgMantle',shell,0,-.91,-.16,15,.71,9.94,paint[0],false,'mantle');
@@ -109,35 +151,37 @@ const gyorg=(()=>{
    part('GyorgJoint',shell,0,-.38,-.24,5.44,.38,8.14,paint[3],false,'gills');
    part('GyorgJoint',shell,0,-.47,-3.04,5.66,.47,3.54,paint[1]);
    for(const side of [-1,1]){
-    const cheek=part('GyorgJoint',shell,3.8*side,-.54,-.75,2.28,.53,2.35,paint[1],false,'spiral');
+    const cheek=part('GyorgJoint',shell,3.86*side,-.58,-.56,2.56,.54,2.68,paint[1],false,'spiral');
+    cheek.scale.x*=side;
     cheek.rotation.z=side*-.04;
     for(let i=0;i<3;i++){
-     const thorn=part('GyorgFang',shell,(4.1+i*.78)*side,-.74,2.01-.39*i,.65,1.34,.66,paint[0]);
+     const thorn=part('GyorgFang',shell,(4.03+i*.85)*side,-.55,2.04-.47*i,.95,1.8-.17*i,.96,0x78152b);
      thorn.rotation.x=1.18;thorn.rotation.y=side*.18
     }
-    const horn=part('GyorgFang',shell,2.1*side,-.46,-3.64,.8,1.55,.8,0xffecad);
-    horn.rotation.x=-1.32;
+    horn(side,2.18,-.46,-3.62,.92,1.68);
     const point=part('GyorgFang',shell,2.56*side,-.63,2.5,1.06,2.67,.88,paint[1]);
     point.rotation.x=1.6;point.rotation.y=.21*side
    }
    for(let i=0;i<4;i++){
     const plate=group(root);
-    shrineModel('ObjSquareBlock',plate,0,0,.96,.12,.96,-.042,0,0x65efda,0x14586a);
-    const gem=shrineModel('ObjBlueQuartz',plate,0,0,.38,.07,.38,.08,.72,0xbaffbe,0x76eba5);
+    shrineModel('ObjSquareBlock',plate,0,0,.96,.14,.96,-.042,0,0x5ef7e4,0x167073);
+    const gem=shrineModel('ObjBlueQuartz',plate,0,0,.56,.14,.56,.096,.72);
+    for(const mesh of gem.children){
+     mesh.material=mesh.material.clone();b.materials.push(mesh.material)
+    }
     plates.push({plate,gem})
    }
   }else{
    part('GyorgJoint',shell,0,-.86,0,4.42,1.12,4.48,paint[0]);
-   part('GyorgJoint',shell,0,-.35,-.05,3.92,.76,3.93,paint[1]);
-   part('GyorgJoint',shell,0,-.14,-.04,2.52,.55,2.52,paint[2]);
+   part('GyorgJoint',shell,0,-.44,-.05,4.18,.79,4.18,paint[1]);
+   part('GyorgJoint',shell,0,-.29,-.04,3.92,.71,3.91,paint[2],false,'deck');
    for(const side of [-1,1]){
-    const fin=part('GyorgFang',shell,side*1.67,-.39,.16,1.08,2.1,1.03,paint[1]);
+    const fin=part('GyorgFang',shell,side*1.6,-.36,-.09,1.02,2.56,1.74,paint[0],false,'fin');
     // The local fang rises along +Y. Rotate out from the body on both
     // sides so the flippers are visible beyond the blue riding surface.
     fin.scale.x*=side;fin.rotation.z=-side*1.41;fin.rotation.x=.52;
     o.fins.push({side,fin});
-    const horn=part('GyorgFang',shell,side*1.06,-.41,-1.18,.56,1.34,.6,paint[3]);
-    horn.rotation.x=-1.31
+    horn(side,1.21,-.37,-1.22,.65,1.46)
    }
   }
   for(let i=0;i<(blue?4:8);i++){
@@ -145,8 +189,16 @@ const gyorg=(()=>{
    eye.rotation.x=.25;eyes.push(eye)
   }
   for(let i=0;i<4;i++){
-   const tailEnd=i===3,w=blue?.91:1.26;
-   const joint=part(tailEnd?'GyorgFang':'GyorgJoint',root,0,0,0,w,tailEnd?1.85:w*.82,tailEnd?.84:1.76,tailEnd?paint[2]:paint[i%2]);
+   const tailEnd=i===3,w=blue?1.04:1.26;
+   const joint=part(tailEnd?'GyorgFang':'GyorgJoint',root,0,0,0,w,tailEnd?blue?1.31:1.75:w*.82,
+    tailEnd?.84:blue?1.17:1.76,tailEnd?paint[2]:blue?paint[0]:paint[i%2],false,blue&&!tailEnd?'bead':'');
+   if(blue&&tailEnd){
+    for(const side of [-1,1]){
+     const prong=part('GyorgFang',joint,.17*side,.26,0,1.49,2.52,1.31,paint[1]);
+     prong.scale.x*=side;prong.rotation.z=-side*.39;
+     part('GyorgJoint',joint,.56*side,1.12,-.72,.47,.47,.53,paint[0])
+    }
+   }
    tail.push(joint)
   }
   return o
@@ -158,28 +210,54 @@ const gyorg=(()=>{
    const eye=o.eyes[i],lit=(mask>>i)&1,hit=!!(s.flash>0&&lit);
    const [u,v]=coords[n*o.eyes.length+i];
    position(eye,blue?u:u-x,blue?v:v-y,blue?-.04:-.17);
-   const pulse=lit?1+.095*sin(s.age*.17):1;
-   eye.scale.z=.86/cache.GyorgEye.size.z*(lit?pulse:.21);
-   eye.scale.y=.52/cache.GyorgEye.size.y*(lit?pulse:blue?.38:.47);
+   const pulse=lit?1+.077*sin(s.age*.17+(mask===255?i*1.91:0)):1;
+   const recoil=!blue&&s.recoil&&(s.recoil.mask&1<<i);
+   eye.scale.z=.86/cache.GyorgEye.size.z*(recoil?.14:lit?pulse:.33);
+   eye.scale.y=.58/cache.GyorgEye.size.y*(recoil?.42:lit?pulse:blue?.36:.44);
+   if(blue)eye.position.y=.12;
    eye.rotation.x=lit?.25+.13*sin(s.age*.052):.06;
    eye.rotation.z=lit?.19*sin(s.age*.044+i*.49):0;
    const mat=eye.children[0].material;
-   mat.color.setHex(lit?0xfff6d5:blue?0x24386a:0x9a3228);
-   mat.emissive.setHex(hit?0xff6e14:lit?0x853100:blue?0x13245a:0x651d1a)
+   mat.color.setHex(lit&&!recoil?0xfff6d5:blue?0x123763:0x661123);
+   mat.emissive.setHex(hit?0xff6e14:recoil?0xf78e21:lit?0x130700:blue?0x071832:0x260507)
   }
  }
- function traceTail(o,x,y,d,blue){
-  const m=s.male,whipping=blue&&m.whip>0&&m.whip<=86;
-  let u=x,v=y,angle=d*spin+pi;
-  const swing=whipping?(86-m.whip)*3*spin:R.tailRange[+blue]*spin*sin(s.age*.012);
+ // gyorgTail.c, sub_080AC760 and sub_080AC7C4. The blue tail hinges
+ // at the stern. Only the two distal links and the tip swing across
+ // the riding surface. Keep their damage independent of rendering.
+ function tailPose(x,y,d,blue,visit){
+  const m=s.male,whip=blue&&m.whip,base=d+128,limit=R.tailRange[+blue];
+  const turn=whip?(m.turn||1)*(Math.max(0,86-whip)*3-limit):limit*sin(s.age*.012);
+  const middle=turn-clamp(turn,-8,8);
+  const angles=blue?[0,middle,turn,turn]:[0,middle-clamp(middle,-8,8),middle,turn];
+  const lengths=blue?[32,16,15,16]:[0,20,18,17];
   for(let i=0;i<4;i++){
-   const joint=o.tail[i],r=(blue?[32,16,15,3]:[0,20,18,3])[i],a=angle+swing*(.39+i*.21);
-   u+=sin(a)*r;v-=cos(a)*r;
-   position(joint,u-o.root.position.x*16,v-o.root.position.z*16,blue?-.26:i===3?-.34:-.84);
-   joint.rotation.set(i===3?-1.35:0,-a,0,'YXZ');
-   if(blue&&m.whip>86)joint.position.y+=.36*sin(s.age*.6-i*.54);
-   if(blue&&whipping&&i>=1&&range(u,v)<13&&!high()&&m.rideable)palace.hurt()
+   const a=(base+angles[i])*spin,r=lengths[i];
+   x+=sin(a)*r;y-=cos(a)*r;
+   visit(i,x,y,a)
   }
+ }
+ function tailContact(m){
+  if(!m.rideable||m.whip<=0||m.whip>86||high()||hurt)return;
+  let touch=false;
+  tailPose(m.x,m.y,m.d,true,(i,x,y)=>{
+   if(i&&range(x,y)<12)touch=true
+  });
+  if(touch)palace.hurt()
+ }
+ function traceTail(o,x,y,d,blue){
+  const whip=blue&&s.male.whip;
+  tailPose(x,y,d,blue,(i,u,v,a)=>{
+   const joint=o.tail[i];
+   joint.visible=!blue||s.phase!==1||s.male.mode!=='sink'||s.male.ticks<30*(3-Math.min(i,2));
+   // The fang extends forward from its base, unlike a centred joint.
+   if(i===3){u-=sin(a)*14;v+=cos(a)*14}
+   const lift=whip?clamp((146-whip)/30,0,1)*clamp(whip/15,0,1):0;
+   const h=blue?-.26+.88*lift:i===3?-.34:-.84;
+   position(joint,u-o.root.position.x*16,v-o.root.position.z*16,h);
+   joint.rotation.set(i===3?-1.35:0,-a,0,'YXZ');
+   if(whip>86)joint.position.y+=.09*sin(s.age*.6-i*.54)
+  })
  }
  function fins(o,t,windup){
   for(const {side,fin} of o.fins){
@@ -201,12 +279,17 @@ const gyorg=(()=>{
    const {plate,gem}=red.plates[i++],index=(j+25)*W+k+24;
    position(plate,(k-8)*16+8,(j-8)*16+8,-.075);
    const lit=sanctuary.clone||sanctuary.state().lit?.includes(index);
-   gem.position.y=lit?.32+.08*sin(time*6):.09;gem.rotation.y=time*2
+   for(const mesh of gem.children){
+    mesh.material.color.setHex(lit?0xbaffbe:0xff7c62);
+    mesh.material.emissive.setHex(lit?0x76eba5:0xb91d10)
+   }
+   gem.position.y=lit?.32+.08*sin(time*6):.11;gem.rotation.y=time*2
   }
   traceTail(red,...R.tails[n],n*64,false);
   blue.root.visible=!!m;
   if(m){
-   position(blue.root,m.x,m.y,m.below?-2:0);
+   const shaking=m.mode==='sink'&&m.ticks<120;
+   position(blue.root,m.x+(shaking?sin(m.ticks*pi/2):0),m.y,m.below?-2:0);
    blue.shell.rotation.y=-m.d*spin;
    syncEyes(blue,m.eye?m.heading:Math.floor(m.d/32)&7,m.x,m.y,m.eye||0,true);
    traceTail(blue,m.x,m.y,m.d,true);
@@ -232,7 +315,8 @@ const gyorg=(()=>{
  }
  function transition(phase){
   sanctuary.dispel();roadItems.cancel();sanctuary.state().lit=[];
-  Object.assign(s,{phase,hp:life[phase],clock:0,timer:0,hits:0,mask:0,cycles:0,flash:0});
+  Object.assign(s,{phase,hp:life[phase],clock:0,timer:0,hits:0,mask:0,cycles:0,flash:0,
+   waveTime:60,recoil:null});
   s.male=null;
   if(phase&1){
    s.male=incoming(phase);
@@ -427,17 +511,30 @@ const gyorg=(()=>{
    if(!o){
     const shot=s.shots.includes(a);
     o=group(active);b.minions.set(a,o);
-    if(shot)shrineModel('ObjBlueQuartz',o,0,0,.72,.72,.72,0,0,0xffbc47,0xf4320b);
+    if(shot){
+     shrineModel('GyorgJoint',o,0,0,.79,.78,.79,0,0,0xffc054,0xf43806);
+     shrineModel('GyorgJoint',o,0,.13,.55,.55,.55,.28,0,0xfff796,0xffcc48);
+     for(let i=0;i<3;i++)shrineModel('GyorgEye',o,0,.48+.29*i,.45-i*.087,.38-i*.08,.69,.2,0,0xff7c19,0xe22b08)
+    }
     else{
-     shrineModel('GyorgMantle',o,0,0,1.76,.46,1.14,0,0,0x70e846,0x17652a);
+     const hull=shrineModel('GyorgMantle',o,0,0,1.76,.46,1.14);
+     if(!b.broodSkin){
+      finish(hull,{skins:[]},0x83dc4f,false,'brood');
+      b.broodSkin=hull.children[0].material
+     }else hull.children[0].material=b.broodSkin;
      shrineModel('GyorgFang',o,0,.59,.22,.93,.29,.12,0,0xffde9d).rotation.x=1.36
     }
    }
    o.visible=!a.wait;
    if(o.visible){
     position(o,a.x,a.y,.35);o.rotation.y=-a.d*spin;
-    if('charge' in a){o.scale.setScalar(1.05-.012*a.charge);o.rotation.y=s.age*.19}
-    else o.rotation.z=.19*sin(s.age*.2)
+    if('charge' in a){
+     o.scale.setScalar(1.12-.013*a.charge+.07*sin(s.age*.33));
+     for(let i=2;i<5;i++){
+      const trail=o.children[i];trail.visible=!a.charge;
+      trail.position.x=sin(s.age*.4-i*1.6)*.084
+     }
+    }else o.rotation.z=.19*sin(s.age*.2)
    }
   }
  }
@@ -483,8 +580,12 @@ const gyorg=(()=>{
     if((t-eyeStart)%240===0)expose();
     if((t-eyeStart)%240===45)m.eye=0
    }
-   if(t>=60&&(t-60)%(s.phase===1?180:360)===0)m.whip=146;
    if(m.whip>0)--m.whip;
+   if(t>=60&&(t-60)%(s.phase===1?180:360)===0){
+    m.whip=146;m.turn=m.turn?-m.turn:1
+   }
+   if(m.whip===86)sound('spit');
+   tailContact(m);
    if(s.phase===3&&t>=180&&(t-180)%360===0)wave(true,Math.floor(gameRandom()*4))
   }else if(m.mode==='return'){
    const target=s.phase===1?[s.orientation===1?448:576,592]:s.phase===3?[x>512?400:624,416]:[512,528];
@@ -495,7 +596,12 @@ const gyorg=(()=>{
   }else if(m.mode==='sink'){
    // The first blue Gyorg shudders for 120 ticks before it dives.
    // Keep its back solid while Link jumps to the red Gyorg.
-   if(m.ticks%16===0&&m.ticks<182)burst('enemy',m.x/16,.15,m.y/16,.69);
+   if(s.phase===1&&m.ticks<=90&&!(m.ticks%30)){
+    // sub_08047BF0 removes the three beads from tip to root.
+    const p=b.blue.tail[3-m.ticks/30].position;
+    burst('enemy',m.x/16+p.x,.45,m.y/16+p.z,.78);sound('block')
+   }
+   if(m.ticks>=120&&m.ticks<182&&(m.ticks-120)%16===0)burst('enemy',m.x/16,.15,m.y/16,.69);
    if(m.ticks>=120){
     m.rideable=false;m.below=true;
     m.shrink=Math.max(.01,1-(m.ticks-120)/60)
@@ -531,20 +637,30 @@ const gyorg=(()=>{
  function frame(){
   ++s.age;++s.clock;
   if(s.flash>0)--s.flash;
+  // GyorgFemale tracks the children separately from the eye timer.
+  // Breaking the shell sets the latter to 1080 and must not skip a wave.
+  if((s.phase===5||s.phase===6)&&s.hp){
+   s.waveTime??=1+(60-s.clock%360+360)%360;
+   if(!--s.waveTime){s.waveTime=360;wave(false,s.orientation)}
+  }
   if(s.phase&1){
    moveMale(s.male);
-   if(s.phase===5&&s.clock%360===60)wave(false,s.orientation);
    if((s.phase&1)&&s.clock<36&&s.clock%16===3)burst('enemy',32+.03*(s.clock-16),.15,33,.88)
   }else if(s.hp){
    if(s.phase===2||s.phase===4)artillery();
-   if(s.phase===6&&s.clock%360===60)wave(false,s.orientation);
    if(s.clock===120)chooseEyes();
    if(s.clock===1320){s.mask=0;s.hits=0;s.timer=0}
    if(s.clock>=1440)s.clock=0;
    if(s.timer&&!--s.timer){
-    s.hits=0;sound('block');
-    const p=hero.position,u=p.x-.48*sin(hero.rotation.y),v=p.z-.48*cos(hero.rotation.y);
+    // GyorgFemale_ProcessEyeHit reflects a partial strike for ten ticks.
+    // Save the direction once so steering cannot reverse the recoil.
+    s.recoil={ticks:10,mask:s.hits,dx:-.048*sin(hero.rotation.y),dz:-.048*cos(hero.rotation.y)};
+    s.hits=0;sound('block')
+   }
+   if(s.recoil){
+    const p=hero.position,u=p.x+s.recoil.dx,v=p.z+s.recoil.dz;
     if(female(u,v)){p.x=u;p.z=v}
+    if(!--s.recoil.ticks)s.recoil=null
    }
    const [mx,my]=R.mouths[s.orientation];
    for(const [a,c,w,h] of R.fangs.slice(s.orientation*2,s.orientation*2+2)){
@@ -708,7 +824,12 @@ const gyorg=(()=>{
    return state().heart?'Step onto the green warp':'Collect the Heart Container or take the green warp'
   }
   if(!s||s.phase<0)return 'Gyorg Pair';
-  if(s.phase&1)return s.hp?'Board the blue Gyorg and strike its open eye':'Return to the red Gyorg';
+  if(s.phase&1){
+   if(!s.hp)return 'Use Roc’s Cape to return to the red Gyorg';
+   if(!maleAt(hero.position.x,hero.position.z))return 'Board the blue Gyorg';
+   if(s.male.eye)return 'Strike the open yellow eye';
+   return s.male.whip?'Jump over the swinging tail':'Watch for an eye to open'
+  }
   if(s.mask===255)return 'Keep striking the open eyes';
   return 'Charge and copy the eye pattern on three panels'
  }

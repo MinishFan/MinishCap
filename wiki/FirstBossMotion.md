@@ -1,5 +1,7 @@
 # Deepwood Shrine, Gleerok and Mazaal
 
+> These comparisons record the first motion update. The attack timings have since changed. See [Boss fights](BossFights.md) for the current openings and checks.
+
 Compare 18 poses with version 34 (`proof/src/first-boss-motion.png`). Each pair shows version 34 on the left and the local client on the right, with the same game tick, camera angle and framing. The close-ups use the game's 47° camera and a tighter crop for inspection. The gameplay camera is unchanged.
 
 ## What to watch for
