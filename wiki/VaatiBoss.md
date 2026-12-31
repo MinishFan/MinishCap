@@ -36,17 +36,19 @@ Choose the split panels that match the red eyes. For a [side attack like the one
 
 The **shrinking stone is in the top-left corner of the platform** at (48,40). It is visible from the start of the fight.
 
+Vaati follows a point above Link while either arm is alive. He accelerates, slows down and pauses before changing course or sending a hand underground. Move across the platform to draw him away from the stone. A hand that has turned over stays where it landed, even when Vaati moves away.
+
 1. **Flip a hand** with the Cane of Pacci (**C** by default). If the arm dives, step away from the orange mark and wait for it to surface. The stone and the overturned palm both glow after a successful hit.
 2. **Shrink** at the stone. Walk up from below or tap the stone to approach it, then press **R** or use the on-screen **Shrink** button. The stone stays in the arena.
 3. **Enter the palm** while small. Walk into the centre of the glowing ring inside the gold cuff, or tap the ring. Entry is automatic. If the hand turns back over, grow at the stone and hit the hand again.
 4. **Strike [the moving red eye](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=681s)** with the sword. In the second arm, light the Flame Lantern (**L**) first. Either hand can be the first one.
 5. **Leave through the south passage** and grow at the same stone. Repeat for the other hand. After the second arm, grow again and head to the four southern panels.
 
-The hand stays overturned for 15 seconds of gameplay. The shrinking sequence pauses that timer. The time inside is 30 seconds minus the whole seconds left on the overturned arm when Link enters. Easy mode updates the objective and arrow for each step. The glow and tap controls also work in Normal mode.
+The hand stays overturned for 15 seconds of gameplay. The shrinking sequence pauses that timer. The time inside is 30 seconds minus the whole seconds left on the overturned arm when Link enters. In Easy mode the arrow follows the closest exposed hand, then the stone and finally the stationary opening. If the last hand dives, watch for its orange mark. The glow and tap controls also work in Normal mode.
 
 ### Wrath’s three knockdowns
 
-After both arms fall, dodge the electric sweep and wait for Vaati to return to the centre. The four eyes flash cyan for 120 ticks before [the simultaneous volley at 13:17](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=797s). Swing as the blue-white shots reach the line of Links. Each blade can return one shot. The gold trails show which shots are travelling back. A missed return lets the eyes reopen, so regroup on the south panels for another attempt.
+After both arms fall, grow at the stone and form a horizontal line of four Links while Vaati moves back into position. The four eyes flash cyan for 120 ticks before [the simultaneous volley at 13:17](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=797s). Swing as the blue-white shots reach the line of Links. Each blade can return one shot. The gold trails show which shots are travelling back. Dodge the electric sweep between rounds. A missed return lets the eyes reopen, so regroup on the south panels for another attempt.
 
 With all four eyes down, run north and hit the core within 240 ticks. A normal hit is enough for one knockdown. Watch [Vaati recover at 13:29](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=809s). Each successful knockdown counts once, even with a spin attack. The third ends the fight.
 
@@ -70,6 +72,19 @@ With all four eyes down, run north and hit the core within 240 ticks. A normal h
 `dungeon.dark.vaati` stores phase, health, guards, revealed eyes, attacks, arm state, timers, doors and rescue progress separately from the rendered actors. Sealed-room retries use an interior spawn. A valid loaded position is retained. The final defeat sets the boss flag before the garden transfer.
 
 The arm routine (`proof/assets/GBA-assets/tmc-master/src/enemy/vaatiArm.c`) uses four offsets at `0xD12F8` to choose a spot one tile west, north, east or south of Link. The protected area around the portal moves with the stone. An arm targeting that area surfaces at (48,64). Older saves with Link inside the stone resume on its south side. A trapped open palm moves clear with its timer intact.
+
+### Wrath’s movement
+
+The browser advances the battle at 60 ticks per game second. The references below come from the supplied USA cartridge and `tmc-master`.
+
+| Routine | Behaviour |
+| --- | --- |
+| `vaatiWrath.c`, type 0 actions 1–5 | Wait 90 ticks after the opening or 60 after leaving an arm. Make one or two runs of 120, 160, 200 or 240 ticks each, using the table at `0xD0EA8`. Pause eight ticks after each run. After the last pause an idle arm can dive. |
+| `sub_0804207C` and `sub_08004596` | Aim 40 pixels above Link, with a minimum target Y of 24. Turn at most one of 32 directions every four ticks. Steer away from a detached arm within 48 pixels of the point 16 pixels above Vaati. |
+| `ProcessMovement0`, hitbox `0xFD544` | Start at 64/256 pixels per tick, accelerate by 6/256 to one pixel per tick and brake by 8/256 with fewer than 30 ticks left. Check the leading edge against the room and keep the whole-pixel Y coordinate between 64 and 144. |
+| `sub_08043DB0` and type 0 action 7 | Carry the body’s whole-pixel position through the arm transfer. After the last arm, return to Y = 72 at one pixel per tick. The browser then moves horizontally to X = 176 to align the volleys with the four fixed panels. |
+
+Saving mid-run keeps the heading, speed, countdown, remaining runs and attack state. A save from before the movement update starts with the opening pause at the start of the chapter or the shorter pause during the fight. The hand entrances and their south exits stay on the platform when the body approaches an edge.
 
 ### Finding arrows during Transfigured
 
@@ -105,6 +120,10 @@ node proof/src/vaati-wrath-volley-test.cjs
 node proof/src/wrath-entrance-test.cjs
 node proof/src/wrath-portal-bounds.cjs
 node proof/src/wrath-stone-save.cjs
+node proof/src/wrath-motion-accuracy.cjs
+node proof/src/wrath-motion-edges.cjs
+node proof/src/wrath-moving-x5.cjs
+node proof/src/vaati-full-easy5.cjs
 node proof/src/boomerang-vaati-replay-test.cjs
 node proof/src/boomerang-vaati-replay-test.cjs --decline
 node proof/src/vaati-art-ending.cjs
@@ -112,7 +131,17 @@ node proof/src/dark-art-test.cjs
 node --run lint
 ```
 
-These checks passed. The ROM check compares the cartridge identity, regenerated tables, barrier and two special transfers. The CPU test uses fixed randomness, direct aiming and movement and equipment inputs from the statue platform through Reborn, Transfigured, Zelda’s rescue and the first escape room. It resumes at the Wrath arrival and completes both arms and all three knockdowns through the first garden dialogue. It also checks death recovery, keyboard and tap movement and reload in the three arenas and first arm. Isolated tests check all four armor masks against a solo sword strike, the unlit second arm against a spin and the timed arm exit.
+### Complete fight in Easy mode at ×5
+
+Three continuous runs passed from the statue platform before Reborn through Transfigured, Zelda’s rescue, the castle escape, both arms of Wrath, all 12 reflected shots and the third knockdown. Each reached garden dialogue `22:89` without a death, reload or chapter skip. These runs ended before the credits.
+
+The automated input test starts from a 20-heart pre-fight state. It uses a repeatable attack pattern for the first two forms and normal game randomness for Wrath. It sends keyboard and tap inputs and checks that every display frame advances five simulation ticks. In the 3,326-frame run, Vaati moved 82.61 pixels from his starting position with both arms and 16.02 pixels from his position after losing one arm. The test checked 234 Easy guidance frames in Reborn, 608 in Transfigured and 729 in Wrath.
+
+### Movement and transfer checks
+
+An independent trace read the USA direction, sine and duration tables at `0x464E`, `0xC9160` and `0xD0EA8`. It matched a complete 160-tick run, the eight-tick stop, a two-run pattern, a turn through the opposite heading, both vertical bounds, the 48-pixel avoidance threshold and 28 ticks after reloading mid-turn. Separate tests checked 1,500 frames near six edges and corners, including the footing at the palm and its exit. The local browser comparison in `proof/src/wrath-motion-comparison.png` shows the previous and current fight from the same 47° camera angle.
+
+The ROM check compares the cartridge identity, regenerated tables, barrier and two special transfers. The separate `vaati-boss-test.cjs` regression uses fixed randomness, direct aiming and movement and equipment inputs from the statue platform through Reborn, Transfigured, Zelda’s rescue and the first escape room. It resumes at the Wrath arrival and completes both arms and all three knockdowns through the first garden dialogue. It also checks death recovery, keyboard and tap movement and reload in the three arenas and first arm. Isolated tests check all four armor masks against a solo sword strike, the unlit second arm against a spin and the timed arm exit.
 
 The individual combat tests cover saving during a warp, interrupting a barrage, restoring older battle saves, reloading partway through a volley, rejecting a second return from the same sword and recovering after a miss. Completed-save tests replay the final fight with both credits choices and check the return home with earned equipment intact.
 

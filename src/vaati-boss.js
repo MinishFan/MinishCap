@@ -74,6 +74,9 @@ const vaatiBoss=(()=>{
     s.body={...newBody(3,176,72),arms:3,eyes:0,wait:60,hint:0x1194,
      armHealth:[32,32],flipped:[0,0],hands:[0,1].map(i=>({x:176+V3.arm[i],y:96,mode:'circle',time:0}))}
    }
+   // Older chapter saves begin at the same 30 + 60 tick pause. A
+   // mid-fight save without a walk resumes as it would after an arm.
+   if(id===LAST&&s.body.arms)s.body.walk??={pause:s.body.age?60:90};
    if(inside(id)){
     tiny=true;
     const a=Number(id.at(-1)),m=s.body;
@@ -574,7 +577,7 @@ const vaatiBoss=(()=>{
   const wave=sin(m.age*.075+i*pi),x=a.x/16,z=a.y/16,claw=hand.claw;
   const yaw=Math.atan2((a.x-m.x)*.006,1)*(1-roll);
   const h=.40+lift*1.36+(turned?.48*sin(pi*roll):slam?0:.075*(1+wave))-dive*1.52;
-  claw.visible=!hidden&&dive<.86;
+  claw.visible=turned||exposedHand(a);
   claw.position.set(x,h,z);
   claw.rotation.set(-lift*.56+dive*.86,yaw,side*pi*roll,'YXZ');
   const opening=turned&&roll>.72;
@@ -596,10 +599,13 @@ const vaatiBoss=(()=>{
    for(const q of hand.joints)q.visible=false;
    return
   }
-  // Sample the shoulder-to-wrist arc at three intervals. Extra length
-  // on both ends keeps the tapered joints nested as the elbow bends.
-  const sx=m.x/16+side*1.12,sy=1.22+b.body.position.y,sz=m.y/16+.12;
+  // The overturned arm stays planted while the body walks away. Fold
+  // its joints into the floor behind the wrist as the palm turns over.
+  const planted=a.mode==='strike'&&a.surfaced?1:roll;
   const wx=x-.44*sin(yaw),wz=z-.44*cos(yaw),wy=h-.23*lift;
+  const sx=(m.x/16+side*1.12)*(1-planted)+(wx-side*1.2)*planted;
+  const sy=(1.22+b.body.position.y)*(1-planted)-.42*planted;
+  const sz=(m.y/16+.12)*(1-planted)+(wz-.8)*planted;
   const cx=(sx+wx)*.5+side*(1.12+.17*wave),cz=sz+(wz-sz)*.12-.46;
   const cy=1.13+.26*wave+lift*1.22-dive*2.7;
   let u=sx,v=sy,w=sz;
@@ -641,7 +647,7 @@ const vaatiBoss=(()=>{
    // Only fade Wrath when he covers Link or an open palm. Using the
    // upper-left stone leaves the boss and the attack lanes visible.
    const covered=(x,y)=>abs(x-m.x)<34&&y<=m.y&&y>m.y-68;
-   const front=!m.dead&&!m.exploding&&(covered(X(),Y())||
+   const front=!m.dead&&!m.exploding&&(covered(X(),Y())||covered(portalStone.x,portalStone.y)||
     m.hands.some((a,i)=>m.flipped[i]&&covered(a.x,palmY(a))));
    b.stoneLight.visible=!m.dead&&!portalFilm.state&&(tiny||m.flipped.some(Boolean)||atStone());
    if(b.stoneLight.visible)b.stoneLight.pulse(b.age);
@@ -658,7 +664,7 @@ const vaatiBoss=(()=>{
    }
   }
   const rise=m.recover?clamp((180-m.recover)/60,0,1):1;
-  const h=f===3?-.0625*V3.bob[(m.age>>3)&7]:.27+sin(m.age*.05)*.08;
+  const h=f===3?-.0625*V3.bob[(m.age>>4)&7]:.27+sin(m.age*.05)*.08;
   root.position.set(m.x/16,m.stun?.045:.045+(h-.045)*rise,m.y/16);
   b.shade.position.y=.036-root.position.y;
   const open=f===1?!m.guards.length&&!m.guardsLocked:!!m.stun;
@@ -1245,6 +1251,11 @@ const vaatiBoss=(()=>{
   if(inner.won)m.arms&=~(1<<inner.i);
   m.flipped[inner.i]=0;a.mode='circle';a.time=0;
   m.inner=null;m.wait=60;
+  // The arm transfer stores whole pixels. Type0Action0 resumes with a
+  // shorter pause, without replaying the entrance or a previous turn.
+  m.x=Math.floor(m.x);m.y=Math.floor(m.y);
+  if(m.arms)m.walk={pause:60};
+  else{delete m.walk;m.returning=true}
   const e=darkROM.transitions[0x13ac48];
   yield* sky.go(e.to,a.x,a.y+8,e.layer,e.direction)
  }
@@ -1267,6 +1278,92 @@ const vaatiBoss=(()=>{
   }
  }
  const buried=a=>a.mode==='burrow';
+ const exposedHand=a=>!buried(a)&&!(a.mode==='dive'&&a.time>=26);
+ // USA arm_CalcCollisionDirection (0xB237C). The four boundaries in an
+ // octant are slopes 1/8, 3/8, 5/8 and 7/8. North is heading zero.
+ function heading(dx,dy){
+  const x=abs(dx),y=abs(dy),lo=8*Math.min(x,y),hi=Math.max(x,y);
+  const k=lo>=7*hi?4:lo>=5*hi?3:lo>=3*hi?2:lo>=hi?1:0;
+  let d=x>=y?8-k:k;
+  if(dy>0)d=16-d;
+  return (dx<0?-d:d)&31
+ }
+ function walkHeading(m){
+  const x=Math.floor(m.x),y=Math.floor(m.y);
+  // sub_0804207C checks the left then the right arm, relative to a
+  // point sixteen pixels above Wrath. Only detached arms repel him.
+  for(let i=0;i<2;i++){
+   const a=m.hands[i];
+   if(!(m.arms&(1<<i))||!(m.flipped[i]||buried(a)||a.mode==='strike'&&a.surfaced))continue;
+   const dx=x-Math.floor(a.x),dy=y-16-Math.floor(a.y);
+   if(dx*dx+dy*dy<=48*48)return heading(dx,dy)
+  }
+  return heading(Math.floor(X())-x,Math.max(24,Math.floor(Y())-40)-y)
+ }
+ function startWalk(m,w){
+  if(!w.legs)w.legs=1+Math.floor(gameRandom()*2);
+  w.timer=pick(V3.walk);w.speed=64;w.dir=walkHeading(m)
+ }
+ // ProcessMovement0 probes the leading edge of hitbox 0xFD544.
+ // Truncating the sine to Q8.8 yields the 32 samples of 0xC9160.
+ function walkStep(m,w){
+  const x=Math.floor(m.x),y=Math.floor(m.y)-20;
+  // The player can step over the edge and fall. Enemy movement type 0
+  // treats that same tile (collision 33) as solid.
+  const open=(u,v)=>darkCastle.code(u/16,v/16,1)!==33&&darkCastle.open(u/16,v/16);
+  const dx=Math.trunc(256*sin(w.dir*pi/16)),dy=-Math.trunc(256*cos(w.dir*pi/16));
+  const u=x+36*Math.sign(dx),v=y+24*Math.sign(dy);
+  if(dx&&open(u,y)&&open(u,y-24)&&open(u,y+24))m.x+=dx*w.speed/65536;
+  if(dy&&open(x,v)&&open(x-36,v)&&open(x+36,v))m.y+=dy*w.speed/65536;
+  // The high half of the 16.16 coordinate is clamped independently.
+  const row=Math.floor(m.y);
+  m.y+=clamp(row,64,144)-row;
+  if(!--w.timer){w.rest=8;return}
+  if(w.timer<30)w.speed-=8;
+  else if(w.speed<256)w.speed+=6;
+  if(!(w.timer&3)){
+   const turn=(walkHeading(m)-w.dir)&31;
+   if(turn)w.dir=(w.dir+(turn<16?1:-1))&31
+  }
+ }
+ // sub_0804212C lets an idle hand swipe at Link on its own side.
+ function closeStrike(m,w){
+  if((w.swipe??=60)>0){w.swipe--;return}
+  const dx=Math.floor(X())-Math.floor(m.x),dy=Math.floor(Y())-Math.floor(m.y);
+  const i=dx<=0?0:1,a=m.hands[i];
+  if(abs(dx)>56||dy< -68||dy>28||!(m.arms&(1<<i))){w.swipe=60;return}
+  if(m.flipped[i]||a.mode!=='circle'||gameRandom()<.5)return;
+  a.tx=clamp(X(),48,304);a.ty=clamp(Y(),64,166);
+  a.mode='warn';a.surfaced=false;a.time=0;w.swipe=720
+ }
+ // VaatiWrathType0Action2–5. Keep the whole walk in the checkpoint,
+ // including the next turn, remaining legs and the hand sent underground.
+ function armWalk(m){
+  const w=m.walk;
+  if(w.pause){if(!--w.pause)startWalk(m,w);return}
+  if(w.rest){
+   if(!--w.rest){
+    w.legs--;
+    if(w.legs)startWalk(m,w)
+   }
+   return
+  }
+  if(w.timer)walkStep(m,w);
+  closeStrike(m,w);
+  if(w.timer||w.rest)return;
+  if(w.dive!==undefined){
+   const i=w.dive;
+   if(m.flipped[i]||m.hands[i].mode==='circle'){
+    delete w.dive;w.pause=60
+   }
+   return
+  }
+  // Action 5 makes the draw even when only one arm survives.
+  const choice=gameRandom()<.5?1:0;
+  const i=m.arms&(1<<choice)?choice:1-choice,a=m.hands[i];
+  if(m.flipped[i]||a.mode!=='circle'){startWalk(m,w);return}
+  w.dive=i;a.mode='dive';a.time=0
+ }
  function clearPalm(a){
   if(hypot(a.x-portalStone.x,palmY(a)-portalStone.y)<16){
    a.x=portalStone.x;a.y=portalStone.y+24
@@ -1286,12 +1383,10 @@ const vaatiBoss=(()=>{
   a.time++;
   if(a.mode==='circle'){
    const t=a.time*.024;
-   a.x=m.x+V3.arm[i]+sign*sin(t)*20;
-   a.y=m.y+32+cos(t)*18;
-   if(a.time===120+90*i){
-    a.tx=clamp(X(),48,304);a.ty=clamp(Y(),64,166);
-    a.mode=a.nextDive?'dive':'warn';a.nextDive=!a.nextDive;a.time=0
-   }
+   // Fold at the rim so both a Cane hit and the Minish exit stay on land.
+   a.x=clamp(m.x+V3.arm[i]+sign*sin(t)*20,32,W*16-33);
+   a.y=clamp(m.y+32+cos(t)*18,32,H*16-64);
+   a.surfaced=false
   }else if(a.mode==='dive'){
    if(a.time>=30){effect(a.x,a.y,.66);a.mode='burrow';a.time=0}
    return
@@ -1306,7 +1401,8 @@ const vaatiBoss=(()=>{
     }
    }
    if(a.time<90)return;
-   a.mode='strike';a.time=0;a.tx=X();a.ty=Y();
+   a.mode='strike';a.surfaced=true;a.time=0;
+   a.tx=clamp(X(),32,W*16-33);a.ty=clamp(Y(),32,H*16-64);
    effect(a.x,a.y,.75);sound('crack')
   }else if(a.mode==='warn'){
    if(a.time>=36){a.mode='strike';a.time=0}
@@ -1342,11 +1438,19 @@ const vaatiBoss=(()=>{
   if(!m.hinted&&m.hint>0&&!--m.hint&&grounded()){
    m.hinted=true;begin(sky.say(E,0xb70));return
   }
+  if(m.arms)armWalk(m);
   for(let i=0;i<2&&!sequence;i++)handTick(m,i);
   if(sequence)return;
   if(m.arms){
    if(m.clock%180===0&&!tiny)fire(m,m.x,m.y,'electric');
    return
+  }
+  // Action 7 returns to the volley row one pixel at a time. Continue
+  // across that row to line up with the fixed four-Link panels.
+  if(m.returning){
+   if(m.y!==72){m.y+=clamp(72-m.y,-1,1);return}
+   if(m.x!==176){m.x+=clamp(176-m.x,-1,1);return}
+   delete m.returning
   }
   // An older save can have shots in flight without a volley timer or
   // source assignments. Replay that windup without losing arm progress.
@@ -1424,7 +1528,7 @@ const vaatiBoss=(()=>{
  function cane(x,z){
   if(room!==LAST||sequence||!s.body?.started)return;
   const m=s.body;
-  for(const [i,a] of m.hands.entries())if(m.arms&(1<<i)&&!m.flipped[i]&&!buried(a)&&hypot(x*16-a.x,z*16-a.y)<19){
+  for(const [i,a] of m.hands.entries())if(m.arms&(1<<i)&&!m.flipped[i]&&exposedHand(a)&&hypot(x*16-a.x,z*16-a.y)<19){
    a.x=Math.round(a.x);a.y=Math.round(a.y);clearPalm(a);
    m.flipped[i]=900;effect(a.x,a.y);sound(3);save();return true
   }
@@ -1591,7 +1695,7 @@ const vaatiBoss=(()=>{
   if(tiny||!b.body?.visible||m.form===1&&m.guardsLocked)return false;
   if(hit(m,m.form===1?12:19))return true;
   if(m.form===1)return m.guards.some(p=>hit(p,9));
-  return m.form===3&&m.hands.some((a,i)=>m.arms&(1<<i)&&!m.flipped[i]&&!buried(a)&&hit(a,12))
+  return m.form===3&&m.hands.some((a,i)=>m.arms&(1<<i)&&!m.flipped[i]&&exposedHand(a)&&hit(a,12))
  }
  function contact(x,y){
   if(inside(room)&&y>=211&&abs(x-152)<9)return darkROM.exits[room][0];
@@ -1629,5 +1733,5 @@ const vaatiBoss=(()=>{
   return 'Hold the line and watch for four blue shots'
  }
  return {here,reset,prepare,populate,update,animate,failScene,portal,portalStone,ground,layer,open,rollBlocked,contact,pass,
-  splitRoom,panel,strike,cane,arrow,objective,advice,busy,struggle,tap}
+  splitRoom,panel,strike,cane,arrow,objective,advice,busy,struggle,tap,exposedHand}
 })();

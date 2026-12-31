@@ -83,7 +83,7 @@ function guideCastle(){
   if(tiny||flipped>=0)return point(vaatiBoss.portalStone);
   if(m.arms){
    const arms=m.hands.filter((_,i)=>m.arms&(1<<i));
-   const exposed=arms.filter(a=>a.mode!=='burrow');
+   const exposed=arms.filter(vaatiBoss.exposedHand);
    return closest(exposed)||closest(arms.filter(a=>a.time>=30))||[x,y]
   }
   return split(row(152,168),[200,168])
