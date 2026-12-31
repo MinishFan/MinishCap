@@ -33,6 +33,7 @@ const vaatiBoss=(()=>{
  function reset(){
   if(b){
    for(const m of b.materials)m.dispose();
+   for(const g of b.geometry||[])g.dispose();
    b.robes?.animation.skeleton.dispose()
   }
   b=s=null;frac=0
@@ -41,7 +42,7 @@ const vaatiBoss=(()=>{
  function prepare(id,codes,types){
   reset();
   if(!here(id))return;
-  const d=D();s=d.vaati??={};b={materials:[],shots:new Map(),rays:[],age:0};
+  const d=D();s=d.vaati??={};b={materials:[],geometry:[],metals:new Map(),shots:new Map(),rays:[],age:0};
   if(id===PLAZA){
    b.expired=!!d.enemies?.timeout;
    if(!b.expired){darkEnemies.stopTimer?.();set(0x7c,false)}
@@ -248,7 +249,7 @@ const vaatiBoss=(()=>{
   const m=s.body;
   flash=.72;b.body.visible=true;aim=b.body;
   yield frames(192,(_,t)=>b.body.position.y=6*(1-t));
-  yield wait(120);b.hands[0].visible=true;yield wait(60);b.hands[1].visible=true;
+  yield wait(120);armArt(m,0);yield wait(60);armArt(m,1);
   yield wait(120);m.started=true;aim={position:hero.position,viewHeight:16.5};
   soundtrack.cue(soundtrack.track(room));darkCastle.milestone(185);save()
  }
@@ -285,25 +286,82 @@ const vaatiBoss=(()=>{
     // The luminous skin casts a shadow but doesn't pick up shadow
     // acne from the closely spaced backs of its own spikes.
     p.receiveShadow=false;
-    mat.roughness=.52;mat.normalScale.set(.17,.17);
+    mat.roughness=.62;mat.normalScale.set(.095,.095);
     // Keep Shadow DethI's BC5 relief. Give the shadow a cool edge
     // against the nearly black floor and some light under the spikes.
     mat.onBeforeCompile=shader=>{
      shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
        float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-       totalEmissiveRadiance+=vec3(.12,.038,.31)*rim*rim;`)
+       totalEmissiveRadiance+=vec3(.054,.045,.22)*rim*rim;`)
     }
    }
   }
   return o
  }
+ // The gold fittings share one finish per room. Build a tapered six-sided
+ // strip in the local plane of the setting, with a rounded cross section.
+ function trim(parent,points,radius,color=0xffbf32,glow=0x5a2402){
+  const key=color+':'+glow;
+  if(!b.metals.has(key)){
+   const mat=new T.MeshStandardMaterial({color,emissive:glow,metalness:.28,roughness:.31,side:T.DoubleSide});
+   b.metals.set(key,mat);b.materials.push(mat)
+  }
+  const pos=[],index=[],path=points.map(p=>new V(...p));
+  const n=path.length,last=n-1,closed=path[0].distanceToSquared(path[last])<1e-8;
+  const up=new V(0,0,1),tangent=new V(),a=new V(),v=new V(),p=new V();
+  if(abs(path[1].z-path[0].z)>abs(path[1].y-path[0].y))up.set(0,1,0);
+  for(let i=0;i<n;i++){
+   tangent.subVectors(path[i<last?i+1:closed?1:last],path[i?i-1:closed?last-1:0]).normalize();
+   a.crossVectors(tangent,up).normalize();v.crossVectors(tangent,a).normalize();
+   const r=Array.isArray(radius)?radius[i]:radius;
+   for(let j=0;j<6;j++){
+    const angle=j*pi/3;
+    p.copy(path[i]).addScaledVector(a,r*cos(angle)).addScaledVector(v,r*sin(angle));
+    pos.push(p.x,p.y,p.z);
+    const k=6*i+j,l=6*i+(j+1)%6;
+    if(i)index.push(k-6,l-6,k,l-6,l,k)
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setIndex(index);geo.computeVertexNormals();b.geometry.push(geo);
+  const piece=new T.Mesh(geo,b.metals.get(key));piece.castShadow=true;
+  parent.add(piece);return piece
+ }
+ function arc(parent,x,y,z,w,h,r,segments=12,start=0,end=2*pi){
+  return trim(parent,Array.from({length:segments+1},(_,i)=>{
+   const a=start+(end-start)*i/segments;
+   return [x+w*cos(a),y+h*sin(a),z]
+  }),r)
+ }
+ // Tilt the setting toward the gameplay camera. The native eye texture
+ // supplies the pupil, and the rising rim distinguishes open from sealed.
  function eye(parent,size=.78){
-  const a=model('GyorgEye',parent,0,0,0,size,.72*size,.94*size);
-  a.rotation.x=.52;a.userData.openScale=a.scale.clone();
-  return a
+  const o=group(parent);o.name='Eye guard';
+  o.scale.setScalar(size);o.userData.openScale=o.scale.clone();
+  const face=group(o);face.rotation.x=-.8;
+  o.iris=group(face);
+  o.lens=model('GyorgEye',o.iris,0,-.46,0,.94,.92,.89);
+  o.shutter=arc(face,0,0,.32,.4,.335,.052,10);
+  o.pupil=trim(face,[[0,-.157,.432],[0,.015,.452],[0,.144,.423]],
+   [.015,.114,.011],0x1c1225,0x080107);
+  o.spark=trim(face,[[-.185,.14,.405],[-.15,.195,.417],[-.112,.23,.391]],[.015,.063,.01],0xfff6d2,0xa48458);
+  if(inside(room))for(const sign of [-1,1]){
+   for(const y of [-.22,.11,.39])trim(face,[[sign*.26,y*.7,.21],[sign*.47,y,.08],[sign*.55,y+.12,.02]],[.073,.052,.006])
+  }
+  return o
  }
  function paint(a,base,glow=0){
   const m=a.children[0].material;m.color.setHex(base);m.emissive.setHex(glow)
+ }
+ function focusEye(o,color,glow,opened,dark=false){
+  paint(o.lens,color,glow);
+  o.spark.visible=o.shutter.visible=!dark;
+  o.pupil.visible=opened;
+  o.shutter.scale.set(opened?1:1.16,opened?1:1.36,1);
+  o.shutter.position.set(0,opened?0:.226,opened?0:-.057);
+  o.shutter.rotation.x=opened?0:1.4;
+  o.iris.rotation.x=opened?1.32:-1.6
  }
  // The wing exporter splits Keese's single skinned pair so each half
  // can attach to its own USA pivot. Bake a cycle once onto the split
@@ -361,161 +419,340 @@ const vaatiBoss=(()=>{
   mesh.updateMorphTargets();
   return mesh.morphTargetInfluences
  }
+ // All three faces share the eye from Shadow DethI, set into the robe
+ // or shell. The setting stays still as the eye tracks Link and blinks.
+ function regalia(form,o){
+  const first=form===1,final=form===3;
+  const setting=b.setting=group(o,0,first?1.12:final?2.16:1.75,first?.87:final?1.11:.93);
+  setting.rotation.x=-.8;
+  setting.translateZ(first?.065:final?.61:.39);
+  const size=first?.7:final?1.23:.86;
+  setting.scale.setScalar(size);
+  const lens=b.lens=group(setting);
+  b.core=model('VaatiCore',lens,0,-.416,0,1.52,.83,.5);
+  b.core.rotation.x=.18;
+  const lid=b.lid=group(setting);
+  trim(lens,[[0,-.27,.241],[0,-.15,.248],[0,.09,.25],[0,.23,.25]],
+   [.034,.176,.173,.027],final?0xffbe24:0xa40b31,final?0x9b4510:0x670316);
+  trim(lens,[[0,-.14,.42],[0,-.02,.428],[0,.12,.42]],[.018,.102,.016],0x100826,0x020108);
+  trim(lens,[[-.081,.13,.397],[-.059,.09,.419],[-.051,.053,.452]],[.007,.054,.009],0xfffce5,0xa48458);
+  // Taper the corners of the bezel into two sets of swept lashes.
+  for(const sign of [-1,1]){
+   const half=points=>points.map(([x,y,z])=>[x*sign,y,z]);
+   for(const top of [-1,1]){
+    trim(lid,half([[0,top*.407,.14],[.32,top*.36,.16],[.58,top*.23,.14],[.79,0,.1]]),[.068,.068,.064,.043])
+   }
+   if(!first){
+    trim(setting,half([[.48,.29,.12],[.67,.51,.08],[.68,.7,.04]]),[.087,.071,.003]);
+    trim(setting,half([[.69,-.12,.1],[.89,.01,-.02],[1.06,.31,-.13],[1.09,.55,-.21]]),[.05,.112,.067,.002]);
+    if(final)trim(setting,half([[.45,-.35,.13],[.76,-.48,.01],[.85,-.65,-.05]]),[.085,.071,.004])
+   }
+  }
+  if(first)return;
+  // A convex crescent, with the smaller tips curving back toward the
+  // forehead. Leave space above the crest for the two rear armour eyes.
+  const crown=b.crown=group(setting,0,final?1.35:1.08,-.14);
+  for(const sign of [-1,1]){
+   trim(crown,[[0,0,0],[.38*sign,.05,0],[.68*sign,.2,-.01],[.82*sign,.43,-.03],[.77*sign,.7,-.02]],
+    [.165,.165,.118,.074,.005]);
+   trim(crown,[[.25*sign,.01,0],[.41*sign,-.22,.04],[.35*sign,-.35,.08],[.17*sign,-.41,.12]],[.071,.06,.044,.005])
+  }
+  if(!final)crown.scale.set(.81,.76,.81);
+  trim(setting,[[0,.41,.13],[0,.57,.11],[0,.82,.055]],[.11,.124,.004]);
+  trim(crown,[[0,-.08,.12],[0,-.22,.14],[0,-.36,.1]],[.005,.124,.005],0xef3023,0x781209)
+ }
+ function regent(o){
+  b.robes=asset('Vaati',o,0,-.23,2.38,.83);
+  // The head and hands retain the wizard rig. Replace the short tunic
+  // with the floating, gold-edged split mantle of the first transformation.
+  b.robes.getObjectByName('royal_mantle').visible=false;
+  const a=b.robes.animation;
+  b.arms=a.bones.slice(0,a.bones.findIndex(j=>j.name==='head'));
+  b.shoulder=b.arms.findIndex(j=>j.name==='clavicle_L');
+  decodeMotion(a.clips.shot);
+  b.shell=trim(o,[[0,.08,0],[0,.18,0],[0,.46,0],[0,1.26,0],[0,1.69,0],[0,1.94,0],[0,2.26,0]],
+   [.84,1.02,1.03,.82,.73,.47,.02],0x241544,0x0b051e);
+  b.shell.scale.z=.82;
+  trim(o,[[-.76,.165,.49],[-.47,.135,.71],[0,.12,.82],[.47,.135,.71],[.76,.165,.49]],.046);
+  b.seal=trim(o,[[0,.19,.845],[0,.39,.87],[0,1.12,1.02],[0,1.61,.71]],[.022,.076,.073,.024]);
+  b.charge=spellArt('magic');o.add(b.charge);b.charge.visible=false;
+  for(const sign of [-1,1]){
+   const hem=points=>points.map(([x,y,z])=>[x*sign,y,z]);
+   trim(o,hem([[.47,2.84,.06],[.77,3.04,.02],[.89,3.29,-.02],[.85,3.57,-.06],[.72,3.78,0]]),[.112,.163,.104,.067,.004]);
+   const panel=trim(o,hem([[.38,1.82,.33],[.52,1.53,.5],[.58,1.15,.58],[.72,.42,.55],[.75,.15,.54]]),
+    [.098,.155,.132,.18,.12],0xbf1731,0x3a0513);
+   panel.scale.z=1.1;
+   trim(o,hem([[.33,1.82,.52],[.42,1.45,.64],[.55,.56,.76],[.59,.18,.72]]),[.058,.048,.042,.063]);
+   trim(o,hem([[.28,1.75,.47],[.64,1.63,.43],[.92,1.7,.3],[1.04,1.92,.22]]),[.081,.17,.086,.004]);
+   trim(o,hem([[.45,.17,.71],[.86,.13,.51],[1.13,.28,.21],[1.23,.56,.09]]),[.05,.136,.075,.003])
+  }
+ }
  function build(form){
   const o=b.body=group(active);o.name=['','Vaati Reborn','Vaati Transfigured','Vaati’s Wrath'][form];
-  const size=form===1?2.16:form===2?3.14:3.88;
-  b.shell=model('VaatiShadow',o,0,0,0,size,size*.84,size*.86);
-  b.core=model('VaatiCore',o,0,.49*size,.27*size,size*.58,size*.44,size*.36);
-  b.core.rotation.x=-.58;
+  const size=form===1?2.16:form===2?2.48:3.37;
   b.wings=[];b.hands=[];
-  if(form===1){
-   b.robes=asset('Vaati',o,0,-.17,2.52,.68);
-   for(const [x,y] of V1.horns){
-    const horn=shrineModel('GyorgFang',o,x/16,-.23,.31,.9,.42,-y/16-.77,0,0xf5c1a8);
-    horn.rotation.z=-Math.sign(x)*.44;horn.rotation.x=.53
-   }
-  }
-  if(form!==2)for(let i=0;i<2;i++){
-   const sign=i?1:-1,n=form===1?2:1;
-   for(let j=0;j<n;j++){
-    const [x,y]=form===1?V1.wings[2*j+1-i]:[V3.grip[i]*.75,-28];
-    const pivot=group(o,x/16,-y/16,0),w=(form===1?1.54:2.34)/(j+1);
-    const wing=model('VaatiWing'+i,pivot,sign*w*.46,-w*.22,0,w,w*.69,.51);
-    wing.rotation.x=-.72;paint(wing,0xb586ff,0x27094d);
-    b.wings.push({pivot,sign,j,targets:wingCycle(wing)})
-   }
-  }
+  if(form===1)regent(o);
+  else b.shell=model('VaatiShadow',o,0,0,0,size,size*.94,size*.89);
+  regalia(form,o);
   if(form===3)for(let i=0;i<2;i++){
-   const root=group(active);
-   root.joints=V3.size[i].slice(0,4).map((_,j)=>model('VaatiArm'+j,root,0,0,0,1.3,.76,1.02));
-   root.mark=shrineModel('ShrinePool',root,0,0,.78,.08,.78,0,0,0xffa718,0xa54407);
-   root.visible=!!s.body.started;b.hands.push(root)
+   const sign=i?1:-1,pivot=group(o,sign*1.26,1.63,-.26);
+   const wing=model('VaatiWing'+i,pivot,sign*1.16,-.33,0,2.45,1.63,.8);
+   wing.rotation.x=-1.24;paint(wing,0x7966bd,0x1e0f47);
+   b.wings.push({pivot,sign,targets:wingCycle(wing)});
+   b.hands.push(buildArm(i))
   }
-  b.orbs=Array.from({length:form===2?8:4},()=>eye(o,form===2?.78:.87));
-  b.shade=shadow(o,0,0,size*.93)
+  b.orbs=Array.from({length:form===2?8:4},()=>eye(o,form===2?.88:.81));
+  b.shade=shadow(o,0,0,size*1.09)
+ }
+ function buildArm(i){
+  const root=group(active),claw=root.claw=group(root);
+  root.name=i?'Wrath right arm':'Wrath left arm';
+  root.joints=V3.size[i].slice(0,4).map((_,j)=>{
+   const key='VaatiArm'+j,q=model(key,j===3?claw:root,0,0,0,j===3?1.57:1,.84-j*.045,1.12-j*.05);
+   // The split Shadow DethI meshes have their origins at the floor.
+   // Rotate about the centre of each segment instead.
+   q.children[0].position.y=-cache[key].size.y*.46;
+   return q
+  });
+  // The gold hooks roll with the palm. Its cuff frames the hollow under
+  // the overturned hand, centred on the Minish transfer.
+  // Keep the arm finish separate when the body fades over the portal.
+  const gold=0xffc239,glow=0x743002;
+  for(const s of [-1,0,1]){
+   const reach=s?.87:1.04;
+   trim(claw,[[s*.34,.07,.18],[s*.43,.20,reach*.60],
+    [s*.45,.09,reach*.91],[s*.38,-.29,reach]],[.17,.155,.105,.009],gold,glow)
+  }
+  root.cuff=trim(claw,Array.from({length:10},(_,k)=>{
+   const t=k*2*pi/9;return [.54*cos(t),.36*sin(t),0]
+  }),.115,gold,glow);
+  root.mark=model('ShrinePool',root,0,0,0,.87,.07,.87);
+  root.visible=!!s.body.started;
+  return root
  }
  function armArt(m,i){
-  const a=m.hands[i],hand=b.hands[i];
+  const a=m.hands[i],hand=b.hands[i],side=i?1:-1;
   hand.visible=!!(m.arms&(1<<i));
   if(!hand.visible)return;
-  const turned=m.flipped[i]>0,dx=a.x-m.x,dy=a.y-m.y;
-  const lifted=turned?0:a.mode==='warn'?sin(a.time*pi/72):
-   a.mode==='strike'?Math.max(0,1-a.time/10)**2:0;
-  const hidden=buried(a),dive=!turned&&a.mode==='dive'?a.time/30:0;
-  let x=m.x,y=m.y;
-  for(let j=0;j<4;j++){
-   const p=(j+1)/4,q=hand.joints[j],v=m.x+dx*p,w=m.y+dy*p+sin(pi*p)*7;
-   q.visible=!hidden&&(!dive||dive<1-j*.2);
-   if(!q.visible)continue;
-   q.position.set((x+v)/32,.22+sin(pi*p)*.56,(y+w)/32);
-   q.rotation.y=-Math.atan2(w-y,v-x);
-   q.scale.x=(hypot(v-x,w-y)/16+.19)/cache['VaatiArm'+j].size.x;
-   if(j===3){
-    q.position.set(a.x/16,turned?.68:.16,a.y/16);q.scale.x=1.55/cache.VaatiArm3.size.x;
-    q.rotation.z=turned?pi:0
-   }
-   q.position.y+=lifted*p*p*.92-dive*.68;
-   q.rotation.x=turned?0:lifted*(i?1:-1)*.52*p;
-   paint(q,turned?0xd4acfa:0x753aad,a.mode==='warn'||dive?0xff4711:turned?0x4e116a:0x17041c);
-   if(!turned&&a.mode==='warn')q.children[0].material.emissive.multiplyScalar(.26+.74*Math.max(0,1-abs(a.time/9-j)/1.44));
-   x=v;y=w
+  const turned=m.flipped[i]>0,hidden=buried(a),warn=!turned&&a.mode==='warn';
+  const roll=turned?clamp((900-m.flipped[i])/16,0,1):0;
+  const dive=!turned&&a.mode==='dive'?a.time/30:0,slam=a.mode==='strike'&&!turned;
+  const lift=warn?sin(a.time*pi/72):slam?Math.max(0,1-(a.time/10)**2):0;
+  const wave=sin(m.age*.075+i*pi),x=a.x/16,z=a.y/16,claw=hand.claw;
+  const yaw=Math.atan2((a.x-m.x)*.006,1)*(1-roll);
+  const h=.40+lift*1.36+(turned?.48*sin(pi*roll):slam?0:.075*(1+wave))-dive*1.52;
+  claw.visible=!hidden&&dive<.86;
+  claw.position.set(x,h,z);
+  claw.rotation.set(-lift*.56+dive*.86,yaw,side*pi*roll,'YXZ');
+  const opening=turned&&roll>.72;
+  hand.cuff.position.set(0,opening?-.42:0,opening?.125:-.43);
+  hand.cuff.rotation.x=opening?pi/2:0;
+  hand.cuff.scale.set(1,opening?1.5:1,1);
+  hand.mark.visible=opening||hidden&&a.time>30;
+  if(hand.mark.visible){
+   hand.mark.position.set(x,opening?.837+.024*wave:.09,z+(opening?.125:0));
+   hand.mark.rotation.y=m.age*.12;
+   paint(hand.mark,opening?0x190d32:0xffa718,opening?0x220d40:0xa54407)
   }
-  hand.mark.visible=turned||a.mode==='burrow'&&a.time>30;
-  hand.mark.position.set(a.x/16,turned?.73:.09,(a.y+(turned?2:0))/16);
-  hand.mark.rotation.y=turned?0:a.time*.15
+  if(hidden){
+   for(const q of hand.joints)q.visible=false;
+   return
+  }
+  // Sample the shoulder-to-wrist arc at three intervals. Extra length
+  // on both ends keeps the tapered joints nested as the elbow bends.
+  const sx=m.x/16+side*1.12,sy=1.22+b.body.position.y,sz=m.y/16+.12;
+  const wx=x-.44*sin(yaw),wz=z-.44*cos(yaw),wy=h-.23*lift;
+  const cx=(sx+wx)*.5+side*(1.12+.17*wave),cz=sz+(wz-sz)*.12-.46;
+  const cy=1.13+.26*wave+lift*1.22-dive*2.7;
+  let u=sx,v=sy,w=sz;
+  for(let j=0;j<4;j++){
+   const q=hand.joints[j];
+   if(j<3){
+    const t=(j+1)/3,l=1-t;
+    const nx=l*l*sx+2*l*t*cx+t*t*wx,ny=l*l*sy+2*l*t*cy+t*t*wy,nz=l*l*sz+2*l*t*cz+t*t*wz;
+    const dx=nx-u,dy=ny-v,dz=nz-w;
+    q.visible=dive<1-j*.12;
+    q.position.set((u+nx)/2,(v+ny)/2,(w+nz)/2);
+    q.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(dy,hypot(dx,dz)),'YXZ');
+    q.scale.x=(hypot(dx,dy,dz)+.49)/cache['VaatiArm'+j].size.x;
+    u=nx;v=ny;w=nz
+   }else q.visible=true;
+   paint(q,turned?0x9871d2:0x302454,warn||dive?0xff4711:turned?0x45145a:0x0b0925);
+   if(warn)q.children[0].material.emissive.multiplyScalar(.16+.84*Math.max(0,1-abs(a.time/9-j)/1.44))
+  }
  }
  function render(m){
   if(inside(room)){
    const inner=m.inner;
    if(!inner)return;
    for(const [i,p] of inner.eyes.entries()){
-    const o=b.orbs[i];o.visible=!inner.won;o.position.set(p.x/16,-V3.hover[(m.age>>3)&7]/16,p.y/16);
+    const o=b.orbs[i];o.visible=!inner.won;o.position.set(p.x/16,.51-V3.hover[(m.age>>3)&7]/16,p.y/16);
     const dir=(Math.round(Math.atan2(X()-p.x,p.y-Y())*8/pi)+16)%16;
-    o.rotation.y=i?0:(9-V3.pupil[dir][0])*.25;
-    paint(o,i?0x9ca48b:0xf3938c,i?0x1e1d23:m.hit?0xdc3000:light()?0x53061c:0)
+    o.rotation.y=i?0:(9-V3.pupil[dir][0])*.13;
+    o.rotation.z=.09*sin(m.age*.05+i);
+    const real=!i&&light();
+    focusEye(o,real?0xff3932:0x514167,real?m.hit?0xdc3000:0x6a0110:0x0d0620,true);
+    if(real)o.scale.setScalar(1.13+.055*cos(m.age*.14))
    }
    return
   }
   const f=m.form,root=b.body;
   if(!root)return;
-  if(m.started&&!m.exploding)root.visible=true;
+  if(m.started&&!m.exploding)root.visible=!m.hidden;
   if(f===3&&m.started&&!m.exploding){
-   // Keep the portal and shrinking animation behind Vaati visible.
+   // Fade the body at the portal, including its goldwork. The arms have
+   // independent wrist fittings and remain visible when they can hit Link.
    const front=Y()<74&&abs(X()-m.x)<42;
    if(b.front!==front){
     b.front=front;
     root.traverse(p=>{
      if(p.isMesh&&b.materials.includes(p.material)){
-      p.material.transparent=front;p.material.opacity=front?.28:1;p.material.needsUpdate=true
+      p.material.transparent=front;p.material.opacity=front?.26:1;p.material.needsUpdate=true
      }
     })
    }
   }
-  const h=f===3?-V3.bob[(m.age>>3)&7]/16:.27+sin(m.age*.05)*.08;
-  root.position.set(m.x/16,m.stun?.045:h,m.y/16);
+  const rise=m.recover?clamp((180-m.recover)/60,0,1):1;
+  const h=f===3?-.0625*V3.bob[(m.age>>3)&7]:.27+sin(m.age*.05)*.08;
+  root.position.set(m.x/16,m.stun?.045:.045+(h-.045)*rise,m.y/16);
   b.shade.position.y=.036-root.position.y;
-  const open=f===1?!m.guards.length:!!m.stun;
+  const open=f===1?!m.guards.length&&!m.guardsLocked:!!m.stun;
+  const charging=f===1?m.chargingMagic||m.chargingLaser:f===2?m.barrage>0:!!(m.volleyCharge||m.sparkCharge);
   if(f===1){
-   // The nested wizard is outside animateCast's top-level actor list.
-   // Reuse the Wizzrobe spell pose during the eye charge and laser.
-   const a=b.robes.animation,cast=m.chargingLaser||m.shots.some(p=>p.lane);
-   const name=cast?'shot':'wait';
-   if(a.name!==name)selectMotion(a,name,0);
-   const phase=(m.clock-193)%352;
-   a.frame=cast?clamp((phase-158)*.86,0,a.clip.frames):m.age%a.clip.frames;
-   sampleBones(a,a.frame,1)
+   if(m.started&&!m.exploding){
+    const scale=m.warpScale??1;
+    root.scale.set(Math.max(.02,scale),1+.1*(1-scale),Math.max(.02,scale))
+   }
+   // Keep the head seated in the high collar. Use the original upper
+   // limb tracks for casting without lifting the wizard out of the robe.
+   const a=b.robes.animation,cast=charging||m.castingFire||m.shots.some(p=>p.lane);
+   a.frame=m.age%a.clip.frames;sampleBones(a,a.frame,1);
+   if(cast){
+    const time=m.move==='laser'?32:Math.min(32,(m.timer||0)*.95);
+    sampleJoints(b.arms,a.clips.shot,time,Math.min(.9,time/10),b.shoulder)
+   }
+   b.charge.visible=!!m.chargingMagic;
+   if(b.charge.visible){
+    b.charge.position.set(0,1.37,1.21);
+    b.charge.rotation.set(-.8,0,m.age*.1);
+    b.charge.scale.setScalar(.32+1.23*m.timer/112+.055*sin(m.age*.5))
+   }
+   b.shell.material.emissive.setHex(m.hit?0xa82307:charging?0x410a48:0x0b051e)
+  }else{
+   paint(b.shell,f===2?0x312c79:0x211948,m.hit?0xb92905:charging?0x22124c:0x090521);
+   b.crown.rotation.z=(m.hit?.086:.028)*sin(m.age*(m.hit?.94:.05));
+   for(const w of b.wings){
+    const t=(m.age*.145)%w.targets.length,i=Math.floor(t);
+    w.targets.fill(0);w.targets[i]=1-(t-i);w.targets[(i+1)%w.targets.length]=t-i;
+    w.pivot.rotation.z=w.sign*(open?-.32:.14+.12*cos(m.age*.13))
+   }
   }
-  for(const w of b.wings){
-   const t=(m.age*.145+w.j*1.36)%w.targets.length,i=Math.floor(t);
-   w.targets.fill(0);w.targets[i]=1-(t-i);w.targets[(i+1)%w.targets.length]=t-i;
-   w.pivot.rotation.z=w.sign*(open?-.32:.18+.09*cos(m.age*.13+w.j))
+  const pulse=.5+.5*cos(m.age*.21);
+  const flashHit=m.hit>0||m.exploding;
+  paint(b.core,flashHit?0xffeed6:open?0xffdd97:0xff332b,flashHit?0xff490a:open?0x981504:0x500410);
+  b.lens.rotation.y=clamp((X()-m.x)/190,-.28,.28);
+  b.lens.scale.y=open?1+.08*pulse:.88;
+  b.lid.scale.y=open?1.07:.95;
+  if(f===1){
+   b.seal.visible=!open;
+   b.setting.visible=open
   }
-  paint(b.shell,f===1?0x653b8a:f===2?0x6a2a82:0x4f287c,m.hit?0xa82307:0x1d042c);
-  paint(b.core,open?0xffb073:0xba91ff,open?0x6a170a:0x31123a);
-  b.core.rotation.y=clamp((X()-m.x)/170,-.29,.29);
-  b.core.scale.y=(open?.45+.028*sin(m.age*.21):.081)*cache.VaatiShadow.size.x*b.shell.scale.x/cache.VaatiCore.size.y;
   for(const [i,o] of b.orbs.entries()){
    const p=f===1?m.guards[i]:f===2?V2.eyes[i]:(m.arms?V3.fold:V3.eyes)[i];
-   o.visible=!!p&&!m.stun&&!m.exploding;
+   const bit=1<<i;
+   o.visible=!!p&&!m.stun&&!m.exploding&&!(f===3&&(m.eyes&bit||m.recover>120));
    if(!o.visible)continue;
    const [x,y]=f===1?[p.x-m.x,p.y-m.y]:p;
-   o.position.set(x/16,f===3?1.17-V3.float[i*8+((m.age>>4)&7)]/16:f===2?1.35:.66,y/16+(f===3?.79:0));
-   let color=0xffc674,tint=0x9b2e09;
-   if(f===1&&p.dark){color=0x280b32;tint=0x35042d}
-   if(f===1&&m.chargingLaser)tint=m.age&4?0xf34033:0xff9a22;
-   if(f===2){
-    const bit=1<<i;
-    if(!(bit&m.revealed)){color=0x8db5cb;tint=0x052042}
-    else if(!(bit&m.mask)){color=0x5d4278;tint=0x211431}
-    else{color=0xff786f;tint=bit&m.touched?0xffd64d:0xc40513}
+   // Raise the rear arc over the silhouette at the 47° camera. Keep
+   // the scripted ground coordinates and the firing lanes untouched.
+   const altitude=f===1?.72+clamp(-y*.059,0,1.56):f===2?1.32-y/43:.62-V3.float[i*8+((m.age>>4)&7)]/16;
+   o.position.set(x/16,altitude,y/16+(f===3?1.11:0));
+   let color=0xff4b2d,tint=0x840d04,show=true;
+   if(f===1){
+    if(p.dark){color=0x260d61;tint=0x0c0133;show=false}
+    if(m.chargingLaser)tint=m.age&4?0xf34033:0xff9a22;
+    if(m.chargingMagic)tint=0x7311b5
+   }else if(f===2){
+    if(!(bit&m.revealed)){color=0x3945ae;tint=0x0a124a;show=false}
+    else if(!(bit&m.mask)){color=0x36c8ff;tint=0x07549a;show=false}
+    else if(bit&m.touched)tint=0xffcf52
+   }else if(m.arms){
+    color=0x4a3da8;tint=0x170942;show=false
+   }else if(m.volleyCharge){
+    const t=clamp(1-m.volleyCharge/100,0,1);
+    color=t>.55?0x9ffaff:0xff9f40;tint=t>.55?0x38beff:0xf4610a
    }
-   if(f===3&&m.eyes&(1<<i)){color=0x8effc1;tint=0x046338}
-   const focus=f===1?m.chargingLaser:f===2?m.revealed&m.mask&(1<<i):!m.arms&&m.wait<38;
+   const focus=f===1?charging:f===2?show:!!m.volleyCharge;
    o.scale.copy(o.userData.openScale);
-   if(focus)o.scale.multiplyScalar(1.13+.068*cos(m.age*.19));
-   o.rotation.z=.16*sin(.068*m.age+.74*i);
-   paint(o,color,tint)
+   if(focus)o.scale.multiplyScalar(1.05+.096*cos(m.age*.19));
+   if(f===3&&m.arms)o.scale.multiplyScalar(.82);
+   o.rotation.z=.095*sin(.068*m.age+.74*i);
+   focusEye(o,color,tint,show,f===1&&p.dark)
   }
   if(f===3&&m.started)for(let i=0;i<2;i++)armArt(m,i)
+ }
+ // Share the geometry and materials for each spell across repeated
+ // volleys. The scene keeps a separate transform for each live shot.
+ function spellArt(type){
+  b.spells??=new Map();
+  if(!b.spells.has(type)){
+   const template=new T.Group();
+   if(type==='laser'){
+    trim(template,[[0,.11,0],[0,.11,1]],.255,0xe52343,0xb50123);
+    trim(template,[[0,.32,0],[0,.32,1]],.116,0xffffbf,0xffcb55);
+    trim(template,[[0,0,0],[0,1,0]],.152,0xff7048,0xf5451b)
+   }else if(type==='patch'){
+    shrineModel('ShrinePool',template,0,0,1.02,.08,1.02,.1,0,0x542169,0x300335);
+    for(const side of [-1,1]){
+     const shard=shrineModel('ObjBlueQuartz',template,side*.17,side*.08,.55,.7,.52,.16,side*.64,0x8932d6,0x420978);
+     shard.rotation.z=-side*.44
+    }
+   }else{
+    const magic=type==='magic',flame=type==='fire',back=type==='return',volley=type==='tennis'||back;
+    const c=magic?0x7523b7:flame?0xff5809:back?0xffce36:volley?0x1497ff:0x754dff;
+    const halo=magic?0x600088:flame?0xed2500:back?0xee8506:volley?0x168ef2:0x4227bb;
+    const orb=model('GyorgEye',template,0,-.32,0,.64,.64,.64);
+    orb.children[0].material.map=null;paint(orb,c,halo);
+    const spark=model('GyorgEye',template,0,-.175,.185,.39,.39,.39);
+    spark.children[0].material.map=null;
+    paint(spark,magic?0x180629:0xfffbe3,magic?0x13001a:0xc2ecff);
+    if(flame){
+     trim(template,[[0,0,0],[.09,.36,0],[-.07,.63,0],[.08,.82,0]],[.32,.22,.11,.008],c,halo)
+    }else if(volley){
+     for(const side of [-1,1]){
+      trim(template,[[.25*side,0,0],[.24*side,.31,-.04],[.08*side,.83,-.08]],[.062,.081,.002],c,halo)
+     }
+    }else{
+     const path=Array.from({length:13},(_,i)=>{
+      const r=magic?.44:i%2?.54:.38;
+      return [cos(i*pi/6)*r,sin(i*pi/6)*r,.08*cos(i*pi/3)]
+     });
+     trim(template,path,.035,magic?0xd467fe:0x80e5ff,magic?0x7d126e:0x208ede)
+    }
+   }
+   b.spells.set(type,template)
+  }
+  const o=b.spells.get(type).clone();
+  active.add(o);return o
  }
  function projectiles(m){
   for(const [p,o] of b.shots)if(!m.shots.includes(p)&&!m.patches?.includes(p)){
    o.removeFromParent();b.shots.delete(p)
   }
   for(const p of m.patches||[])if(!b.shots.has(p)){
-   const o=shrineModel('ShrinePool',active,p.x/16,p.y/16,1.02,.08,1.02,.13,0,0x542169,0x300335);
-   b.shots.set(p,o)
+   const o=spellArt('patch');o.position.set(p.x/16,0,p.y/16);b.shots.set(p,o)
   }
   for(const p of m.shots){
    let o=b.shots.get(p);
    if(p.type==='laser'&&p.lane){
-    if(!o){
-     o=group(active);b.shots.set(p,o);
-     const len=(212-p.y)/16;
-     shrineModel('ObjBlueQuartz',o,0,len/2,.45,.28,len,0,0,0xff4430,0xe90a15);
-     shrineModel('ObjBlueQuartz',o,0,len/2,.22,.33,len,0,0,0xffefcf,0xffcf53)
-    }
-    o.position.set(p.x/16,.32,p.y/16);o.scale.x=.9+.26*sin(b.age*.55);continue
+    if(!o){o=spellArt('laser');b.shots.set(p,o)}
+    const warn=p.lead>0,emitter=b.orbs[m.guards.findIndex(e=>e.i===p.i)];
+    const stem=o.children[2],height=warn?.36:1;
+    o.position.set(p.x/16,.06,p.y/16);
+    o.children[1].visible=!warn;
+    o.scale.set(warn?.23+.14*sin(m.age*.55):1+.08*sin(m.age*.55),height,Math.max(.01,212-p.y)/16);
+    stem.scale.set(1,((emitter?.position.y||0)+b.body.position.y)/height,o.scale.x/o.scale.z);
+    continue
    }
    if(p.type==='rock'||p.type==='pool'){
     if(!o){
@@ -528,19 +765,16 @@ const vaatiBoss=(()=>{
     o.model.position.y=(p.alt||0)/16+.11;o.model.rotation.y=b.age*.14;
     continue
    }
-   if(!o){
-    const magic=p.type==='magic',light=p.type==='tennis'||p.type==='beam';
-    const color=light?0xffffa7:magic?0x5b0d98:p.type==='electric'?0x94ecff:0xff9a4f;
-    const glow=light?0xce8327:magic?0x580668:p.type==='electric'?0x2479d3:0xdc2304;
-    o=group(active);b.shots.set(p,o);
-    shrineModel('ObjBlueQuartz',o,0,0,.44,.55,.44,0,0,color,glow);
-    shrineModel('ObjBlueQuartz',o,0,0,.35,.65,.32,-.05,1,color,glow).rotation.z=1.3;
-    if(magic)o.scale.setScalar(1.7)
+   const type=p.reflected?'return':p.type;
+   if(!o||o.name!==type){
+    o?.removeFromParent();o=spellArt(type);o.name=type;b.shots.set(p,o)
    }
-   o.position.set(p.x/16,.22,p.y/16);o.rotation.y=b.age*.23;o.rotation.x=sin(b.age*.19)*.36
+   const spin=type==='magic'||type==='electric';
+   o.position.set(p.x/16,.43+(p.alt||0)/16,p.y/16);
+   o.rotation.set(-.8,0,spin?m.age*.145:p.reflected?pi:0);
+   o.scale.setScalar((type==='magic'?1.54:1)+.07*sin(m.age*.32));
    if(p.bound){
-    o.position.y=.79;o.scale.setScalar(2.8+.37*sin(b.age*.46));
-    o.rotation.z=cos(b.age*.31)
+    o.position.y=.79;o.scale.setScalar(2.4+.28*sin(m.age*.46))
    }
   }
  }
@@ -563,7 +797,12 @@ const vaatiBoss=(()=>{
   m.hit=12;m.damage+=amount;sound('block');effect(m.x,m.y,.42);
   if(m.form===1&&!m.vulnerable)m.vulnerable=72;
   if(m.form===3){
-   if(m.damage>=8)m.dead=true;
+   // VaatiWrath.unk_84 counts three separate eight-HP knockdowns.
+   if(m.damage>=8){
+    m.phase=(m.phase??0)+1;
+    if(m.phase>=3)m.dead=true;
+    else{m.stun=m.damage=0;m.recover=180;save()}
+   }
    return
   }
   const limits=m.form===1?V1.limits:V2.limits;
@@ -572,26 +811,34 @@ const vaatiBoss=(()=>{
   if(m.phase===3){m.dead=true;return}
   m.damage=0;m.shots=[];m.clock=0;m.stun=0;
   if(m.form===1){
-   [m.x,m.y]=pick(V1.teleport);renewGuard(m)
+   m.seq=m.pattern=m.timer=m.vulnerable=0;
+   m.move='recover';m.guardsLocked=true
   }else{
    sanctuary.dispel();renewEyes(m)
   }
   flash=.21;save()
  }
- function renewGuard(m){
+ function renewGuard(m,rush=false){
   m.guards=Array.from({length:m.phase?4:2},(_,i)=>({x:m.x,y:m.y,i,dark:m.phase===2,suction:0}));
-  m.angle=0;m.vulnerable=0;m.chargingLaser=false;orbit(m)
+  m.angle=m.vulnerable=m.timer=0;m.guardsLocked=rush;
+  m.move=rush?'renew':'drift';
+  if(!rush){m.pattern=1;m.driftTicks=80;m.direction=pick([-1,1])}
+  orbit(m)
  }
  function orbit(m){
   const count=m.phase?4:2;
+  const scale=m.move==='gather'?Math.max(.14,1-m.timer/48):
+   m.move==='magic'||m.move==='holding'?.14:
+   m.move==='renew'||m.move==='release'?.14+.86*m.timer/16:1;
   for(const a of m.guards){
    const t=m.angle+2*pi*a.i/count;
-   a.x=m.x+cos(t)*31;a.y=m.y+sin(t)*25
+   a.x=m.x+cos(t)*36*scale;a.y=m.y-9+sin(t)*28*scale
   }
  }
  function renewEyes(m){
   m.mask=m.phase?pick(V2.masks.filter(n=>n!==m.mask)):0xf0;
   m.revealed=m.touched=m.window=m.stun=m.chargeTime=0;
+  m.barrage=m.volley=0;m.rocks=false;m.shots=[];
   m.rest=V2.wait[m.phase*2];m.destination=null;
  }
  function fire(m,x,y,type,angle=0,speed=1.65,i=0){
@@ -621,7 +868,7 @@ const vaatiBoss=(()=>{
  function held(p){
   p.x=X();p.y=Y();
   if(b.pressed){p.effort+=1+Math.floor(gameRandom()*2);b.pressed=false}
-  if(++p.elapsed>=60&&p.elapsed%30===0)roadHurt(1,8/60);
+  if(++p.elapsed>=60&&p.elapsed%30===0)roadHurt(.5,8/60);
   if(--p.life>0&&p.effort<49&&hp>0)return;
   p.life=0;p.bound=false;b.binding=null;
   if(hp>0){hurt=16/60;effect(p.x,p.y,.65);release(hero);sky.objective(false)}
@@ -632,9 +879,20 @@ const vaatiBoss=(()=>{
    if(p.type==='laser'&&p.lane){
     const eye=m.guards.find(e=>e.i===p.i);
     if(!eye){p.life=0;continue}
-    p.x=eye.x;
+    p.x=eye.x;p.y=eye.y+4;
+    if(p.lead>0){p.lead--;p.life--;continue}
     if(abs(X()-p.x)<=5&&Y()>=p.y-4&&Y()<=212)injured();
     p.life--;continue
+   }
+   if(p.type==='fire'&&p.flight!==undefined){
+    if(p.flight>0){
+     p.x+=p.vx;p.y+=p.vy;
+     p.alt*=1-1/p.flight;p.flight--
+    }
+    if(near(p.x,p.y)<8&&grounded()&&!hurt&&!sequence&&!rolling&&!busy()){
+     roadHurt(.5);sanctuary.dispel();p.life=0
+    }else p.life--;
+    continue
    }
    if(p.type==='rock'){
     p.alt-=p.velocity;p.velocity+=V2.projectile.gravity;
@@ -661,21 +919,26 @@ const vaatiBoss=(()=>{
    }
    if(p.type==='magic'){
     if(sucked(p)){p.life=0;effect(p.x,p.y,.37);continue}
-    const a=Math.atan2(X()-p.x,Y()-p.y);
-    p.vx=.955*p.vx+.045*sin(a)*.95;p.vy=.955*p.vy+.045*cos(a)*.95
+    if(!(p.life&3)){
+     const a=Math.atan2(p.vx,p.vy),delta=Math.atan2(X()-p.x,Y()-p.y)-a;
+     const turn=a+clamp(Math.atan2(sin(delta),cos(delta)),-pi/16,pi/16);
+     p.vx=sin(turn);p.vy=cos(turn)
+    }
    }
    p.x+=p.vx;p.y+=p.vy;
    if(p.x<0||p.y<0||p.y>240||p.x>W*16||--p.life<=0){p.life=0;continue}
    if(p.reflected){
     const target=m.y+V3.eyes[p.i][1];
     if(p.y<=target){
+     p.life=0;
      if(abs(p.x-(m.x+V3.eyes[p.i][0]))<10){
       m.eyes|=1<<p.i;effect(p.x,p.y,.37);sound('block');
+      // The first missing eye reopens in 60 ticks unless all four fell.
+      m.volleyTime=Math.min(m.volleyTime??120,60);
       if(m.eyes===15){
-       m.stun=240;m.damage=0;sanctuary.dispel();flash=.31;save()
+       m.volleyTime=0;m.stun=240;m.damage=0;sanctuary.dispel();flash=.31;save()
       }
      }
-     p.life=0
     }
     continue
    }
@@ -688,32 +951,134 @@ const vaatiBoss=(()=>{
  }
  function firstTick(m){
   if(busy())return;
-  const t=(m.clock-193)%352;
-  // VaatiBall action 5 halts the orbit before the eye lasers. Each
-  // surviving eye projects straight south to Y=0xd4 (v1EyeLaser.c).
-  m.chargingLaser=m.guards.length>0&&m.phase>0&&t>=158&&t<190;
-  if(!m.guards.length){
-   if(m.vulnerable&&!--m.vulnerable)renewGuard(m);
-   return
+  function change(move){m.move=move;m.timer=0}
+  // VaatiRebornEnemy uses independent counters for movement (six slots)
+  // and attacks (four or five). Keep both in the saved encounter.
+  function schedule(){
+   const i=m.pattern;m.pattern=(i+1)%6;
+   m.warps=0;m.driftTicks=1;
+   if(!(i&1)){
+    if(!m.phase)m.driftTicks=80;
+    else if(!i)m.warps=1;
+    else if(m.phase===1){
+     if(gameRandom()<.5)m.driftTicks=80;
+     else if(i===4)m.warps=1
+    }else if(i===2)m.warps=gameRandom()<3/16?0:1;
+    else if(gameRandom()>=10/32)m.warps=pick([2,3])
+   }
+   if(m.warps)m.driftTicks=16;
+   else m.direction=pick([-1,1]);
+   change('drift')
   }
-  if(m.clock>192){
-   if(t===0){
-    [m.x,m.y]=pick(V1.teleport);effect(m.x,m.y);m.seq++
-   }
-   if(t>0&&t<160&&t%36===1){
-    const v=V1.flame[(m.seq+t)%8];
-    fire(m,m.x,m.y,'fire',(v-2)*.11);
-    if(m.phase>0)fire(m,m.x,m.y,'fire',(2-v)*.15+.15)
-   }
-   if(t===190&&m.phase>0){
-    const life=64+Math.floor(gameRandom()*64);
-    for(const e of m.guards)m.shots.push({x:e.x,y:e.y+4,type:'laser',lane:true,life,i:e.i});
-    sound('portalSpell')
-   }
-   if(t===265&&m.phase===2)fire(m,m.x,m.y,'magic',0,.95)
-  }else m.x=168+16*sin(m.clock*pi/96);
-  if(!m.chargingLaser&&!m.shots.some(a=>a.lane))m.angle+=.027+.006*m.phase;
+  function attack(){
+   const i=m.seq;m.seq=(i+1)%(m.phase?5:4);
+   if(!m.phase)change(i&1?'gather':'fire');
+   else if(m.phase===1)change(i&1?'gather':i===4&&gameRandom()<.5?'fire':'aim');
+   else change(gameRandom()<[0,6/32,22/32,0,1][i]?'fire':'aim')
+  }
+  function lasers(lead){
+   const life=64+Math.floor(gameRandom()*64);
+   for(const e of m.guards)m.shots.push({x:e.x,y:e.y+4,type:'laser',lane:true,life,lead,i:e.i});
+   sound('portalSpell')
+  }
+  // Adopt old checkpoints without replacing surviving eyes or live spells.
+  if(!m.move){
+   m.pattern=1;m.driftTicks=80;m.direction=1;m.seq=0;
+   change(m.shots.some(p=>p.type==='magic')?'holding':m.shots.some(p=>p.lane)?'laser':m.chargingLaser?'aim':'drift')
+  }
+  const t=++m.timer;
+  if(!m.guards.length&&m.move!=='recover'&&m.move!=='open')change('open');
+  switch(m.move){
+   case 'open':
+    if(m.vulnerable?!--m.vulnerable:m.timer>=192)change('recover');
+    break;
+   case 'recover':
+    if(t>=20)renewGuard(m,true);
+    break;
+   case 'renew':
+   case 'release':
+    if(t>=16)schedule();
+    break;
+   case 'drift':
+    if(!m.warps){
+     m.x+=m.direction*.625;
+     if(m.x<=88||m.x>=248)m.direction*=-1
+    }
+    if(t>=m.driftTicks){
+     if(m.warps){change('fade');sound('vaatiVanish');effect(m.x,m.y)}
+     else attack()
+    }
+    break;
+   case 'fade':
+    if(t>=32)change('hidden');
+    break;
+   case 'hidden':
+    if(t>=16){
+     // GBA room-relative teleport destinations include a 16 px inset.
+     if(m.warps===1&&X()>=88&&X()<=248&&Y()>=112&&Y()<=184&&gameRandom()<.5){
+      m.x=Math.round(X());m.y=Math.round(Y())-24
+     }else{
+      m.warpIndex=((m.warpIndex||0)+1+Math.floor(gameRandom()*4))%V1.teleport.length;
+      const [x,y]=V1.teleport[m.warpIndex];
+      m.x=x+16;m.y=y+16
+     }
+     change('return');effect(m.x,m.y);sound('portalSpell')
+    }
+    break;
+   case 'return':
+    if(t>=32){
+     if(--m.warps)change('drift');
+     else attack()
+    }
+    break;
+   case 'fire':
+    // Lock the fan at the first cast marker. V1FireProjectile target
+    // offsets are indexed by facing and shot number, not by player motion.
+    if(t===34)m.facing=V1.flame[(Math.round(Math.atan2(X()-m.x,m.y-Y())*4/pi)+8)%8];
+    if(t>=160)schedule();
+    else if(t>=34&&(t-34)%16===0){
+     const [dx,dy]=(m.facing===2?
+      [[0,16],[-48,48],[-32,64],[32,64],[48,48],[80,80],[0,80],[-80,80]]:
+      [[16,0],[64,-48],[80,-32],[80,0],[80,32],[64,48],[32,16],[48,0]])[(t-34)/16];
+     const flight=Math.ceil(hypot(dx,dy)/2);
+     m.shots.push({type:'fire',x:m.x,y:m.y-16,vx:(m.facing===4?-dx:dx)/flight,vy:dy/flight,alt:8,flight,life:flight+15})
+    }
+    break;
+   case 'gather':
+    if(t>=48)change('magic');
+    break;
+   case 'magic':
+    if(t===48)sound('portalSpell');
+    if(t>=112){fire(m,m.x,m.y-16,'magic',0,1);change('holding');effect(m.x,m.y-16)}
+    break;
+   case 'holding':
+    if(!m.shots.some(p=>p.type==='magic'))change('release');
+    break;
+   case 'aim':
+    // 32 ticks of preparation plus 34 to the cast marker. Each eye
+    // gives a separate, harmless warning before the beam goes live.
+    if(t>=66){change('laser');m.sweeps=0;lasers(34)}
+    break;
+   case 'laser':
+    if(!m.shots.some(p=>p.lane)){
+     if(m.phase===2&&m.sweeps<4&&gameRandom()<.5){
+      m.sweeps++;m.direction=X()<m.x?-1:1;lasers(0)
+     }else change('rest')
+    }
+    if(m.sweeps&&m.move==='laser')m.x=clamp(m.x+m.direction*.625,88,248);
+    break;
+   case 'rest':
+    if(t>=48)schedule();
+    break
+  }
+  m.chargingLaser=m.move==='aim';m.chargingMagic=m.move==='magic';m.castingFire=m.move==='fire';
+  m.hidden=m.move==='hidden';
+  m.warpScale=m.hidden?0:m.move==='fade'?1-m.timer/32:m.move==='return'?m.timer/32:1;
+  m.guardsLocked=m.warpScale<1||m.move==='fade'||m.move==='recover'||m.move==='renew'||m.move==='release'||
+   m.move==='holding'||m.chargingMagic||m.move==='gather'&&m.timer>=32;
+  if(!m.guardsLocked&&!m.chargingLaser&&m.move!=='laser')m.angle+=.05+.006*m.phase;
   orbit(m);
+  if(m.guardsLocked)return;
   for(const a of m.guards){
    if(a.dark&&sucked(a)&&++a.suction>=12){a.dark=false;effect(a.x,a.y,.48);sound('block')}
    if(near(a.x,a.y)<9)injured()
@@ -737,12 +1102,24 @@ const vaatiBoss=(()=>{
   if(!dropROM.patches[b.top[index]])return;
   roadHurt(.25,24/60);sanctuary.dispel()
  }
- // VaatiTransfiguredType0Action4 and V2Projectile types 0 and 1.
- // The falling rock only emits FX_ROCK. There is no random item roll.
+ // VaatiTransfiguredType0Action4–6. In the last round the rock timer
+ // switches to the selected attack with five ticks still on the clock.
  function barrage(m){
   const P=V2.projectile;
   if(!m.barrage)return;
-  if(!--m.barrage)return;
+  if(!--m.barrage){m.volley=0;m.rocks=false;return}
+  if(!m.rocks&&m.volley){
+   const aimed=m.volley===3;
+   if(m.barrage%(aimed?32:16))return;
+   const speed=P.speed[2]*((m.revealed&m.mask)===m.mask?.5:1);
+   if(aimed)fire(m,m.x,m.y-32,'electric',0,speed);
+   else{
+    // V2Projectile type 2 chooses one of the sixteen even directions.
+    const a=pi*Math.floor(gameRandom()*16)/8;
+    m.shots.push({type:'electric',x:m.x,y:m.y,vx:sin(a)*speed,vy:-cos(a)*speed,life:300})
+   }
+   return
+  }
   if(!(m.barrage&7)){
    const roll=Math.floor(gameRandom()*256);
    if(m.rocks){
@@ -754,31 +1131,41 @@ const vaatiBoss=(()=>{
      vx:P.speed[0]*sin(a),vy:-P.speed[0]*cos(a)})
    }
   }
-  if(m.rocks&&m.phase===2&&m.barrage<6){m.rocks=false;m.barrage=128}
+  if(m.rocks&&m.phase===2&&m.barrage<6){m.rocks=false;m.barrage=m.volley===2?64:128}
  }
- // sub_08040934 starts with a pool attack, then rotates through five
- // attack slots. The last phase appends the pools to a rock barrage.
- function chooseAttack(m){
-  if(m.attackSlot==null){m.attackSlot=0;return 1}
-  if((Math.floor(gameRandom()*64)&0x3e)>=0x2f)return 0;
-  m.attackSlot=(m.attackSlot+1)%5;
-  const variation=pick(V2.attacks);
-  if(m.attackSlot===1)return variation?3:1;
-  return m.attackSlot>=3&&!variation?1:variation
+ // sub_08040934 starts with a pool attack, then rotates through five slots.
+ function chooseAttack(m,exposed=false){
+  let variation;
+  if(exposed)variation=3;
+  else if(m.attackSlot==null){m.attackSlot=0;variation=1}
+  else{
+   if((Math.floor(gameRandom()*64)&0x3e)>=0x2f)return;
+   m.attackSlot=(m.attackSlot+1)%5;
+   variation=pick(V2.attacks);
+   if(m.attackSlot===1)variation=variation?3:1;
+   else if(m.attackSlot>=3&&!variation)variation=1
+  }
+  if(!variation)return;
+  m.volley=variation===1?0:variation;
+  m.rocks=m.phase===2||(!m.volley&&(m.attackSlot===4?gameRandom()<.5:!!(m.attackSlot&1)));
+  m.barrage=!m.rocks&&m.volley===2?64:128;
+  if(m.rocks||!m.volley)sound('crack')
  }
  function secondTick(m){
   patchContact(m);
   if(sequence)return;
-  barrage(m);
-  if(m.stun){
-   if(!--m.stun)renewEyes(m);
+  const expired=m.window&&!--m.window;
+  if(m.stun||(expired&&m.touched===m.mask)){
+   // Cancel before the next projectile or movement tick, including when
+   // loading an older save taken with an attack still queued during stun.
+   m.barrage=m.volley=m.chargeTime=m.touched=m.window=0;
+   m.rocks=false;m.shots.length=0;m.destination=null;
+   if(!m.stun){m.stun=192;sanctuary.dispel();flash=.31;save()}
+   else if(!--m.stun)renewEyes(m);
    return
   }
-  if(m.window&&!--m.window){
-   if(m.touched===m.mask){
-    m.stun=192;sanctuary.dispel();flash=.31;m.shots=[];save()
-   }else m.touched=0
-  }
+  if(expired)m.touched=0;
+  barrage(m);
   if((m.revealed&m.mask)===m.mask){
    // Redirect away from the exposed quadrant as in vaatiTransfigured.c
    // so the orbit cannot park on top of the four required split panels.
@@ -786,19 +1173,14 @@ const vaatiBoss=(()=>{
    const d=hypot(x-m.x,y-m.y);
    if(d>1){m.x+=(x-m.x)/d;m.y+=(y-m.y)/d}
    else{m.x=x;m.y=y}
-   if(++m.chargeTime%360===0)fire(m,m.x,m.y,'electric');
+   if(++m.chargeTime%360===0&&!m.barrage)chooseAttack(m,true);
    return
   }
   if(m.rest>0){m.rest--;return}
   if(!m.destination){
+   if(m.barrage)return;
    m.destination=pick((m.seq%2?V2.far:V2.near).filter(([x,y])=>x!==m.x||y!==m.y));
-   const variation=chooseAttack(m);
-   if(variation===1){
-    m.rocks=m.phase===2||(m.attackSlot===4?gameRandom()<.5:!!(m.attackSlot&1));
-    m.barrage=128;sound('crack')
-   }
-   else if(variation===2)fire(m,m.x,m.y,'electric',0,V2.projectile.speed[2]);
-   else if(variation===3)for(let i=-1;i<=1;i++)fire(m,m.x,m.y,'electric',.31*i);
+   chooseAttack(m);
    m.seq++
   }
   const [x,y]=m.destination,d=hypot(x-m.x,y-m.y),speed=.42+.11*m.phase;
@@ -808,7 +1190,8 @@ const vaatiBoss=(()=>{
  }
  function enterArm(m,index,num){
   const id='h138_'+num,e=darkROM.entities[id].find(a=>a.kind==='enemy');
-  m.inner={room:num,i:index,remaining:1800-60*Math.floor((900-(m.flipped[index]||900))/60),
+  // sub_08043DB0 deducts whole seconds left on the overturned arm.
+  m.inner={room:num,i:index,remaining:1800-60*Math.floor((m.flipped[index]||0)/60),
    eyes:Array.from({length:8},(_,i)=>({x:e.x,y:e.y,t:0,dir:i&3}))};
   m.shots=[];m.hit=0
  }
@@ -824,7 +1207,7 @@ const vaatiBoss=(()=>{
   const inner=m.inner;
   inner.remaining--;
   if(inner.remaining<=0){begin(leaveArm());return}
-  if(inner.remaining<=300&&inner.remaining%(inner.remaining<120?16:32)===0)sound('block');
+  if(inner.remaining<210&&inner.remaining%(inner.remaining<120?16:32)===0)sound('block');
   if(inner.won)return;
   for(const [i,p] of inner.eyes.entries()){
    if(p.t<=0){
@@ -882,11 +1265,28 @@ const vaatiBoss=(()=>{
   }
   if(!tiny&&near(a.x,a.y)<12)injured()
  }
+ // V3ElectricProjectile actions 3–4. Aim once, then sweep in steps of
+ // 1/32 turn. Finish the sweep before a new four-Link formation is due.
+ function sparkSweep(m){
+  const i=Math.floor(gameRandom()*8),offset=[6,9,9,12,6,9,9,9][i];
+  m.sparkCount=[5,6,7,8,5,6,7,6][i];
+  m.sparkAngle=Math.atan2(X()-m.x,Y()-m.y)+(m.phase===2?offset>>1:offset)*pi/16;
+  m.sparkCharge=16
+ }
  function lastTick(m){
+  m.phase??=0;
   if(m.stun){
-   if(!--m.stun){m.eyes=m.damage=0;m.wait=60}
+   if(!--m.stun){m.damage=0;m.recover=180}
    return
   }
+  if(m.recover){
+   // 60 ticks shaking off the hit, 120 rising back into position.
+   if(--m.recover===120)m.eyes=0;
+   if(!m.recover)sparkSweep(m);
+   return
+  }
+  // The USA Cane hint is retired once the first arm has been flipped.
+  if(m.arms!==3||m.flipped.some(Boolean))m.hinted=true;
   if(!m.hinted&&m.hint>0&&!--m.hint&&grounded()){
    m.hinted=true;begin(sky.say(E,0xb70));return
   }
@@ -896,16 +1296,48 @@ const vaatiBoss=(()=>{
    if(m.clock%180===0&&!tiny)fire(m,m.x,m.y,'electric');
    return
   }
+  // An older save can have shots in flight without a volley timer or
+  // source assignments. Replay that windup without losing arm progress.
+  if(m.volleyTime==null){
+   m.volleyTime=0;m.wait=120;
+   if(m.eyes||m.shots.some(p=>p.type==='tennis')){
+    m.eyes=0;m.shots=[]
+   }
+  }
+  if(m.volleyTime){
+   if(!--m.volleyTime){m.eyes=0;m.shots=[];sparkSweep(m)}
+   return
+  }
   if(tiny)return;
-  if(--m.wait<=0){
-   if(m.seq++%3===2){
-    for(let i=-1;i<=1;i++)fire(m,m.x,m.y,'electric',i*.36);
-    m.wait=120
-   }else if(abs(X()-m.x)<65){
-    m.eyes=0;
-    for(const [i,[x,y]] of V3.eyes.entries())fire(m,m.x+x,m.y+y,'tennis',0,1.1,i);
-    m.wait=276
-   }else m.wait=30
+  if(m.sparkCharge){
+   if(!--m.sparkCharge){
+    const speed=(m.phase?480:352)/256;
+    m.shots.push({x:m.x,y:m.y,type:'electric',life:180,vx:sin(m.sparkAngle)*speed,vy:cos(m.sparkAngle)*speed});
+    m.sparkAngle-=(m.phase===2?2:3)*pi/16;
+    if(--m.sparkCount)m.sparkCharge=16;
+    else m.wait=120
+   }
+   return
+  }
+  if(m.volleyCharge){
+   if(!--m.volleyCharge){
+    m.eyes=m.blades=0;m.volleyTime=120;
+    for(const [i,[x,y]] of V3.eyes.entries())fire(m,m.x+x,m.y+y+12,'tennis',0,1.1,i);
+    sound('crack')
+   }
+   return
+  }
+  if(m.wait>0){m.wait--;return}
+  // Ease back to the panel row before charging. Lock every lane until
+  // the last reflection resolves, even if Link leaves the centre line.
+  if(!m.strafe){
+   m.strafe=pick(V3.strafe);m.travel=0;m.seq++
+  }
+  if(m.travel<m.strafe){
+   m.x=176+(m.seq&1?24:-24)*sin(pi*++m.travel/m.strafe);
+   if(m.travel===m.strafe){m.x=176;m.wait=60}
+  }else if(abs(X()-m.x)<=64){
+   m.strafe=0;m.volleyCharge=120;m.shots=[];sound('block')
   }
  }
  function step(m){
@@ -918,7 +1350,7 @@ const vaatiBoss=(()=>{
   else lastTick(m);
   if(sequence)return;
   shots(m);
-  if(!m.stun&&!tiny&&!m.hit&&!portal()&&near(m.x,m.y)<(m.form===1?12:19))injured()
+  if(!m.stun&&!tiny&&!m.hit&&!(m.form===1&&m.guardsLocked)&&!portal()&&near(m.x,m.y)<(m.form===1?12:19))injured()
  }
  function arrow(x,z,dx,dz){
   const m=s?.body;
@@ -978,10 +1410,16 @@ const vaatiBoss=(()=>{
   }
   if(tiny)return;
   for(const p of m.shots)if(p.type==='tennis'&&!p.reflected){
-   if(sources.some(([a,c])=>abs(a-p.x)<=8&&abs(c-p.y)<=22&&(spin||dy<-.7))){
+   // sub_080ACB40: each ball needs a different blade for a direct
+   // return. Keep the assignments even after a ball reaches its eye.
+   const blade=sources.findIndex(([a,c],i)=>!(m.blades&(1<<i))&&
+    abs(a-p.x)<=8&&abs(c-p.y)<=22&&(spin||dy<-.7));
+   if(blade>=0){
+    m.blades|=1<<blade;
     p.reflected=true;p.vy=-abs(p.vy)-1;sound('block')
    }
   }
+  if(m.form===1&&m.guardsLocked)return;
   if(m.form===1&&m.guards.length){
    m.guards=m.guards.filter(p=>{
     if(p.dark||!within(p.x,p.y))return true;
@@ -1068,7 +1506,7 @@ const vaatiBoss=(()=>{
   // the passage behind the final form must stay open at Minish size.
   const hit=(p,r)=>touches({x:p.x/16,y:0,z:p.y/16},r/16);
   if(inside(room))return !!m.inner&&!m.inner.won&&m.inner.eyes.some(p=>hit(p,8));
-  if(tiny||!b.body?.visible)return false;
+  if(tiny||!b.body?.visible||m.form===1&&m.guardsLocked)return false;
   if(hit(m,m.form===1?12:19))return true;
   if(m.form===1)return m.guards.some(p=>hit(p,9));
   return m.form===3&&m.hands.some((a,i)=>m.arms&(1<<i)&&!m.flipped[i]&&!buried(a)&&hit(a,12))
@@ -1093,12 +1531,20 @@ const vaatiBoss=(()=>{
   if(!m)return;
   if(inside(room))return m.inner.won?'Leave through the south passage':!light()?'Light the Flame Lantern':'Strike the moving red eye';
   if(busy())return 'Tap directions or attack repeatedly to break free';
-  if(m.form===1)return m.guards.some(a=>a.dark)?'Draw off the darkness with the Gust Jar':m.guards.length?'Strike the orbiting eyes':'Strike Vaati’s exposed eye';
+  if(m.form===1){
+   if(m.chargingMagic||m.shots.some(p=>p.type==='magic'))return 'Draw in the purple spell with the Gust Jar';
+   if(m.guardsLocked)return 'Wait for Vaati’s eyes to reappear';
+   if(m.guards.length&&(m.chargingLaser||m.shots.some(p=>p.lane)))return 'Step out of the laser lanes and attack from the side';
+   return m.guards.some(a=>a.dark)?'Draw off the darkness with the Gust Jar':m.guards.length?'Strike the orbiting eyes':'Strike Vaati’s exposed eye'
+  }
   if(m.stun)return 'Strike Vaati’s exposed eye';
   if(m.form===2)return (m.revealed&m.mask)===m.mask?'Match the red eyes with four Links':'Reveal the eyes with arrows';
   if(tiny)return m.flipped.some(Boolean)?'Enter the overturned arm':'Grow at the north portal';
   if(m.arms)return m.flipped.some(Boolean)?'Shrink at the north portal':'Turn over an arm with the Cane of Pacci';
-  return 'Reflect all four shots together'
+  if(m.sparkCharge||m.shots.some(p=>p.type==='electric'))return 'Dodge the electric sweep';
+  if(sanctuary.clones.length!==3)return 'Form four Links on the south panels';
+  if(m.volleyTime)return 'Face north and swing as the four shots reach you';
+  return 'Hold the line and watch for four blue shots'
  }
  return {here,reset,prepare,populate,update,animate,failScene,portal,ground,layer,open,rollBlocked,contact,pass,
   splitRoom,panel,strike,cane,arrow,objective,advice,busy,struggle,tap:()=>struggle()}

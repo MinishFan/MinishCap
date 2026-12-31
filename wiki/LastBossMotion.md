@@ -1,6 +1,6 @@
 # Big Octorok, the Gyorg Pair and Vaati
 
-Compare 16 battle poses (`proof/src/last-boss-motion.png`). Each row shows version 34 on the left and the local build on the right, with the same room, camera, attack and game tick.
+For the current Vaati models, see [Vaati’s attack cues and visual checks](VaatiBoss.md#art-review). The earlier comparison in `proof/src/last-boss-motion.png` covers 16 battle poses. Each row shows version 34 on the left and the first motion update on the right, with the same room, camera, attack and game tick.
 
 | Rows | What to watch for |
 |---|---|
@@ -14,7 +14,7 @@ Compare 16 battle poses (`proof/src/last-boss-motion.png`). Each row shows versi
 
 - [Big Octorok](../src/octo-boss.js) uses the supplied LA Octorok skeleton and skin. Its native `attack_ed` recoil now plays through the return to the waiting state. The leaf cluster is attached to the head joint.
 - [Gyorg](../src/gyorg.js) uses the existing adaptations (`proof/src/gyorg-art.py`) of the LA Tail shell, Minigler eye and Angler teeth. Fin strokes and mantle flex leave the riding platforms, clone panels and eye anchors in place.
-- [Vaati](../src/vaati-boss.js) uses the Wizzrobe adaptation (`proof/src/sprite_cast.py`) for the robed figure’s idle and casting poses. The Shadow DethI body and arm textures (`proof/src/vaati-boss-art.py`) contain BC5 surface normals, so the purple material uses those maps for relief. The split Keese wings use seven samples from the original weighted `fly_wait` motion. Removing the donor’s torso motion keeps the wings on their scripted pivots.
+- [Vaati](../src/vaati-boss.js) originally used the Wizzrobe adaptation (`proof/src/sprite_cast.py`). Reborn now uses the humanoid Vaati rig for idle and casting poses. The Shadow DethI body and arm textures (`proof/src/vaati-boss-art.py`) contain BC5 surface normals, so the purple material uses those maps for relief. The split Keese wings use seven samples from the original weighted `fly_wait` motion. Removing the donor’s torso motion keeps the wings on their scripted pivots.
 
 The supplied EOW collection has no direct counterparts for these bosses. These fights use the existing LA adaptations. The shared cast handles EOW story characters separately.
 

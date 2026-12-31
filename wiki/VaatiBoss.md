@@ -13,20 +13,36 @@ The chapter numbers below are the ones shown in Inventory. Coordinates are USA r
 | 157 | Return to `h136_6`, then `h137_0` | Head north. After Ezlo speaks, stand in line with the statue and release a charged spin. One of the four rays must touch Zelda. |
 | 158 | Castle escape | Follow the escape route with Zelda. The encounter in the garden leads to the final battle. |
 | 159 | Vaati’s Wrath, `h139_0` | Hit an arm with the Cane of Pacci. Shrink at the north portal, walk into the overturned end and attack the red eye inside. Leave by the south passage, grow at the same portal and repeat for the other arm. Use the Flame Lantern in the second arm. |
-| 159 | Final volley | Grow again. Form a horizontal line of four Links on the south panels. Face north and strike as all four shots approach. Hit the stunned body before it recovers. |
+| 159 | Final volleys | Grow again. Form a horizontal line of four Links on the south panels. Face north and return all four shots together. Strike the exposed eye. Complete this sequence three times. |
 | 160 | Castle garden, `h137_1` | The falling cap leads into the ending sequence. |
 
 The default keys are Space for the sword, F for the Gust Jar, V for the bow, C for the Cane of Pacci, R for the portal and L for the lantern. Hold the sword button through a full charge and walk across the four matching panels. After the copies form, release the button and use a fresh sword press to attack together.
 
-### Reborn’s eye lasers and purple spell
+### Reborn’s guards, lasers and purple spell
 
-When the eyes stop and flash, move sideways out of the columns beneath them. Destroying an eye stops its beam. In the last round, hold the Gust Jar on a covered eye until the darkness lifts, then use a separate sword strike. Aim the jar at the incoming purple spell to draw it away before contact.
+Watch for [the fire volley and warp at 3:38](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=218s). Step across the line of fire once Vaati aims. Wait for him to reappear before swinging. Clear both guards in the first round and four in each later round. His mantle opens to reveal the central eye for up to 192 ticks. The first hit starts a 72-tick window for follow-up strikes.
 
-If the spell grabs Link, repeatedly press directions or attack, or tap the playfield. Holding a direction counts only once. The USA spell (`proof/assets/GBA-assets/tmc-master/src/projectile/v1DarkMagicProjectile.c`) lasts up to 300 frames including flight. Each fresh input frame adds one or two points toward the 49 needed to escape. Link loses a quarter heart after 60 frames of restraint and every 30 frames thereafter. Saving preserves elapsed time and escape progress.
+When the orbiting eyes flash gold, step clear of the thin red lines. These are warnings. The broad, bright beams that follow deal damage. Cutting down a guard interrupts its beam. In the last round, [hold the Gust Jar on a covered eye](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=283s) until the darkness lifts, then use a separate sword strike. The jar can also draw in the purple spell before it reaches Link. In Easy mode the arrow follows the incoming spell.
+
+If the spell grabs Link, repeatedly press directions or attack, or tap the playfield. Holding a direction counts only once. The USA spell (`proof/assets/GBA-assets/tmc-master/src/projectile/v1DarkMagicProjectile.c`) lasts up to 300 frames including flight. Each fresh input frame adds one or two points toward the 49 needed to escape. Link loses half a heart after 60 frames of restraint and every 30 frames thereafter. Saving preserves elapsed time and escape progress.
+
+### Transfigured’s four targets
+
+Shoot the [eight gold-rimmed eyes](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=352s) until you find the four red pupils. Dark blue eyes are still sealed. Cyan eyes with a closed seam are decoys. Once all four targets are visible, new electric shots travel at half speed. Watch for staggered shots and, in the last round, rocks before each barrage.
+
+Choose the split panels that match the red eyes. For a [side attack like the one at 6:42](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=402s), line the copies up vertically. Connect with all four targets within 16 ticks. When the check succeeds, Vaati stops moving, airborne attacks disappear and the core stays exposed for 192 ticks. Dark patches already on the floor remain dangerous.
 
 ### Wrath’s arms
 
 An arm can dive beneath the arena. Watch for the orange mark, step away from it and fire the Cane when the hand surfaces. A buried hand cannot be flipped and does not obstruct a roll. The arm routine (`proof/assets/GBA-assets/tmc-master/src/enemy/vaatiArm.c`) uses the four offsets at `0xD12F8` to choose a spot one tile west, north, east or south of Link. A strike near the shrinking portal instead surfaces at (176,64).
+
+Look for the gold ring on the overturned wrist. At Minish size walk into the ring, find [the red pupil among the decoys](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=681s) and strike it. Light the second chamber before attacking. The time inside is 30 seconds minus the whole seconds left on the overturned arm when Link enters.
+
+### Wrath’s three knockdowns
+
+After both arms fall, dodge the electric sweep and wait for Vaati to return to the centre. The four eyes flash cyan for 120 ticks before [the simultaneous volley at 13:17](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=797s). Swing as the blue-white shots reach the line of Links. Each blade can return one shot. The gold trails show which shots are travelling back. A missed return lets the eyes reopen, so regroup on the south panels for another attempt.
+
+With all four eyes down, run north and hit the core within 240 ticks. A normal hit is enough for one knockdown. Watch [Vaati recover at 13:29](https://www.youtube.com/watch?v=q5i4WTt7rH0&t=809s). Each successful knockdown counts once, even with a spin attack. The third ends the fight.
 
 ## Data and state
 
@@ -42,13 +58,13 @@ An arm can dive beneath the arena. Watch for the orange mark, step away from it 
 | Victory and rescue | `0x13AC20`, `0xEBAF4`, `0xEADB8`, `0xEAE00` | Return to (168,120), scripted walk to (168,44) and the original north transfer. The barrier across tile row 13 closes after the rescue hint and lifts on purification. |
 | Wrath | `0x13AC34`, `Vaati3StartManager_Type1_Init` | Link arrives at (176,136). Vaati starts at (176,72). The portal manager is at (176,40). |
 | Arm interiors | `0xD13EC`, `0x13AC48`, `sub_StateChange_Vaati3_Main` | Both rooms start Link at (152,184) with eight eyes at (152,104). Each real eye has 32 health. The first and second rooms follow the order of entry. Exit places Link eight pixels south of the arm. |
-| Defeat | `0xD1D98`, `Npc4EV3Defeated`, `0x13AC5C` | Four reflected shots expose the body for 240 ticks with eight health. After the cap falls, the garden transfer lands at (168,136), facing west. |
+| Defeat | `vaatiWrath.c`, `0xD1D98`, `Npc4EV3Defeated`, `0x13AC5C` | Three separate openings of eight health each. After the cap falls, the garden transfer lands at (168,136), facing west. |
 
 `dungeon.dark.vaati` stores phase, health, guards, revealed eyes, attacks, arm state, timers, doors and rescue progress separately from the rendered actors. Sealed-room retries use an interior spawn. A valid loaded position is retained. The final defeat sets the boss flag before the garden transfer.
 
 ### Finding arrows during Transfigured
 
-The first volley scatters dark patches. In the last round the rock barrage switches to patches when five ticks remain. Each volley fires at eight-tick intervals. The supplied LA `ObjFallingRock` starts 160 pixels above its target. The USA landing handler `sub_080ABE88` shatters it without rolling an item.
+The first volley scatters dark patches. In the last round, five ticks before the rock barrage ends, Vaati switches to patches or electricity. Rocks and patches fire at eight-tick intervals. The supplied LA `ObjFallingRock` starts 160 pixels above its target. The USA landing handler `sub_080ABE88` shatters it without rolling an item.
 
 The patches replace upper tiles 19 and 789 with 109 and 110. A covered split panel stays unusable across reloads. Ground contact costs a quarter heart and gives 24 frames of protection. Walking over a patch or aiming the Gust Jar at it leaves it in place. Cut it with the sword, use a bomb or fire a charged Light Arrow to restore the floor. Pick up any loose arrows by walking over them or using the Gust Jar. Reloading an empty quiver leaves it empty.
 
@@ -60,27 +76,40 @@ The patches replace upper tiles 19 and 789 with 109 and 110. A covered split pan
 
 ## Art review
 
-The mesh exporter (`proof/src/vaati-boss-art.py`) adapts the supplied LA Shadow DethI body, BC5 normal map, eye and segmented arms, plus Keese wings. The satellites use the LA Minigler eye already extracted for Gyorg. Wrath uses 7,664 triangles across those parts. The existing Vaati character provides the wizard, robes and falling cap. The EOW princess retains her supplied rig, stone pose, expressions and reaction clips. Collision and script coordinates stay independent of animation.
+Reborn uses the [humanoid Vaati](Animations.md) with a split crimson mantle, gold horns and an eye behind the front panels. For the later forms, `proof/src/vaati-boss-art.py` and `proof/src/vaati-boss-reduce.py` adapt the supplied LA Shadow DethI body, eye and articulated arms. The rounder shell retains the BC5 surface normals. The wings keep the Keese flight motion. The orbiting eyes use Gyorg’s LA Minigler mesh. The EOW princess retains her rig, stone pose, expressions and reaction clips. Collision and script coordinates stay independent of animation.
+
+The local comparison in `proof/src/vaati-fight-review/pass3/` pairs 15 states at the same camera angle and actor positions. See `summary.png` for the forms, `extras.png` for attack cues and `index.png` for every pair. All eight Transfigured eyes were visible in the sealed and revealed poses. The largest sampled assemblies were 7,468 triangles for Reborn including the charging spell, 4,514 for Transfigured and 6,854 for Wrath with one hand flipped.
 
 Reviewed the 47° views against the supplied USA backgrounds in the boss and statue comparison (`proof/src/dark-art-comparison-0.png`), the arm room comparison (`proof/src/dark-art-comparison-1.png`) and the eye lasers, purple spell and emerging arm (`proof/src/dark-art-comparison-9.png`). The reference backgrounds do not show moving actors or effects.
 
 ## Verification
 
-Run the following from the local `proof/` directory.
+Run these checks from the workspace root with the local `proof/` tools and supplied cartridge.
 
 ```powershell
-node src/vaati-boss-rom.cjs --check
-node src/vaati-boss-test.cjs
+$env:PICORI_RELEASE = (Resolve-Path src).Path
+node proof/src/vaati-boss-rom.cjs --check
+node proof/src/vaati-boss-test.cjs
+node proof/src/vaati-reborn-combat.cjs
+node proof/src/vaati-transfigured-test.cjs
+node proof/src/vaati-wrath-volley-test.cjs
+node proof/src/boomerang-vaati-replay-test.cjs
+node proof/src/boomerang-vaati-replay-test.cjs --decline
+node proof/src/vaati-art-ending.cjs
+node proof/src/dark-art-test.cjs
+node --run lint
 ```
 
-Both passed. The first checks the cartridge identity, regenerated tables, barrier and two special transfers. The second runs the game scripts in the local CPU test harness with fixed randomness and direct character aiming. It uses movement and equipment inputs from the statue platform through Reborn, Transfigured, Zelda’s rescue and the first escape room. It resumes at the Wrath arrival and completes both arms and the final volley through the first garden dialogue. It also checks death recovery, keyboard and tap movement and reload in the three arenas and first arm. Isolated tests check all four armor masks against a solo sword strike, the unlit second arm against a spin and the timed arm exit.
+These checks passed. The ROM check compares the cartridge identity, regenerated tables, barrier and two special transfers. The CPU test uses fixed randomness, direct aiming and movement and equipment inputs from the statue platform through Reborn, Transfigured, Zelda’s rescue and the first escape room. It resumes at the Wrath arrival and completes both arms and all three knockdowns through the first garden dialogue. It also checks death recovery, keyboard and tap movement and reload in the three arenas and first arm. Isolated tests check all four armor masks against a solo sword strike, the unlit second arm against a spin and the timed arm exit.
+
+The individual combat tests cover saving during a warp, interrupting a barrage, restoring older battle saves, reloading partway through a volley, rejecting a second return from the same sword and recovering after a miss. Completed-save tests replay the final fight with both credits choices and check the return home with earned equipment intact.
 
 The dialogue checks cover group 22 entries 45, 46, 47, 50, 52, 57, 56, 72, 67, 69, 70, 71, 81 and 89 in sequence. The escort between the two runs and the remainder of the ending are handled by [dark-ending.js](../src/dark-ending.js).
 
 The combat results (`proof/src/vaati-walkthrough.log`) include the eye pause, laser contact and interruption, removal of a dark covering, spell interception, an escape by pressing controls, timeout, save and reload, lethal damage and recovery. These checks place the attacks directly for repeatable timing. The Wrath route also tests the Cane while an arm is buried and again after it emerges.
 
-Additional projectile checks verify the first tick of a rock at (248,200), landing damage, projectile removal and unchanged arrow stock. Two controlled impacts check both upper tile substitutions, loss of a split panel, repeated ground damage, reload, sword and bomb clearing, and a single roll per restored tile. Firing ordinary and charged Light Arrows along the same path verifies that only the charged shot clears the panel. The test starts each round with an empty quiver and waits for a patch. A controlled five-arrow drop verifies collection with the Gust Jar. Run `node src/drop-rom.cjs --check` to compare the exported action and item data with the supplied USA cartridge. Run `node src/drops-test.cjs` to check every outcome for the normal and low-health weights.
+Additional projectile checks verify the first tick of a rock at (248,200), landing damage, projectile removal and unchanged arrow stock. Two controlled impacts check both upper tile substitutions, loss of a split panel, repeated ground damage, reload, sword and bomb clearing, and a single roll per restored tile. Firing ordinary and charged Light Arrows along the same path verifies that only the charged shot clears the panel. The test starts each round with an empty quiver and waits for a patch. A controlled five-arrow drop verifies collection with the Gust Jar. Run `node proof/src/drop-rom.cjs --check` to compare the exported action and item data with the supplied USA cartridge. Run `node proof/src/drops-test.cjs` to check every outcome for the normal and low-health weights.
 
 ## Fidelity limits
 
-The attack logic adapts the supplied enemy code. Movement, random attack scheduling, projectile trajectories, contact ranges, camera travel, transitions, flashes and mesh animation timing differ. Reborn’s orbit and laser warning, Transfigured’s patch flight and Wrath’s arm sweeps and dives use browser timing. The fixed-randomness run does not cover every mask order or attack combination.
+The browser uses a 36 by 28 pixel orbit radius for Reborn so the guards stay within sword reach. At the extreme north edge, the top five pixels of the rear guard clipped in the 47° camera test. Its pupil remained visible. Transfigured steers towards an accessible attack position and Wrath lines up with the south panels before each volley. Attack scheduling, trajectories, contact ranges and animation timing can differ from the cartridge. These targeted tests cover selected attack combinations and saves.

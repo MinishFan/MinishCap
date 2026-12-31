@@ -56,6 +56,9 @@ function guideCastle(){
   // the boss is impossible during that brief struggle.
   if(vaatiBoss.busy())return [x,y];
   if(m.form===1){
+   const spell=m.shots.find(p=>p.type==='magic');
+   if(spell)return point(spell);
+   if(m.guardsLocked)return m.chargingMagic?point(m):[x,y];
    const dark=m.guards.filter(e=>e.dark);
    return closest(dark.length?dark:m.guards)||point(m)
   }

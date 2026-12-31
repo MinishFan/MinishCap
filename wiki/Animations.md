@@ -142,7 +142,7 @@ To check the motion locally, view the turntable from behind, change from Walk to
 
 The castle comparison matched Vaati’s position, facing and original animation frames across 1,557 simulation ticks. During that sequence and 378 additional movement checks the lower folds stayed clear of his hands, sleeves, tunic, belt, legs and sandals. The disappearance still carries the whole character through the floor. See the six-second comparison in `proof/src/vaati-art-motion/pass2/motion.png`. Reopening the animated Blender project confirmed that all six cape joints move in each of the five actions across the 403-frame timeline.
 
-The [castle](Castle.md) and Ezlo’s memory use the same head, robe and cap. The ending uses the cap on its own. Carlov’s figurine 005 uses the updated model. The three boss forms retain their original encounters and movement.
+The [castle](Castle.md) and Ezlo’s memory use the same head, robe and cap. The ending uses the cap on its own. Carlov’s figurine 005 uses the updated model. Reborn uses the wizard’s head and casting rig with a separate mantle. See [Vaati’s three forms](VaatiBoss.md) for the attack cues and combat tests.
 
 The local export check sampled 257 poses and checked the visible eye at 0°, 20°, 35° and the 47° gameplay angle. The comparison against the previous character in the same client matched 221 actor placements and 5,525 collision checks across 15 scenes. The gallery check rotated figurine 005 through 13 positions and switched back to its original portrait. Matched captures are in `proof/src/vaati-art-review/pass3/`.
 
