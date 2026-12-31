@@ -1,6 +1,40 @@
 'use strict';
 // Coordinates are in ROM tiles. Scale the model, never the room or its collision grid.
 const hallMaterials=new WeakMap();
+// The castle uses the beveled slab and masonry atlas from the shrine.
+// Keep its finishes on separate materials so other rooms retain their tint.
+const royalFinishes={
+ ivory:[1.53,2.13,3.27],stone:[.53,1.32,3.66],
+ gold:[2.78,1.92,.56],base:[.18,.52,1.48]
+};
+const royalStoneMaterials=new Map();
+function royalSlab(parent,x,z,w,h,d,y,angle=0,tone='ivory'){
+ const o=shrineModel('ObjDungeonCollapseTileLv01',parent,x,z,w,h,d,y,angle);
+ entranceStone(o,tone==='stone'?6:0);
+ const tile=o.children[0];
+ if(!royalStoneMaterials.has(tone)){
+  const m=tile.material.clone();
+  m.color.setRGB(...royalFinishes[tone]);
+  royalStoneMaterials.set(tone,m)
+ }
+ tile.material=royalStoneMaterials.get(tone);
+ return o
+}
+// A continuous recessed bed closes the joints in the beveled stone.
+// The low front course and the taller returns share a visible lip.
+function royalWall(parent,x,z,endX,endZ,h,width,y=0){
+ const dx=endX-x,dz=endZ-z,len=Math.hypot(dx,dz),turn=-Math.atan2(dz,dx);
+ const cx=x+dx/2,cz=z+dz/2,n=Math.ceil(len/1.53),step=len/n;
+ const cap=h<.9?.14:.21,foot=h<.9?.14:.31;
+ royalSlab(parent,cx,cz,len,y+h-.04,width-.22,-.05,turn,'base');
+ royalSlab(parent,cx,cz,len,y+foot+.03,width-.02,-.03,turn,'base');
+ royalSlab(parent,cx,cz,len,.075,width-.04,y+h-cap-.064,turn,'gold');
+ for(let i=0;i<n;i++){
+  const t=(i+.5)/n,u=x+dx*t,v=z+dz*t;
+  royalSlab(parent,u,v,step-.008,h-cap-foot,width-.08,y+foot-.02,turn,'stone');
+  royalSlab(parent,u,v,step-.008,cap,width,y+h-cap,turn+(i%2)*pi)
+ }
+}
 // The ChristineHouse candle's handle rises above the wick. Anchor the
 // flame to the tip of the wick in the original, recentered mesh.
 function lightCandle(o,size=.38){
@@ -63,18 +97,17 @@ function interiorLight(id,lights){
  }
 }
 function buildInterior(id){
- const fort=id==='guest'||id==='council', wall=fort?'StoneWall':'HomeWall';
+ const fort=id==='guest'||id==='council';
  const lights=[];
  function put(key,x,z,width,height,depth,y=0,angle=0){
   const o=asset(key,active,x,z,-width,y),s=cache[key].size;
   if(height)o.scale.y=height/s.y;
   if(depth)o.scale.z=depth/s.z;
   o.rotation.y=angle;
-  if(key==='StoneWall'||key==='StonePillar')for(const p of o.children){
+  if(key==='StonePillar')for(const p of o.children){
    if(!hallMaterials.has(p.material)){
     const m=p.material.clone();
-    if(key==='StonePillar')m.color.setRGB(3.9,4.55,5.7);
-    else m.color.setRGB(1.48,1.53,1.86);
+    m.color.setRGB(2.16,3.83,6.54);
     hallMaterials.set(p.material,m)
    }
    p.material=hallMaterials.get(p.material)
@@ -82,14 +115,18 @@ function buildInterior(id){
   return o
  }
  function run(x,z,endX,endZ,h){
-  const dx=endX-x,dz=endZ-z,n=fort?Math.ceil(Math.hypot(dx,dz)/3.45):1;
-  for(let i=0;i<n;i++){
-   const t=(i+.5)/n;
-   put(wall,x+dx*t,z+dz*t,Math.hypot(dx,dz)/n+(fort?.29:.01),h,fort?.84:.64,-.03,-Math.atan2(dz,dx))
-  }
+  // Keep the low lip north of the open half-cells at z=11.75.
+  if(fort)return royalWall(active,x,z,endX,endZ,h,h<.9?.68:.86);
+  const dx=endX-x,dz=endZ-z,len=Math.hypot(dx,dz),turn=-Math.atan2(dz,dx);
+  const cx=x+dx/2,cz=z+dz/2;
+  return put('HomeWall',cx,cz,len+.01,h,.64,-.03,turn)
  }
- function pillar(x,z,h){
-  put(fort?'StonePillar':'WoodFenceSingle',x,z,fort?1.12:.77,h,fort?1.12:.77,-.085)
+ function pillar(x,z,h,w=1.12){
+  if(!fort)return put('WoodFenceSingle',x,z,.77,h,.77,-.085);
+  put('StonePillar',x,z,w,h-.075,w,-.085);
+  royalSlab(active,x,z,w,.16,w,h-.225);
+  royalSlab(active,x,z,w*.67,.052,w*.67,h-.082,0,'base');
+  royalSlab(active,x,z,w*.36,.05,w*.36,h-.04,pi/4,'gold')
  }
  function frame(x,z,X,Z,left,right,bottom){
   const high=fort?2.45:2.28;
@@ -106,12 +143,21 @@ function buildInterior(id){
   }
   for(const [a,door] of [[x,left],[X,right]]){
    const side=(u,v)=>run(a,a===x?v:u,a,a===x?u:v,high*.82);
-   if(door){
-    const offset=fort?.95:.89;
-    side(z,door-offset);side(door+offset,Z);
-    for(const b of [door-offset,door+offset])pillar(a,b,1.86)
+   if(door&&fort){
+    // Both side transfers occupy a two-tile strip. The south jamb and
+    // the front corner share one short pier so Link stays in view.
+    side(z,door-1.44);
+    const edge=a===x?0:W;
+    for(const b of [door-1.35,door+1.35])run(edge,b,a,b,.42);
+    pillar(a,door-1.49,2.24,.96);
+    pillar(a,Z,.97);
+    pillar(a,z,high+.35);
+    continue
+   }else if(door){
+    side(z,door-.89);side(door+.89,Z);
+    for(const b of [door-.89,door+.89])pillar(a,b,1.86)
    }else side(z,Z);
-   pillar(a,z,high+.35);pillar(a,Z,.97)
+   pillar(a,z,high+.35);pillar(a,Z,fort?2.24:.97)
   }
   // Low front cutaway keeps the inside visible from the game camera.
   if(bottom){
@@ -217,7 +263,7 @@ function buildInterior(id){
   // The assembly room narrows to a long colonnade.
   for(const x of [3.65,13.35]){
    run(x,x<8?19.35:11.4,x,x<8?11.4:19.35,1.65);
-   pillar(x,19.35,1.4);
+   pillar(x,19.35,1.92);
    for(const z of [12.5,16.5]){
     put('StonePillar',x<8?6:11,z,1.83,2.49,2.26);
     put('ObjBlueQuartz',x<8?6:11,z,1.25,.57,1.56,2.39)

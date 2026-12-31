@@ -4,6 +4,25 @@
 
 For the post-Gleerok visit, choose **Return to Hyrule Castle**. Follow the [White Sword walkthrough](Sanctuary.md) for the cellar, courtyard, pedestal and two-switch exit.
 
+## Castle walls and entrances
+
+Follow the wooden drawbridge to the three pale stones below the arch. The blue-gray walls on either side rest on darker piers. You can still fall into the moat from either side of the bridge. In the garden, the low wall stops on both sides of the central staircase. The openings in the two fountain enclosures remain clear after fusions 24 and 53.
+
+Inside, pale capstones trace the edge of each room. Look for a break in the low wall on the west side of the guest room to reach the assembly. From the throne room, follow the colonnade south. The standards hang against the walls, leaving the guards and the carpet visible. A closed stairwell still has a physical seal.
+
+### Rendering and checks
+
+- The [north approach](../src/architecture.js) and [garden](../src/court-scenery.js) share the castle’s shaded stone finish. The towers retain their original roofs and banners. The garden groups the wall sections by quadrant and uses detailed stone caps above simpler brick courses.
+- The [guest room and assembly](../src/interiors.js) share beveled masonry with the [entry, hall and cellar](../src/sanctuary-art.js). Interior walls follow the connected floor plan. This removes stray wall sections around 164 isolated floor cells. None of those cells can be reached from the fixed entrances or room seams. The original height and collision samples remain in place.
+- The comparison against [17c5a8e](https://github.com/MinishFan/MinishCap/commit/17c5a8e3bc3309b5d3795d57656233246f782f44) covers 11 castle and approach layouts. It checked 30,696 USA layer cells, 153,480 movement and height samples and 61,392 directional steps. The camera checks use the normal 47° angle. Dark Hyrule Castle and the Elemental Sanctuary keep their own wall finishes.
+- Gameplay checks cover the ceremony and both spells, the maid and wake-up, the two guard patrols, the four sealed stairways, the return visit and the cellar route. The drawbridge checks include walking, rolling, dashing, tapping, swimming and reloading.
+
+Across 37,411 sampled positions, the number of views where a wall or prop crossed the line of sight to Link’s head fell from 750 to 484. The 16 newly obstructed samples were all behind sealed walls or outside the accessible floor. The check found no new body overlaps. The other 531 room and scene records matched the baseline, including all 68 Dark Hyrule Castle maps.
+
+The 11 layouts together use 19.2% fewer triangles for terrain and static scenery. Draw batches increased from 542 to 626 overall. Each garden layout accounts for nine additional batches and 55,948 more triangles than before. These counts do not measure frame rate.
+
+Local paired views are in `proof/src/`. See `royal-bridge-entry-comparison.png`, `royal-garden-stairs-comparison.png`, `royal-room-west-comparison.png` and `royal-hall-runner-comparison.png`.
+
 ## Replay the chapter
 
 Open the inventory and choose **Chapters → Hyrule Castle**. Follow Zelda up the road. Hold **Space**, **G** or the shield button to reflect the Business Scrub’s nut. After his apology, walk north through the gate and up the garden stairs. The meeting with Minister Potho starts on approach.

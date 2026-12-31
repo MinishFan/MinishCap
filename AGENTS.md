@@ -42,6 +42,8 @@ Model Vaati, the Forest Minish, Festari and Gentari after their USA GBA sprites.
 
 For Hyrule Castle, start story events on approach and walk actors from their current positions. Stage arriving characters before the room fades in. Keep Zelda following Link after the reflected nut and across the garden entrance. Have Vaati walk from the south map entrance with the camera following him. Aim his first spell at the carried chest after it lands. Play Zelda's reaction once and let her listen during Vaati's lines. Place the Castle Maid in the guest room before Link wakes.
 
+In the original Hyrule Castle, give the walls continuous blue-gray stonework, light capstones and a darker base. Keep the drawbridge, garden paths, side doors, stairwells and patrols visible at 47°. Check the opening scenes and the return visit separately. Keep Dark Hyrule Castle’s appearance independent.
+
 Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
 
 Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.

@@ -14,6 +14,8 @@
 
 [Terrain edges](TerrainEdges.md) covers path blending, rounded hills and drops, platform rims and the comparison across 540 playable rooms.
 
+[Hyrule Castle walls and entrances](Castle.md#castle-walls-and-entrances) covers the original drawbridge, garden, royal rooms and cellar, including the return visit.
+
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
 
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.

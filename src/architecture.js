@@ -4,6 +4,40 @@
 let stairGateGeometry;
 const townDoorways=new WeakMap(),townWing=new WeakMap();
 const townReliefs=new WeakMap();
+// Keep the native Kanalet albedos, normal and occlusion maps. The field
+// sun is behind the gate, so give the shaded stone some reflected sky.
+// The submerged sections share the brick and tower atlases with the walls.
+const royalMasonry=new WeakMap(),royalFootings=new WeakMap();
+function royalStone(o){
+ for(const mesh of o.children){
+  const foundation=mesh.name.endsWith('_w');
+  const paints=foundation?royalFootings:royalMasonry;
+  if(!paints.has(mesh.material)){
+   const m=mesh.material.clone(),map=mesh.userData.albedo;
+   if(o.name==='ObjDungeonCollapseTileLv01'){
+    m.emissiveMap=m.map;
+    m.emissive.copy(m.color).multiplyScalar(.22)
+   }else if(foundation){
+    m.color.setRGB(.63,1.87,3.98);
+    m.emissive.setRGB(.006,.026,.057)
+   }else if(map==='MI_f_Kanaletto_01_alb'){
+    m.color.setRGB(1.34,4.4,8.85);
+    m.emissive.setRGB(.012,.068,.129)
+   }else if(map==='MI_f_Kanaletto_06_alb'||map==='MI_f_Kanaletto_02_alb'){
+    m.color.setRGB(2.21,2.67,3.6);
+    m.emissiveMap=m.map;
+    m.emissive.setRGB(.64,.77,.94)
+   }else{
+    m.color.setRGB(1.69,1.95,2.38);
+    m.emissiveMap=m.map;
+    m.emissive.setRGB(.37,.45,.57)
+   }
+   paints.set(mesh.material,m)
+  }
+  mesh.material=paints.get(mesh.material)
+ }
+ return o
+}
 // The well, fountains and Barrel House have curved or slanted rims that
 // don't follow cell edges. Reuse the terrain's animated Field foam.
 function poolWash(quad,a,b){
@@ -146,6 +180,7 @@ function buildArchitecture(id){
  }
  function wall(x,z,w,d,h,mirror=false){
    const o=fit('CastleWall',x,z,w,d,h*1.35,-h*.35);
+   if(id==='north')royalStone(o);
    if(mirror)o.scale.x*=-1;
  }
  function turret(x,z,width,height){
@@ -154,7 +189,8 @@ function buildArchitecture(id){
      const [shapes,maps]=library.CastleWall;
      library.KeepSpire=[shapes.filter(s=>s[0].includes('Kanaletto_03')),maps]
    }
-   fit('KeepSpire',x,z,width,width*1.32,height+.7,-.7)
+   const spire=fit('KeepSpire',x,z,width,width*1.32,height+.7,-.7);
+   if(id==='north')royalStone(spire)
  }
  function plank(x,z,width,depth,across=true){
    // The intact LA planks sit .25 above the bottoms of their lashings.
@@ -388,14 +424,34 @@ function buildArchitecture(id){
    case 'north':
      wall(27.5,-.1,8.1,3.4,6.3);
      wall(35.5,-.1,8.1,3.4,6.3,true);
-     fit('Castle',30.73,1.85,15.4,6.35,10.6,-.06);
+     royalStone(fit('Castle',30.73,1.85,15.4,6.35,10.6,-.06));
      wall(4.5,1.8,9,3.6,3.4);
      wall(59.5,1.8,7,3.6,3.4,true);
      wall(17.16,2.4,11.44,4.1,5.3);
      wall(45.06,2.4,13.4,4.1,5.3,true);
      wall(24.2,5.2,10.1,2.3,3.8);
      wall(38.8,5.2,10.1,2.3,3.8,true);
+     // Carry the brickwork through the two solid piers (columns
+     // 21–26 and 36–41). Leave both swimming lanes beside the deck.
+     if(!library.KeepPier){
+       const [shapes,maps]=library.CastleWall;
+       library.KeepPier=[shapes.filter(([name])=>!name.includes('Kanaletto_03')),maps]
+     }
+     for(const x of [24,39])royalStone(fit('KeepPier',x,6.39,4.95,2.55,3.05,-1.09));
      for(const x of [22,26,37,41])turret(x,6.9,2.13,5.9);
+     // Carry the coping out over the exposed stone supports. The inner
+     // pair ends at row five, clear of the two drawbridge drops.
+     for(const side of [-1,1]){
+       const outer=31.5+14.5*side,inner=31.5+2*side;
+       royalStone(royalSlab(active,outer,4.14,1.99,2.95,1.65,-.79,0,'stone'));
+       royalSlab(active,outer,4.14,2.07,.23,1.71,2.13);
+       royalStone(royalSlab(active,inner,4.48,.95,1.9,.92,-.72,0,'stone'));
+       royalStone(royalSlab(active,inner,4.48,.99,.18,.99,1.16))
+     }
+     // Keep the passage behind the threshold dark. Its three paving
+     // stones meet the existing deck without raising the walking floor.
+     royalSlab(active,31.5,2.45,3.08,.29,1.24,-.279,0,'base');
+     for(const x of [30.48,31.5,32.52])royalStone(royalSlab(active,x,3.6,1.02,.52,1.14,-.505));
      plank(31.5,6.5,3.2,5,false);
      plank(8.5,38,3,2);plank(14.5,38,3,2);break;
    case 'town':city(true);break;

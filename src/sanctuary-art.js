@@ -39,7 +39,23 @@ const sanctuaryArt=(()=>{
    const z=i/W|0,x=i%W;
    if(id==='castleEntry')return +(z<11||z<19&&(x<9||x>=18));
    return +(altar&&t===784)
-  })
+  });
+  if(castle&&id!=='ezloMemory'){
+   // The map also has isolated floor fragments behind the castle walls.
+   // Building a parapet around each makes detached towers in the void.
+   // Trace the connected floor from the north aisle for scenery only,
+   // after taking the original height sample for every tile.
+   const seen=new Uint8Array(open.length),stack=[5*W+(W>>1)];
+   while(stack.length){
+    const i=stack.pop();
+    if(!open[i]||seen[i])continue;
+    seen[i]=1;
+    if(i%W)stack.push(i-1);
+    if(i%W<W-1)stack.push(i+1);
+    stack.push(i-W,i+W)
+   }
+   open=seen
+  }
  }
  function carpet(x,z){
   if(layout==='castleEntry')return x>=12&&x<15&&(z>=4&&z<10||z>=14&&z<27)||x>=5&&x<22&&z>=21&&z<23;
@@ -178,7 +194,7 @@ const sanctuaryArt=(()=>{
   stone:[1.9,2.17,3.04],gold:[4.45,2.4,.74],ivory:[4.68,5.34,6.12],
   cool:[.97,4.0,6.6],blue:[.26,1.56,3.7],shadow:[.22,.47,.82],
   green:[.16,1.27,1.8],light:[2.5,5.8,8.5],bronze:[2.19,1.35,.76],
-  stairs:[.4,2.26,5.2],
+  stairs:[.4,2.26,5.2],limestone:[1.5,1.56,1.82],silk:[.91,.54,.96],
   red:[2.48,.67,.5],glass:[1.14,3.15,3.42]
  };
  function finish(o,tone,glow=0){
@@ -203,7 +219,7 @@ const sanctuaryArt=(()=>{
  }
  function flight(x,z,w,d,reverse=false){
   if(altar)fit('SanctuarySteps',x,z,w,deck,d,.004,'stairs',reverse?pi:0);
-  else fit('PanelUpstairs',x,z,w*1.126,deck,d*1.136,-deck/8+.009,'ivory')
+  else fit('PanelUpstairs',x,z,w*1.126,deck,d*1.136,-deck/8+.009,'limestone')
  }
  function well(x,z,y,down=true){
   // The door script remains anchored to the last walkable tile.
@@ -223,33 +239,67 @@ const sanctuaryArt=(()=>{
     if(x+dx<0||x+dx>=W||z+dz<0||z+dz>=H||open[j])continue;
     if(!wallTypes.has(landTypes[j])&&landTypes[j]!==991)continue;
     if(idDoor(x,z,dx,dz))continue;
-    const axis=dx?1:0,c=axis?x+.5+.75*dx:z+.5+.75*dz;
+    const axis=dx?1:0,depth=castle?1:.75,c=axis?x+.5+depth*dx:z+.5+depth*dz;
     const y=raised[i]?deck:0,key=[axis,c,dx,dz,y].join(',');
     if(!runs.has(key))runs.set(key,[]);
     runs.get(key).push(axis?z:x)
    }
   }
   for(const [type,span] of runs){
-   const [axis,c,,dz,y]=type.split(',').map(Number);
+   const [axis,c,dx,dz,y]=type.split(',').map(Number);
    const h=dz>0?.69:axis?1.27:1.88;
    for(let p=0;p<span.length;){
     const a=span[p++];
     while(p<span.length&&span[p]===span[p-1]+1)p++;
     const b=span[p-1]+1;
+    wallSpans.push({axis,c,y,h,a,b,dx,dz});
+    if(castle)continue;
     const l=axis?c-.39:a-.11,n=axis?a-.11:c-.39,r=axis?c+.39:b+.11,s=axis?b+.11:c+.39;
-    const k=castle?'castleWall':'altarWall';
-    const tone=castle?linear(1.61,2.1,3.1):court?linear(1.02,1.86,3.37):linear(.2,.87,3.21);
+    const tone=court?linear(1.02,1.86,3.37):linear(.2,.87,3.21);
     const head=y+h,foot=y-.09;
     top('altarStone',l-.18,n-.18,r+.18,s+.18,foot,tone);
     top('altarStone',l,n,r,s,head,tone,3.8);
     for(const [x,z,u,v] of [[l,n,r,n],[r,n,r,s],[r,s,l,s],[l,s,l,n]]){
-     skirt(k,x,z,u,v,foot,head,tone,1.87)
+     skirt('altarWall',x,z,u,v,foot,head,tone,1.87)
     }
-    wallSpans.push({axis,c,y,h,a,b})
+   }
+  }
+ }
+ // Keep the entire footprint inside the blocked side of the room edge.
+ // The casing is continuous beneath the separate, bevelled capstones.
+ function castleWall({axis,c,y,h,a,b,dx,dz}){
+  const turn=v=>{
+   const i=axis?v*W+Math.floor(c-dx):Math.floor(c-dz)*W+v;
+   return v>=0&&v<(axis?H:W)&&wallTypes.has(landTypes[i])
+  };
+  // Carry the cross wall through the corner. Ending both runs halfway
+  // into it would leave the side trim sticking out through the facade.
+  const start=!axis&&turn(a-1)?a-1:a,end=!axis&&turn(b)?b+1:b,head=y+h;
+  if(axis)royalWall(stageArt,c,start,c,end,h,1,y);
+  else royalWall(stageArt,start,c,end,c,h,1,y);
+  // Match the brass lamps above the long runs. Leave the low foreground
+  // sill and the jambs beside the stairwells clear of tall columns.
+  const n=Math.ceil((b-a)/5.5);
+  for(let i=1;i<n;i++){
+   const v=a+.19+(b-a-.38)*i/n;
+   const x=axis?c:v,z=axis?v:c;
+   royalSlab(stageArt,x,z,.98,.16,.98,head-.015);
+   royalSlab(stageArt,x,z,.74,.12,.74,head+.13,0,'base');
+   const lamp=dz<0&&i%2;
+   const size=lamp?.66:.38;
+   royalSlab(stageArt,x,z,size,.08,size,head+.23,lamp?0:pi/4,'gold')
+  }
+  if(dz<0&&b-a>=7){
+   // The two standards formerly crossed the path above the patrols.
+   // Hang them on the lit face of the masonry, clear of the runner.
+   for(const x of [a+1.53,b-1.53]){
+    royalSlab(stageArt,x,c+.5,1.26,.084,.114,head-.25,0,'gold');
+    fit('SanctuaryBanner',x,c+.52,1.04,1.24,.08,head-1.46,'silk')
    }
   }
  }
  function walls(){
+  if(castle){wallSpans.forEach(castleWall);return}
   for(const {axis,c,y,h,a,b} of wallSpans){
     const n=Math.max(1,Math.ceil((b-a)/3.45));
     for(let k=0;k<n;k++){
@@ -262,9 +312,7 @@ const sanctuaryArt=(()=>{
      const v=a+.19+(b-a-.38)*k/marks;
      const x=axis?c:v,z=axis?v:c;
      if(court&&abs(x-8.5)<2.08&&(z<5||z>23))continue;
-     if(layout==='castleCellar'&&abs(x-17.5)<1.4&&abs(z-29)<1.5)continue;
-     if(layout==='castleEntry'&&abs(z-20)<1.72&&abs(abs(x-13.5)-7)<1.06)continue;
-     pillar(x,z,y-.08,h+.47,.93,castle?'ivory':'cool');
+     pillar(x,z,y-.08,h+.47,.93,'cool');
      if((altar||hall||court)&&b-a>=5&&k>0&&k<marks)
       fit('ObjPedestal',x,z,.73,.11,.73,y+h+.35,'bronze',0,0x452a0b)
     }
@@ -303,7 +351,6 @@ const sanctuaryArt=(()=>{
    if(stage===18)fit('ObjClosedDoor',4.5,13.38,1.42,1.26,.41,deck,'bronze');
    fit('ObjClosedDoor',22.5,13.38,1.42,1.26,.41,deck,'bronze');
    frame(13.5,31.42,3.19);frame(13.5,2.11,3.15,deck);
-   for(const x of [8.52,18.48])fit('StoneWall',x,16.5,4.9,.78,.47,deck-.22,'stone',pi/2)
   }else if(layout==='castleCellar'){
    for(let i=0;i<open.length;i++)if(landTypes[i]===112)
     pillar(i%W+.5,(i/W|0)+.5,-.05,1.91,.94,'ivory');
@@ -321,11 +368,6 @@ const sanctuaryArt=(()=>{
    for(const x of [5.5,25.5]){
     well(x,2.68,0,false);
     if(stage===18)fit('ObjClosedDoor',x,2.62,1.42,1.26,.41,0,'bronze');
-    for(const z of [11.63,22.63]){
-     const pole=fit('WoodFenceSingle',x-2.21,z,.094,4.42,.094,1.9,'gold');
-     pole.rotation.z=-pi/2;
-     fit('SanctuaryBanner',x,z,2.61,1.38,.14,1.44,'blue').rotation.x=-.5
-    }
    }
   }
   for(const {axis,c,y,h,a,b} of wallSpans){
@@ -335,7 +377,7 @@ const sanctuaryArt=(()=>{
     const x=a+.19+(b-a-.38)*j/n;
     if(layout==='castleCellar'&&abs(x-17.5)<1.4&&abs(c-29)<1.5)continue;
     if(layout==='castleEntry'&&abs(c-20)<1.72&&abs(abs(x-13.5)-7)<1.06)continue;
-    brass(x,c,y+h+.35)
+    brass(x,c,y+h+.305)
    }
   }
   // Keep the carpet and gold hem at their existing heights and use
