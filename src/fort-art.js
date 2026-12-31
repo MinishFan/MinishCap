@@ -12,7 +12,8 @@ const fortArt=(()=>{
  function floor(id,api){
   if(id.startsWith('armos'))return windArt.floor(id,api);
   const {top,skirt,quad,block}=api,sand=desert(id),sky=id==='fortTop',boss=id==='fort22';
-  const at=(x,z)=>landTypes[z*W+x],open=(x,z)=>pit(z*W+x)||id==='fort17'&&x>=5&&x<11&&z>=4&&z<11;
+  const at=(x,z)=>landTypes[z*W+x],open=(x,z)=>x>=0&&x<W&&z>=0&&z<H&&
+   (pit(z*W+x)||id==='fort17'&&x>=5&&x<11&&z>=4&&z<11);
   const moss=new T.Color().setRGB(.78,1.09,1.21),ochre=new T.Color().setRGB(1.91,1.18,.64);
   // The same LA relief atlas as Deepwood, with olive stone in the lower
   // galleries and sunlit sandstone above. Tint the beveled edges as well.
@@ -72,9 +73,8 @@ const fortArt=(()=>{
      if(a<0||c<0||a>=W||c>=H)return;
      const hole=open(a,c),bottom=hole?-2.36:height(a+.5,c+.5);
      if(y-bottom<.12)return;
-     skirt('shrineStone',u,v,r,b,bottom-.01,y-.012,0x8d683e);
-     if(hole)top('shrineStone',Math.min(u,r,u-dx*.09),Math.min(v,b,v-dz*.09),
-      Math.max(u,r,u-dx*.09),Math.max(v,b,v-dz*.09),y+.007,0xf6d88e,1)
+     if(hole)dungeonLip(quad,x,z,y,dx,dz,open,'shrineStone',0xf6d88e,bottom-.01);
+     else skirt('shrineStone',u,v,r,b,bottom-.01,y-.012,0x8d683e)
     };
     rim(0,1,x,z+1,x+1,z+1);rim(0,-1,x+1,z,x,z);
     rim(-1,0,x,z,x,z+1);rim(1,0,x+1,z+1,x+1,z)

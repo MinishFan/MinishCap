@@ -245,6 +245,8 @@ Keep the waterfalls continuous from crest to pool. After fusions 12, 19, 21, 29 
 
 Use Veil Falls as the reference for rounded banks and a little animated foam where water meets land, including caves, dungeons and fountains. Blend shallow and deep water without putting foam between them. Check flooded entrances and drained ponds before and after Kinstone fusions at the gameplay camera angle. Preserve both USA collision layers and all swimming lanes.
 
+Round exposed land edges and inside bends across fields, paths, cliffs, caves and dungeon platforms. Blend adjoining ground textures without tracing the tile grid. Keep stairs, doorways and puzzle markings easy to read. Compare the same gameplay views and preserve USA collisions, walking heights and water boundaries.
+
 Let Link walk and turn while using every equippable item. Keep the tool motion in his hands and animate his steps by distance. Preserve independent aim, collision checks, scripted transfers and item awards. Check keyboard, touch, gamepad and Replay ×5.
 
 Let Vaati’s cape hang from his shoulders at rest. The folds and embroidered eye should trail his steps, swing as he turns and settle when he stops. Check the game, Blender actions and turntable from the side and back.

@@ -29,7 +29,7 @@ const crenelScenery=(()=>{
   });
   quad(climb?'crenelCliff':'crenelOchre',...row,uv,climb?0xf9c2a2:shelves?0xe8ffff:0xfffaff,light)
  }
- function contour(x,z,blocked,point){
+ function contour(x,z,blocked,point,turn=.444){
   const chain=[];
   // Each corner contributes either one shared point, a convex quarter
   // circle, or an inner fillet. Only edges facing a free cell need a wall.
@@ -42,8 +42,8 @@ const crenelScenery=(()=>{
     const vertex=([inset,f])=>{
      let a=left?inset:0,b=right?inset:0;
      if(outer){
-      const radius=.444-inset;
-      a=.444-radius*cos(angle);b=.444-radius*sin(angle)
+      const radius=turn-inset;
+      a=turn-radius*cos(angle);b=turn-radius*sin(angle)
      }else if(inner){a=inset*sin(angle);b=inset*cos(angle)}
      return point(u+a*ax+b*bx,v+a*az+b*bz,f)
     };
@@ -51,6 +51,31 @@ const crenelScenery=(()=>{
    }
   }
   return chain
+ }
+ // Shape the exposed lip and the shaded rock below it inside a chasm.
+ // Adjoining drops share their rim, and retain the original floor grade.
+ function drop(quad,x,z,open,height,bottom,key,tint,cap){
+  const abyss=(u,v)=>u<0||u>=W||v<0||v>=H||open(u+v*W);
+  if(abyss(x-1,z)&&abyss(x+1,z)&&abyss(x,z-1)&&abyss(x,z+1)&&
+     abyss(x-1,z-1)&&abyss(x+1,z-1)&&abyss(x-1,z+1)&&abyss(x+1,z+1))return;
+  const point=(u,v,offset)=>[x+u,offset===null?bottom:height(x+u,z+v)+offset,z+v];
+  const chain=contour(x,z,abyss,point,.49);
+  const lip=[.115,.019],seam=[.179,-.068],foot=[.234,null];
+  const uv=([u,h,v])=>[(u+.82*v)/3.48,(v-.63*u+2*h)/3.48];
+  const band=(k,row,light)=>quad(k,...row,row.flatMap(uv),tint,light);
+  let prev=chain.at(-1);
+  for(const p of chain){
+   if(p.face){
+    const start=point(prev.u,prev.v,0),a=prev.vertex(lip),b=p.vertex(lip);
+    const c=prev.vertex(seam),d=p.vertex(seam);
+    const rim=[start,a,b,p.start?point(p.u,p.v,0):start];
+    if(cap)cap(rim);
+    else band(key,rim,[1.12,1.63,1.63,1.12]);
+    band('rock',[a,c,d,b],[1.23,.89,.89,1.23]);
+    band('rock',[c,prev.vertex(foot),p.vertex(foot),d],[.82,.095,.095,.82])
+   }
+   prev=p
+  }
  }
  // Anchor the bevel, submerged skirt and wash to one contour. The
  // shoreline is decoration only, including along walkable shallows.
@@ -153,11 +178,15 @@ const crenelScenery=(()=>{
   // Interpolate heights from the same four samples as the original floor.
   // Cache a shared rim elevation at each corner and blend across spur joins.
   const rises=new Float32Array((W+1)*(H+1));
+  const pinned=new Uint8Array(rises.length);
   for(let z=0;z<=H;z++)for(let x=0;x<=W;x++){
    let total=0,n=0;
    for(let v=Math.max(0,z-1);v<=Math.min(H-1,z);v++)for(let u=Math.max(0,x-1);u<=Math.min(W-1,x);u++){
     const i=u+v*W;
-    if(solid[i]){total+=relief(x,z,landTypes[i]);n++}
+    if(solid[i]){
+     total+=relief(x,z,landTypes[i]);n++;
+     if(entrances.omit(i))pinned[x+z*(W+1)]=1
+    }
    }
    if(n)rises[x+z*(W+1)]=total/n
   }
@@ -171,13 +200,19 @@ const crenelScenery=(()=>{
     [x+1,heightAt(x+1,z+1),z+1],[x+1,heightAt(x+1,z),z]];
    const r=x+z*(W+1);
    const mix=(a,b,c,d,u,v)=>(1-u)*((1-v)*a+v*b)+u*((1-v)*d+v*c);
-   function point(u,v,f){
+   function point(u,v,f,edge=false){
     const y=mix(tile[0][1],tile[1][1],tile[2][1],tile[3][1],u,v);
     const rim=mix(rises[r],rises[r+W+1],rises[r+W+2],rises[r+1],u,v);
     const lift=f*(1-entrances.cut(x+u,z+v));
-    return [x+u,y+rim*lift-.014*(1-lift),z+v]
+    // Let long ledges drift gently within the solid tiles. Adjacent
+    // faces sample the same world coordinates. Pin the foot, the cave
+    // cuts and the outer room limits to their original positions.
+    const X=x+u,Z=z+v;
+    const pin=mix(pinned[r],pinned[r+W+1],pinned[r+W+2],pinned[r+1],u,v);
+    const drift=edge?.058*lift*Math.min(1,X,Z,W-X,H-Z)*(1-pin):0;
+    return [X+drift*sin(.83*X+1.81*Z),y+rim*lift-.014*(1-lift),Z+drift*cos(1.71*X-.56*Z)]
    }
-   const center=point(.5,.5,1),chain=contour(x,z,blocked,point);
+   const center=point(.5,.5,1),chain=contour(x,z,blocked,(u,v,f)=>point(u,v,f,true),.49);
    if(!cap&&t===112)ledgeHeights.set(i,center[1]);
    if(mountain&&t===428)crest(i,point,heightAt);
    // A narrow opening can sit halfway along a straight edge. Sample
@@ -249,8 +284,11 @@ const crenelScenery=(()=>{
  }
  // The terrain batch keeps UV seams separate. Average the normal on each
  // side of those seams within a single band, keeping the cap independent.
- function smooth(geometry){
+ function smooth(geometry,crease=-1){
   const {position:p,normal:n}=geometry.attributes;
+  // Most indoor floors are entirely flat. Only join vertices on a
+  // surface that actually turns, and retain sharp wall-to-floor cuts.
+  if(crease>0&&!n.array.some(v=>v!==0&&Math.abs(v)<.99999))return;
   const joined=new Map(),vertices=[];
   for(let i=0;i<p.count;i++){
    const k=Math.round(p.getX(i)*2048)*2**34+Math.round(p.getZ(i)*2048)*2**16+Math.round(p.getY(i)*2048);
@@ -260,7 +298,9 @@ const crenelScenery=(()=>{
   }
   for(const v of joined.values())v.normalize();
   for(let i=0;i<vertices.length;i++){
-   const v=vertices[i];n.setXYZ(i,v.x,v.y,v.z)
+   const v=vertices[i];
+   if(crease>0&&n.getX(i)*v.x+n.getY(i)*v.y+n.getZ(i)*v.z<crease)continue;
+   n.setXYZ(i,v.x,v.y,v.z)
   }
  }
  // Never stretch the axes of a stone separately. Width is the only size input.
@@ -316,5 +356,5 @@ const crenelScenery=(()=>{
    for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)reserved.add(Math.floor(cx)+u+(Math.floor(cz)+v)*W)
   }
  }
- return {banks,sand,shore,smooth,stone,hold,root,spurs,relief}
+ return {banks,sand,shore,drop,contour,smooth,stone,hold,root,spurs,relief}
 })();

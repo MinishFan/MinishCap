@@ -219,6 +219,7 @@ const darkArt=(()=>{
   const walls=new Map(),interior=area===136,upper=types[1],boss=area===139||area===140;
   land.userData.daylight=true;canopy(api,outside,boss);
   const plain=new T.Color(3.62,2.17,3.73),high=new T.Color(2.12,8.52,7.69);
+  const coping=new T.Color(1.3,5.62,5.16);
   const rug=new T.Color(.72,.66,.85),ice=new T.Color(1.52,5.41,4.91),black=0x160d22;
   const carpet=(i,l)=>{
    const tile=tiles[l][i];
@@ -238,6 +239,10 @@ const darkArt=(()=>{
      black:area===139||n===0?ice:new T.Color(1.67,3.65,4.57);
     top('darkSlab',x,z,x+1,z+1,y,color,6)
    }else top('darkFloor',x,z,x+1,z+1,y,l?high:plain,4);
+   // Follow the true abyss, leaving the raised grates and stair joints square.
+   const pit=(a,b)=>gap(types[l][index(a,b)]);
+   for(const [dx,dz] of dirs)if(pit(x+dx,z+dz))
+    dungeonLip(api.quad,x,z,y,dx,dz,pit,'darkSlab',coping);
    if(l||outside||area===139||bridge)for(const [a,b] of dirs){
     const j=index(x+a,z+b),t=types[l][j];
     if(!gap(t)&&t!==0&&t!==undefined)continue;

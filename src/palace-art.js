@@ -256,6 +256,8 @@ const palaceArt=(()=>{
   const wall=t=>t>=916&&t<=929||t>=949&&t<=960||t>=432&&t<=435;
   const carpet=(i,l=0)=>types[l][i]===787||!l&&types[l][i]===11&&tiles[l][i]>=1280&&tiles[l][i]<=1335;
   const plain=new T.Color(4.68,3.71,2.85),high=new T.Color(7.23,6.11,4.12);
+  const coping=new T.Color(8.7,5.6,2.1);
+  const pit=(a,b)=>loose(landTypes[index(a,b)]);
   const blue=new T.Color(.79,1.72,2.88);
   const openings=palaceROM.entities[room].filter(e=>e.kind==='object'&&(e.subtype===159||e.subtype===161));
   // Close the vertical face between the top tread and its landing. Each
@@ -291,6 +293,7 @@ const palaceArt=(()=>{
    }
    for(const [dx,dz] of dirs)if(gap(index(x+dx,z+dz),l)){
     const a=u+dx*.5,b=v+dz*.5;
+    if(!l&&pit(x+dx,z+dz))dungeonLip(quad,x,z,y,dx,dz,pit,'palaceWall',coping);
     const side=(lo,hi,tint)=>quad('palaceWall',
      [a+dz*.5,hi,b-dx*.5],[a+dz*.5,lo,b-dx*.5],[a-dz*.5,lo,b+dx*.5],[a-dz*.5,hi,b+dx*.5],
      [0,.9,0,.48,.5,.48,.5,.9],tint,[1,.71,.71,1]);

@@ -351,12 +351,16 @@ heartRooms.register((()=>{
   goal={label,x:u/16,z:v/16,r:0,auto:false};
   hud();if(save)saveGame()
  }
- function floor(id,{top}){
+ function floor(id,{top,quad}){
   const meadow=id===ranch,burrow=digging(id);
+  const pit=i=>groundCodes[i]===33;
   top('rock',0,0,W,H,-.28,meadow?0x25481d:0x17142c);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i],c=groundCodes[i];
-   if(c===33)continue;
+   if(c===33){
+    crenelScenery.drop(quad,x,z,pit,()=>0,-.28,'forest',0x91bb77);
+    continue
+   }
    if(burrow&&backdrop(i)){
     if(t===11)top('paving',x,z,x+1,z+1,0,0x684933,2);
     continue

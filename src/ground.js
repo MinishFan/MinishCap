@@ -24,6 +24,7 @@ function shallowWaterY(id,types,i){
 // Walking height follows the rendered faces while collision stays in ROM space.
 const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
  const textures={}, meshes=[], batches=new Map(),stepMaterials=new Map(),pools=new Map();
+ const relief=new Set(['rock','forest','earth','grass','dirt','meadow','masonry','shrineStone','crenelCliff']);
  let water,magma,windCrest;
  // Heights are in tile units. Separate placement from walkable overlays,
  // so a bridge never samples its own deck when being placed.
@@ -257,6 +258,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    geo.setIndex(b.i);geo.computeVertexNormals();
    if(style==='crenelStrata'||style==='crenelOchre')crenelScenery.smooth(geo);
    const surface=style.replace(/^(path|crest)_/,'');
+   if(relief.has(surface))crenelScenery.smooth(geo,.82);
    const ribbon=style==='surf';
    const map=ribbon?null:style==='shrinePaving'?shrineStoneMaterial().map:tex(surface);
    const mat=ribbon?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}):
@@ -275,7 +277,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     mat.transparent=true;mat.depthWrite=false;
     const rgba=[];for(let i=0;i<b.a.length;i++)rgba.push(...b.c.slice(i*3,i*3+3),b.a[i]);
     geo.setAttribute('color',new T.Float32BufferAttribute(rgba,4));
-    if(style==='path_dirt'&&land.userData.daylight){
+    if(b.wear){
      // Field's tufted edge occupies rows 40–61 in a 256×64 strip.
      // Follow the existing path fade, including corners, on the same mesh.
      const edge=tex('edge'),gravel=tex('gravel');
@@ -301,6 +303,18 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
         float fringe=texture2D(pathEdge,edgeUV).r;
         diffuseColor.a=mix(fade,smoothstep(.018,.23,fringe),.67);`)
      }
+    }else if(b.roadOrder){
+     // Keep the flagstones clear along the centre, with small breaks in
+     // the grass at the verge. The same texels meet on adjoining faces.
+     const gravel=tex('gravel');
+     mat.onBeforeCompile=shader=>{
+      shader.uniforms.gravel={value:gravel};
+      shader.fragmentShader='uniform sampler2D gravel;\n'+shader.fragmentShader.replace(
+       '#include <color_fragment>',`#include <color_fragment>
+        float fade=diffuseColor.a;
+        float grit=smoothstep(.03,.165,texture2D(gravel,vMapUv*2.7).r);
+        diffuseColor.a=clamp(fade+(grit-.5)*fade*(1.-fade)*.79,0.,1.);`)
+     }
     }
    }
    if(style==='caustic'){
@@ -314,6 +328,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    if(style==='shallows')mat.roughness=.29;
    if(style==='dropletsIce'){mat.roughness=.36;mat.emissive.setHex(0x244580);mat.color.setScalar(.52)}
    const o=new T.Mesh(geo,mat);o.name='Terrain '+style;o.receiveShadow=true;
+   if(b.roadOrder)o.renderOrder=b.roadOrder;
    if(style==='flameMagma'){magma=map;flameArt.lavaMesh(o)}
    o.castShadow=style==='rock'||style==='masonry';land.add(o);meshes.push(o)
   }
@@ -351,6 +366,22 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    if(k==='shallows')return
   }
   const [u,v,s,t]=uv||[x/scale,z/scale,r/scale,b/scale];
+  // Keep the entire woven pattern on floor rugs. Round just the four
+  // loose corners. The rectangular walking overlay above stays intact.
+  if(k==='rug'&&y<.1&&uv){
+   const w=r-x,d=b-z,h=shade?.[0]??1;
+   const ring=crenelScenery.contour(0,0,()=>false,(a,b)=>[x+w*a,y,z+d*b],.064);
+   const center=[x+w*.5,y,z+d*.5];
+   const coords=([a,,b])=>[u+(s-u)*(a-x)/w,v+(t-v)*(b-z)/d];
+   let last=ring.at(-1).vertex([0]);
+   for(const p of ring){
+    const end=p.vertex([0]),fan=[center,end,last,center];
+    quad(k,...fan,fan.flatMap(coords),col,[h,h,h,h]);
+    skirt(k,end[0],end[2],last[0],last[2],y-.016,y,col);
+    last=end
+   }
+   return
+  }
   quad(k,[x,y,z],[x,y,b],[r,y,b],[r,y,z],[u,v,u,t,s,t,s,v],col,shade)
  }
  function skirt(k,x,z,r,b,lo,hi,color,scale=3){
@@ -365,7 +396,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
  function indoor(id){
   const castle=id==='guest'||id==='council',stone=castle?'ceramic':'wood';
   const floor=(x,z,r,b)=>block(stone,x,z,r,b,0,-.55,0xfff9f0,castle?3.5:5);
-  const rug=(x,z,r,b)=>block('rug',x,z,r,b,.018,.002,0xffffff,3,[0,0,1,1]);
+  const rug=(x,z,r,b)=>top('rug',x,z,r,b,.018,0xffffff,3,[0,0,1,1]);
   const velvet=(x,z,r,b)=>{
    block('paving',x,z,r,b,.012,.001,0xffdd85);
    top('carpet',x+.08,z+.08,r-.08,b-.08,.018,0xb8edff,3,null,[2.1,1.7,1.7,2.1])
@@ -550,21 +581,27 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   const banks=dark?forestBankMask(types,tiles):borders?.banks;
   if(borders)outdoorBorders.stonework(borders,quad,base);
   const hill=(x,z)=>x>=0&&x<W&&z>=0&&z<H&&!!banks?.[z*W+x];
+  const roads=new Set(['dirt','earth','paving','stone']);
+  const terrace=(x,z)=>upper(id,x,z)>.16;
+  const path=(x,z)=>roads.has(cell(x,z)?.k);
   // Split only the four quarter tiles meeting a bend. At a three-wet
   // corner the dry point needs to retreat toward land. Moving every
   // corner into the water used to leave a spike at the end of each run.
   const curves=new Map();
-  function bend(x,z,key,radius,both){
+  function bend(x,z,key,radius,steps=4,inside=true){
    const nw=key(x-1,z-1),ne=key(x,z-1),sw=key(x-1,z),se=key(x,z);
    const count=nw+ne+sw+se;
-   if(count!==1&&!(both&&count===3))return;
+   if(count!==1&&!(inside&&count===3))return;
    const sign=count===1?1:-1;
-   return {x,z,dx:(ne+se-nw-sw)*sign,dz:(sw+se-nw-ne)*sign,radius}
+   return {x,z,dx:(ne+se-nw-sw)*sign,dz:(sw+se-nw-ne)*sign,radius,steps}
   }
   for(let z=1;z<H;z++)for(let x=1;x<W;x++){
    const q=(z*grid+x)*2;
    if(beds.has(q)||beds.has(q-1)||beds.has(q-grid)||beds.has(q-grid-1))continue;
-   const arc=bend(x,z,wet,.47,true)||(banks&&bend(x,z,hill,.43,false));
+   const waterEdge=wet(x,z)||wet(x-1,z)||wet(x,z-1)||wet(x-1,z-1);
+   // Keep the existing bank profile where a straight shore meets a hill.
+   const arc=waterEdge?bend(x,z,wet,.47)||(banks&&bend(x,z,hill,.43,4,false)):
+    (banks&&bend(x,z,hill,.47))||(!town&&bend(x,z,terrace,.47))||bend(x,z,path,.48,2);
    if(arc)for(const d of [0,-1,-grid,-grid-1])curves.set(q+d,arc)
   }
   // An edge at distance u from the corner follows the circle of radius
@@ -589,15 +626,16 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   function curveSide(p,arc,side){
    if(!arc)return [p[side],p[(side+1)%4]];
    const [u,v]=dirs[side],[x,z]=dirs[(side+1)%4];
-   return Array.from({length:5},(_,i)=>point(p,u+(x-u)*i/4,v+(z-v)*i/4,arc))
+   const n=arc.steps;
+   return Array.from({length:n+1},(_,i)=>point(p,u+(x-u)*i/n,v+(z-v)*i/n,arc))
   }
   function fan(p,arc,side){
    // The edge is curved only on the two sides incident to the bend.
-   // The tile centre stays fixed. Four pairs of triangles span the
-   // eight arc segments without inserting vertices in the walking lane.
+   // Keep the centre fixed. Painted paths need half as many segments
+   // as the silhouette of a three-dimensional bank.
    const center=p[(side+2)%4],edge=curveSide(p,arc,(side+3)%4);
    edge.pop();edge.push(...curveSide(p,arc,side));
-   return [0,2,4,6].map(k=>[center,edge[k],edge[k+1],edge[k+2]])
+   return (arc.steps===2?[0,2]:[0,2,4,6]).map(k=>[center,edge[k],edge[k+1],edge[k+2]])
   }
   // Relieve the tile outline at the water's edge. Land, bank, water and
   // caustics all share the same points, so the contour never opens up.
@@ -644,7 +682,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    const crest=Math.floor(v);
    const f=[bankCorner(u,v),bankCorner(u,v+.5),bankCorner(u+.5,v+.5),bankCorner(u+.5,v)];
    const neighbors=f[0]+f[1]+f[2]+f[3];
-   const n=arc?4:!face&&f.every(Boolean)?1:3;
+   const n=arc?arc.steps:!face&&f.every(Boolean)?1:3;
    const heights=p.map(([x,z])=>forestBankRise(x,z)*(dark?1:.85)),cols=[];
    for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
     const a=i/n,b=j/n;
@@ -710,28 +748,61 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    quad(outer?'rock':'earth',[x,y-d,z],[x,low,z],[X,low,Z],[X,Y-d,Z],
      [u,0,u,(y-low)*.44,v,(Y-low)*.44,v,0],dark?0xa9d2cd:0xffe6be,[.9,.45,.45,1])
   }
-  const natural=dark?'forest':'grass',path=k=>k==='dirt'||k==='paving'||k==='stone';
-  // Filter the road mask onto the shared half-tile vertices. Neighbouring
-  // dirt and turf then agree at bends, without moving the walking surface.
-  const trail=new Float32Array(vertices.length);
-  const weights=[1/6,.5,2/3,.5,1/6];
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
-   if(cell(x,z).k!=='dirt')continue;
+  const natural=dark?'forest':'grass';
+  // Filter the road materials together. Grass grows at the outside of a
+  // path, while a junction between stone and dirt remains fully surfaced.
+  const layers=new Map(),coverage=new Float32Array(vertices.length);
+  const weights=[.155,.5,.69,.5,.155];
+  for(let z=-1;z<=H;z++)for(let x=-1;x<=W;x++){
+   const {k,col}=cell(Math.max(0,Math.min(W-1,x)),Math.max(0,Math.min(H-1,z)));
+   if(!roads.has(k))continue;
+   if(!layers.has(k))layers.set(k,{k,col,mask:new Float32Array(vertices.length)});
+   const {mask}=layers.get(k);
    for(let j=0;j<5;j++)for(let i=0;i<5;i++){
     const u=x*2+i-1,v=z*2+j-1;
-    if(u>=0&&u<grid&&v>=0&&v<=2*H)trail[v*grid+u]+=weights[i]*weights[j]
+    if(u<0||u>=grid||v<0||v>2*H)continue;
+    const n=v*grid+u,w=weights[i]*weights[j];
+    mask[n]+=w;coverage[n]+=w
    }
   }
-  function trailEdge([x,z]){
-   const amount=trail[Math.round(z*2)*grid+Math.round(x*2)];
-   return clamp((amount-.26)*1.98+.07*Math.sin(6*x+z*3)*Math.cos(5*z-x))
+  const materials=[...roads].map(k=>layers.get(k)).filter(Boolean);
+  const trail=layers.get('dirt')?.mask;
+  // Preserve the feather across curved fans. Rounding each sample to a
+  // grid vertex leaves little steps and diagonal cuts on narrow lanes.
+  function sample(mask,x,z){
+   x=Math.min(grid-1,Math.max(0,x*2));z=Math.min(H*2,Math.max(0,z*2));
+   const i=Math.min(grid-2,x|0),j=Math.min(H*2-1,z|0),n=j*grid+i;
+   const a=x-i,b=z-j;
+   return (1-b)*((1-a)*mask[n]+a*mask[n+1])+b*((1-a)*mask[n+grid]+a*mask[n+grid+1])
   }
   // Measure turf on either side of the road, including the inside of a
   // bend. Clamp samples at map exits to carry the worn strip to the edge.
   function wear([x,z]){
-   const i=Math.round(x*2),j=Math.round(z*2);
-   const along=(u,v)=>trail[Math.max(0,Math.min(2*H,v))*grid+Math.max(0,Math.min(2*W,u))];
-   return Math.min(along(i-2,j)+along(i+2,j),along(i,j-2)+along(i,j+2))*.5
+   return Math.min(sample(trail,x-1,z)+sample(trail,x+1,z),sample(trail,x,z-1)+sample(trail,x,z+1))*.5
+  }
+  function pave(p,k,col){
+   const fade=[];
+   const under=p.map(([x,z])=>{
+    const w=sample(coverage,x,z);
+    const amount=clamp((w-.18)*1.91+.045*Math.sin(x*5.7+z*2.7)*Math.sin(z*8.6-.81*x));
+    fade.push(amount);
+    return w*(1-amount)
+   });
+   for(const [index,layer] of materials.entries()){
+    const alpha=p.map(([x,z],i)=>{
+     const w=sample(layer.mask,x,z)*fade[i];
+     under[i]+=w;
+     return w?w/under[i]:0
+    });
+    if(!alpha.some(Boolean))continue;
+    const key='path_'+layer.k,stone=layer.k==='stone',dirt=layer.k==='dirt';
+    patch(key,p,.006,layer.k===k?col:layer.col,stone?4:6,stone?2.4:dirt?1:1.65);
+    const b=batches.get(key);
+    // Composite over the turf in the same order used for coverage.
+    b.roadOrder=index-materials.length;
+    b.a.push(...alpha);
+    if(dirt)(b.wear??=[]).push(...p.map(wear))
+   }
   }
   const turf=dark?0xb7fff6:0xffffff;
   function cliff(p,level){
@@ -765,6 +836,10 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     const orig=[vertices[q],vertices[q+grid],vertices[q+grid+1],vertices[q+1]],arc=curves.get(q);
     const [a,b,c,d]=orig;
     const slope=Math.max(a[2],b[2],c[2],d[2])-Math.min(a[2],b[2],c[2],d[2]);
+    // At a diagonal foot only the shared corner rises. Painting that
+    // entire quarter as a cliff leaves a square of rock in the grass.
+    const corner=m?3-j:j,level=orig[(corner+2)%4][2];
+    const foot=orig[corner][2]>level&&orig[(corner+1)%4][2]===level&&orig[(corner+3)%4][2]===level;
     if(beds.has(q)){
      // Sink only the backing, with a closed skirt at the exposed seams.
      const drop=beds.get(q);
@@ -778,7 +853,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     }else if(banks?.[i])forestSlope(orig,x+m*.5,z+j*.5,arc);
     // Across a diagonal water contact split toward the wet centre so
     // no triangle interpolates a full foam weight on all three corners.
-    else for(const p of arc?fan(orig,arc,m?3-j:j):[wetTile&&a[4]&&c[4]?[b,c,d,a]:orig]){
+    else for(const p of arc?fan(orig,arc,corner):[wetTile&&a[4]&&c[4]?[b,c,d,a]:orig]){
     if(wetTile){
      const pool=ford(x,z),marsh=id==='wilds'&&tp===62;
      const surface=p.map(([x,z,,l,,shore])=>[x,z,y,l*(1+shore*.54),false]);
@@ -807,37 +882,15 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     }else if(town&&z>=51&&z<59&&Math.abs(x+.5-townBridge.center())<=2){
      const shade=1-Math.max(0,Math.min(1,z-52,56-z))*.52;
      patch('paving',p,0,0xffddb5,5,1.58*shade)
-    }else if(slope>.16){
+    }else if(slope>.16&&!foot){
      // Inclined faces use the actual Field wall albedo with a mossy lip.
      const level=Math.max(upper(id,x,z),upper(id,x-1,z),upper(id,x+1,z),
        upper(id,x,z-1),upper(id,x,z+1),.01);
      cliff(p,level)
-    }else if(k==='dirt'||k===natural&&
-       (trail[q]>.2||trail[q+1]>.2||trail[q+grid]>.2||trail[q+grid+1]>.2)){
-     patch(natural,p,0,k==='dirt'?turf:col,6,dark?1.55:1);
-     const alpha=p.map(trailEdge);
-     if(alpha.some(Boolean)){
-      patch('path_dirt',p,.006,0xfff3cf,6);
-      const dirt=batches.get('path_dirt');
-      dirt.a.push(...alpha);
-      (dirt.wear??=[]).push(...p.map(wear))
-     }
-    }else if(path(k)){
-     patch(natural,p,0,turf,6,dark?1.55:1);
-     const alpha=p.map(([X,Z])=>{
-      const u=X-x,v=Z-z;
-      let dist=1;
-      for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
-       if(!dx&&!dz)continue;
-       const next=cell(x+dx,z+dz);
-       if(!next||path(next.k)||next.k==='shallows')continue;
-       dist=Math.min(dist,Math.hypot(dx<0?u:dx?1-u:0,dz<0?v:dz?1-v:0))
-      }
-      return clamp(dist*2.35-.03+.16*Math.sin(23*X+Z*11)*Math.cos(14*Z))
-     });
-     const key='path_'+k;
-     patch(key,p,.006,col,k==='stone'?4:6,k==='stone'?2.4:k==='paving'?1.65:1);
-     batches.get(key).a.push(...alpha)
+    }else if(roads.has(k)||k===natural&&
+       (coverage[q]>.13||coverage[q+1]>.13||coverage[q+grid]>.13||coverage[q+grid+1]>.13)){
+     patch(natural,p,0,k===natural?col:turf,6,dark?1.55:1);
+     pave(p,k,col)
     }else patch(k,p,0,col,6,k==='forest'?1.55:1);
     }
     // Sample exactly the same polyline for the dry lip and its skirt.

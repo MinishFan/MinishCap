@@ -316,11 +316,16 @@ const goronRooms=(()=>{
  }
  function floor(id,tools){
   if(id===spring){bombCaves.floor(tools);return true}
-  const {top}=tools,shade=townArt.caveLight();
+  const {top,quad}=tools,shade=townArt.caveLight();
+  const pit=i=>groundCodes[i]===33;
   top('rock',0,0,W,H,-.66,0x21182c);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i];
-   if(t===784||groundCodes[i]===33)continue;
+   if(t===784)continue;
+   if(pit(i)){
+    crenelScenery.drop(quad,x,z,pit,()=>0,-.66,'earth',0xcf976d);
+    continue
+   }
    if(digging(id)){
     if(t===11){top('paving',x,z,x+1,z+1,0,backdrop(i)?0x684933:0xedc694,2,null,shade(x,z));continue}
     // Keep only a dark ledge under the enclosing rocks. Empty parts
@@ -331,8 +336,22 @@ const goronRooms=(()=>{
     }
    }
    if(t===54)top('wood',x,z,x+1,z+1,0,0xe2a961,4,null,shade(x,z));
-   else top(t===786?'altarStone':'dirt',x,z,x+1,z+1,0,
-    t===786?new T.Color(1.78,1.51,1.28):digging(id)?0xeeb687:0xc39178,4,null,shade(x,z))
+   else{
+    const light=shade(x,z);
+    top('dirt',x,z,x+1,z+1,0,digging(id)?0xeeb687:0xc39178,4,null,light);
+    if(t===786){
+     // Keep the row of stepping stones, with worn corners in the dirt.
+     const ring=crenelScenery.contour(x,z,()=>false,(a,b)=>[x+a,.004,z+b],.26);
+     const center=[x+.5,.004,z+.5],tone=new T.Color(1.78,1.51,1.28);
+     const shadeAt=townArt.caveShadeAt(x,z,light);
+     let prev=ring.at(-1).vertex([.025]);
+     for(const p of ring){
+      const end=p.vertex([.025]),pts=[center,end,prev,center];
+      quad('altarStone',...pts,pts.flatMap(([u,,v])=>[u/4,v/4]),tone,pts.map(shadeAt));
+      prev=end
+     }
+    }else if(groundCodes[i]!==15)passageArt.wallDust(quad,x,z,0x996547)
+   }
   }
   return true
  }

@@ -100,6 +100,7 @@ const wildArt=(()=>{
     const x=i%W,z=Math.floor(i/W),t=landTypes[i];
     if(groundCodes[i]===15&&t!==115&&t!==116&&!(t>=874&&t<=881))continue;
     top('flameSand',x,z,x+1,z+1,0,0xe6c591,5);
+    if(t===11)passageArt.wallDust(quad,x,z,0xc28355);
     if(t===789){
      top('stone',x+.02,z+.02,x+.98,z+.98,.024,0x194765);
      top('ceramic',x+.08,z+.08,x+.92,z+.92,.029,0x5efadf);

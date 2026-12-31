@@ -156,7 +156,30 @@ const passageArt=(()=>{
    }
   }
  }
- return {finish}
+ // Feather the wall's earthen toe over the existing floor. Distance
+ // to each neighbouring face also covers the round end of a wall.
+ function wallDust(quad,x,z,tint){
+  const walls=[];
+  for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
+   if(i<0||i>=W||j<0||j>=H||i===x&&j===z)continue;
+   const k=i+j*W;
+   if(groundCodes[k]===15&&![115,116,118,784].includes(landTypes[k]))walls.push([i+.5,j+.5])
+  }
+  if(!walls.length)return;
+  const sample=(u,v)=>{
+   let d=1;
+   for(const [a,b] of walls)d=Math.min(d,hypot(Math.max(0,abs(u-a)-.5),Math.max(0,abs(v-b)-.5)));
+   const width=.44+.08*sin(4*u-3*v)+.06*cos(8*u+5*v);
+   return {p:[u,.004,v],alpha:.88*Math.max(0,1-d/width)**1.65}
+  };
+  const row=[];
+  for(let v=0;v<=4;v++)for(let u=0;u<=4;u++)row.push(sample(x+u/4,z+v/4));
+  for(let v=0;v<4;v++)for(let u=0;u<4;u++){
+   const i=u+v*5,s=[row[i],row[i+5],row[i+6],row[i+1]];
+   if(s.some(e=>e.alpha))quad('path_earth',...s.map(e=>e.p),s.flatMap(({p})=>[p[0]/3,p[2]/3]),tint,undefined,s.map(e=>e.alpha))
+  }
+ }
+ return {finish,wallDust}
 })();
 
 // Visuals are keyed by metatile and source position. The collision array
@@ -178,7 +201,7 @@ const windArt=(()=>{
   if(id==='ruins4')return x>=17&&z<9?.92:0;
   return 0
  }
- function floor(id,{top}){
+ function floor(id,{top,quad}){
   if(windRoute.outdoor(id))return false;
   const hall=id==='fortress',armor=id.startsWith('armos'),den=terrain.area===39||windRoute.crack(id),water=id==='castorPath';
   const ruin=inside(id)||hall,soil=armor?'shrineTile':den?'altarFloor':ruin?'altarFloor':'forest';
@@ -203,7 +226,8 @@ const windArt=(()=>{
    const plate=armor&&x>=6&&x<=8&&z>=3&&z<6;
    const style=dirt?'earth':armor&&!plate?'shrineStone':soil;
    const uv=plate?[(x-6)/3,(z-3)/3,(x-5)/3,(z-2)/3]:null;
-   top(style,x,z,x+1,z+1,0,col,4,uv,[light,light,light,light])
+   top(style,x,z,x+1,z+1,0,col,4,uv,[light,light,light,light]);
+   if(dirt||den||id==='ruinsCave'||inside(id))passageArt.wallDust(quad,x,z,ruin?0xb19068:0xc2aa81)
   }
   if(id==='darknut'||den||id==='castorSouth'||id==='castorNorth'||id==='ruinsCave'){
    const [x,z,r]=id==='castorNorth'?[16.5,4,1.34]:id==='darknut'?[8.5,6.45,2.1]:den?[7.5,4.35,1.86]:[7.5,4,1.26];

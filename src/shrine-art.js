@@ -48,6 +48,38 @@ const pavingTones={
  relief:[.29,.94,1.94],blue:[.41,.84,3.8],amber:[1.28,1.43,1.35],
  brass:[1.59,1.74,1.32],portal:[.4,1.16,2.32]
 };
+// Dress one side of a dungeon drop. Each tile contributes half of both
+// bends, so the two faces meet on the bisector even on a one-tile island.
+// The small overhang covers the square floor corner without moving the
+// landing, its collision or the full-size face used by the lighting pass.
+function dungeonLip(quad,x,z,y,dx,dz,open,key,tint,base=y-.13){
+ const u=x+.5+dx*.5,v=z+.5+dz*.5;
+ const point=(s,t,n,h)=>[u+dz*s*t+dx*n,h,v-dx*s*t+dz*n];
+ const ends=s=>{
+  const a=x+s*dz,b=z-s*dx,side=open(a,b),diagonal=open(a+dx,b+dz);
+  const section=(t,n,r,m)=>[point(s,t,n,y+.005),point(s,r,m,y+.013),point(s,r,m,base)];
+  // Keep the trim straight between turns. Two diagonally touching
+  // platforms stop at the common corner instead of bridging the gap.
+  if(side!==diagonal)return [side?section(.42,-.08,.5,0):section(.5,-.08,.5,.085)];
+  const arc=[],sign=side?1:-1,r=side?.185:.32;
+  for(let i=0;i<=3;i++){
+   const a=pi*i/12,c=cos(a),q=sin(a);
+   const inner=r-sign*(side?.08:.14),outer=r+sign*.085;
+   arc.push(section(.5-r+inner*q,sign*(inner*c-r),.5-r+outer*q,sign*(outer*c-r)))
+  }
+  return arc
+ };
+ const path=ends(-1).reverse().concat(ends(1));
+ for(let i=1;i<path.length;i++){
+  const [a,b,c]=path[i-1],[d,e,f]=path[i];
+  const along=([x,,z])=>(x*dz-z*dx)*.5;
+  const l=along(b),r=along(e);
+  // Keep the cut stone horizontal on all four sides of the hole.
+  quad(key,a,b,e,d,[l,.24,l,.29,r,.29,r,.24],tint,[.64,1,1,.64]);
+  const t=(y-base)*.5;
+  quad(key,b,c,f,e,[l,0,l,t,r,t,r,0],tint,[.38,.075,.075,.38])
+ }
+}
 function shrinePaving(quad,x,z,y,tile,deck,shade,at){
  const relief=shrineReliefs.has(tile);
  const crest=room==='shrine'&&x>=9&&x<=11&&z>=11&&z<=13;

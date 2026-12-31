@@ -94,15 +94,14 @@ const woodsIce=(()=>{
   if(!rolling&&groundCodes[i]===0&&abs(p.x%1-.5)<.31&&abs(p.z%1-.5)<.31)
    anchor=[p.x*16,p.z*16]
  }
- function floor(id,{top,skirt}){
+ function floor(id,{top,quad}){
   const frost=new T.Color(2.23,3.54,5.47);
+  const pit=i=>groundCodes[i]===33;
   top('rock',0,0,W,H,-1.65,0x23182d);
   for(let i=0;i<groundCodes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i];
-   if(groundCodes[i]===33){
-    if(groundCodes[i-W]!==33)skirt('rock',x,z,x+1,z,-1.65,0,0x638497);
-    if(x&&groundCodes[i-1]!==33)skirt('rock',x,z,x,z+1,-1.65,0,0x597481);
-    if(x<W-1&&groundCodes[i+1]!==33)skirt('rock',x+1,z+1,x+1,z,-1.65,0,0x597481);
+   if(pit(i)){
+    crenelScenery.drop(quad,x,z,pit,()=>0,-1.65,'shrineStone',0x82acc8);
     continue
    }
    if(t===61)top('dropletsIce',x,z,x+1,z+1,0,frost,1,[...templeArt.iceUV(x,z),...templeArt.iceUV(x+1,z+1)]);

@@ -36,8 +36,9 @@ const dropletsEntry=(()=>{
   if(ice.some(o=>o.parent===active&&cell(o.position.x,o.position.z)===i))return false;
   return !blocked(groundCodes[i],u,v,false)&&!blocked(topCodes[i],u,v,false)
  }
- function build({top,put}){
+ function build({top,put,quad}){
   const rim=new T.Color(.54,.75,1.84),chasm=new T.Color(.035,.042,.12);
+  const pit=i=>groundCodes[i]===33&&!deck(i%W,i/W|0);
   const carve=(x,z,y,color)=>templeArt.marble(top,x,z,y,y>0?topCodes:groundCodes,color);
   // Keep the walkable pattern, broken ice and void in the lower grid.
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){
@@ -50,6 +51,7 @@ const dropletsEntry=(()=>{
    }
    if(code===33){
     carve(x,z,-1.85,chasm);
+    crenelScenery.drop(quad,x,z,pit,()=>0,-1.85,'shrineMarble',0x84b9d8);
     if(landTypes[i-33]===61){
      for(let j=0;j<3;j++){
       const icicle=put('ObjBlueQuartz',x+.19+.32*j,z+.03,.325,.61+.24*sin(i+j),.27,-.015,0,0x98cffa,0x142467);

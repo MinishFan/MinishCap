@@ -358,7 +358,7 @@ const bombCaves=(()=>{
    if([432,434,959,960].includes(t)){
     // Only the occupied half of an outer diagonal meets the cavern.
     const corners=[[x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z]];
-    corners.splice([0,3,1,2][groundCodes[i]-16],1);corners.push(corners[2]);
+    corners.splice([0,3,1,2][groundCodes[i]-16],1);corners.push(corners[0]);
     quad('earth',...corners,corners.flatMap(([u,,v])=>[u/4,v/4]),0xdbaf7c);
     continue
    }

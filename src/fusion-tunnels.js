@@ -44,20 +44,23 @@ heartRooms.register((()=>{
  }
  function floor(id,tools){
   if(id===house){townArt.build(id,tools,R.rooms[id]);return true}
-  const {top,skirt}=tools,shade=townArt.caveLight();
-  const woods=id===crack;
+  const {top,quad}=tools,shade=townArt.caveLight();
+  const pit=i=>groundCodes[i]===33;
+  const ground=id===crack?0xeac391:new T.Color(.35,.87,2.06);
   top('rock',0,0,W,H,-.43,0x23182d);
   for(let i=0;i<groundCodes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i],water=t>=56&&t<=58;
-   if(groundCodes[i]===33)continue;
-   const color=water?t===57?0x55b3fe:0xb9f9ff:woods?0xeac391:new T.Color(.35,.87,2.06);
+   if(pit(i)){
+    // Continue the dirt and its shadow right up to the rounded lip.
+    const shadeAt=townArt.caveShadeAt(x,z,shade(x,z));
+    const cap=row=>quad('dirt',...row,row.flatMap(([u,,v])=>[u/3,v/3]),ground,
+     row.map(p=>p[1]?1.18:shadeAt(p)));
+    crenelScenery.drop(quad,x,z,pit,()=>0,-.43,'rock',0x729ba2,cap);
+    continue
+   }
+   const color=water?t===57?0x55b3fe:0xb9f9ff:ground;
    top(water?'shallows':t===55?'wood':'dirt',x,z,x+1,z+1,water?-.05:0,t===55?0xf9cd89:color,3,null,shade(x,z));
    if(water)top('caustic',x,z,x+1,z+1,-.044,0xb1eeff,3);
-   // Expose the rock thickness at each edge of the rolling spike pits.
-   if(groundCodes[i+W]===33)skirt('rock',x,z+1,x+1,z+1,-.43,0,0x729ba2);
-   if(groundCodes[i-W]===33)skirt('rock',x,z,x+1,z,-.43,0,0x729ba2);
-   if(x&&groundCodes[i-1]===33)skirt('rock',x,z,x,z+1,-.43,0,0x729ba2);
-   if(x<W-1&&groundCodes[i+1]===33)skirt('rock',x+1,z,x+1,z+1,-.43,0,0x729ba2)
   }
   return true
  }

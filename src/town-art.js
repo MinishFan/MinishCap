@@ -28,6 +28,11 @@ const townArt=(()=>{
    return [levels[i],levels[i+stride],levels[i+stride+1],levels[i+1]]
   }
  }
+ // Sample the same corner lighting on adjoining cave floors and curved rims.
+ function caveShadeAt(x,z,light){
+  return ([u,,v])=>(1-v+z)*((1-u+x)*light[0]+(u-x)*light[3])+
+   (v-z)*((1-u+x)*light[1]+(u-x)*light[2])
+ }
  // Small mineral outcrops and lamps sit on permanent rock, clear of the
  // transfer tile. FlameLantern carries the supplied EOW brass loop.
  function caveCrest(x,z,y,kind){
@@ -297,7 +302,13 @@ const townArt=(()=>{
      // inner edge of each shelf north of the floor.
      const niche=id==='h35_7'&&!vertical&&sign<0&&j!==1;
      const recess=niche?.87:0;
-     put(stone?'StoneWall':'HomeWall',vertical?center:pos,vertical?pos:center-recess,reach/count-.012,h-recess,thick,-.027,
+     // Close the gaps between the rounded ends of the underground
+     // rock courses. Overlap only interior joins, never a doorway.
+     const joint=stone&&cabinet?.062*reach/count:0;
+     const left=j?joint:0,right=j<count-1?joint:0;
+     const along=pos+(right-left)/2,inset=joint&&j%2?.014:0;
+     put(stone?'StoneWall':'HomeWall',vertical?center:along,vertical?along:center-recess,
+          reach/count-.012+left+right,h-recess-inset,thick-inset,-.027,
           vertical?-sign*pi/2:sign>0?pi:0,paint);
      if(!niche&&!vertical&&sign<0&&reach/count>=2.95&&!high)
       lightSconce(put('WallSconce',pos,edge-.033,.86,.72,.55,h-.81,0,0xffedc0,0x271201),cabinet?.47:.36)
@@ -1127,7 +1138,7 @@ const townArt=(()=>{
     for(const s of [-1,1])put('ObjBlueQuartz',px+(sideDoor?0:s*.33),pz+(sideDoor?s*.33:0),.11,.14,.12,y+.01,.5,0xffd26d,0xc96a12)
    }
   }
-  if(id==='h96_3')return dropletsEntry.build({top,put});
+  if(id==='h96_3')return dropletsEntry.build({top,put,quad});
   if(temple.here(id))return templeArt.build({top,put,skirt,quad});
   if(id==='h68_0')return townDream.build({top,put});
   if(house)cottage();
@@ -1136,6 +1147,6 @@ const townArt=(()=>{
   else cavern();
   decorate()
  }
- return {build,height,caveLight,caveCrest,installShelf,shelf:()=>sliding,soilType,installSoil,removeSoil,openPhonograph}
+ return {build,height,caveLight,caveShadeAt,caveCrest,installShelf,shelf:()=>sliding,soilType,installSoil,removeSoil,openPhonograph}
 })();
 

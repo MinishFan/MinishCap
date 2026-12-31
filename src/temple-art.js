@@ -38,6 +38,11 @@ const templeArt=(()=>{
   const edge=new T.Color(.54,.75,1.84),dark=new T.Color(.035,.042,.12);
   const actors=R.entities[room],walls=[new Set(),new Set()];
   const tile=(x,z,y,color)=>marble(top,x,z,y,y>0?masks:groundCodes,color);
+  const lip=(x,z,y,codes)=>{
+   const pit=(a,b)=>a>=0&&a<W&&b>=0&&b<H&&codes[b*W+a]===33;
+   for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]])if(pit(x+dx,z+dz))
+    dungeonLip(quad,x,z,y,dx,dz,pit,'masonry',frost,-2)
+  };
   const layers=n===36||n===37?[1,2]:[0];
   const rendered=new Set();
   for(const forced of layers)for(let i=0;i<W*H;i++){
@@ -54,6 +59,7 @@ const templeArt=(()=>{
    rendered.add(i);
    if(k===61){
     ice(top,x,z,y,l===2?masks:groundCodes);
+    lip(x,z,y,l===2?masks:groundCodes);
     if(n===36&&l===2&&hi[i+W]!==61)skirt('masonry',x,z+1,x+1,z+1,y-.2,y,edge);
     continue
    }
@@ -71,7 +77,6 @@ const templeArt=(()=>{
    if(c===33){
     tile(x,z,-2,dark);
     if(z>0&&groundCodes[i-W]!==33){
-     skirt('masonry',x,z,x+1,z,-2,y,edge);
      for(const d of [-.26,.19])put('ObjBlueQuartz',u+d,z,.31,.39+.14*sin(i),.3,y-.055,0,0x9fe5ff,0x1e3671).rotation.z=pi
     }
     continue
@@ -86,6 +91,7 @@ const templeArt=(()=>{
     continue
    }
    tile(x,z,y,c===15&&k>=897?edge:l===2?deck:stone);
+   lip(x,z,y,l===2?masks:groundCodes);
    if(l===2&&z+1<H&&temple.layer(u,v+1)===1)skirt('masonry',x,z+1,x+1,z+1,0,y,edge);
    if(k===789||k===786&&n!==5){
     put('ShrinePlate',u,v,.93,.046,.93,y+.008,0,k===789?0x7aff96:0xbdb7fa,k===789?0x2d9a51:0x201c39);

@@ -83,18 +83,39 @@ const sanctuaryArt=(()=>{
   if(id==='ezloMemory')return reunion.surfaces({top});
   const gold=linear(3.35,2.1,1.05),ice=linear(.55,3.14,9.3),jade=linear(.066,1.42,2.12);
   const navy=linear(.52,1.15,3.8),sand=linear(2.31,2.53,4.13);
+  const walk=(x,z)=>x>=0&&x<W&&z>=0&&z<H&&open[z*W+x]&&![9,112].includes(landTypes[z*W+x]);
+  const drop=(x,z)=>x>=0&&x<W&&z>=0&&z<H&&!raised[z*W+x]&&!stairTypes.has(landTypes[z*W+x]);
+  // A continuous contour keeps the gold thread around the entire runner
+  // and lets the garden paving curve around the three circular inlays.
+  function trim(x,z,y,key,color,scale,q){
+   const points=crenelScenery.contour(x,z,court?walk:carpet,(u,v,h)=>[x+u,y+h,z+v],court?.48:.31);
+   const center=[x+.5,y+.005,z+.5],edge=[court?.135:.088,.005],outer=[.008,.005];
+   const uv=([u,,v])=>[u/scale,v/scale];
+   let last=points.at(-1);
+   for(const p of points){
+    const a=last.vertex(edge),b=p.vertex(edge);
+    const fan=[center,b,a,center];
+    quad(key,...fan,fan.flatMap(uv),color,[q,q,q,q]);
+    if(p.face){
+     const band=[a,b,p.vertex(outer),last.vertex(outer)];
+     if(court)quad('path_ceramic',...band,band.flatMap(uv),color,[q,q,q,q],[1,1,0,0]);
+     else quad('altarFloor',...band,band.flatMap(uv),gold)
+    }
+    last=p
+   }
+  }
   if(altar||hall)top('altarStone',0,0,W,H,-.72,linear(.012,.036,.16),13);
   for(let i=0;i<open.length;i++){
    if(!open[i])continue;
    const x=i%W,z=i/W|0,t=landTypes[i],high=raised[i];
    const cut=stairTypes.has(t);
+   const lower=id==='castleCellar'||id==='castleEntry'&&!high;
    let y=cut?-.056:high?deck:0;
    let key='altarStone',color=high?ice:linear(.084,1.21,4.45),scale=4;
    if(court){
     if(t===9||t===112){key='grass';color=0xecffb9}
     else{key='ceramic';color=linear(3.27,3.15,2.35)}
    }else if(castle){
-    const lower=id==='castleCellar'||id==='castleEntry'&&!high;
     color=lower?navy:sand;
     if(carpet(x,z)){key='carpet';color=linear(23.8,.12,.43);scale=2.2}
    }else if(hall){
@@ -103,18 +124,13 @@ const sanctuaryArt=(()=>{
     if(carpet)scale=3
    }
    const q=.91+(((x*71+z*131)%17)/170);
-   top(key,x,z,x+1,z+1,y,color,scale,null,[q,q,q,q]);
+   if(key==='ceramic'||key==='carpet'){
+    top(court?'grass':'altarStone',x,z,x+1,z+1,y,court?0xecffb9:lower?navy:sand,4,null,[q,q,q,q]);
+    trim(x,z,y,key,color,scale,q)
+   }else top(key,x,z,x+1,z+1,y,color,scale,null,[q,q,q,q]);
    if(hall&&z>=5&&z<28&&(x===11||x===13)){
     const side=x===11?11:13.9;
     top('altarFloor',side,z,side+.1,z+1,.008,gold,1.25)
-   }
-   if(castle&&carpet(x,z)){
-    for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]]){
-     if(carpet(x+a,z+b))continue;
-     const l=x+(a===1?.92:0),r=x+(a===-1?.08:1);
-     const n=z+(b===1?.92:0),s=z+(b===-1?.08:1);
-     top('altarFloor',l,n,r,s,y+.01,gold,1.4)
-    }
    }
    if(cut||!high)continue;
    for(const [d,a,b,c,e] of [[-W,1,0,0,0],[1,1,1,1,0],[W,0,1,1,1],[-1,0,0,0,1]]){
@@ -122,10 +138,7 @@ const sanctuaryArt=(()=>{
     if(raised[n]||stairTypes.has(landTypes[n]))continue;
     skirt('altarWall',x+a,z+b,x+c,z+e,-.06,y,castle?sand:ice,1.4)
     if(altar){
-     const x0=x+(a===1&&c===1?.79:0),x1=x+(a===0&&c===0?.21:1);
-     const z0=z+(b===1&&e===1?.79:0),z1=z+(b===0&&e===0?.21:1);
-     top('altarFloor',x0,z0,x1,z1,y+.006,linear(.18,1.68,6.12),1.25);
-     top('altarStone',x0+.055,z0+.055,x1-.055,z1-.055,y+.012,linear(.76,3.13,8.85),1.86)
+     dungeonLip(quad,x,z,y,a+c-1,b+e-1,drop,'altarStone',linear(.76,3.13,8.85))
     }
    }
   }

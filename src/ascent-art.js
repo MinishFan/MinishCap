@@ -71,12 +71,24 @@ const ascentArt=(()=>{
   }
   crenelBanks(outer?quad:strata,height,shelves,stone,cap);
   const vertex=(x,z)=>[x,height(x,z),z];
+  const gap=i=>pit(landTypes[i],groundCodes[i]);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=Math.floor(i/W),t=landTypes[i],c=groundCodes[i];
    if(shelves[i])continue;
    if(outer&&t===413){timberStairs(quad,skirt,x,z,height);continue}
-   if(pit(t,c)){
-    if(t!==784)top('earth',x,z,x+1,z+1,-1.7,0x211323);
+   if(gap(i)){
+    if(t!==784){
+     top('earth',x,z,x+1,z+1,-1.7,0x211323);
+     crenelScenery.drop(quad,x,z,gap,height,-1.7,outer?'crenelOchre':'earth',outer?0xffcf9a:0xbf9072)
+    }
+    continue
+   }
+   // The ROM cuts off one corner of these cells along the cave outline.
+   // Keep the rock underneath a diagonal wall out of the empty background.
+   if([432,434,959,960].includes(t)&&c>=16&&c<=19){
+    const corners=[vertex(x,z),vertex(x,z+1),vertex(x+1,z+1),vertex(x+1,z)];
+    corners.splice([0,3,1,2][c-16],1);corners.push(corners[0]);
+    quad('earth',...corners,corners.flatMap(([u,,v])=>[u/4,v/4]),0xae815c);
     continue
    }
    const water=wet(x,z),slope=c===43||c===23||c===41;
@@ -95,11 +107,6 @@ const ascentArt=(()=>{
    }
    if(outer&&!water&&t!==789)crenelScenery.sand(quad,row,slope,shelves);
    else quad(key,...row,row.flatMap(([u,,v])=>[(u+.23*sin(v*1.3)+.21*cos(u+v))/4.6,(v+.22*cos(u*1.8)+.11*sin(v*2.4))/4.6]),col,light);
-   for(const [j,a,b] of [[i-W,3,0],[i+1,2,3],[i+W,1,2],[i-1,0,1]]){
-    if(j>=0&&j<W*H&&!pit(landTypes[j],groundCodes[j]))continue;
-    const [u,h,v]=row[a],[s,l,r]=row[b];
-    skirt('crenelCliff',u,v,s,r,-1.85,Math.max(h,l),0xc47a59)
-   }
   }
   return true
  }

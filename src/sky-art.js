@@ -245,13 +245,8 @@ const skyArt=(()=>{
    const k=type(x,z);
    return !hidden(x,z)&&(k===427||k>=916&&k<=956&&groundCodes[z*W+x]===15||hall&&k===915)
   };
-  // Follow each exposed side of a pit with the woven brass band of the
-  // Field 11M stone atlas. Place it inside the flagstone, clear of the pit.
-  function lip(x,z,dx,dz,y){
-   const side=(a,b)=>[x+dx*a+dz*b,y+.005,z+dz*a-dx*b];
-   quad('shrinePaving',side(.477,-.48),side(.477,.48),side(.37,.37),side(.37,-.37),
-    [6,482,176,482,176,514,6,514].map(q=>q/768),brass,[1.34,1.34,.83,.83])
-  }
+  const pit=(a,b)=>hole(type(a,b));
+  const outside=(a,b)=>contains(a,b)&&(!type(a,b)||type(a,b)===784);
   for(let i=0;i<W*H;i++){
    const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
    const deck=id==='h104_0'&&x>=12&&x<23&&z>=1&&z<7;
@@ -283,6 +278,9 @@ const skyArt=(()=>{
     const shade=cornerShade(x,z,wall).map(a=>a*glow);
     if(hall&&z>=H-4)for(let j=0;j<4;j++)shade[j]*=daylightAt(x+(j>=2),z+(j===1||j===2));
     top(m===50?'forest':'earth',x,z,x+1,z+1,h,col,4,null,shade);
+    // Keep the exposed underside of the cave behind the return passage.
+    if(!hall)for(const [dx,dz] of directions)if(outside(x+dx,z+dz))
+     dungeonLip(quad,x,z,h,dx,dz,outside,'rock',0xbc8c75,-2.36);
    }else{
     const shade=deck?1.88:edge?.58:t===786?1.26:1.05;
     // The amber edge catches the light from fixed flame bowls, distinct
@@ -305,10 +303,10 @@ const skyArt=(()=>{
     }
    }
    if(crypt){
-    for(const [dx,dz] of directions)if(hole(type(x+dx,z+dz))){
+    for(const [dx,dz] of directions)if(pit(x+dx,z+dz)){
      const a=u+dx*.5,b=v+dz*.5;
      skirt('shrineStone',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,-2.37,y,0x746aa3);
-     if(!edge)lip(u,v,dx,dz,h)
+     if(!edge)dungeonLip(quad,x,z,h,dx,dz,pit,'shrineStone',brass)
     }
     if(t>=897&&t<=915)trim.add(i);
     if(t>=966&&t<=977)railings.add(i)
@@ -397,19 +395,44 @@ const skyArt=(()=>{
  // The crown of each dead tree sits on blocked ground. Small clustered
  // roots fill the slivers between trunks without fencing off the maze exits.
  const perches=[[64,336],[64,608],[208,512],[416,496],[384,352]];
+ // Sample the trail at tile centres. Both sides of a turn share the
+ // same feathered edge, including the narrow exits of the maze.
+ function forestTrail(quad,x,z,y){
+  const trail=(a,b)=>+(type(Math.min(W-1,Math.max(0,a)),Math.min(H-1,Math.max(0,b)))===10);
+  const light=(a,b)=>1.26+.1*sin(a*1.7+b*.44)+.09*cos(b*1.22-a*.75);
+  const corners=[[x,y,z],[x,y,z+1],[x+1,y,z+1],[x+1,y,z]];
+  const uv=([a,,b])=>[a/5,b/5];
+  quad('forest',...corners,corners.flatMap(uv),0x9f87cf,corners.map(([a,,b])=>light(a,b)));
+  let count=0;
+  for(let a=x-1;a<=x+1;a++)for(let b=z-1;b<=z+1;b++)count+=trail(a,b);
+  if(!count)return;
+  const n=count===9?1:4,points=[];
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+   const u=x+i/n,v=z+j/n,a=Math.floor(u-.5),b=Math.floor(v-.5),s=u-.5-a,t=v-.5-b;
+   const blend=(1-s)*((1-t)*trail(a,b)+t*trail(a,b+1))+s*((1-t)*trail(a+1,b)+t*trail(a+1,b+1));
+   const grit=.073*sin(11*u+7*v)*cos(8*v-4*u)+.046*sin(17*v-12*u);
+   const alpha=Math.min(1,Math.max(0,(blend-.11+grit)*1.46));
+   points.push({p:[u,y+.005,v],light:light(u,v),alpha:alpha*alpha*(3-2*alpha)})
+  }
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const k=j*(n+1)+i,row=[points[k],points[k+n+1],points[k+n+2],points[k+1]];
+   if(row.some(p=>p.alpha))quad('path_dirt',...row.map(p=>p.p),row.flatMap(p=>uv(p.p)),
+    0xa35d83,row.map(p=>p.light),row.map(p=>p.alpha))
+  }
+ }
  function valley(id,{top,skirt,quad}){
   const maze=id==='h9_1',trees=new Set(),hedges=new Set();
   const pave=(k,a,b,c,d,uv,col,shade)=>quad(k,a,b,c,d,uv,
    new T.Color(col).multiply(new T.Color(.73,.38,1.61)),shade);
   for(let i=0;i<W*H;i++){
    const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
-   const woods=maze||z>=40&&x<17||z>42,trail=t===10;
+   const woods=maze||z>=40&&x<17||z>42;
    if(t===57){
     top('shallows',x,z,x+1,z+1,y,0x5778da);
     top('caustic',x,z,x+1,z+1,y+.012,0x96caff,3.8);continue
    }
    if(woods){
-    top(trail?'dirt':'forest',x,z,x+1,z+1,y,trail?0xa35d83:0x9f87cf,5,null,[1.15,1.2,1.45,1.27]);
+    forestTrail(quad,x,z,y)
    }else{
     shrinePaving(pave,x,z,t===144?y-.67:t===135?-.04:y,0,false,[1.04,1.09,1.13,1.02],type);
     if(y>.01&&t!==135)for(const [dx,dz] of directions)if(height(u+dx,v+dz)<y-.06){
@@ -552,13 +575,58 @@ const skyArt=(()=>{
  }
  // Crop the unpatterned cotton from the same LA pillow as the drifting
  // billows. The centre of a cloud remains flush with the walking plane.
- function clouds(id,{top,skirt}){
+ function clouds(id,{top,skirt,quad}){
   groundBitmaps.cloudCotton??=library.SkyBillow[1].MI_Bed_01_alb;
   const region=terrain.area,islands=region===8,roof=region===49,tower=id==='h8_0';
   const slots=new Set(skyROM.holes[id].filter(r=>r.w===1&&r.h===1).map(r=>r.x+r.y*W));
   const shaft=(x,z)=>hole(type(x,z))||type(x,z)===1147||slots.has(x+W*z);
   const air=(x,z)=>{const t=type(x,z);return !t||t===1061||shaft(x,z)};
   const edge=new Set();
+  // Round the island and shaft contours together. Only exposed corners
+  // shift, leaving the centres, lip triggers and all gameplay heights fixed.
+  const bends=new Map(),pitch=W+1;
+  if(islands)for(let z=0;z<=H;z++)for(let x=0;x<=W;x++){
+   const nw=air(x-1,z-1),ne=air(x,z-1),sw=air(x-1,z),se=air(x,z);
+   const n=nw+ne+sw+se;
+   if(n===1||n===3){
+    const sign=n===1?1:-1;
+    bends.set(x+z*pitch,[(ne+se-nw-sw)*sign,(sw+se-nw-ne)*sign])
+   }
+  }
+  function billow(x,z,y,color,opening){
+   const corners=[[x,z],[x,z+1],[x+1,z+1],[x+1,z]];
+   const turns=corners.map(([u,v])=>bends.get(u+v*pitch));
+   const exposed=[air(x-1,z),air(x,z+1),air(x+1,z),air(x,z-1)];
+   const uv=([u,,v])=>[.082+.368*(u-x),.04+.23*(v-z)];
+   const mid=[x+.5,y,z+.5];
+   if(!turns.some(Boolean)&&exposed.every(v=>v===opening)){
+    top('cloudCotton',x,z,x+1,z+1,y,color,1,[.082,.04,.45,.27]);return
+   }
+   for(let j=0;j<4;j++){
+    const next=(j+1)%4,[u,v]=corners[j],[a,b]=corners[next];
+    const samples=[0];
+    if(turns[j])samples.push(.2);
+    if(turns[j]||turns[next])samples.push(.5);
+    if(turns[next])samples.push(.8);
+    samples.push(1);
+    let prev;
+    for(const f of samples){
+     const turn=turns[f<.5?j:next],s=Math.min(f,1-f);
+     const d=turn ? .5-.5*(s+Math.sqrt(.5-s*s)) : 0;
+     const X=u+f*(a-u)+d*(turn?.[0]||0),Z=v+f*(b-v)+d*(turn?.[1]||0);
+     const p=[X,y,Z];
+     if(prev){
+      quad('cloudCotton',mid,prev,p,mid,[mid,prev,p,mid].flatMap(uv),color);
+      if(exposed[j]&&!opening){
+       const h=y-.73;
+       quad('cloudCotton',prev,[prev[0],h,prev[2]],[X,h,Z],p,
+        [.082,.04,.082,.27,.45,.27,.45,.04],0x8dbbff,[1.5,.51,.51,1.5])
+      }
+     }
+     prev=p
+    }
+   }
+  }
   top('cloudCotton',-20,-20,W+20,H+20,-6,new T.Color(.12,.43,1.47),1,[.082,.04,.45,.27],[.78,1.95,1.95,.78]);
   // Background masses stay well below the platform silhouettes.
   for(let i=0;i<Math.floor(W*H/42)+8;i++){
@@ -572,14 +640,14 @@ const skyArt=(()=>{
   for(let i=0;i<W*H;i++){
    const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
    if(air(x,z)){
-    if(islands&&shaft(x,z))top('cloudCotton',x,z,x+1,z+1,-.38,0x284888,1,[.082,.04,.45,.27]);
+    if(islands&&shaft(x,z))billow(x,z,-.38,0x284888,true);
     continue
    }
    if(islands){
     const door=tower&&x>=22&&x<39&&z>=9&&z<=22;
     const dark=t===427&&!door,outer=t>=436&&t<=447;
     const color=dark?new T.Color(.37,.49,1.78):outer?new T.Color(.77,1.18,2.47):new T.Color(1.21,1.74,2.64);
-    top('cloudCotton',x,z,x+1,z+1,y,color,1,[.082,.04,.45,.27]);
+    billow(x,z,y,color,false);
     if(!door&&(outer||dark&&cardinal(x,z,k=>k!==427&&k!==1061&&k!==0))){
      const h=(dark?.69:.36)+.11*sin(i*1.19);
      put('SkyBillow',u,v,1.36+.2*cos(i),h+.23,1.26,y-.23,i,0xbadfff,dark?0x2343a8:0x548cda)
@@ -602,7 +670,7 @@ const skyArt=(()=>{
    }
    for(const [dx,dz] of directions)if(air(x+dx,z+dz)){
     const a=u+dx*.5,b=v+dz*.5;
-    skirt('shrineStone',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,y-.73,y,0x89bfff);
+    if(!islands)skirt('shrineStone',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,y-.73,y,0x89bfff);
     if(islands&&!shaft(x+dx,z+dz)&&(dx===0||!(i%2)))
      put('SkyBillow',a,b,1.43,.88,1.37,y-.8,i,0xc4ddfa,0x335dab)
    }

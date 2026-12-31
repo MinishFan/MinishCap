@@ -96,11 +96,13 @@ function villageSurfaces(key,{top,skirt,block,quad}){
  if(!villageSceneryKeys.has(key))return false;
  // Share the original grass_b albedo without the mainland alpha skirt.
  groundBitmaps.meadow=groundBitmaps.dirt;
- function disc(style,cx,cz,rx,rz,y,col,n=32,luma=1){
+ function disc(style,cx,cz,rx,rz,y,col,n=32,luma=1,fade){
   const pt=(a,r)=>[cx+r*rx*cos(a),y,cz+r*rz*sin(a)],uv=(a,r)=>[.5+.49*r*cos(a),.5+.49*r*sin(a)];
   for(let i=0;i<n;i++){
    const a=2*pi*i/n,b=2*pi*(i+1)/n;
-   quad(style,pt(a,1),pt(a,0),pt(b,0),pt(b,1),[...uv(a,1),...uv(a,0),...uv(b,0),...uv(b,1)],col,[.8*luma,luma,luma,.8*luma])
+   const p=pt(a,1);
+   quad(fade?'path_'+style:style,p,pt(a,0),pt(b,1),p,[...uv(a,1),...uv(a,0),...uv(b,1),...uv(a,1)],
+    col,[.8*luma,luma,.8*luma,.8*luma],fade?[0,fade,0,0]:undefined)
   }
  }
  function rug(x,z,w,d,color,n=24){
@@ -131,7 +133,7 @@ function villageSurfaces(key,{top,skirt,block,quad}){
   for(const x of [0,13])block('earth',x,0,x+2,H,1.12,-.55,0x9e7756,3);
   for(let z=0;z<H;z+=10){
    for(const [x,b,w,d] of [[5,1.9,1.7,.76],[8.6,3.65,2.32,1.12],[4.4,6.12,2.12,.87],[9.2,8.1,3.28,.94],[11.3,.77,1.26,.69]]){
-    disc('meadow',x,z+b,w,d,.008,0xfff899,13,1.64)
+    disc('meadow',x,z+b,w*1.14,d*1.37,.008,0xfff899,13,1.55,.65)
    }
   }
  }else if(key==='village'||key==='side'){
@@ -159,6 +161,15 @@ function villageSurfaces(key,{top,skirt,block,quad}){
    for(let j of [z*W+x,z*W+x-1,(z-1)*W+x,(z-1)*W+x-1])count+=+(groundCodes[j]===15);
    return (1-.104*count)*(.99+.07*sin(x*1.38+z*.91)+.072*cos(z*.76-x*.83))
   }
+  // Fade the soil beneath the shrubs across the same vertices on both
+  // sides of a bend. Keep one-tile lanes brighter than the hedgerow.
+  function soil(x,z){
+   let n=0;
+   for(const u of [x-1,x])for(const v of [z-1,z]){
+    if(u>=0&&u<W&&v>=0&&v<H&&style[v*W+u]==='forest')n++
+   }
+   return [0,.08,.28,.66,1][n]
+  }
   for(const [i,s] of style.entries()){
    const x=i%W,z=Math.floor(i/W);
    if(s==='water'){
@@ -166,17 +177,23 @@ function villageSurfaces(key,{top,skirt,block,quad}){
     if(landTypes[i]===997)disc('paving',x+.5,z+.5,.57,.53,.004,0xf2ee7f,9,1.98);
     continue
    }
-   const l=s==='forest'?0x9fff91:s==='wood'?0xf7cd94:s==='paving'?0xeac88f:0x90eeff;
    const light=[shade(x,z),shade(x,z+1),shade(x+1,z+1),shade(x+1,z)];
-   top(s,x,z,x+1,z+1,0,l,s==='wood'?4:6,null,s==='meadow'?light.map(v=>v*2.15):light);
+   if(s==='meadow'||s==='forest'){
+    top('meadow',x,z,x+1,z+1,0,0x90eeff,6,null,light.map(v=>v*2.15));
+    const fade=[soil(x,z),soil(x,z+1),soil(x+1,z+1),soil(x+1,z)];
+    if(fade.some(Boolean)){
+     const pts=[[x,.004,z],[x,.004,z+1],[x+1,.004,z+1],[x+1,.004,z]];
+     quad('path_forest',...pts,pts.flatMap(([u,,v])=>[u/6,v/6]),0x9fff91,light,fade)
+    }
+   }else top(s,x,z,x+1,z+1,0,s==='wood'?0xf7cd94:0xeac88f,s==='wood'?4:6,null,light);
    for(const [u,v] of [[0,1],[0,-1],[1,0],[-1,0]]){
     const y=x+u,c=z+v;
     if(y>=0&&y<W&&c>=0&&c<H&&style[c*W+y]!=='water')continue;
     const px=x+.5+.5*u,pz=z+.5+.5*v;
     skirt('earth',px-.5*v,pz+.5*u,px+.5*v,pz-.5*u,-.82,0,0xffdc93)
    }
-   if(s==='meadow'&&i%13===1)disc('grass',x+.5,z+.5,.32+i%4*.093,.28+.075*(i%3),.007,0xfdff98,10,1.82);
-   if(s==='meadow'&&i%4===0)disc('meadow',x+.5,z+.5,.42+i%5*.12,.34+.055*(i%3),.009,0xaceaff,10,2.26)
+   if(s==='meadow'&&i%13===1)disc('grass',x+.5,z+.5,.45+i%4*.12,.4+.09*(i%3),.007,0xfdff98,10,1.82,.45);
+   if(s==='meadow'&&i%4===0)disc('meadow',x+.5,z+.5,.66+i%5*.14,.55+.07*(i%3),.009,0xaceaff,10,2.26,.46)
   }
   if(key==='village'){
    for(let j=0;j<3;j++)disc('paving',30.5+.17*sin(j*3),45.97+j*.81,.38,.42,.006,0xf2ee7f,9,1.98);
@@ -194,13 +211,35 @@ function villageSurfaces(key,{top,skirt,block,quad}){
   block('abbeyFloor',0,1,W,8.5,.012,.002,0xbde9ff);
   top('abbeyFloor',6.73,5.25,8.27,5.98,.436,0x829c99);
   for(const [z,end,h] of shrineTreads)top('abbeyFloor',4,z,11,end,h-.003,0x829c99);
-  for(let i=0;i<6;i++)disc('paving',7.4+.68*sin(i*3),9.5+i*1.03,1.74,.51,.015,0x92e4d7,8,1.96)
+  // Ease the worn path into the grass around the six stepping stones.
+  for(let i=0;i<6;i++){
+   const x=7.4+.17*sin(i*3),z=9.5+i*1.03;
+   disc('meadow',x,z,2.42,1.36,.009,0xf6e5ad,18,1.6,.68);
+   disc('paving',x,z,1.14+.15*cos(i),.43,.015,0x92e4d7,22,1.63)
+  }
  }else if(key==='barrel'){
   block('wood',1.35,1.26,13.65,18.3,0,-.63,0xffeda8,6);
   block('wood',6,18.3,9,22.2,0,-.62,0xffdda6);
   block('meadow',2.08,4,12.92,17.92,.012,-.01,0xffea9b);
   for(const x of [2,9]){
-   block('earth',x,5.1,x+4,11.8,.032,.016,0xdb8d42);
+   top('earth',x,5.1,x+4,11.8,.032,0xdb8d42);
+   // Let the garden floor show through around each bed, leaving the
+   // full rectangular top for the original height and collision samples.
+   const rimPoint=(u,v)=>[u,.036,v];
+   const garden=[];
+   for(let k=0;k<4;k++)for(let j=0;j<=4;j++){
+    const theta=(k+j/4)*pi/2;
+    const u=x+(k===0||k===3?3.12:.88),v=k<2?10.92:5.98;
+    const a=cos(theta),b=sin(theta),r=.89/Math.max(abs(a),abs(b));
+    garden.push([rimPoint(u+r*a,v+r*b),rimPoint(u+.48*a,v+.48*b),
+     rimPoint(u+(r+.28)*a,v+(r+.28)*b)])
+   }
+   garden.forEach(([a,b,outer],i)=>{
+    const [c,d,next]=garden[(i+1)%garden.length];
+    for(const pts of [[a,b,d,c],[c,next,outer,a]]){
+     quad('path_meadow',...pts,pts.flatMap(([u,,v])=>[u/4,v/4]),0xffea9b,[1,1,1,1],[1,0,0,1])
+    }
+   });
    // The south wall of each pool is a sloping stave, running from
    // (1.36,18.3) to (5.9,20.23) on the left. Mirror around the aisle.
    const side=x===2?1:-1;
