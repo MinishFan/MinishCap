@@ -404,7 +404,10 @@ const skyArt=(()=>{
   for(let i=0;i<W*H;i++){
    const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],y=height(u,v);
    const woods=maze||z>=40&&x<17||z>42,trail=t===10;
-   if(t===57){top('shallows',x,z,x+1,z+1,y,0x5778da);continue}
+   if(t===57){
+    top('shallows',x,z,x+1,z+1,y,0x5778da);
+    top('caustic',x,z,x+1,z+1,y+.012,0x96caff,3.8);continue
+   }
    if(woods){
     top(trail?'dirt':'forest',x,z,x+1,z+1,y,trail?0xa35d83:0x9f87cf,5,null,[1.15,1.2,1.45,1.27]);
    }else{

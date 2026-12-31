@@ -31,6 +31,28 @@ const ascentArt=(()=>{
   if(id==='pm2'&&typeof ascentRain.surfaces==='function')return ascentRain.surfaces({top,skirt,quad});
   const outer=exterior(),mine=id==='mine',path=id.startsWith('pm'),hot=id==='flames',spring=id==='greatFairy';
   const shelves=Uint8Array.from(landTypes,(t,i)=>+(solid(t,i)&&!(spring&&(t===112||t===988))));
+  const mineral=id==='pm1';
+  const bank=spring?{style:'shrineStone',tint:0x77bcd8}:mineral?{style:'dirt',tint:0xd9c38b}:{style:'earth',wall:'rock',tint:0xc2aa88};
+  // The mineral spring continues underneath individual rocks and the
+  // three half-blocked shallows. Keep the existing quarter-rock meshes.
+  const wet=(x,z)=>{
+   if(x<0||x>=W||z<0||z>=H)return true;
+   const i=z*W+x,t=landTypes[i];
+   return !shelves[i]&&(t>=56&&t<=58||mineral&&[991,1176,1181,1182].includes(t))
+  };
+  // Average only neighbouring water at a shared corner, so the ford
+  // blends into the deeper channel without a second rim between them.
+  const shallows=new T.Color(mineral?0x9fff87:0x9fffe4).multiplyScalar(id==='cc8'?2.45:1.33);
+  const channel=new T.Color(mineral?0x53eb62:0x7dc7fc).multiplyScalar(1.33);
+  function poolTint(x,z,light){
+   let deep=0,count=0;
+   for(let v=z-1;v<=z;v++)for(let u=x-1;u<=x;u++){
+    if(u<0||u>=W||v<0||v>=H||!wet(u,v))continue;
+    if(landTypes[v*W+u]===57)deep++;
+    count++
+   }
+   return shallows.clone().lerp(channel,deep/count).multiplyScalar(light)
+  }
   const cool=spring||id==='pm1'||id==='cc14',glow=outer?null:cavernLight(id,shelves);
   const stone=mine?0xf9a970:path?0xb39784:hot?0xae5b43:outer?0xffdbbe:0xcf986c;
   const cap=outer?null:{key:hot||spring?'masonry':'rock',color:cool?0x559fcc:mine?0xce8461:hot?0x8c5847:path?0xa38d85:0x8f7990};
@@ -57,15 +79,20 @@ const ascentArt=(()=>{
     if(t!==784)top('earth',x,z,x+1,z+1,-1.7,0x211323);
     continue
    }
-   const bank=id==='pm2'&&t===56; // cobbles on the rain path
-   const water=!bank&&[56,57,58].includes(t),slope=c===43||c===23||c===41;
+   const water=wet(x,z),slope=c===43||c===23||c===41;
    const key=water?'shallows':spring?'shrineFloor':t===789?'shrineTile':slope?'crenelCliff':mine?'earth':hot?'shrineFloor':path?'dirt':outer?'crenelSand':'earth';
-   const pool=id==='pm1'?0x64ff62:t===57?0x7dc7fc:0x9fffe4;
-   const col=bank?0x7d977b:t===789?0x72ac98:water?pool:spring?0x86e5ff:slope?0xd0895e:outer?0xfff9f2:hot?0xffba63:mine?0xffbc8d:path?0xffebad:0xf4daad;
+   const col=t===789?0x72ac98:spring?0x86e5ff:slope?0xd0895e:outer?0xfff9f2:hot?0xffba63:mine?0xffbc8d:path?0xffebad:0xf4daad;
    const row=[vertex(x,z),vertex(x,z+1),vertex(x+1,z+1),vertex(x+1,z)];
    const light=outer?row.map(([u,,v])=>1.15+.09*sin(u*1.17)+.064*cos(v*2)+.06*sin((u+v)*2.1)):
-    glow(x,z).map(v=>v*(id==='cc8'&&c===34?2.45:mine?1.83:water?1.33:spring?1.98:path?1.21:1.53));
-   if(water)top('caustic',x,z,x+1,z+1,.008,0xb5ffff,3.8);
+    glow(x,z).map(v=>v*(water?1:id==='cc8'&&c===34?2.45:mine?1.83:spring?1.98:path?1.21:1.53));
+   if(water){
+    for(let j=0;j<4;j++)light[j]=poolTint(row[j][0],row[j][2],light[j]);
+    // top() contributes to the indoor height table. Fill in the missing
+    // water beneath rocks as geometry only, preserving the old footing.
+    if(t>=56&&t<=58)top('caustic',x,z,x+1,z+1,.008,0xb5ffff,3.8);
+    else quad('caustic',...row.map(([u,,v])=>[u,.008,v]),row.flatMap(([u,,v])=>[u/3.8,v/3.8]),0xb5ffff);
+    crenelScenery.shore(quad,x,z,wet,0,height,bank)
+   }
    if(outer&&!water&&t!==789)crenelScenery.sand(quad,row,slope,shelves);
    else quad(key,...row,row.flatMap(([u,,v])=>[(u+.23*sin(v*1.3)+.21*cos(u+v))/4.6,(v+.22*cos(u*1.8)+.11*sin(v*2.4))/4.6]),col,light);
    for(const [j,a,b] of [[i-W,3,0],[i+1,2,3],[i+W,1,2],[i-1,0,1]]){

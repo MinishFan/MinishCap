@@ -972,6 +972,9 @@ const townArt=(()=>{
      const pts=[[7.54,y,5],edge(j+2),edge(j+1),edge(j)];
      quad(key,...pts,pts.flatMap(([x,,z])=>[x/3.8,z/3.8]),0x8bf6ff,[1.86,.24,.24,.24])
     }
+    // Break the wash at the north and east ladders.
+    const rim=j=>[2.30,1.98].map(r=>[7.54+r*cos(j*pi/24),-.101,5+r*sin(j*pi/24)]);
+    for(let j=2;j<46;j++)if(j<34||j>=38)poolWash(quad,rim(j),rim(j+1));
     for(let ring=0;ring<2;ring++)for(let j=0;j<17;j++){
      const theta=(j+ring*.5)*2*pi/17;
      const r=2.58+.57*ring,x=7.54+r*cos(theta),z=5+r*sin(theta);

@@ -90,7 +90,7 @@ function shrinePaving(quad,x,z,y,tile,deck,shade,at){
        new T.Color().setRGB(...pavingTones.brass),[shade[i],shade[j],shade[j],shade[i]])
  }
 }
-function shrineSurfaces(id,{skirt,quad}){
+function shrineSurfaces(id,{top,skirt,quad}){
  shrineArtId=id;
  shrineUpper=new Uint16Array(raw64(terrain.top.types));
  shrineFloorIds=new Uint16Array(raw64(terrain.bottom.tiles));
@@ -98,13 +98,16 @@ function shrineSurfaces(id,{skirt,quad}){
  const tileAt=(x,z)=>x<0||x>=W||z<0||z>=H?-1:(shrineDeck(id,x,z)?upperIds:shrineFloorIds)[z*W+x];
  const water=t=>t===57||t===60||t===1224;
  const shallow=t=>t===56||t===58||t===1207;
+ const shelf=new T.Color(0xa8ffff).multiplyScalar(1.32);
  const edges=[[0,-1],[1,0],[0,1],[-1,0]];
  function face(corners,y,style,color,scale,shade){
   const [[x,z],,[right,bottom]]=corners;
   const u=x/scale,v=z/scale,r=right/scale,b=bottom/scale;
   quad(style,[x,y[0],z],[x,y[1],bottom],[right,y[2],bottom],[right,y[3],z],[u,v,u,b,r,b,r,v],color,shade)
  }
- function depth(t){return t===991?-1.35:water(t)?-.17:shallow(t)?-.035:0}
+ // One waterline per floor, including the walkable shelves. Matching
+ // the swimming plane keeps a vertical rock skirt out of the river.
+ function depth(t){return t===991?-1.35:water(t)||shallow(t)?-.17:0}
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
   const t=shrineCell(x,z),tile=tileAt(x,z),deck=shrineDeck(id,x,z),wet=water(t);
   // Use the lighter water texture on the walkable shelf around the
@@ -116,20 +119,19 @@ function shrineSurfaces(id,{skirt,quad}){
   const outside=(t===784||t===0)&&!deck;
   let style='shrinePaving',color=0xffffff,scale=4;
   if(id==='d32'){style='barrelFloor';color=0xffd692;scale=4}
-  else if(wet){style='shallows';color=t===60?0xbbf8ff:0x4caafa;scale=5}
-  else if(damp){style='shallows';color=0xa8ffff;scale=3}
+  else if(wet||damp){style='shallows';color=damp?shelf:t===60?0xbbf8ff:0x4caafa;scale=5}
   else if(t===991){style='rock';color=0x1d333e}
   else if(outside){style=tile===30?'grass':'forest';color=0xa7dd72;scale=5}
   else if([54,55].includes(t)){style='step';color=0xd7d3a9;scale=2}
   else if(ramp||[145,146,157,961,979,980,981].includes(t)){style='shrineStone';color=0x516960;scale=2}
   else if(t>=916&&t<=960){style='abbeyFloor';color=0x8199a7}
   else if(t===1226||t===1227){style='shrineStone';color=0x637b71}
-  const shade=damp?[1.32,1.32,1.32,1.32]:[1,1,1,1];
+  const shade=[1,1,1,1];
   // Paint contact shadows into the buffered vertex colors at the wall foot.
   for(let i=0;i<4;i++){
    const [dx,dz]=edges[i],n=shrineCell(x+dx,z+dz),j=(3-i+4)%4,k=(4-i)%4;
    if(n>=916&&n<=960||n===112||n>=897&&n<=915){shade[j]*=.73;shade[k]*=.73}
-   else if(wet&&!water(n)){shade[j]*=1.37;shade[k]*=1.37}
+   else if((wet||damp)&&!water(n)&&!shallow(n)){shade[j]*=1.37;shade[k]*=1.37}
   }
   if(shrinePassage(id,x,z)){
    shrinePaving(quad,x,z,0,shrineFloorIds[z*W+x],false,shade,tileAt);
@@ -150,9 +152,15 @@ function shrineSurfaces(id,{skirt,quad}){
   }
   const corners=[[left,back],[left,front],[right,front],[right,back]];
   if(style==='shrinePaving')shrinePaving(quad,x,z,ledge,tile,deck,shade,tileAt);
-  else face(corners,drop?ys.map(y=>y-drop):ys,style,color,scale,shade);
-  if(wet)face(corners,ys.map(y=>y+.008),'caustic',t===60?0xffffff:0xd9faff,t===60?1.2:3.3,shade);
-  if(damp)face(corners,ys.map(y=>y+.008),'caustic',0xd6ffff,3.3,shade);
+  else if(style==='shallows'&&!ramp){
+   // Share the rounded bank and depth blend on both river levels. The
+   // six sloping tiles in d20 carry the continuous waterfall instead.
+   top('shallows',x,z,x+1,z+1,ys[0],color,scale,null,shade);
+   top('caustic',x,z,x+1,z+1,ys[0]+.008,0xd9faff,3.3,null,shade)
+  }else{
+   face(corners,drop?ys.map(y=>y-drop):ys,style,color,scale,shade);
+   if(t===60)face(corners,ys.map(y=>y+.008),'caustic',0xffffff,1.2,shade)
+  }
   for(let i=0;i<4;i++){
    const [dx,dz]=edges[i],nx=x+dx,nz=z+dz,n=shrineCell(nx,nz);
    const lo=(shrineDeck(id,nx,nz)?shrineStep:0)+depth(n);

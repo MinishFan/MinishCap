@@ -10,6 +10,8 @@
 
 [Torches and fireplaces](Torches.md) covers the shared flame animation, wick placement, puzzle timers and side-by-side checks.
 
+[Shorelines across the game](ShoreDesign.md#shorelines-across-the-game) lists the rounded banks, foam, changing Kinstone pools and USA collision checks.
+
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
 
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.

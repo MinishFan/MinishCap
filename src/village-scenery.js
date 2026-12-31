@@ -201,7 +201,34 @@ function villageSurfaces(key,{top,skirt,block,quad}){
   block('meadow',2.08,4,12.92,17.92,.012,-.01,0xffea9b);
   for(const x of [2,9]){
    block('earth',x,5.1,x+4,11.8,.032,.016,0xdb8d42);
-   pool(x,18.3,x+4,20.44)
+   // The south wall of each pool is a sloping stave, running from
+   // (1.36,18.3) to (5.9,20.23) on the left. Mirror around the aisle.
+   const side=x===2?1:-1;
+   const point=(u,v,y)=>[7.5+side*(u-7.5),y,v];
+   const corners=[[2,18.3],[2,18.57],[6,20.27],[6,18.3]];
+   for(const [key,y,tint,scale] of [['shallows',-.29,0x68a6ff,4.4],['caustic',-.28,0x8feaff,3.3]]){
+    const pts=corners.map(([u,v])=>point(u,v,y));
+    quad(key,...pts,pts.flatMap(([u,,v])=>[u/scale,v/scale]),tint)
+   }
+   const [a,b]=[point(2,18.57,0),point(6,20.27,0)];
+   skirt('wood',a[0],a[2],b[0],b[2],-.31,-.04,0xffdda6);
+   const inner=[[2.9,18.54],[2.9,18.69],[5.76,19.89]];
+   const rim=inner.map(([u,v],i)=>[point(...corners[i],-.273),point(u,v,-.273)]);
+   // Round the exposed join between the floor and the centre aisle.
+   const pivot=point(6,18.3,0);
+   let last;
+   for(let j=0;j<=5;j++){
+    const arc=(r,y)=>point(5.62+r*cos(j*pi/10),18.68-r*sin(j*pi/10),y);
+    const next=arc(.38,0);
+    if(last){
+     const pts=[pivot,last,next,pivot];
+     quad('wood',...pts,pts.flatMap(([u,,v])=>[u/4,v/4]),0xffdda6);
+     skirt('wood',last[0],last[2],next[0],next[2],-.31,0,0xffdda6)
+    }
+    last=next;
+    rim.push([arc(.38,-.273),arc(.14,-.273)])
+   }
+   rim.forEach((p,i)=>poolWash(quad,p,rim[(i+1)%rim.length]))
   }
   // The plants root directly in the garden beds. Keep the centre aisle
   // clear and let the rim of each earth mound merge into the plot.

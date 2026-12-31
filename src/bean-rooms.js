@@ -66,9 +66,13 @@ const beanRooms=(()=>{
    const x=7.5+s*(6.1+1.6*sin(i)),z=-1+i*1.89;
    hill(x,z,7.1,1.17+.28*cos(i),5,-6,0x237c54,0x156553,i)
   }
-  const bank=(i,s)=>[7.5+sin(i*.28)*(1.02+i*.026)+s*(.091+i*.016),-5.92,-1.7+i*.23];
-  for(let i=0;i<52;i++)
+  const bank=(i,s,rise=0)=>[7.5+sin(i*.28)*(1.02+i*.026)+s*(.091+i*.016),-5.92+rise,-1.7+i*.23];
+  for(let i=0;i<52;i++){
    quad('shallows',bank(i,-1),bank(i+1,-1),bank(i+1,1),bank(i,1),[0,0,0,.2,1,.2,1,0],0x87c9ff);
+   // Scale down the distant wash with the narrowing river.
+   for(const s of [-1,1])quad('surf',bank(i,s,.012),bank(i,s*.74,.012),bank(i+1,s*.74,.012),bank(i+1,s,.012),
+    [0,0,0,1,1,1,1,0],0xffffff,[.7,0,0,.7])
+  }
   for(const side of [-1,1])for(let j=0;j<3;j++)
    shrineModel('SkyBillow',active,7.5+side*(4+j*1.45),-5+.31*sin(j),2.71,1,.81,-5.2,j,0xb4cdf5,0x426eac)
  }

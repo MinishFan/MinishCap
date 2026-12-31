@@ -62,7 +62,7 @@ function buildCourtScenery(){
     rail(x+s*2.25,6.6,x+s*.84,6.6,.49,.53)
    }
    if(side>0)fit('PanelDownstairs',x,4.5,1.35,1.44,.28,-.05)
-  }else fit('TownFountain',X(17),4.51,5.87,5.32,4.37,-2.36);
+  }else fit('TownFountain',X(17),4.51,...gardenBasin).getObjectByName(fountainWater).visible=false;
   // Garden perimeter and low parapets either side of the main stair.
   rail(X(29.72),1.2,X(29.72),26.6,3.23,2.84,-.61);
   rail(X(29.72),26.6,X(13.71),26.6,2.12,3.26,-.53);

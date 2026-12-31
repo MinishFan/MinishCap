@@ -4,6 +4,44 @@
 let stairGateGeometry;
 const townDoorways=new WeakMap(),townWing=new WeakMap();
 const townReliefs=new WeakMap();
+// The well, fountains and Barrel House have curved or slanted rims that
+// don't follow cell edges. Reuse the terrain's animated Field foam.
+function poolWash(quad,a,b){
+ const strip=[a[0],a[1],b[1],b[0]];
+ quad('surf',...strip,strip.flatMap(([x,,z])=>[x,z]),0xffffff,[1,0,0,1])
+}
+const fountainWater='Field_06D1__MI_ff_water_a_01';
+const streetBasin=[4.4,2.7,3.8,-1.92],gardenBasin=[5.87,5.32,4.37,-2.36];
+function fountainShore(quad,id,base){
+ const garden=id==='court';
+ if(!garden&&id!=='town'&&id!=='returnTown')return;
+ // LA's water mesh comes with a grid preview. Batch its actual faces
+ // with the Field water and caustics, keeping the floating flowers.
+ if(!cache.TownFountain)asset('TownFountain',new T.Group());
+ const {root,size}=cache.TownFountain;
+ const {attributes:{position:p},index}=root.getObjectByName(fountainWater).geometry;
+ const [w,d,h,offset]=garden?gardenBasin:streetBasin;
+ for(const x of garden?[14.5,48.5]:[id==='town'?3:22]){
+  if(room==='castleGarden'&&townFusion.done(x>31?24:53))continue;
+  const z=garden?4.51:25.6,y=base(x,z)+offset;
+  const point=(u,v,t)=>[x+u*w/size.x,y+t,z+v*d/size.z];
+  for(const [key,dy,tint] of [['shallows',0,0x68ceff],['caustic',.01,0xc0ffff]]){
+   const ps=Array.from({length:p.count},(_,i)=>point(p.getX(i),p.getZ(i),p.getY(i)*h/size.y+dy));
+   for(let i=0;i<index.count;i+=3){
+    const a=ps[index.getX(i)],b=ps[index.getX(i+1)],c=ps[index.getX(i+2)];
+    quad(key,a,b,c,a,[a,b,c,a].flatMap(([u,,v])=>[u/3.3,v/3.3]),tint)
+   }
+  }
+  // Follow the inside of the raised stone surround, in model space.
+  const ring=[],water=p.getY(0)*h/size.y+.018;
+  for(let k=0;k<4;k++)for(let j=0;j<=5;j++){
+   const theta=(k+j/5)*pi/2;
+   ring.push([.37,.09].map(r=>point((k===0||k===3?1:-1)*1.66+r*cos(theta),
+    (k<2?.87:-.66)+r*sin(theta),water)))
+  }
+  ring.forEach((v,i)=>poolWash(quad,v,ring[(i+1)%ring.length]))
+ }
+}
 // The school and inn share an EOW arched entrance. Its curved sides
 // narrow into the USA door tile below head height. Lift the arch in
 // model space, keeping the threshold, roof ridge and rear wall in place.
@@ -299,12 +337,12 @@ function buildArchitecture(id){
    for(const x of [9.5,15.5])turret(x+shift,21.9,1.84,4.1);
    townBridge.art();
    if(festival){
-     fit('TownFountain',3,25.6,4.4,2.7,3.8,-1.92);
+     fit('TownFountain',3,25.6,...streetBasin).getObjectByName(fountainWater).visible=false;
      wall(5.5,1.4,11,2.9,3.2);
      wall(19.5,1.4,11,2.9,3.2,true);
    }else{
      // Pool water is about 58% of the way up the Fairy Fountain mesh.
-     fit('TownFountain',22,25.6,4.4,2.7,3.8,-1.92);
+     fit('TownFountain',22,25.6,...streetBasin).getObjectByName(fountainWater).visible=false;
      fit('TownWell',47.55,39.7,1.95,1.95,2.35,-1.1);
      const corner=house('HyruleHouse00',50.5,7,4.92,1.98,2.79);
      fitTownDoorway(corner,7,true);

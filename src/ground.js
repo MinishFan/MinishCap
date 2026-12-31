@@ -141,16 +141,20 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   const vary='varying vec3 vShore;\n';
   shader.uniforms.shoreClock=waterfalls.clock;
   shader.uniforms.froth={value:waterfalls.foamMap()};
-  shader.vertexShader=vary+(ribbon?'':'attribute float shore;\n')+shader.vertexShader.replace(
+  shader.vertexShader=vary+'attribute float shore;\n'+shader.vertexShader.replace(
    '#include <uv_vertex>',`#include <uv_vertex>
-    vShore=vec3(position.xz,${ribbon?'color.r':'shore'});`);
+    vShore=vec3(position.xz,shore);`);
   const wash=`
    float edge=1.-vShore.z;
    vec2 p=vShore.xy;
    float surge=texture2D(froth,p*.36+vec2(2.,-3.)*shoreClock/128.).r;
    float spray=texture2D(froth,p*1.04+vec2(-7.,5.)*shoreClock/128.).r;
    float lip=1.-smoothstep(.03,.37,edge);
-   float crest=abs(edge-.05-.36*surge-.12*spray);
+   // The foreground lip hides the first part of the wash at 47 degrees.
+   // Let the wave break a little farther out only on this side.
+   vec2 slope=vec2(dFdx(edge),dFdy(edge));
+   float reach=max(0.,slope.y)/max(.0001,length(slope));
+   float crest=abs(edge-.05-.36*surge-.12*spray-.28*reach);
    float line=(1.-smoothstep(.018,.17,crest))*smoothstep(.31,.82,spray+surge*.18);
    float flecks=smoothstep(.68,.92,spray)*(1.-smoothstep(.24,.81,edge));
    float bubbles=clamp(.15*lip+.61*line+.36*flecks,0.,1.);`;
@@ -192,16 +196,27 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    diffuseColor.a*=smoothstep(.002,.063,inset);
    diffuseColor.rgb*=mix(.62,1.,smoothstep(.036,.103,inset));`)
  }
+ function poolBank(){
+  if(isShrineRoom(room))return {style:'shrineStone',tint:0x6a8fa2};
+  if(terrain.area===96)return {style:'shrineMarble',tint:0x96cffa};
+  if(terrain.area===104)return {style:'shrineStone',tint:0x9dacce};
+  if(room==='village'||room==='side')return {style:'meadow',wall:'earth',tint:0x9bdc91};
+  if(terrain.area===9)return {style:'forest',wall:'rock',tint:0x9888bf};
+  return {style:'earth',wall:'rock',tint:0xc2b892}
+ }
  // A shallow margin and the deeper channel can share a pool even if
  // their beds are at slightly different heights. Keep upper floors apart.
  function finishPools(){
-  const sandstone=batches.has('surf');
+  const sandstone=room==='crenel'||room==='h10_0'||room==='h26_0';
+  const bank=poolBank();
   const outside=(x,z)=>x<0||x>=W||z<0||z>=H;
   for(const stack of pools.values())for(const {x,z,y,col,scale,shade,reflection} of stack){
    const nearby=(u,v)=>outside(u,v)?null:pools.get(v*W+u)?.find(p=>Math.abs(p.y-y)<.25);
    if(!sandstone&&reflection!==undefined&&landTypes[z*W+x]!==60){
     const wet=(u,v)=>outside(u,v)||landTypes[u+v*W]===60||!!nearby(u,v);
-    crenelScenery.shore(quad,x,z,wet,reflection-.016)
+    const surface=reflection-.016;
+    const level=terrain.area===96?Math.round(y/shrineStep)*shrineStep:surface+.078;
+    crenelScenery.shore(quad,x,z,wet,surface,()=>level,bank)
    }
    // Only split tiles touching another tint. Shared edge colours hide
    // the square seam while the middle of a narrow ford keeps its colour.
@@ -246,7 +261,12 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    const map=ribbon?null:style==='shrinePaving'?shrineStoneMaterial().map:tex(surface);
    const mat=ribbon?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}):
     new T.MeshStandardMaterial({map,vertexColors:true,roughness:.89,side:T.DoubleSide});
-   if(ribbon){mat.onBeforeCompile=shoreLight;mat.forceSinglePass=true}
+   if(ribbon){
+    // Room lighting may tint vertex colours after the terrain is built.
+    // Keep the distance to the waterline independent of those changes.
+    geo.setAttribute('shore',new T.Float32BufferAttribute(b.c.filter((_,i)=>i%3===0),1));
+    mat.onBeforeCompile=shoreLight;mat.forceSinglePass=true
+   }
    else if(land.userData.daylight&&typeof daylight!=='undefined')daylight.terrain(mat,surface);
    if(style.startsWith('crest_')){
     mat.transparent=true;mat.depthWrite=false;mat.onBeforeCompile=crestEdge
@@ -316,15 +336,19 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   if(interior&&y>0&&y<.45)overlays.push({x,z,r,b,y});
   // Defer regular pool beds until adjacent tiles have been drawn. Custom
   // basins, waterfall channels and the outdoor grid keep their own meshes.
-  if((k==='shallows'||k==='caustic')&&!uv&&r===x+1&&b===z+1&&
-     Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&z>=0&&r<=W&&b<=H){
-   const i=z*W+x;
-   if(k==='shallows'){
-    if(!pools.has(i))pools.set(i,[]);
-    pools.get(i).push({x,z,y,col,scale,shade});return
+  if((k==='shallows'||k==='caustic')&&!uv&&x>=0&&z>=0&&r<=W&&b<=H&&
+     [x,z,r,b].every(Number.isInteger)&&(!shade||r===x+1&&b===z+1)){
+   for(let v=z;v<b;v++)for(let u=x;u<r;u++){
+    const i=v*W+u;
+    if(k==='shallows'){
+     if(!pools.has(i))pools.set(i,[]);
+     pools.get(i).push({x:u,z:v,y,col,scale,shade})
+    }else{
+     const bed=pools.get(i)?.at(-1);
+     if(bed&&Math.abs(bed.y-y)<.05)bed.reflection=y
+    }
    }
-   const bed=pools.get(i)?.at(-1);
-   if(bed&&Math.abs(bed.y-y)<.05)bed.reflection=y
+   if(k==='shallows')return
   }
   const [u,v,s,t]=uv||[x/scale,z/scale,r/scale,b/scale];
   quad(k,[x,y,z],[x,y,b],[r,y,b],[r,y,z],[u,v,u,t,s,t,s,v],col,shade)
@@ -457,6 +481,12 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   const cells=Array.from(types,(tp,i)=>{
    const tile=tiles[i],x=i%W,z=Math.floor(i/W);
    if(windRoute.outdoor(id))return tp===11?{k:'paving',col:0xdbc294,y:0}:{k:'grass',col:0xcddd76,y:0};
+   // Read the live fusion tiles for the drained ponds (30, 63, 88)
+   // and the flooded digging cave entrances (34, 52).
+   const active=landTypes[i];
+   if(tp===56&&active>=518&&active<=530)return {k:'dirt',col:0xfff3cf,y:0};
+   if((id==='trilby'||id==='lake')&&active>=562&&active<=589)
+    return {k:'shallows',col:0x7dc7fc,y:-.23};
    // The town canal feeds the crest from the upper terrace. Keep its
    // last row at pool height so it cannot rise through the open tunnel.
    if(tp===60)return {k:'shallows',col:0x7dc7fc,y:town&&types[i+W]===60?base(x+.5,z+.5)-.08:-.23};
@@ -746,7 +776,9 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
        [v[0],v[2]-drop,v[1]],[v[0],v[2]-other,v[1]],[0,0,0,.4,.25,.4,.25,0],0x835c36)
      }
     }else if(banks?.[i])forestSlope(orig,x+m*.5,z+j*.5,arc);
-    else for(const p of arc?fan(orig,arc,m?3-j:j):[orig]){
+    // Across a diagonal water contact split toward the wet centre so
+    // no triangle interpolates a full foam weight on all three corners.
+    else for(const p of arc?fan(orig,arc,m?3-j:j):[wetTile&&a[4]&&c[4]?[b,c,d,a]:orig]){
     if(wetTile){
      const pool=ford(x,z),marsh=id==='wilds'&&tp===62;
      const surface=p.map(([x,z,,l,,shore])=>[x,z,y,l*(1+shore*.54),false]);
@@ -767,7 +799,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
      if(tp!==60&&tp!==803&&!cells[i].ravine&&id!=='east'){
       patch('caustic',surface,.008,marsh?0xf9df7e:0xc2ffff,3.8,marsh?.32:1);
       const weights=batches.get('caustic').shore??=[];
-      for(const v of p)weights.push(v[5])
+      for(const v of p)weights.push(marsh?0:v[5])
      }
     }else if(stair||stairsInTown||landing){
      if(landing&&!town)patch(natural,p,0,turf,5,dark?1.55:1);
@@ -845,6 +877,11 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
      top('paving',X,Z,X+.465,Z+.455,.014,0x82cfff,2,null,[2.3,1.9,1.8,2.4])
     }
    }
+  }
+  if((town||id==='court')&&typeof fountainShore==='function'){
+   fountainShore(quad,id,base);
+   const light=batches.get('caustic');
+   if(light?.shore)while(light.shore.length<light.p.length/3)light.shore.push(0)
   }
  }
  return {

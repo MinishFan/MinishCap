@@ -243,7 +243,7 @@ Apply the same checks to all 13 Digging Cave entrances. Preserve the USA transfe
 
 Keep the waterfalls continuous from crest to pool. After fusions 12, 19, 21, 29 and 66, part the corresponding waterfall around its stone arch. Leave the swimming lane visible and preserve the USA triggers, depth, slopes and lily pad routes.
 
-Round natural shorelines and keep a little animated foam where the water meets land. Blend shallow and deep water without putting foam between them. Check Veil Falls at the gameplay camera angle and preserve the swimming lanes and collision layers.
+Use Veil Falls as the reference for rounded banks and a little animated foam where water meets land, including caves, dungeons and fountains. Blend shallow and deep water without putting foam between them. Check flooded entrances and drained ponds before and after Kinstone fusions at the gameplay camera angle. Preserve both USA collision layers and all swimming lanes.
 
 Let Link walk and turn while using every equippable item. Keep the tool motion in his hands and animate his steps by distance. Preserve independent aim, collision checks, scripted transfers and item awards. Check keyboard, touch, gamepad and Replay ×5.
 

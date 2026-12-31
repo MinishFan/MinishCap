@@ -18,11 +18,40 @@ At a shallow and deep boundary, the adjoining tiles share a colour at the edge. 
 
 At [Veil Falls](VeilFalls.md), look at the bank below the long cascade and the little inlet outside the digging cave. The turquoise water marks the shallows. Foam follows the land, so a change from turquoise to blue stays clear. The pool continues through the gap between the streams after fusion 19.
 
-[Veil Falls terrain](../src/sky-art.js) uses [Mt. Crenel’s rounded sandstone edges](../src/crenel-scenery.js) at the height of each pool. The sand, submerged rock face and thin strip of foam follow the same curve. Flat pools in caves and dungeons use their existing walls and get a strip of foam along exposed water tiles. The walls, swimming depths, transfers and collision masks stay in their original positions.
+[Veil Falls terrain](../src/sky-art.js) uses [Mt. Crenel’s rounded sandstone edges](../src/crenel-scenery.js) at the height of each pool. The sand, submerged rock face and thin strip of foam follow the same curve. Caves and dungeons use the same contour with local stone, marble or earth. The walls, swimming depths, transfers and collision masks stay in their original positions.
 
 The shared pool renderer blends neighbouring bed colours only where the depth tint changes. The centre of each tile keeps its own colour. A pool on another floor has its own shoreline.
 
 The local check in `proof/src/shore-bank-regression.cjs` matched all 633,540 movement, height and water samples against `ad18572`. Its `geometry` pass checked 55 terrain meshes in 21 fixtures. The 47° browser comparisons in `proof/src/surf-review.cjs` covered the Veil Falls basin, waterfall entrances, the Minish Woods ford, Hyrule Town, North Hyrule Field and the Temple of Droplets. Compare `proof/src/surf-bank-comparison.png` and `proof/src/surf-towncave-comparison.png`.
+
+## Shorelines across the game
+
+The thin line of foam marks contact with land. A change in water colour marks a change in depth. In particular, Link can wade across a turquoise shelf and reach the blue channel without crossing a strip of foam. At the 47° camera angle the near bank hides part of the water, so the wave breaks a little farther from that bank. Room lighting can tint the water without changing the shape of the wave.
+
+| Area | What to look for |
+|---|---|
+| Fields, woods, Lake Hylia and Castor Wilds | Rounded bends leave the narrow fords visible. Diagonal corners no longer fill with a solid patch of foam. The sinking marsh keeps its muted reflection. Dry ravines have no foam. |
+| [Deepwood Shrine](../src/shrine-art.js) and [Temple of Droplets](../src/temple-art.js) | The shallow shelves and swim lanes meet at one waterline on each floor. The waterfall channels, lily pads, ice and upper crossings retain their own surfaces. |
+| [Mt. Crenel](../src/ascent-art.js), Great Fairy pools and the rain passage | The mineral spring continues under the partially submerged rocks. The wash follows both rocky banks of the rain passage and leaves its ends open. |
+| Royal Valley, Royal Crypt, caves, dojos and the Lake Hylia cabin | The rim follows each pool, including long strips of water drawn together. There is no seam between adjacent strips. |
+| [Hyrule Town and Castle Garden](../src/architecture.js) | The original fountain mesh carries moving water under the lilies. Foam follows the circular Town Well and stops at both ladders. |
+| Minish Village, Barrel House and beanstalks | The Barrel House pools follow the sloping timber walls. A narrower wash follows the distant river in all five beanstalk views. |
+
+### Changes after Kinstone fusions
+
+| Fusion | Location | Water state |
+|---|---|---|
+| 34 and 52 | Trilby Highlands and Lake Hylia | The six tiles in front of each digging cave show water until the landing rises. Foam then follows the edge of the landing. |
+| 30, 63 and 88 | Lon Lon Ranch, Trilby Highlands and South Hyrule Field | Draining each pond clears the water, reflections and foam from the new staircase. |
+| 24 and 53 | Castle Garden | Each fountain clears independently when its stairs open. |
+
+### Coverage and verification
+
+The audit compared 79 water records with the supplied USA cartridge across 154 layers and 133,316 layer cells. All 78 playable rooms had shoreline geometry and no missing water at reachable sample points. Deepwood Shrine room `d19` has cartridge data but no playable room binding. It received a data check only.
+
+Across the water rooms, 13 alternate states and the additional scenery found in the other 462 room records, 1,942,060 gameplay samples matched `c34034a`. The checks covered tile centres and quarter points on both floors, with and without Flippers. They compared walkability, water depth, swimming and ground height independently of the visible banks.
+
+The movement tests covered 32 held-input and tap approaches, including 16 falls and recoveries. The waterfall tests covered 17 connected surfaces, 12 routes and 24 reloads. Paired 47° browser views included all nine wet Deepwood rooms, the Temple crossing, the mountain pools, the Town Well and both states of the three drained ponds. The local room table is in `proof/src/shore-all-c34034a/report.md`. The comparison captures stay under `proof/src/`.
 
 ## Waterfalls
 

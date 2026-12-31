@@ -41,6 +41,13 @@ const ascentRain=(()=>{
   }
   quad('caustic',[0,.006,2],[0,.006,H-2],[W,.006,H-2],[W,.006,2],
    [0,0,0,2,12,2,12,0],0x7bc7ff);
+  // The cobbles are submerged. Break the wash only against the long
+  // rows of bank rocks, leaving both ends of the passage open.
+  for(const s of [-1,1]){
+   const edge=(x,d)=>[x,.017,(s>0?2:H-2)+s*(.27*cos((x-.17)*2*pi/3.8)+.06*sin(x*3.1+s)+d-.3)];
+   for(let x=0;x<W;x+=.5)
+    quad('surf',edge(x,0),edge(x,.36),edge(x+.5,.36),edge(x+.5,0),[0,0,0,1,1,1,1,0],0xffffff,[1,0,0,1])
+  }
   return true
  }
  function overhangs(root){

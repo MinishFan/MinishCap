@@ -58,7 +58,9 @@ const templeArt=(()=>{
     continue
    }
    if(k===56||k===57||k===58||k===60){
-    const h=y-(k===56?.045:.13);
+    // Keep a continuous surface from the wading shelf to the swim
+    // lane. A vertical face between them casts a dark line across it.
+    const h=y-.13;
     // Both deep types require swimming. Keep the two shallow beds
     // turquoise, including the boss pool when the ice thaws.
     const deep=k===57||k===60,light=shade(x,z,l===2?masks:groundCodes);
