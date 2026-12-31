@@ -25,9 +25,25 @@ const skyActors=(()=>{
   const a={e,id,hp,actor,done,shade:shadow(active,x,z,.64),idle,attack,
    age:0,phase:'idle',timer:.64+foes.length%4*.19,x,z,y,dx:0,dz:0};
   actor.userData.name=name;actor.userData.rom=e.addr;
-  if(id===52)actor.traverse(m=>{if(m.isMesh)shrineTint(m,0xfd6757,0xcd281d)});
+  // Keep the native face, shadows and animation. Apply the signals only
+  // to the body, before attaching the rock, cloud and other equipment.
+  a.paint=[];
+  actor.traverse(m=>{
+   if(!m.isMesh||!m.material.emissive||/eye|face/i.test(m.name))return;
+   if(id===52)shrineTint(m,e.type?0x87bdff:0xfd6757,e.type?0x154bb9:0xcd281d);
+   if(id===28)shrineTint(m,0xffcb45,0x904100);
+   if(id===63)shrineTint(m,0x8dd4ff,0x06183b);
+   if(id===78)shrineTint(m,0xd4e6ff,0x121b39);
+   a.paint.push([m,m.material])
+  });
+  if(id===28||id===52){
+   a.turn=id===28?120:0;a.heading=(e.type2||0)>>3&3
+  }
   if(id===63)actor.visible=false;
+  if(id===69){a.windTime=40/60;a.swoopTime=80/60}
+  if(id===78)a.windTime=.5;
   if(id===71){
+   a.timer=1;a.bolts=[];a.charge=lateFoeMotion.element(71);
    a.cloud=skyArt.cloud(0,0,0,1.05);actor.add(a.cloud);a.cloud.position.y=-.31
   }
   if(id===10)a.rock=asset('ObjRock',actor,0,0,-.8,.59);
@@ -35,12 +51,24 @@ const skyActors=(()=>{
    a.bait=asset(e.type===2?'ItemRupeeRed':'ItemRupeeBlue',active,x,z,.62,y+.19);
    actor.visible=false
   }
-  if(id===27||id===71){
-   a.shot=id===27?asset('ItemBomb',active,x,z,.66):makeRock();
+  if(id===27){
+   a.shot=asset('ItemBomb',active,x,z,.66);
    a.shot.visible=false
   }
   a.shade.position.y=y+.036;
   cue(actor,idle);lateFoeMotion.init(a,actor);foes.push(a);return a
+ }
+ function signal(a){
+  const c=a.stun>0?0x185599:a.phase==='hurt'?0xa71e06:a.phase==='wind'?
+   (a.timer<.14?0x742f07:0x401607):a.id===52&&sin(20*a.age)>0?
+    (a.e.type?0x5bafff:0xfe5723):a.id===28&&sin(35*a.age)>0?0xffab0b:
+     a.id===63&&a.phase==='strike'&&a.ticks<12?0x318bd0:0;
+  if(c===a.light)return;
+  a.light=c;
+  for(const [m,base] of a.paint){
+   m.material=base;
+   if(c)shrineTint(m,base.color.getHex(),c)
+  }
  }
  function chest(e){
   const x=(e.paramC&63)+.5,z=(e.paramC>>6)+.5;
@@ -78,12 +106,19 @@ const skyActors=(()=>{
   return jars.some(o=>o.solid&&at(o))||chests.some(at)
  }
  function hit(a,power,kind){
-  if(!a.hp||a.phase==='hurt'&&kind!=='gust'||!a.actor.visible)return false;
+  if(!a.hp||a.phase==='gone'||a.phase==='hurt'&&kind!=='gust'||!a.actor.visible||a.shellDelay>0)return false;
+  if(a.id===28)return false;
   if(a.id===52&&!['arrow','boomerang','gust'].includes(kind))return false;
   const p=a.actor.position;
   if(a.rock?.visible){
-   a.rock.visible=false;burst('stone',p.x,p.y+.54,p.z,.8);sound('crack');return true
+   // RockChuchu_OnCollision. The shell deflects untrained sword
+   // strikes. The newly exposed Chuchu has eight frames of protection.
+   if(kind!=='bomb'&&!(['sword','spin','dash'].includes(kind)&&dojoRooms.learned(1))){
+    sound('block');burst('chip',p.x,p.y+.54,p.z,.28);return true
+   }
+   a.rock.visible=false;a.shellDelay=8;burst('stone',p.x,p.y+.54,p.z,.8);sound('crack');return true
   }
+  if(a.charge)a.charge.visible=false;
   a.hp=Math.max(0,a.hp-power);
   if(a.hp){
    a.phase='hurt';a.timer=.32;
@@ -92,6 +127,7 @@ const skyActors=(()=>{
    burst('chip',p.x,p.y+.45,p.z,.53);sound('crack');return true
   }
   if(a.done)a.done();else enemyLife.kill(a.e);
+  if(a.bolts)for(const b of a.bolts)b.o.visible=false;
   a.shade.visible=false;if(a.shot)a.shot.visible=false;
   burst('enemy',p.x,p.y+.25,p.z,.93,a.actor);sound('octoDead');
   cue(a.actor,'dead',null,.41);a.actor.animation.once=a.actor.animation.hideAtEnd=true;
@@ -105,7 +141,7 @@ const skyActors=(()=>{
    return hypot(p.x-x,p.z-z)<=radius&&(!blade||inSwordReach(p.x,p.z,radius))&&onHeroLevel(sky.ground(p.x,p.z))
   };
   for(const o of jars)if(o.solid&&o.visible&&touches(o))breakJar(o,o.position.x,o.position.y,o.position.z,true);
-  for(const a of foes)if(a.hp&&touches(a.actor))hit(a,radial||a.id===63&&dungeon.sanctuary?.triple?2:1)
+  for(const a of foes)if(a.hp&&touches(a.actor))hit(a,radial||a.id===63&&dungeon.sanctuary?.triple?2:1,kind)
  }
  function arrow(x,z){
   for(const a of foes){
@@ -115,13 +151,16 @@ const skyActors=(()=>{
   return false
  }
  function dash(contact){
-  for(const a of foes)if(a.hp&&a.actor.visible)contact(a.actor,a.shade,()=>hit(a,1))
+  for(const a of foes)if(a.hp&&a.actor.visible)contact(a.actor,a.shade,()=>hit(a,1,'dash'))
  }
  function boomerang(p,seen){
   for(const a of foes){
    const q=a.actor.position;
-   if(!a.hp||!a.actor.visible||seen.has(a)||abs(q.y-p.y)>1||hypot(q.x-p.x,q.z-p.z)>.57)continue;
-   if(a.id===52)hit(a,a.hp,'boomerang');
+   if(!a.hp||a.phase==='gone'||!a.actor.visible||seen.has(a)||abs(q.y-p.y)>1||hypot(q.x-p.x,q.z-p.z)>.57)continue;
+   if(a.id===28){
+    a.hp=0;a.fairy=14;a.actor.visible=a.shade.visible=false;
+    enemyLife.kill(a.e);burst('enemy',q.x,q.y+.12,q.z,.61);sound('octoDead')
+   }else if(a.id===52)hit(a,a.hp,'boomerang');
    else if(a.id===63||a.id===71){
     // USA collision rows 0x5a and 0x42, Boomerang column 0x14.
     a.stun=180/60;sound('crack');burst('chip',q.x,q.y+.5,q.z,.44);
@@ -154,7 +193,7 @@ const skyActors=(()=>{
    p.x+=a.dx*dt*60*.75/16;p.z+=a.dz*dt*60*.75/16;
    const up=f*(2-(f-1)*12/256)/16;
    p.y=sky.ground(p.x,p.z)+.04+Math.max(0,up);
-   if(d<.78&&!a.bite&&!sky.busy()){
+   if(distance(p)<.78&&!a.bite&&!sky.busy()){
     a.bite=true;if(!guardIncoming(-a.dx,-a.dz))roadHurt()
    }
    if(up<=0){
@@ -178,16 +217,68 @@ const skyActors=(()=>{
  }
  function dismount(a){
   const p=a.actor.position;
-  a.cloud.visible=false;a.phase='grounded';a.timer=0;
+  a.cloud.visible=a.charge.visible=false;a.phase='grounded';a.timer=0;
+  signal(a);
   lateFoeMotion.sky(a);
   burst('chip',p.x,p.y,p.z,.8);sound('crack');cue(a.actor,a.idle)
+ }
+ // Lakitu aims once at the start of each throw. The optional second
+ // bolt has its own heading and lifetime, even after the rider falls.
+ function lakitu(a,dt,d){
+  const p=a.actor.position,h=hero.position;
+  p.y=sky.ground(p.x,p.z)+.6+.12*sin(4*a.age);
+  if(a.phase==='idle'){
+   if(d<=40/16||abs(h.x-p.x)>7||abs(h.z-p.z)>5||sky.busy()){a.timer=1;return}
+   face(a.actor,hero);
+   if(a.timer>1e-8)return;
+   a.follow=false
+  }else if(a.phase==='strike'||a.phase==='hurt'){
+   if(a.timer>1e-8)return;
+   if(!a.follow||a.phase==='hurt'){
+    a.phase='idle';a.timer=3;cue(a.actor,a.idle);return
+   }
+  }else if(a.phase==='wind'){
+   const k=Math.min(1,1-a.timer/.39);
+   a.charge.visible=true;a.charge.position.set(p.x+.5*a.dx,p.y+.5,p.z+.5*a.dz);
+   a.charge.scale.setScalar(.23+.75*k);a.charge.rotation.y=16*a.age;
+   if(a.timer>1e-8)return;
+   let b=a.bolts.find(v=>!v.o.visible);
+   if(!b){b={o:lateFoeMotion.element(71)};a.bolts.push(b)}
+   // gUnk_080D0154. North, east, south, west in room pixels.
+   const [x,z]=[[0,-18],[18,0],[0,8],[-18,0]][Math.round((pi-a.actor.rotation.y)*2/pi)&3];
+   b.o.position.set(p.x+x/16,p.y,p.z+z/16);
+   b.dx=a.dx;b.dz=a.dz;b.life=180;b.o.visible=true;
+   a.charge.visible=false;sound('spit');
+   a.follow=!a.follow&&gameRandom()<.5;
+   a.phase='strike';a.timer=a.swoopTime=(a.follow?15:30)/60;cue(a.actor,'attack_ed',null,a.timer);return
+  }else return;
+  const angle=Math.round(Math.atan2(h.x-p.x,h.z-p.z)*16/pi)*pi/16;
+  a.actor.rotation.y=angle;a.dx=sin(angle);a.dz=cos(angle);
+  a.phase='wind';a.timer=.39;cue(a.actor,a.attack,null,.39)
+ }
+ function lightning(b,dt){
+  if(!b.o.visible)return;
+  // Projectile 0x12, speed 0x80. Keep the bolt at its release level.
+  const p=b.o.position,ticks=dt*60;
+  p.x+=b.dx*ticks/32;p.z+=b.dz*ticks/32;
+  b.o.rotation.y+=dt*13;b.life-=ticks;
+  if(b.life<=1e-8||p.x<0||p.z<0||p.x>=W||p.z>=H||sky.ground(p.x,p.z)>p.y||
+    !sky.open(p.x,p.z)&&![15,42].includes(sky.code(p.x,p.z))){
+   b.o.visible=false;burst('chip',p.x,p.y,p.z,.3);return
+  }
+  if(!sky.busy()&&distance(p)<.58&&abs(p.y-hero.position.y-.55)<.68){
+   b.o.visible=false;
+   if(!guardIncoming(-b.dx,-b.dz,true))roadHurt()
+  }
  }
  function projectile(a,dt){
   const o=a.shot;if(!o?.visible)return;
   const p=o.position,t=a.elapsed+=dt;
   p.lerpVectors(a.start,a.end,Math.min(1,t/.87));p.y+=1.36*sin(pi*Math.min(1,t/.87));
+  o.rotation.x=t*8;
+  o.scale.setScalar(a.bombSize*(1+.13*Math.max(0,sin(t*37))));
   if(t>=.87){
-   o.visible=false;burst(a.id===27?'stone':'chip',p.x,p.y+.2,p.z,1);
+   o.visible=false;burst('stone',p.x,p.y+.2,p.z,1);
    if(!sky.busy()&&distance(p)<1.05&&abs(p.y-hero.position.y)<.64)roadHurt()
   }
  }
@@ -234,11 +325,47 @@ const skyActors=(()=>{
   }
   return true
  }
+ // Spark turns at walls. The Wisp picks a direction and a timer
+ // together from the same random byte (gUnk_080CEBA4).
+ const cardinals=[[0,-1],[1,0],[0,1],[-1,0]],wispTimes=[30,45,60,75,1,90,105,120];
+ function patrol(a,dt){
+  const spark=a.id===28,p=a.actor.position;
+  if(a.turn<=0){
+   if(spark){a.heading=(a.heading+(a.e.type?3:1))&3;a.turn=120}
+   else{
+    const r=Math.floor(gameRandom()*256);
+    a.turn=wispTimes[(r>>4)&7];a.heading=(r>>2)&3
+   }
+  }
+  const [dx,dz]=cardinals[a.heading],step=dt*60/(spark?16:32);
+  // The Spark starts exactly on the west wall at (208,88). Give
+  // the mesh room to clear the edge while following the legal lane.
+  let x=p.x+dx*step,z=p.z+dz*step;
+  if(spark){
+   const side=!sky.open(x-.36*dz,z-.36*dx)?1:!sky.open(x+.36*dz,z+.36*dx)?-1:0;
+   x+=side*step*dz;z+=side*step*dx
+  }
+  if(sky.open(x,z)&&(!spark||sky.open(x+.36*dx,z+.36*dz))&&!sky.crosses(p.x,p.z,x,z)){
+   p.x=x;p.z=z;a.turn-=dt*60
+  }else if(spark){
+   a.heading=(a.heading+(a.e.type?1:3))&3;a.turn=120
+  }else a.heading=(a.heading+2)&3;
+  const floor=sky.ground(p.x,p.z);
+  p.y=floor+.17+.08*sin(6*a.age);a.shade.position.set(p.x,floor+.035,p.z);
+  lateFoeMotion.sky(a);
+  if(spark&&distance(p)<.69&&!sky.busy()&&onHeroLevel(floor)&&!guardIncoming(-dx,-dz))roadHurt()
+ }
  function update(dt){
   for(const a of foes){
+   if(a.fairy>0&&(a.fairy-=dt*60)<=1e-8){
+    a.fairy=0;itemDrops.spawn(0x60,a.actor.position.x,a.actor.position.z-.25,1)
+   }
    if(!a.hp||sequence)continue;
+   if(a.shellDelay>0)a.shellDelay=Math.max(0,a.shellDelay-dt*60);
+   if(a.bolts)for(const b of a.bolts)lightning(b,dt);
    projectile(a,dt);
    const p=a.actor.position,h=hero.position,d=distance(p),id=a.id;
+   signal(a);
    if(a.stun>0){
     a.stun-=dt;
     if(a.stun<=0)cue(a.actor,a.phase==='strike'?a.attack:a.idle);
@@ -250,13 +377,21 @@ const skyActors=(()=>{
      if(a.phase==='hurt'&&(a.timer-=dt)<=0){a.phase='grounded';cue(a.actor,a.idle)}
      continue
     }
-    if(drawIn(a,dt,()=>dismount(a)))continue
+    if(drawIn(a,dt,()=>dismount(a))){a.charge.visible=false;continue}
+    a.age+=dt;a.timer-=dt;
+    lakitu(a,dt,d);lateFoeMotion.sky(a);continue
    }
-   const airborne=[27,69,71,78].includes(id);
+   const airborne=[27,69,78].includes(id);
    a.age+=dt;a.timer-=dt;
    if(id===63){piranha(a,dt,d);lateFoeMotion.sky(a);continue}
    if(id===52&&a.phase==='gone'){
-    if(a.timer<=1e-8){a.actor.visible=a.shade.visible=true;a.phase='idle';a.timer=.3}
+    // sub_080336DC. Visible for twelve ticks before collision resumes.
+    if(a.timer<=36/60){
+     p.set(a.x,a.y+.17,a.z);a.shade.position.set(a.x,a.y+.035,a.z)
+    }
+    if(a.timer<=24/60&&!a.returnFx){burst('chip',p.x,p.y,p.z,.46);a.returnFx=true}
+    if(a.timer<=12/60)a.actor.visible=a.shade.visible=true;
+    if(a.timer<=1e-8){a.phase='idle';a.turn=0;a.returnFx=false}
     continue
    }
    if((id===52||id===69||id===78)&&drawIn(a,dt))continue;
@@ -265,31 +400,40 @@ const skyActors=(()=>{
     a.actor.visible=a.shade.visible=false;a.phase='gone';a.timer=0x27c/60;
     continue
    }
+   if(id===28||id===52){patrol(a,dt);continue}
    if(a.bait?.visible){
     a.bait.rotation.y+=dt*2;
     if(d>2.25)continue;
-    a.actor.visible=true;a.bait.visible=false
+    a.actor.visible=true;a.bait.visible=false;a.timer=0
    }
    if(a.phase==='retreat'){
     const dx=a.x-p.x,dz=a.z-p.z,step=dt*60*1.5/16,len=hypot(dx,dz);
     if(len<=step){p.x=a.x;p.z=a.z;a.phase='idle';a.timer=1.18}
     else{p.x+=dx*step/len;p.z+=dz*step/len}
-   }else if(a.phase==='idle'&&a.timer<=0&&d<5.4&&d>.01&&!sky.busy()){
+   }else if(a.phase==='idle'&&a.timer<=0&&d>.01&&!sky.busy()&&
+     (id===69?abs(h.x-p.x)<=8.5&&h.z-p.z>.5&&h.z-p.z<=5:d<5.4)){
     face(a.actor,hero);a.dx=(h.x-p.x)/d;a.dz=(h.z-p.z)/d;
-    a.phase='wind';a.timer=.39;cue(a.actor,a.attack)
+    a.phase='wind';a.timer=a.windTime??.39;cue(a.actor,a.attack)
    }else if(a.phase==='wind'&&a.timer<=0){
-    a.phase='strike';a.timer=.73;
+    a.phase='strike';a.timer=a.swoopTime??.73;
     if(a.shot){
      a.shot.visible=true;a.start=p.clone();a.start.y+=.41;
-     a.end=h.clone();a.elapsed=0;projectile(a,0)
+     a.end=h.clone();a.bombSize??=a.shot.scale.x;a.elapsed=0;projectile(a,0)
     }
    }else if(a.phase==='strike'){
-    const dx=a.dx*dt*5.7,dz=a.dz*dt*5.7;
+    // Takkuri corrects course every eight ticks during the dive.
+    if(id===69&&d>.8&&Math.floor(a.timer*60/8)!==Math.floor((a.timer+dt)*60/8)){
+     const turn=Math.atan2(a.dz*(h.x-p.x)-a.dx*(h.z-p.z),a.dx*(h.x-p.x)+a.dz*(h.z-p.z));
+     a.actor.rotation.y+=Math.max(-pi/16,Math.min(pi/16,turn));
+     a.dx=sin(a.actor.rotation.y);a.dz=cos(a.actor.rotation.y)
+    }
+    const step=dt*(id===69?0x1c0*60/4096:id===78?60/16:5.7);
+    const dx=a.dx*step,dz=a.dz*step;
     const u=p.x+dx,v=p.z+dz;
     if(!a.shot&&u>.3&&u<W-.3&&v>.3&&v<H-.3&&(airborne||sky.open(u,v)&&!sky.crosses(p.x,p.z,u,v))){
      p.x=u;p.z=v
     }
-    if(id!==52&&!a.shot&&!sky.busy()&&d<.79&&abs(sky.ground(p.x,p.z)-h.y)<.55){
+    if(!a.shot&&!sky.busy()&&distance(p)<.79&&abs(sky.ground(p.x,p.z)-h.y)<.55){
      if(!guardIncoming(-a.dx,-a.dz)){
       // Only ordinary Takkuri make loose Rupees. The key-stealing
       // birds are separate scripted objects in skyValley.
@@ -297,7 +441,10 @@ const skyActors=(()=>{
        itemDrops.stealRupees();a.phase='retreat';
        a.actor.rotation.y=Math.atan2(a.x-p.x,a.z-p.z);cue(a.actor,a.idle)
       }
-      roadHurt()
+      if(id===23&&!hurt&&!rolling){
+       const amount=[1,5,20][a.e.type]??1;
+       dungeon.rupees=Math.max(0,(dungeon.rupees||0)-amount);hud();sound('block')
+      }else if(id!==23)roadHurt()
      }
      a.timer=0
     }
@@ -309,7 +456,9 @@ const skyActors=(()=>{
     const step=Math.min(1,dt*1.6);p.x+=(a.x-p.x)*step;p.z+=(a.z-p.z)*step
    }
    const y=sky.ground(p.x,p.z);
-   p.y=y+.04+(airborne?.55+.15*sin(a.age*4):0)+(a.phase==='wind'?.4*sin(a.timer*pi/.39):0);
+   const lift=a.phase==='wind'?.4*sin(a.timer*pi/(a.windTime??.39)):0;
+   const leap=id===10&&a.phase==='strike'?.74*sin(a.timer*pi/.73):0;
+   p.y=y+.04+(airborne?.55+.15*sin(a.age*4):0)+lift+leap;
    a.shade.position.set(p.x,y+.035,p.z);
    lateFoeMotion.sky(a)
   }

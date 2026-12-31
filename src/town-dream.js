@@ -158,10 +158,13 @@ const townDream=(()=>{
   const a=e.actor,p=e.position,h=hero.position;
   e.timer-=dt;e.age+=dt;
   if(e.state==='latched'){
-   const buttons=Object.keys(keys).filter(k=>keys[k]).join();
-   if(buttons&&buttons!==e.buttons)e.timer-=1/60;
-   e.buttons=buttons;
-   p.copy(h);p.y+=1/16;p.x+=sin(e.age*60)/16;
+   // Beetle action 5 checks newly pressed controls. Releasing a key or
+   // holding the same direction cannot generate more escape attempts.
+   if(palaceMotion.airborne())e.timer+=dt;
+   else if(e.press!==inputSerial)e.timer-=(7+3*(e.record.type||0))/60;
+   e.press=inputSerial;
+   const wiggle=[-1,-2,-1,0,1,2,1,0];
+   p.copy(h);p.y+=1/16;p.x+=wiggle[(Math.floor(e.age*60)>>1)&7]/16;
    // Keep the jaws toward Link and the legs struggling while attached.
    a.rotation.y=hero.rotation.y+pi;a.rotation.z=.23*sin(e.age*24);
    if(e.timer>0)return;
@@ -169,11 +172,11 @@ const townDream=(()=>{
    a.rotation.z=0;a.rotation.y=hero.rotation.y+pi
   }
   if(e.state==='idle'&&e.timer<=0){
-   e.state='chase';e.timer=(30+Math.floor(gameRandom()*64))/60;cue(a,'walk')
+   e.state='chase';e.age=0;e.timer=(30+Math.floor(gameRandom()*64))/60;cue(a,'walk')
   }
   if(e.state==='chase'||e.state==='jump'){
    const jump=e.state==='jump';
-   if(!jump)face(a,hero);
+   if(!jump&&(e.age<=dt||Math.floor(e.age*60/8)!==Math.floor((e.age-dt)*60/8)))face(a,hero);
    const step=dt*(jump?4.7:5.625),dx=step*sin(a.rotation.y),dz=step*cos(a.rotation.y);
    if(canMove(p.x+dx,p.z))p.x+=dx;
    if(canMove(p.x,p.z+dz))p.z+=dz;
@@ -181,7 +184,7 @@ const townDream=(()=>{
    if(e.timer<=0){
     e.state='idle';e.timer=jump?1:(30+Math.floor(gameRandom()*32))/60;e.air=0;release(a)
    }else if(!jump&&hypot(h.x-p.x,h.z-p.z)<.56&&!rolling&&!roadItems.spinning&&!hurt&&!guardIncoming(-dx,-dz)){
-    e.state='latched';e.timer=3;e.shade.visible=false;return
+    e.state='latched';e.timer=3;e.age=0;e.press=inputSerial;e.shade.visible=false;return
    }
   }
   p.y=groundHeight(p.x,p.z)+.04+e.air;rockShadow(e.shade,p,p.y-e.air)

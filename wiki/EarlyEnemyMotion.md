@@ -29,6 +29,21 @@ The references informed pose selection only. This pass used the supplied LA skel
 
 The outdoor Boomerang path previously requested a missing `damage` clip on Red Chuchu and Spiny Chuchu. It now requests the supplied `piyo` stun without changing the existing stun timer.
 
+## Shared road encounters
+
+The [Mt. Crenel](AscentEnemies.md) and [Castor Wilds](WildEnemies.md) guides describe how to counter these attacks. The road controller owns targeting, contact, ground checks, recovery and rewards. The motion layer uses the same clocks to pose each rig. Dust uses the existing impact textures without advancing the combat random sequence.
+
+| Watch for | How the model and attack work together |
+| --- | --- |
+| Keaton, Spear and Bow Moblins | A short version of the supplied sword follows the fox’s muzzle. The spear lowers before the rush. The archer turns its bow upright and draws an arrow. The live shot leaves the wrist toward the original target at body height. |
+| Peahat, Crow, Keese and Pestos | Peahat banks through its turn and spins up before pursuit. Crow tilts into its dive and climbs back to the perch. Keese and both Pesto sizes react to suction. Pestos reuse the Shrine wing, eye and body markings. |
+| Helmasaur, Mulldozer, Spiny Beetle and Tektite | The mask dips into the charge and bounces on impact. Rushes kick up dust. Mulldozers reuse the Shrine chevrons and horn tips. Tektites tuck their legs while the controller computes height from the red or blue jump constants. |
+| Spark, Leever, Acro-Bandits and worms | The Digging Cave Spark carries a pulsing amber halo. Leever’s horns turn as it pursues. Tower members balance in sequence. Moldorm and Moldworm turn each segment along the head’s trail and release those rigs when the room closes. |
+
+Two useful gameplay references are BeardBear’s [Spark at the wall](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=7381s) and [Mulldozers in Deepwood Shrine](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=1367s). Cartridge checks use the local USA image matching `tmc.sha1` and the accompanying enemy and projectile routines. The camera, angled dagger contact, pursuit limits and bow pose adapt those attacks to the 3D client.
+
+The local `proof/src/road-rework-test.cjs` checks the four dagger hitboxes in the cartridge, a live Trilby charge and Rupee scatter, the 14-tick Spark conversion and reload, interrupted and sustained suction, hits and recovery, and a moving Pegasus Boots charge in Castor Wilds. Set `PICORI_RELEASE` to the playable `src` directory. The old `boots-impact-test.cjs` assumes stationary charging, which fails on both sides of this update. The new charge starts 40 pixels further back so Link completes the windup before contact. The local `proof/src/road-rework-v3.png` compares nine isolated attack poses at the same camera angle in a shared outdoor test scene.
+
 ## Verification
 
 Run the following checks from the workspace root with the local project files present.

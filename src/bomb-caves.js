@@ -150,6 +150,38 @@ const bombCaves=(()=>{
 
  // LA Keese and fairies retain their native skeletons and animation clips.
  // The flight path moves their actor root, independent of skeletal motion.
+ let flightSkin,attackSkin;
+ function batSkin(a){
+  const head=a.children.find(o=>o.name.startsWith('head_low'));
+  if(!flightSkin){
+   function skin(alert){
+    const mat=head.material.clone();
+    mat.roughness=.45;
+    mat.customProgramCacheKey=()=>alert?'caveBatAim':'caveBat';
+    mat.onBeforeCompile=shader=>{
+     shader.vertexShader='varying vec3 batFace;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbatFace=position;');
+     shader.fragmentShader='varying vec3 batFace;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec2 eye=vec2(abs(batFace.x)-.085,batFace.y-.397);
+      eye.y-=eye.x*.58;
+      float iris=1.-smoothstep(.75,1.,length(eye/vec2(.041,.056)));
+      vec3 fur=diffuseColor.rgb*vec3(.88,.9,1.35);
+      diffuseColor.rgb=mix(fur,${alert?'vec3(1.,.52,.05)':'vec3(1.,.96,.79)'},iris*step(.09,batFace.z));
+     `)
+    };
+    return mat
+   }
+   flightSkin=skin(false);attackSkin=skin(true)
+  }
+  head.material=flightSkin;
+  return head
+ }
+ function batTime(rest){
+  // Keese_StartFly and sub_08021F24 weight the middle two durations.
+  const roll=gameRandom()*16|0,i=roll<2?0:roll<8?1:roll<14?2:3;
+  return (rest?[30,45,60,75]:[180,300,480,720])[i]/60
+ }
  function spawn(e,bat){
   const x=e.x/16,z=e.y/16,h=groundHeight(x,z);
   const a=asset(bat?'EnemyKeese':'ItemFairy',active,x,z,bat?.69:.58,h+.72);
@@ -157,7 +189,13 @@ const bombCaves=(()=>{
   const s=shadow(active,x,z,bat?.41:.29);s.position.y=h+.027;
   if(bat){
    cue(a,'fly_wait');
-   const bat={a,s,e,alive:true,x,z,t:0,delay:.9+.42*bats.length,phase:'perch'};
+   // sub_0804A720 uses a home origin on each axis independently. A zero
+   // range selects the Keese default, a zero origin centres on the spawn.
+   const w=((e.type2>>>16&255)||64)/2,d=(e.type2>>>24||64)/2;
+   const left=(e.pointer&65535)/16||Math.max(0,x-w/2),top=(e.pointer>>>16)/16||Math.max(0,z-d/2);
+   const bat={a,s,e,alive:true,x,z,t:0,delay:.9+.42*bats.length,phase:'perch',
+    head:batSkin(a),left,top,right:left+w,bottom:top+d,flight:batTime(false),wing:bats.length*3};
+   a.animation.frame=bat.wing;
    earlyEnemyMotion.bind(a,bat);bats.push(bat)
   }else{
    a.traverse(m=>{if(m.isMesh)shrineTint(m,0xffd5ec,0x652940)});
@@ -206,40 +244,73 @@ const bombCaves=(()=>{
  function dash(contact){
   for(const b of bats)if(b.alive)contact(b.a,b.s,()=>{defeatBat(b);return true})
  }
+ function batLane(b,x,z){
+  if(x<b.left||x>b.right||z<b.top||z>b.bottom||x<.4||x>W-.4||z<.4||z>H-.4)return false;
+  const i=(x|0)+(z|0)*W;
+  return groundCodes[i]!==15&&abs(groundHeight(x,z)-groundHeight(b.x,b.z))<.8
+ }
+ function lockDive(b,d){
+  const p=b.a.position,h=hero.position;
+  if(tiny||d<.01||d>5.4||abs(groundHeight(p.x,p.z)-h.y)>.8)return;
+  const heading=Math.round(Math.atan2(h.x-p.x,h.z-p.z)*16/pi)*pi/16;
+  const dx=sin(heading),dz=cos(heading);
+  let lane=0;
+  for(let n=1;n<=Math.min(d+.5,5.6)*16;n++){
+   if(!batLane(b,p.x+dx*n/16,p.z+dz*n/16))break;
+   lane=n/16
+  }
+  if(lane<d-.45)return;
+  b.phase='aim';b.t=0;b.dx=dx;b.dz=dz;b.range=lane;
+  b.a.rotation.y=heading;b.head.material=attackSkin;
+  cue(b.a,'attack_st','attack_lp',.31)
+ }
+ const offsets=[1,-2,-5,-2,1,1];
  function batStep(b,dt){
   if(!b.alive)return;
   const p=b.a.position;
-  b.t+=dt;
-  const air=.81+.11*sin(b.t*7+b.e.x);
+  b.t+=dt;b.wing+=dt*60;
+  // Five three-tick flight cells use the USA offsets 1, -2, -5, -2, 1.
+  const beat=b.wing%15/3,i=beat|0;
+  const air=.72-(offsets[i]+(offsets[i+1]-offsets[i])*(beat-i))/16;
   let dy=air;
-  if(b.phase==='perch'){
+  if(b.phase==='rest'){
+   dy=.14;
+   if(b.t>=b.delay&&(!b.sleep||distance(p)<=7)){
+    b.t=0;b.phase='perch';b.delay=.42;b.flight=batTime(false);cue(b.a,'fly_wait')
+   }
+  }else if(b.phase==='perch'){
    b.delay-=dt;
    const d=distance(p);
-   if(b.delay<=0&&d<5.4&&d>.01){
-    b.phase='aim';b.t=0;
-    b.dx=(hero.position.x-p.x)/d;b.dz=(hero.position.z-p.z)/d;
-    b.range=Math.min(d+.51,5.6);face(b.a,hero);
-    cue(b.a,'attack_st','attack_lp',.31)
-   }
+   b.flight-=dt;
+   if(b.flight<=1e-8||b.t>=1&&d>7){
+    b.phase='rest';b.sleep=d>7;b.t=0;b.delay=b.sleep?.5:batTime(true);cue(b.a,'wait')
+   }else if(b.delay<=0)lockDive(b,d)
   }else if(b.phase==='aim'){
+   dy=.81+.34*sin(b.t/.31*pi);
    if(b.t>=.31){b.t=0;b.phase='dive'}
   }else if(b.phase==='dive'){
    const t=Math.min(1,b.t/.63);
    const x=b.x+b.dx*b.range*t,z=b.z+b.dz*b.range*t;
-   if(x>.4&&x<W-.4&&z>.4&&z<H-.4){p.x=x;p.z=z}
+   p.x=x;p.z=z;
    dy=.31+.55*(1-t);
-   if(distance(p)<.7&&!b.contact&&!tiny&&abs(groundHeight(p.x,p.z)-hero.position.y)<.8){
+   // gHitbox_8 is centred one pixel below the actor. Adult Link's
+   // centre is three pixels above his origin. Half-extents add to ten.
+   const h=hero.position;
+   if(!b.contact&&!tiny&&abs(Math.floor(p.x*16)-Math.floor(h.x*16))<=10&&
+     abs(Math.floor(p.z*16)+4-Math.floor(h.z*16))<=10&&abs(groundHeight(p.x,p.z)-h.y)<.8){
     b.contact=true;
     if(!roadItems.spinning&&!guardIncoming(-b.dx,-b.dz))roadHurt()
    }
-   if(t===1){b.phase='retreat';b.t=0;b.from=p.clone();cue(b.a,'fly_wait')}
+   if(t===1){b.phase='retreat';b.t=0;b.from=p.clone();b.head.material=flightSkin;cue(b.a,'fly_wait')}
   }else{
    const t=Math.min(1,b.t/.96);
    p.x=b.from.x+(b.x-b.from.x)*t;p.z=b.from.z+(b.z-b.from.z)*t;
    dy=.36+.74*Math.sin(t*pi*.73);
-   if(t===1){b.phase='perch';b.delay=1.5;b.contact=false}
+   if(t===1){b.phase='perch';b.t=0;b.delay=1.5;b.contact=false}
   }
-  const h=groundHeight(p.x,p.z);p.y=h+dy;b.s.position.set(p.x,h+.028,p.z)
+  const h=groundHeight(p.x,p.z);
+  p.y+=(h+dy-p.y)*Math.min(1,dt*22);
+  rockShadow(b.s,p,h)
  }
  function update(dt){
   if(secret>0&&(secret-=dt)<=0)sound(3);

@@ -92,6 +92,7 @@ const windCombat=(()=>{
  function reset(){
   for(const e of targets){
    e.tint?.forEach(m=>m.dispose());
+   e.blades?.forEach(m=>m.dispose());
    if(e.id!==43){
     e.actor.animation.skeleton.dispose();e.actor.removeFromParent();e.shade.removeFromParent();
     e.lure?.removeFromParent();e.jaws?.removeFromParent();e.socket?.removeFromParent()
@@ -467,6 +468,32 @@ const windCombat=(()=>{
  // sleeps. Its animation index is a four-way direction (2 faces south).
  function eyegore(e){
   e.solid=true;e.hit=0;e.state='sleep';e.actor.rotation.y=0;
+  paint(e,0);
+  const eye=e.actor.getObjectByName('eye__MI_EyegoreFigure_02');
+  if(eye){
+   e.eye=eye.material;
+   // The LA figure uses a solid green lens. Light the concentric
+   // rings of that same lens and keep a dark pupil for aiming.
+   const geom=eye.geometry;
+   if(!geom.boundingBox)geom.computeBoundingBox();
+   const center=geom.boundingBox.getCenter(new V()),size=geom.boundingBox.getSize(new V());
+   const mat=e.eye;
+   mat.onBeforeCompile=shader=>{
+    shader.uniforms.lensCenter={value:center};shader.uniforms.lensSize={value:size};
+    shader.vertexShader='varying vec2 iris;uniform vec3 lensCenter,lensSize;\n'+shader.vertexShader.replace(
+     '#include <begin_vertex>','#include <begin_vertex>\n iris=(position.xy-lensCenter.xy)/max(vec2(.001),lensSize.xy);');
+    shader.fragmentShader='varying vec2 iris;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     float r=length(iris);
+     float disc=smoothstep(.15,.18,r)*(1.-smoothstep(.41,.44,r));
+     diffuseColor.rgb=mix(vec3(.023,.011,.03),vec3(.69,.065,.016),disc);
+     if (r>.45) diffuseColor.rgb=vec3(.9,.53,.17);
+     totalEmissiveRadiance*=disc;
+     totalEmissiveRadiance+=vec3(.9,.84,.64)*(1.-smoothstep(.04,.066,length(iris-vec2(-.12,.14))));
+    `)
+   };
+   mat.customProgramCacheKey=()=> 'wind-eyegore-iris'
+  }
   targets.push(e)
  }
  function hitEye(e,shot){
@@ -487,10 +514,9 @@ const windCombat=(()=>{
   // The statue has no rig. Illuminate only its own eye material as it
   // wakes, leaving the full-body damage flash in control during a hit.
   if(e.tint&&!e.hit){
-   const eye=a.getObjectByName('eye__MI_EyegoreFigure_02');
    const glow=e.state==='wake'?.12+.88*Math.min(1,e.age/1.5):
     e.state==='track'?.65+.35*sin(pi*e.age/.4):.65;
-   eye?.material.emissive.setRGB(glow,glow*.23,glow*.035)
+   e.eye?.emissive.setRGB(glow,glow*.23,glow*.035)
   }
   if(e.state==='wake'){
    if(e.age>.5)a.rotation.z=.065*sin(55*e.age);
@@ -499,14 +525,22 @@ const windCombat=(()=>{
   }
   if(e.state==='track'){
    cardinal(e);
-   if(e.timer<=0&&distance(p)<8)change(e,'hop',.38)
+   if(e.timer<=0&&distance(p)<8)change(e,'hop',21/60)
   }else if(e.state==='hop'){
-   const t=Math.min(1,e.age/.38);
-   e.air=.49*4*t*(1-t);a.rotation.x=.12*sin(t*pi*2);
-   if(distance(p)>.82)walk(e,3.75,dt);
+   // Eyegore_Action4 uses 1 + 3/32 px per tick and gravity 28/256.
+   const f=Math.min(21,e.age*60),t=f/21;
+   e.air=f*(21-f)*28/8192;a.rotation.x=.12*sin(t*pi*2);
+   // Stop at the south firing ledge. Several individually small
+   // downhill steps can otherwise put the eye below its own arrow lane.
+   const x=p.x+3.75*dt*sin(a.rotation.y),z=p.z+3.75*dt*cos(a.rotation.y);
+   if(distance(p)>.82&&abs(groundHeight(x,z,1)-groundHeight(e.origin.x,e.origin.z,1))<.55)walk(e,3.75,dt);
    if(t===1){
     a.rotation.x=0;contact(e,1.42);sound('roadLand');
-    burst('chip',p.x,p.y+.03,p.z,.51);change(e,'track',.4)
+    for(const side of [-1,1]){
+     const yaw=a.rotation.y;
+     burst('chip',p.x+.66*side*cos(yaw)+.45*sin(yaw),p.y+.03,p.z+.45*cos(yaw)-.66*side*sin(yaw),.36)
+    }
+    change(e,'track',.4)
    }
   }
  }
@@ -569,6 +603,15 @@ const windCombat=(()=>{
  function armos(r){
   const e=add(r,'Armos','EnemyArmosDark',1.72,10);
   e.slot=r.armos;e.solid=true;
+  paint(e,0);
+  for(const mesh of e.actor.children)if(mesh.isMesh){
+   const m=mesh.material;
+   if(mesh.name.startsWith('head_'))e.visor=m;
+   else if(mesh.name.startsWith('shield_')){
+    m.color.setRGB(2.7,1.43,.39);m.roughness=.54
+   }
+   else m.color.setHex(0x9bd2cd)
+  }
   // Recover a pre-fix save made after shrinking with the runner parked.
   if(e.slot===2&&tiny&&world().armosPos?.[2]?.y>128)delete world().armosPos[2];
   const pos=world().armosPos?.[e.slot];
@@ -619,7 +662,7 @@ const windCombat=(()=>{
   return {...out,tx:pos?.x??out.tx,ty:pos?pos.y+12:out.ty,tiny:true,minish:true}
  }
  function wake(e){
-  sound(6);change(e,'wake',.71,'start','start_ed')
+  e.straight=0;sound(6);change(e,'wake',.71,'start','start_ed')
  }
  function activeArmos(e,dt){
   const p=e.position,a=e.actor;
@@ -629,8 +672,10 @@ const windCombat=(()=>{
    return
   }
   if(e.state==='wake'){
+   if(e.visor)e.visor.emissive.setRGB(.59,.12,.02).multiplyScalar(Math.min(1,e.age*2));
+   a.rotation.z=.047*sin(e.age*51);
    if(e.timer>0)return;
-   e.solid=false;e.duration=600/60;
+   a.rotation.z=0;e.solid=false;e.duration=600/60;
    change(e,e.slot===2?'run':'walk',0,'walk')
   }
   if(e.state==='run'){
@@ -644,6 +689,7 @@ const windCombat=(()=>{
    change(e,'walk',0,'walk')
   }
   if(e.state!=='walk')return;
+  if(e.visor&&!e.hit)e.visor.emissive.setHex(e.hp<5?0xbe1a02:0x912c04);
   e.duration-=dt;
   if(e.timer<=0){
    cardinal(e);e.timer=24/60;
@@ -651,9 +697,17 @@ const windCombat=(()=>{
     const x=Math.floor(p.x)+.5,z=Math.floor(p.z)+.5;
     if(valid(x,z)&&hypot(hero.position.x-x,hero.position.z-z)>1.1){
      p.x=x;p.z=z;a.rotation.y=0;e.solid=true;remember(e);
+     paint(e,0);
      change(e,'sleep',0,'return','wait_01');return
     }
    }
+   // sub_080306C4 interleaves straight pursuit with lateral steps.
+   // Probe the new lane before committing the next 24 ticks to it.
+   if(e.straight>=2||e.straight&&gameRandom()<.125){
+    const side=a.rotation.y+(gameRandom()<.5?1:-1)*pi/2;
+    if(valid(p.x+.5*sin(side),p.z+.5*cos(side),1))a.rotation.y=side;
+    e.straight=0
+   }else e.straight++
   }
   const speed=e.hp<5?0x120:e.hp<=8?0xe0:0xa0;
   if(distance(p)>.7&&!walk(e,speed*60/4096,dt))a.rotation.y+=pi/2;
@@ -679,7 +733,8 @@ const windCombat=(()=>{
   for(const r of rows){
    if(r.subtype!==23||r.kind!=='enemy'||enemyLife.defeated(r))continue;
    const e=add(r,'Rupee Like','EnemyLikeLike',1.11,16),p=e.position;
-   e.lure=asset('ItemRupeeRed',active,p.x,p.z,.57,p.y+.13);
+   e.lure=asset(['ItemRupeeGreen','ItemRupeeBlue','ItemRupeeRed'][r.type],active,p.x,p.z,.57,p.y+.13);
+   paint(e,0);e.tint[0]?.color.setHex([0x95ec87,0x829dfa,0xff8672][r.type]);
    e.actor.visible=false;change(e,'lure')
   }
  }
@@ -691,6 +746,12 @@ const windCombat=(()=>{
    if(r.subtype===20){
     const buried=room==='h25_1'&&r.type===2;
     const e=add(r,'Like Like','EnemyLikeLike',1.38,buried?20:16);
+    paint(e,0);
+    for(const mesh of e.actor.children)if(mesh.isMesh){
+     const body=mesh.name.endsWith('MI_body');
+     if(body)mesh.material.color.setHex(buried?0xe09564:0xffbf94);
+     else mesh.material.emissive.setHex(0x390e08)
+    }
     e.buried=buried;
     e.actor.visible=e.shade.visible=false;change(e,'hidden')
    }
@@ -707,7 +768,18 @@ const windCombat=(()=>{
    if(!valid(x,z,1))return;
    p.x=x;p.z=z
   }
+  burst('chip',p.x,p.y+.08,p.z,.44);
   e.actor.visible=e.shade.visible=true;change(e,'rise',.39,'junp')
+ }
+ // Like Like and Rupee Like both reconsider the chase every eight
+ // ticks. Retain the last heading between checks so Link can sidestep.
+ function chase(e,dt){
+  if(e.timer<=0){face(e.actor,hero);e.timer+=8/60}
+  walk(e,1.18,dt)
+ }
+ function spit(e,duration){
+  change(e,'spit',duration,'spit');
+  hurt=Math.max(hurt,1);sound('spit')
  }
  // The ordinary type-0 Like Like emerges from the ground. Escaping
  // early leaves the shield intact. Only the captor can return it.
@@ -718,36 +790,39 @@ const windCombat=(()=>{
   }else if(e.state==='eat'){
    hero.position.set(p.x,groundHeight(p.x,p.z)+.04,p.z+.0625);
    if(inputSerial-e.start>=25||e.timer<=0){
-    change(e,'spit',80/60,'spit');
+    if(inputSerial-e.start<25&&!shield)roadHurt();
+    spit(e,80/60);
     if(inputSerial-e.start>=25)return;
-    if(!shield){roadHurt();return}
+    if(!shield)return;
     shield=false;s.shieldThief=e.record.addr;equip();
     begin((function*(){yield* textPages('Link',5,120);journeyGoal()})())
    }
   }else if(e.state==='chase'){
-   face(e.actor,hero);
-   if(distance(p)<.7&&!rolling&&!hurt&&!targets.some(o=>o.state==='eat')){
+   if(distance(p)<.7&&!rolling&&!hurt&&onHeroLevel(groundHeight(p.x,p.z,1))&&!targets.some(o=>o.state==='eat')){
     e.start=inputSerial;change(e,'eat',95/60,'eat_st','eat_loop')
-   }else if(distance(p)<5)walk(e,1.18,dt)
+   }else if(distance(p)<5)chase(e,dt);
+   else e.timer=0
   }else if(e.timer<=0)change(e,'chase',0,'wait_move')
  }
  function rupee(e,dt){
   const a=e.actor,p=e.position;
   if(e.state==='lure'){
    e.lure.rotation.y+=dt*2.7;
-   if(distance(p)<1.94){a.visible=true;e.lure.visible=false;change(e,'rise',.32,'junp')}
+   if(distance(p)<1.94&&onHeroLevel(groundHeight(p.x,p.z,1))){
+    a.visible=true;e.lure.visible=false;burst('chip',p.x,p.y+.08,p.z,.44);change(e,'rise',.32,'junp')
+   }
   }else if(e.state==='eat'){
    hero.position.set(p.x,groundHeight(p.x,p.z),p.z+.0625);
    if(e.age>=1&&(!dungeon.rupees||inputSerial-e.start>0x2d)){
-    change(e,'spit',1,'spit');return
+    spit(e,1);return
    }
    if(e.timer<=0){
     e.stole||=dungeon.rupees>0;
     e.timer=65/60;dungeon.rupees=Math.max(0,dungeon.rupees-[1,5,20][e.record.type]);hud()
    }
   }else if(e.state==='chase'){
-   face(a,hero);walk(e,1.18,dt);
-   if(distance(p)<.68&&!rolling&&onHeroLevel(groundHeight(p.x,p.z,1))&&!targets.some(o=>o.state==='eat')){
+   chase(e,dt);
+   if(distance(p)<.68&&!rolling&&!hurt&&onHeroLevel(groundHeight(p.x,p.z,1))&&!targets.some(o=>o.state==='eat')){
     e.start=inputSerial;change(e,'eat',65/60,'eat_st','eat_loop')
    }
   }else if(e.timer<=0)change(e,'chase',0,'wait_move')
@@ -757,8 +832,15 @@ const windCombat=(()=>{
  function scissors(record){
   const e=add(record,'Scissors Beetle','ShrineBeetle',.83,20);
   e.jaws=group(active);e.jaws.userData.owner=record.addr;
+  paint(e,0);e.blades=[];
+  for(const mesh of e.actor.children)if(mesh.isMesh){
+   mesh.material.color.setHex(mesh.name.startsWith('carapace')?0xff8448:0x544e70)
+  }
   for(const side of [-1,1]){
    const part=asset('ScissorsJaw',e.jaws,.17*side,0,.49);
+   for(const mesh of part.children)if(mesh.isMesh){
+    mesh.material=mesh.material.clone();e.blades.push(mesh.material)
+   }
    part.scale.x*=side;part.rotation.x=pi/2
   }
   change(e,'watch',.25,'walk');snap(e)
@@ -767,7 +849,8 @@ const windCombat=(()=>{
   const a=e.actor.rotation.y,p=e.position,j=e.jaws;
   j.rotation.y=a;
   j.position.set(p.x+.53*sin(a),p.y+.31,p.z+.53*cos(a));
-  const open=e.state==='aim'?.25+.28*cos(24*e.age):.13;
+  const winding=e.state==='wind',open=e.state==='aim'?.31+.28*cos(24*e.age):winding?.63-.54*e.age*60/32:.13;
+  for(const m of e.blades)m.emissive.setHex(winding?0xfda341:0x5780aa).multiplyScalar(winding?.34+.66*e.age*60/32:.22);
   for(const m of j.children)m.rotation.y=Math.sign(m.position.x)*open
  }
  // USA collision row 2, hurt type 0x14. A hit on the body confuses the
@@ -804,23 +887,29 @@ const windCombat=(()=>{
     // Lock the aim between the 16-frame direction checks.
     if(Math.floor(e.age*60/16)>Math.floor((e.age-dt)*60/16))face(a,hero)
    }
-   else change(e,'wind',32/60,'wait')
+   else{
+    a.rotation.y=Math.round(a.rotation.y*4/pi)*pi/4;
+    change(e,'wind',32/60,'wait')
+   }
   }else if(e.state==='wind'&&e.timer<=0){
-   e.direction=Math.round(a.rotation.y*4/pi)*pi/4;
+   e.direction=a.rotation.y;
    change(e,'throw',64/60,'walk');sound('spit')
   }
   if(e.state!=='throw'){snap(e);contact(e,.91);return}
   // The host circles while the mandibles travel out and home.
-  if(!e.stun){a.rotation.y+=dt*pi*60/32;walk(e,0x80*60/4096,dt)}
+  if(!e.stun){
+   a.rotation.y=e.direction+pi+Math.floor(e.age*30)*pi/16;walk(e,0x80*60/4096,dt)
+  }
   const returning=e.timer<=0;
   const angle=returning?Math.atan2(p.x-q.x,p.z-q.z):e.direction;
   const step=Math.min(returning?hypot(p.x-q.x,p.z-q.z):1,dt*(returning?9:5.6));
   q.x+=sin(angle)*step;q.z+=cos(angle)*step;j.rotation.y+=dt*16;
   if(!returning&&(q.x<=0||q.z<=0||q.x>=W||q.z>=H||groundCodes[index(q.x,q.z)]===15))e.timer=0;
-  if(distance(q)<.67&&!hurt&&!rolling&&!guardIncoming(q.x-hero.position.x,q.z-hero.position.z)){
-   roadHurt();e.timer=0
+  if(distance(q)<.67&&onHeroLevel(q.y-.35)&&!hurt&&!rolling){
+   if(!guardIncoming(q.x-hero.position.x,q.z-hero.position.z))roadHurt();
+   e.timer=0
   }
-  if(returning&&hypot(p.x-q.x,p.z-q.z)<.5)change(e,'rest',32/60,'wait')
+  if(returning&&hypot(p.x-q.x,p.z-q.z)<.5){change(e,'rest',32/60,'wait');snap(e)}
  }
  function update(dt){
   if(sequence||!here())return false;

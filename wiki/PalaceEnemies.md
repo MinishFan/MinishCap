@@ -8,7 +8,7 @@ Room numbers below use USA area 112. Coordinates are in pixels from the top left
 
 | Room | Start | How to win | Completion |
 | --- | --- | --- | --- |
-| 44 | Enter the rectangle from (40,216) to (232,248). | Defeat **two, four, then six Wind Wizzrobes**. Step out of the line of fire as each one raises its wand. Shoot or strike it while visible. | The three rosters advance through `0x8001`, `0x8002` and `0x70`. Open the chest at (120,216) for Roc’s Cape. |
+| 44 | Enter the rectangle from (40,216) to (232,248). | Defeat **two, four, then six Wind Wizzrobes**. Step out of the line of fire as the lights appear in each caster’s hands. Shoot or strike it while visible. | The three rosters advance through `0x8001`, `0x8002` and `0x70`. Open the chest at (120,216) for Roc’s Cape. |
 | 41 | Enter the rectangle from (96,48) to (144,96). | The Wind Wizzrobe starts on the west side and the Ice Wizzrobe starts on the east. Move off their shared row before the first volley. | `0x6d` reveals the Kinstone chest. |
 | 34 | Activate the four switches to set `0x8004`. | Face a charging Spiked Beetle and raise the shield with **G**. Strike its belly while it is upside down. The Cane of Pacci also flips it. Repeat for the second beetle. | `0x67` triggers `0x85` after 60 frames. |
 | 28 | Enter from either side. | Three Fire Wizzrobes start in a triangle. Follow the flash where each one reappears. | `0x56` reveals the Dungeon Map chest. |
@@ -17,6 +17,13 @@ Room numbers below use USA area 112. Coordinates are in pixels from the top left
 | 5 | Enter the rectangle from (176,336) to (208,448). | Eliminate the two Spear Moblins in the middle while watching for Ice Wizzrobes at the north and south edges. | `0x3a` triggers `0x81` after 60 frames. |
 
 The fight manager (`proof/assets/GBA-assets/tmc-master/src/manager/fightManager.c`) selects each additional enemy list. The [runtime](../src/palace-enemies.js) reads these lists, trigger rectangles, flag pairs and reveal delays from the [USA room data](../src/palace-rom-data.js). Saves retain each active fighter’s remaining health by ROM address, so later waves can reuse positions without bringing back a defeated fighter. Ordinary kills use the shared defeat history until Link dies. Permanent encounter flags survive death. Re-entering a completed arena does not repeat the waves.
+
+## Reading the next attack
+
+- **Wind, Fire and Ice Wizzrobes** raise two gold lights before firing. Step off the row or column they face. The wind spiral, orange flame and ice shards leave the hands eight ticks before the casting phase ends. The lime robe and paired lights follow the [single caster at 4:56:02](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=17762s) and the [six-caster wave at 4:56:50](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=17810s).
+- **Spear Moblins** brace for 32 ticks and charge with the weapon in hand. Sidestep the point. **Bow Moblins** commit to a cardinal direction before releasing an arrow. The orange Stalfos throws a spinning bone that drops after its first second. The green one jumps.
+- **Blue Chuchus** in room 19 spark when charged. A close sword strike can shock Link. Use the Boomerang to interrupt the charge, then close in. An overturned **Spiked Beetle** wriggles in the last second of its 150-tick opening.
+- **Lakitu** winds up after a second in range. Watch for a yellow bolt. Another windup can start 15 ticks later and take a fresh aim. The final shot leaves 30 ticks of recovery and three seconds of rest. A cloud that has lost sight of Link needs to reacquire him.
 
 ## Hazards between rooms
 
@@ -45,7 +52,7 @@ Several roles use the closest supplied LA rig. The room 12 Darknut uses Master S
 
 ## Verification
 
-Run `node src/palace-enemies-test.cjs` from the workspace root. The test (`proof/src/palace-enemies-test.cjs`) locates the supplied cartridge by its USA SHA-1 and independently reads the actor coordinates, species and enemy definition bytes.
+With the local proof tools available, set `$env:PICORI_RELEASE = (Resolve-Path src).Path` and run `node proof/src/foe-palace-rom.cjs` from the workspace root. The test extends `palace-enemies-test.cjs` with the USA half-widths and half-heights for the 20 non-Darknut enemy types. See [enemy timing](LateEnemyMotion.md) for the attack checks and comparison views.
 
 - Checked **211 ordinary placements** and **26 fight placements** across 21 enemy types. Checked skin weights, skeletons and native clips on 17 animated models.
 - Exercised all seven encounters and nine waves. Checked actual damage and death, movement by keyboard and tap after recovery, restored positions, active health, victory flags and reward visibility. Automated damage calls finish the fights after checking defense and recovery.

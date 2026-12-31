@@ -17,9 +17,24 @@ const templeEnemies=(()=>{
  };
  function action(e,mode,seconds=0){e.mode=mode;e.timer=seconds;e.age=0}
  function paint(a,color=0){for(const m of a.children)if(m.isMesh)m.material.emissive.setHex(color)}
- function model(key,x,z,h){
-  const o=shrineFight.model(key,active,x,z,h);
+ function model(key,x,z,h,style){
+  const o=shrineFight.model(key,active,x,z,h,style);
   skins.push(o);return o
+ }
+ // Keep warning colours local to each trap. All other instances share
+ // their original LA surface, including harmless breakable pots.
+ function trapSkin(o){
+  for(const m of o.children)if(m.isMesh)m.material=m.material.clone();
+  skins.push(o);return o
+ }
+ function warning(o,color,amount){
+  for(const m of o.children)if(m.isMesh){
+   m.material.emissive.setHex(color);m.material.emissiveIntensity=amount
+  }
+ }
+ function bearing(p){
+  const h=hero.position;
+  return Math.round(Math.atan2(h.x-p.x,h.z-p.z)*16/pi)*pi/16
  }
  function reset(){
   for(const a of skins)for(const m of a.children)if(m.isMesh)m.material.dispose();
@@ -154,10 +169,11 @@ const templeEnemies=(()=>{
    const a=rows[i],b=rows[j];
    if(!a.hp||!b.hp||a.id!==64||b.id!==64)continue;
    const p=a.position,q=b.position,d=gap(p,q);
-   if(d>=.87)continue;
+   if(d>=.87||abs(ground(p.x,p.z)-ground(q.x,q.z))>.55)continue;
    const k=(.87-d)*.5,dx=d?(q.x-p.x)*k/d:k,dz=d?(q.z-p.z)*k/d:0;
-   for(const [u,s] of [[p,-1],[q,1]])if(valid(u.x+s*dx,u.z+s*dz)){
-    u.x+=s*dx;u.z+=s*dz
+   for(const [u,s] of [[p,-1],[q,1]]){
+    const x=u.x+s*dx,z=u.z+s*dz;
+    if(valid(x,z)&&abs(ground(x,z)-ground(u.x,u.z))<=.55){u.x=x;u.z=z}
    }
   }
  }
@@ -174,7 +190,7 @@ const templeEnemies=(()=>{
   const p=e.position;
   e.carrier=true;e.air=3;e.state='carry';
   p.y=ground(p.x,p.z)+.04+e.air;
-  const ball=shrineModel('ObjOctorokRock',active,p.x,p.z,.49,.5,.49,p.y-.52,0,0x9b622f);
+  const ball=shrineModel('ObjOctorokRock',active,p.x,p.z,.55,.55,.55,p.y-.52,0,0xd78b50);
   const shade=shadow(active,p.x,p.z,.27);shade.visible=false;
   carriers.push({e,ball,shade,delay:10})
  }
@@ -197,11 +213,16 @@ const templeEnemies=(()=>{
       cue(e.actor,'shot');c.falling=true;c.lift=.5/16;sound('spit')
      }
     }else c.delay=10;
-    q.set(p.x,p.y-.52,p.z-1/16);
+    q.set(p.x,p.y-.52+.13*sin(c.delay*pi/10),p.z-1/16);
     if(!c.falling){
      // Spin the carried dirt in the Pesto's grip before it drops.
      ball.rotation.z=.24*sin(time*6+e.record.x);
-     shade.visible=false;return
+     shade.visible=c.delay<=6;
+     if(shade.visible){
+      shade.position.set(q.x,ground(q.x,q.z)+.032,q.z);
+      shade.scale.setScalar(.85+.16*cos(c.delay*pi/6))
+     }
+     return
     }
    }else{c.falling=true;c.lift=0}
    shade.visible=true;
@@ -209,46 +230,62 @@ const templeEnemies=(()=>{
   }
   const y=ground(q.x,q.z);
   q.y+=c.lift;c.lift-=40/4096;ball.rotation.x+=.18;
-  shade.position.set(q.x,y+.026,q.z);
+  shade.position.set(q.x,y+.032,q.z);
+  shade.scale.setScalar(1.48-.2*(q.y-y));
   const hit=q.y<y+1.12&&canHit(q,.76);
   if(hit||q.y<=y){
    c.done=true;ball.visible=shade.visible=false;
-   burst('stone',q.x,q.y+.12,q.z,.51);sound('crack');
+   const wet=!hit&&temple.depth(q.x,q.z);
+   burst(wet?'chip':'stone',q.x,q.y+.12,q.z,wet?.28:.51);sound(wet?'chuSplash':'crack');
    if(hit)roadHurt(.5)
   }
  }
  function pot(r){
   const a=asset('ObjDungeonPot',active,r.x/16,(r.y+3)/16,.83);
-  const e=add(r,a,1);e.y=e.position.y
+  const e=add(r,trapSkin(a),1);e.y=e.position.y
  }
  function shatter(e){
   if(!e.hp)return;
   const p=e.position;e.actor.visible=e.shade.visible=false;e.hp=0;
-  enemyLife.kill(e.record);burst('pot',p.x,p.y+.32,p.z,.78);sound('crack');
+  enemyLife.kill(e.record);burst('jar',p.x,p.y,p.z,.83);sound('crack');
   itemDrops.enemy(e.record,p)
  }
  function flyingPot(e,dt){
   const p=e.position,a=e.actor;
-  if(e.mode==='aim')a.rotation.x=-.19*sin(e.age*6*pi);
-  if(facing(p,4.6)){
+  if(facing(p)){
+   e.age-=dt;e.timer+=dt;
    e.pull=(e.pull||0)+dt;
-   if(e.pull>=48/60){shatter(e);return}
-  }else e.pull=0;
+   a.rotation.z=.16*sin(e.pull*47);
+   warning(a,0xff950a,e.pull*.6);
+   if(e.pull>=48/60-1e-8)shatter(e);
+   return
+  }else if(e.pull){
+   // FlyingPot_SubAction1. Airborne pottery breaks if suction stops.
+   if(p.y>e.y){shatter(e);return}
+   e.pull=0;a.rotation.z=0;paint(a)
+  }
   switch(e.mode){
    case 'idle':
     if(distance(p)<4&&onHeroLevel(ground(p.x,p.z)))action(e,'shake',.5);
     break;
    case 'shake':
-    a.rotation.z=.12*sin(e.age*94);
-    if(e.timer<=0){a.rotation.z=0;action(e,'rise',6/60)}
+    a.rotation.z=[0,-.12,0,.12][Math.round(e.age*60)&3];
+    warning(a,0xff580c,.13+.14*sin(e.age*31));
+    if(e.timer<1e-8){a.rotation.z=0;action(e,'rise',6/60)}
     break;
    case 'rise':
     p.y=e.y+Math.min(6,e.age*60)/16;
-    if(e.timer<=0){face(a,hero);e.dir=a.rotation.y;action(e,'aim',10/60)}
+    if(e.timer<1e-8){a.rotation.y=e.dir=bearing(p);action(e,'aim',10/60)}
     break;
-   case 'aim':if(e.timer<=0)action(e,'fly');break;
+   case 'aim':
+    a.rotation.x=-.31*sin(e.age*6*pi);
+    warning(a,0xff6008,.24+e.age*2);
+    if(e.timer<1e-8){action(e,'fly');sound('spit')}
+    break;
    case 'fly':{
-    p.x+=dt*7.5*sin(e.dir);p.z+=dt*7.5*cos(e.dir);a.rotation.x+=dt*8;
+    p.x+=dt*7.5*sin(e.dir);p.z+=dt*7.5*cos(e.dir);
+    a.rotation.x=.22+.09*sin(e.age*22);a.rotation.y=e.dir+e.age*9;
+    warning(a,0xff4a04,.31);
     if(canHit(p,.74)){
      if(!guardIncoming(p.x-hero.position.x,p.z-hero.position.z))roadHurt();
      shatter(e)
@@ -271,8 +308,12 @@ const templeEnemies=(()=>{
   const f=r.pointer>>>16;
   if(f&&flag(f)||state().webs?.[r.addr])return;
   const x=r.x/16,z=r.y/16;
-  const o=shrineProp('web',x,z,{turn:-r.type*pi/2,w:1.75,h:1.44});o.position.y=ground(x,z)+.02;
-  const t=trap(r,'web',o);t.horizontal=!(r.type&1);t.pull=0
+  // The records are centred on the stone tiles. Anchor the silk to
+  // the exposed face so it cannot shrink back inside the masonry.
+  const anchor=group(active,x,ground(x,z)+.02,z);anchor.rotation.y=-r.type*pi/2;
+  const t=trap(r,'web',anchor);t.horizontal=!(r.type&1);t.pull=0;
+  t.net=shrineProp('web',0,.67,{parent:anchor,w:1.63,h:1.44,rise:.07});
+  t.silk=t.net.children[0];t.silk.rotation.x=.18
  }
  function clearWeb(t){
   t.gone=true;t.o.visible=false;
@@ -283,30 +324,59 @@ const templeEnemies=(()=>{
  function thaw(x,z,radius=1){
   for(const t of traps)if(t.kind==='web'&&!t.gone&&!t.burn&&hypot(t.p.x-x,t.p.z-z)<radius+.43){
    t.burn=90;
-   for(const dx of [-.38,.38])shrineFire(t.o,dx,.37,0,.8)
+   for(const dx of [-.38,.38])shrineFire(t.net,dx,dx<0?.65:.95,.26,1)
   }
  }
  function blade(r){
   const x=r.x/16,z=r.y/16,o=asset('ObjBladeTrap',active,x,z,.64,ground(x,z)+.04);
-  const t=trap(r,'blade',o);t.path=data.rails[r.type].actions;t.index=t.frames=0
+  const t=trap(r,'blade',trapSkin(o));t.path=data.rails[r.type].actions;t.index=t.frames=0
  }
  function roller(r){
   // SpikedRollers_Init shifts the pivot by half of the trap's span.
   const horizontal=r.type>6,half=horizontal?(r.type-5)/2:(1+r.type)/2;
   const x=r.x/16+(horizontal?half:0),z=r.y/16+(horizontal?0:half);
   const o=asset('ObjRollingSpike',active,x,z,-half*2,ground(x,z)+.44);
-  o.scale.y=o.scale.z=.95;o.rotation.order='YXZ';o.rotation.y=horizontal?0:pi/2;
-  const t=trap(r,'roller',o);
+  const t=trap(r,'roller',trapSkin(o));
+  t.radius=bladeTraps.axle(o,horizontal);
   t.horizontal=horizontal;t.half=half;t.travel=0;t.delta=(r.pointer<<16>>16)/16;
   t.speed=(r.pointer>>>16)/4096*Math.sign(t.delta);t.origin=t.p.clone()
  }
+ // LA Degu Flame. A moving flame is driven by its own simulation tick
+ // and leaves no room-lifetime flicker callbacks after impact.
+ const flames=[];
+ function ember(root,size,hot){
+  const o=shrineModel('GleerokFlame',root,0,0,size,size*1.28,size,-size*.42);
+  const m=o.children[0],slot=hot?1:0;
+  if(!flames[slot]){
+   const mat=flames[slot]=m.material.clone();
+   mat.color.setHex(hot?0xffba24:0xf45313);
+   mat.customProgramCacheKey=()=>hot?'templeSpark':'templeTail';
+   mat.onBeforeCompile=g=>{
+    g.vertexShader='varying float heat;\n'+g.vertexShader.replace('#include <begin_vertex>',[
+     '#include <begin_vertex>',
+     'heat=position.y/'+cache.GleerokFlame.size.y.toFixed(7)+';',
+     'float tip=smoothstep(.57,1.,heat);',
+     'transformed.xz*=1.-.62*tip;',
+     'transformed.y*=1.+.32*tip;',
+     'transformed.x+=.12*tip;'
+    ].join('\n'));
+    g.fragmentShader='varying float heat;\n'+g.fragmentShader.replace('#include <opaque_fragment>',[
+     'float core=pow(max(0.,normal.z),1.6)*(1.-smoothstep(.42,.95,heat));',
+     'outgoingLight*=.45;',
+     'outgoingLight+=mix(vec3(.85,.032,.001),'+(hot?'vec3(1.7,1.08,.24)':'vec3(1.4,.53,.024)')+',core);',
+     '#include <opaque_fragment>'
+    ].join('\n'))
+   }
+  }
+  m.material=flames[slot];m.castShadow=false;return o
+ }
  function winder(r){
   const x=r.x/16,z=r.y/16,o=group(active,x,ground(x,z)+.33,z);
-  shrineFire(o,0,0,0,.72);
+  ember(o,.57,true);
   const t=trap(r,'winder',o);t.dir=Math.floor(gameRandom()*4);
-  t.history=Array.from({length:32},()=>t.p.clone());
+  t.cursor=0;t.history=Array.from({length:33},()=>t.p.clone());
   t.segments=Array.from({length:4},(_,i)=>{
-   const a=group(active,x,t.p.y,z);shrineFire(a,0,0,0,.65-i*.048);return a
+   const a=group(active,x,t.p.y,z);ember(a,.49-i*.043,false);return a
   })
  }
  // CollisionFire and LinkFire_Update_Type1. A second touch can hurt
@@ -349,17 +419,19 @@ const templeEnemies=(()=>{
   const x=(r.y&63)+.5,z=(r.y>>6&63)+.5;
   const o=group(active,x,ground(x,z)+.77,z);
   shrineFire(o,0,0,0,.82);
-  const t=trap(r,'torch',o);t.timer=fireDelay();t.speed=((r.pointer&0xf000)>>>5)/4096;
+  const t=trap(r,'torch',o);t.timer=fireDelay(t);t.speed=((r.pointer&0xf000)>>>5)/4096;
   t.dir=r.y>>12
  }
- const fireDelay=()=>[60,60,90,90,90,120,120,150][Math.floor(gameRandom()*8)];
+ const fireDelay=t=>t.record.type*4||[60,60,90,90,90,120,120,150][Math.floor(gameRandom()*8)];
  function fireTorch(t){
-  const p=t.p,o=group(active,p.x,p.y,p.z);
-  shrineFire(o,0,0,0,.82);
-  const a=t.dir>=8?Math.atan2(hero.position.x-p.x,hero.position.z-p.z):pi-t.dir*pi/4;
-  shots.push({o,p:o.position,dx:t.speed*sin(a),dz:t.speed*cos(a),life:208});sound('spit')
+  const p=t.p,o=group(active,p.x,p.y+.47,p.z);
+  const a=t.dir>=8?bearing(p):pi-t.dir*pi/4;
+  const speed=t.speed||(1+Math.floor(gameRandom()*4))/32;
+  o.rotation.y=a;o.scale.setScalar(.32);
+  shots.push({o,p:o.position,flame:ember(o,.61,true),dx:speed*sin(a),dz:speed*cos(a),warmup:30,life:208})
  }
  function stepTraps(){
+  let clink=false;
   burningStep();
   for(const c of carriers)carryStep(c);
   for(const t of traps){
@@ -367,18 +439,26 @@ const templeEnemies=(()=>{
    const {o,p}=t,h=hero.position;t.age++;
    if(t.kind==='web'){
     if(t.burn){
-     o.scale.setScalar(Math.max(.04,t.burn/90));
+     t.net.scale.setScalar(Math.max(.04,t.burn/90));
      if(!--t.burn)clearWeb(t)
-    }else if(facing(p)){
-     o.scale.setScalar(1-.94*(++t.pull/39));
+    }else if(facing(p)&&(Math.round((pi-hero.rotation.y)*2/pi)&3)===t.record.type){
+     // SpiderWeb only yields to the Jar from its recorded approach.
+     // Draw the centre towards Link without moving the collision line.
+     const u=++t.pull/39;
+     t.net.scale.set(1-.85*u,1-.93*u,1+1.6*u);
+     t.silk.position.z=.23*u;t.silk.rotation.z=.14*sin(t.pull*.69);
      if(t.pull>=39)clearWeb(t)
-    }else{t.pull=0;o.scale.setScalar(1)}
+    }else if(t.pull){
+     t.pull=0;t.net.scale.setScalar(1);t.silk.position.z=t.silk.rotation.z=0
+    }
    }else if(t.kind==='blade'){
     if(!t.frames){
      const [d,n,v]=t.path[t.index];t.index=(t.index+1)%t.path.length;
-     t.frames=n;t.dx=[0,1,0,-1][d>>3]*v/4096;t.dz=[-1,0,1,0][d>>3]*v/4096
+     t.frames=n;t.dx=d&128?0:[0,1,0,-1][d>>3]*v/4096;t.dz=d&128?0:[-1,0,1,0][d>>3]*v/4096
     }
     t.frames--;p.x+=t.dx;p.z+=t.dz;o.rotation.y+=.14;
+    warning(o,0xff8425,.5*Math.max(0,1-t.frames/10));
+    if(!t.frames&&(t.dx||t.dz)&&distance(p)<7)clink=true;
     p.y=ground(p.x,p.z)+.04;if(canHit(p,.71))roadHurt()
    }else if(t.kind==='roller'){
     t.travel+=t.speed;
@@ -386,28 +466,47 @@ const templeEnemies=(()=>{
      t.travel=t.travel*Math.sign(t.delta)>0?t.delta:0;t.speed*=-1
     }
     const axis=t.horizontal?'z':'x';
-    p[axis]=t.origin[axis]+t.travel;o.rotation.x+=(t.horizontal?1:-1)*t.speed*2.35;
-    if(abs(p.x-h.x)<(t.horizontal?t.half+.18:.61)&&abs(p.z-h.z)<(t.horizontal?.61:t.half+.18)&&
+    p[axis]=t.origin[axis]+t.travel;p.y=ground(p.x,p.z)+.44;
+    o.rotation.x=t.travel/t.radius;
+    warning(o,0xff7822,.48*Math.max(0,1-Math.min(abs(t.travel),abs(t.delta-t.travel))/.9));
+    if(bladeTraps.touchesRoller(p,t.half,t.horizontal)&&
        onHeroLevel(ground(h.x,h.z))&&!flippers.diving)roadHurt()
    }else if(t.kind==='winder'){
     const dx=[0,1,0,-1][t.dir],dz=[-1,0,1,0][t.dir];
     const x=p.x+dx*.44,z=p.z+dz*.44;
-    if(!valid(x,z)||[112,115].includes(landTypes[Math.floor(x)+Math.floor(z)*W]))
+    const rail=groundCodes[((p.z|0)+dz)*W+(p.x|0)+dx];
+    if(!valid(x,z)||rail>=0x20&&rail<=0x3f)
      t.dir=(t.dir+(gameRandom()<.5?1:3))%4;
     else{
      p.x+=dx*320/4096;p.z+=dz*320/4096;p.y=ground(p.x,p.z)+.33
     }
-    t.history.unshift(t.history.pop().copy(p));
+    t.cursor=(t.cursor+1)%33;
+    t.history[t.cursor].set(Math.floor(p.x*16)/16,p.y,Math.floor(p.z*16)/16);
+    o.rotation.y=t.dir*pi/2;o.scale.y=1+.14*sin(t.age*.51);
     if(canHit(p,.6))ignite(p);
     t.segments.forEach((s,i)=>{
-     s.position.copy(t.history[8*i+7]);if(canHit(s.position,.57))ignite(s.position)
+     s.position.copy(t.history[(t.cursor+33-8*(i+1))%33]);
+     s.scale.y=1+.21*sin(t.age*.51-i*1.6);s.rotation.y=t.age*.085-i;
+     if(canHit(s.position,.57))ignite(s.position)
     })
    }else if(t.kind==='torch'&&distance(p)>2&&!--t.timer){
-    fireTorch(t);t.timer=fireDelay()
+    fireTorch(t);t.timer=fireDelay(t)
    }
   }
+  if(clink)sound('block');
   for(let i=shots.length-1;i>=0;i--){
-   const f=shots[i],p=f.p;p.x+=f.dx;p.z+=f.dz;
+   const f=shots[i],p=f.p;
+   // TorchTrapProjectile_Action1 locks aim before the 30-tick charge.
+   if(f.warmup){
+    f.warmup--;
+    const u=1-f.warmup/30;
+    f.o.scale.setScalar(.32+.8*u);f.flame.rotation.x=.45*u;
+    if(!f.warmup)sound('spit');
+    continue
+   }
+   f.o.scale.setScalar(1+.09*sin(f.life*.5));f.flame.rotation.x=-1.24;
+   f.flame.position.z=.25;
+   p.x+=f.dx;p.z+=f.dz;p.y=Math.max(ground(p.x,p.z)+.77,p.y-.065);
    const contact=canHit(p,.55);
    if(contact&&!guardIncoming(-f.dx,-f.dz,true))roadHurt();
    if(contact||!--f.life||p.x<0||p.z<0||p.x>=W||p.z>=H||
@@ -420,26 +519,32 @@ const templeEnemies=(()=>{
 
  // Each Madderpillar owns its own seven-piece trail. A strike on one
  // head can never open the other caterpillar's tail in the twin room.
+ const exits=[[1,0,3],[0,2,1],[2,1,3],[0,3,2]],stagger=[0,36,48,58,65,69,71];
  function worm(r){
-  const x=r.x/16,z=r.y/16,e=add(r,model('Head',x,z,1.03),32);
+  const x=r.x/16,z=r.y/16,e=add(r,model('Head',x,z,1.03,'madder'),32);
   e.parts=[e.actor];e.trail=[e.position.clone()];e.walked=0;
-  e.dir=r.x<W*8?1:3;
+  e.dir=r.x<W*8?1:3;e.previous=-1;
   for(let i=1;i<=6;i++){
-   const a=model(i===6?'Tail':'Segment',x,z,i===6?.79:.69);
+   const a=model(i===6?'Tail':'Segment',x,z,i===6?.79:.69,'madder');
    a.position.y=e.position.y;e.parts.push(a)
   }
+  e.plates=e.parts.map(a=>a.children.find(m=>m.name.startsWith('body_'))?.material);
+  e.plates[0].color.setHex(0x15233c);
   e.tail=e.parts[6];cue(e.tail,'closed');action(e,'move');sound('wormWake')
  }
  function turn(e){
-  const p=e.position,options=[];
-  for(const delta of [0,1,3,2]){
-   if(delta===2&&options.length)break;
-   const d=(e.dir+delta)%4,x=p.x+[0,1,0,-1][d],z=p.z+[-1,0,1,0][d];
+  // USA 0xCCDC8. Try straight and perpendicular exits in the sampled
+  // order, avoiding two consecutive identical turns where possible.
+  const p=e.position,sign=gameRandom()<.5?-1:1,start=Math.floor(gameRandom()*16)%3;
+  for(let i=0;i<4;i++){
+   if(i===3&&e.next)break;
+   const d=i===3?(e.dir+2)%4:exits[e.dir][(start+i*sign+3)%3];
+   const x=p.x+[0,1,0,-1][d],z=p.z+[-1,0,1,0][d];
    if(x<1||z<1||x>=W-1||z>=H-1||!valid(x,z)||abs(ground(x,z)-ground(p.x,p.z))>.55)continue;
-   const bias=e.mode==='rage'?distance({x,z}):0;
-   options.push({d,x,z,score:gameRandom()*1.8+bias})
+   e.next={d,x,z};
+   if(e.dir-e.previous!==d-e.dir)break
   }
-  e.next=options.sort((a,b)=>a.score-b.score)[0];
+  e.previous=e.dir;
   if(e.next)e.dir=e.next.d
  }
  function crawl(e,meters){
@@ -474,29 +579,41 @@ const templeEnemies=(()=>{
     cue(a,'dead',null,.4);a.animation.hideAtEnd=true;
     burst('enemy',p.x,p.y+.13,p.z,.83,a);sound('wormHit')
    }
-   if(e.age>=2){enemyLife.kill(e.record);action(e,'gone')}
+   if(e.age>=105/60-1e-8){enemyLife.kill(e.record);action(e,'gone')}
    return
   }
-  if(e.mode==='stagger'&&e.timer<=0){
-   action(e,'open',2);sound('wormOpen');cue(e.tail,'open');cue(e.actor,'piyo')
-  }else if(e.mode==='open'&&e.timer<=0){
-   action(e,'rage',6);cue(e.tail,'close','closed');release(e.actor)
-  }else if(e.mode==='rage'&&e.timer<=0)action(e,'move');
+  if(e.mode==='stagger'&&e.timer<=1e-8){
+   action(e,'open',2);sound('wormOpen');cue(e.tail,'open','wait',16/60);cue(e.actor,'piyo')
+  }else if(e.mode==='open'&&e.timer<=1e-8){
+   action(e,'closing',8/60);cue(e.tail,'close','closed',8/60)
+  }else if(e.mode==='closing'&&e.timer<=1e-8){
+   action(e,'rage',6);release(e.actor);sound('wormWake')
+  }else if(e.mode==='rage'&&e.timer<=1e-8)action(e,'move');
   const moving=e.mode==='move'||e.mode==='rage';
   if(moving)crawl(e,dt*(e.mode==='move'?160:264)*60/4096);
+  const red=[0xca0e1e,0xe52310,0xff3d12,0xe52310][Math.floor(e.timer*15)&3];
   e.parts.forEach((a,i)=>{
    const p=a.position,open=e.mode==='open'&&i===6;
-   p.y=ground(p.x,p.z)+.037+(open?.11+.09*sin(e.age*17):.04*abs(sin(e.walked*5-i*1.2)));
-   const hot=e.mode==='rage'||e.mode==='stagger'&&i<e.age*6;
-   // A ripple runs from the struck head toward the vulnerable end.
-   // Once exposed, only the red core pulses. Keep the gold petals legible.
-   const wave=.5+.5*cos((e.mode==='stagger'?e.age*6:e.walked*1.25)-i);
-   paint(a,hot?0xcd1404:0);
+   const lift=open?.34+.07*sin(e.age*17):i===6&&e.mode==='closing'?.34*e.timer*60/8:0;
+   p.y=ground(p.x,p.z)+.037+lift+.04*abs(sin(e.walked*5-i*1.2));
+   const pulse=e.age*60-stagger[i],ripple=e.mode==='stagger'&&pulse>=-1e-8;
+   const hot=ripple||e.mode==='open'||e.mode==='closing'||e.mode==='rage';
+   if(e.plates[i]){
+    const shell=e.mode==='rage'?red:0xe1220d;
+    e.plates[i].color.setHex(!i?0x15233c:hot?shell:0x15dff7)
+   }
+   if(i>0&&i<6){
+    const press=ripple?sin(pi*Math.min(1,pulse/16)):moving?.18*sin(e.walked*5-i*1.2):0;
+    a.userData.rest??=a.scale.x;
+    const k=a.userData.rest;
+    a.scale.set(k*(1-.12*press),k*(1+.23*press),k)
+   }
+   paint(a,hot&&i&&i<6?0x4c0600:0);
    for(const part of a.children)if(part.isMesh){
     if(open&&part.name.startsWith('core')){
      part.material.emissive.setHex(e.hit?0xffffaa:0xff4108);
      part.material.emissiveIntensity=e.hit?1.32:1+.45*sin(e.age*13)
-    }else part.material.emissiveIntensity=hot?.71+.51*wave:1
+    }else part.material.emissiveIntensity=1
    }
    if(i>0&&i<6)a.rotation.z=.14*sin(e.walked*5-i*1.2)*(moving?1:.24);
    if(moving&&canHit(p,i?.57:.68))roadHurt()

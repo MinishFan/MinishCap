@@ -6,7 +6,7 @@ const skyCrypt=(()=>{
  const state=()=>sky.state().crypt??={};
  const flag=f=>!!state().flags?.[f],set=f=>(state().flags??={})[f]=true;
  const near=(a,x,z,r=.5)=>abs(a.x-x)<r&&abs(a.z-z)<r;
- const gates=[],jars=[],plates=[],lamps=[],drops=[],movers=[],actors=[],shots=[],blocks=[],panels=[];
+ const gates=[],jars=[],plates=[],lamps=[],drops=[],movers=[],actors=[],shots=[],blocks=[],panels=[],paints=[];
  let n,rows,local,anchor,ticks=0,king,orb,script;
  const splitRoom=()=>n===4||n===3;
  const sealed=()=>n===1&&!!local.fight&&!flag(25);
@@ -14,6 +14,8 @@ const skyCrypt=(()=>{
  const onRaft=(x,z)=>movers.some(a=>a.raft&&near(a.o.position,x,z,26/16));
  const pit=(x,z)=>sky.code(x,z)===33&&!onRaft(x,z);
  function reset(){
+  for(const mat of paints)mat.dispose();
+  paints.length=0;
   if(script)for(const m of script.materials)m.opacity=.77;
   script=null;
   for(const a of [gates,jars,plates,lamps,drops,movers,actors,shots,blocks,panels])a.length=0;
@@ -210,6 +212,43 @@ const skyCrypt=(()=>{
  }
  // UpdateRailMovement uses six-byte [direction, frames, Q8 pixels/frame]
  // records. 0xff waits in place, 0xfe branches back by a record count.
+ function combatMaterials(o,id){
+  const lights=[];
+  for(const mesh of o.children)if(mesh.isMesh){
+   const m=mesh.material=mesh.material.clone();paints.push(m);
+   if(id===31){
+    if(mesh.name.startsWith('blade')){m.color.setHex(0xffde86);m.roughness=.38;lights.push(m)}
+    else m.color.setHex(0xad4f43)
+   }else if(id===59){
+    m.color.setRGB(1.46,1.08,.91);
+    if(/^(head|arm)/.test(mesh.name))lights.push(m)
+   }else if(id===66){
+    m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      diffuseColor.rgb=vec3(.47,.78,1.18)*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));`)
+    };
+    m.customProgramCacheKey=()=> 'crypt-stalfos'
+   }else if(id===44){
+    if(mesh.name.startsWith('eye'))lights.push(m);
+    else m.color.setRGB(1.19,.76,.53)
+   }else lights.push(m)
+   if(id===58||id===59||id===9){
+    // Let the warning catch the bright pottery, wrappings and iron
+    // studs without filling dark recesses with a solid orange flash.
+    m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      totalEmissiveRadiance*=smoothstep(.012,.33,diffuseColor.r);`)
+    };
+    m.customProgramCacheKey=()=> 'crypt-warning'
+   }
+  }
+  return lights
+ }
+ function glow(a,intensity){
+  for(const m of a.lights)m.emissive.setHex(0xff6914).multiplyScalar(intensity)
+ }
  function rail(e){
   const x=e.x/16,z=e.y/16,raft=e.kind==='object';
   const path=R.paths[raft?0xe6d80:0xe6d9e],o=group(active,x,0,z);
@@ -217,9 +256,15 @@ const skyCrypt=(()=>{
   if(raft){
    shrineModel('ObjHeavyRock',o,0,0,2.96,.29,2.96,-.29,0,0x99bbcc);
    shrineModel('ObjFloorTipTurtle',o,0,0,2.9,.09,2.9,-.055,0,0xc0e1eb)
-  }else shrineModel('ObjBladeTrap',o,0,0,1.14,.73,1.14,.04);
+  }
   const s=local.rails[e.addr]??={x,z,i:0,left:0};
-  o.position.set(s.x,0,s.z);movers.push({e,o,raft,path,s})
+  const a={e,o,raft,path,s};
+  if(!raft){
+   a.blade=shrineModel('ObjBladeTrap',o,0,0,1.14,.73,1.14,.04);
+   a.lights=combatMaterials(a.blade,31);a.age=0;a.mode='attack';
+   earlyEnemyMotion.bind(a.blade,a);cue(a.blade,'attack')
+  }
+  o.position.set(s.x,0,s.z);movers.push(a)
  }
  function stepRails(){
   const p=hero.position;
@@ -237,7 +282,10 @@ const skyCrypt=(()=>{
    }
    s.left--;s.x+=s.dx;s.z+=s.dz;o.position.set(s.x,0,s.z);
    if(!raft){
-    o.rotation.y+=.14;
+    const moving=s.dx||s.dz;
+    if(moving)a.age+=1/60;
+    glow(a,moving?.22:Math.max(0,1-s.left/16)*.76);
+    if(moving&&!s.left)sound('block');
     if(distance(o.position)<.73)roadHurt()
    }
   }
@@ -264,7 +312,19 @@ const skyCrypt=(()=>{
   const o=e.subtype===9?shrineModel(key,active,x,z,1.56,1.77,.35,.01):asset(key,active,x,z,height,.03);
   const shade=shadow(active,x,z,.49);shade.visible=e.subtype!==9;o.userData.rom=e.addr;o.userData.name=name;
   const a={e,id:e.subtype,hp,o,p:o.position,shade,hit:0,mode:'idle',age:0,timer:.5};
-  if(e.subtype===23){a.bait=asset('ItemRupeeRed',active,x,z,.57,.17);a.o.visible=false}
+  a.lights=combatMaterials(o,a.id);earlyEnemyMotion.bind(o,a);
+  if(a.id===9){
+   // The LA door is open on its wall side. Fit two faces in the same
+   // thickness so the iron straps are visible when it lands flat.
+   const front=o.children[0];
+   front.scale.z=.5;front.position.z=cache[key].size.z/4;
+   const back=front.clone();back.rotation.y=pi;back.position.z=-front.position.z;o.add(back)
+  }
+  if(a.id===23){
+   a.bait=asset(['ItemRupeeGreen','ItemRupeeBlue','ItemRupeeRed'][e.type],active,x,z,.57,.17);
+   a.o.visible=false
+  }
+  if(a.id===31||a.id===58)a.timer=0;
   actors.push(a);
   if(e.conditional)burst('enemy',x,.41,z,1)
  }
@@ -276,8 +336,10 @@ const skyCrypt=(()=>{
   if(!a.hp||a.hit>0||a.mode==='burn'||a.id===31||a.id===9&&kind!=='bomb')return false;
   const {p,o}=a;
   if(a.bait){a.bait.visible=false;o.visible=true}
+  glow(a,0);
   a.hit=.3;
   if((a.hp=Math.max(0,a.hp-power))){
+   if(a.id===66)p.y=.03;
    const clip=({59:'stun',66:'damage_f',23:'damage'})[a.id];
    change(a,'pause',.3,clip);burst('chip',p.x,p.y+.51,p.z,.42);sound('crack')
   }else{
@@ -285,11 +347,12 @@ const skyCrypt=(()=>{
    if(o.animation){cue(o,a.id===59||a.id===66?'dead_f':'dead',null,.43);o.animation.once=o.animation.hideAtEnd=true}
    else o.visible=false;
    burst(o.animation?'enemy':'jar',p.x,p.y+.25,p.z,.84,o);sound('octoDead');
-   if(n===7)itemDrops.enemy(a.e,p)
+   if(n===7||a.id===23)itemDrops.enemy(a.e,p,a.stole)
   }
   return true
  }
  function strike(x,z,radius,kind='sword'){
+  if(kind!=='bomb'&&actors.some(a=>a.hp&&a.mode==='eat'))return false;
   const radial=kind!=='sword';
   const hit=p=>hypot(x-p.x,z-p.z)<=radius&&(radial||inSwordReach(p.x,p.z,radius));
   for(const a of jars)if(a.solid&&a.visible&&hit(a.position))breakJar(a,a.position.x,a.position.y,a.position.z,true);
@@ -306,22 +369,82 @@ const skyCrypt=(()=>{
   if(!sky.open(x,z)||pit(x,z)||sky.contact(x*16,z*16))return false;
   p.x=x;p.z=z;return true
  }
+ function lane(a,width){
+  const dx=hero.position.x-a.p.x,dz=hero.position.z-a.p.z;
+  if(Math.min(abs(dx),abs(dz))>width/16)return false;
+  a.o.rotation.y=abs(dx)>abs(dz)?Math.sign(dx)*pi/2:dz<0?pi:0;
+  return true
+ }
+ function sensor(a,dt){
+  const p=a.p;
+  if(a.mode==='idle'){
+   if(!lane(a,14))return;
+   const side=abs(sin(a.o.rotation.y))>.5;
+   if(!sky.open(p.x+.75*sin(a.o.rotation.y),p.z+.75*cos(a.o.rotation.y)))return;
+   a.travel=(side?a.e.pointer&65535:a.e.pointer>>>16)/16;
+   glow(a,.68);change(a,'attack',0,'attack')
+  }
+  const outbound=a.mode==='attack',speed=outbound?0x100+0x80*a.e.type:0xc0;
+  const step=Math.min(a.travel,dt*speed*60/4096);
+  if(!advance(a,step))a.travel=0;else a.travel-=step;
+  if(distance(p)<.73)roadHurt();
+  if(a.travel>1e-8)return;
+  if(outbound){
+   a.travel=hypot(a.e.x/16-p.x,a.e.y/16-p.z);
+   a.o.rotation.y+=pi;change(a,'return',0,'attack_ed');sound('block');glow(a,.13)
+  }else{change(a,'idle',0,'wait');glow(a,0)}
+ }
+ function eat(a){
+  const p=a.p;
+  roadItems.cancel();stopRoll();cancelGust();dest=null;
+  hero.position.set(p.x,.04,p.z+.0625);
+  if(a.age>=1&&(!dungeon.rupees||inputSerial-a.start>45)){
+   hurt=1;change(a,'pause',1,'spit');sound('spit');return
+  }
+  if(a.timer<=1e-8){
+   a.stole=true;a.timer+=65/60;
+   dungeon.rupees=Math.max(0,dungeon.rupees-[1,5,20][a.e.type]);hud()
+  }
+ }
+ function skullJump(a,dt){
+  // The transformed Gibdo keeps its EnemyItem owner. Only the
+  // Stalfos moves, first horizontally and then straight down.
+  const ticks=60*a.age,t=Math.min(27,ticks);
+  if(ticks<27+60*dt)advance(a,1.5*Math.min(dt*60,27-ticks+60*dt)/16);
+  a.p.y=.03+Math.max(0,(2.5*t-24/512*t*(t-1)-4*Math.max(0,ticks-42))/16);
+  if(a.timer>1e-8)return;
+  a.p.y=.03;
+  if(distance(a.p)<1.06&&!guardIncoming(a.p.x-hero.position.x,a.p.z-hero.position.z))roadHurt();
+  sound('roadLand');burst('chip',a.p.x,.05,a.p.z,.42);change(a,'pause',1.5,'jump_ed')
+ }
  function mimic(a){
   const p=hero.position,u=abs(p.x-a.p.x),v=p.z-a.p.z;
-  if(a.mode==='idle'&&a.timer<=0&&u<=1.5&&v>=0&&v<1.6){
-   change(a,'drop',.3)
+  if(a.mode==='idle'&&a.timer<=0&&u<=1&&v>=0&&v<=1.5){
+   change(a,'drop',18/60)
   }else if(a.mode==='drop'){
-   a.o.rotation.z=sin(a.age*64)*.055;
+   a.o.rotation.z=sin(a.age*64)*.055;glow(a,.13+.14*sin(a.age*39));
    if(a.timer<=0){a.o.rotation.z=0;change(a,'smash',.16)}
   }else if(a.mode==='smash'){
-   a.o.rotation.x=Math.min(1,a.age/.16)*pi/2;
+   a.o.rotation.x=Math.min(1,a.age/.16)**2*pi/2;
+   a.p.y=.01+.17*sin(a.o.rotation.x);
    if(a.timer<=0){
     if(u<1&&v>0&&v<1.85)roadHurt();
-    sound('block');burst('chip',a.p.x,.1,a.p.z+1.6,.68);change(a,'down',2)
+    glow(a,0);sound('block');
+    // South-facing impact offsets in gUnk_080CB76C.
+    for(const side of [-1,1])for(const [x,z] of [[4,26],[12,16],[12,8]]){
+     const puff=new T.Sprite((impactModels??=buildImpactModels()).puffs[0]);
+     active.add(puff);puff.position.set(a.p.x+side*x/16,.15,a.p.z+z/16);
+     effectBursts.push({kind:'dust',root:puff,age:0,duration:.4,parts:[{step:t=>{
+      puff.position.x=a.p.x+side*(x/16+t);puff.position.y=.12+.7*t;
+      puff.scale.setScalar((.26+z*.005)*sin(pi*Math.sqrt(t/.4)))
+     }}]})
+    }
+    change(a,'down',120/60)
    }
   }else if(a.mode==='down'&&a.timer<=0)change(a,'raise',.31);
   else if(a.mode==='raise'){
    a.o.rotation.x=Math.max(0,a.timer/.31)*pi/2;
+   a.p.y=.01+.17*sin(a.o.rotation.x);
    if(a.timer<=0)change(a,'idle',1.5)
   }
  }
@@ -329,13 +452,17 @@ const skyCrypt=(()=>{
   const p=a.p,d=distance(p),id=a.id;
   a.age+=dt;a.timer-=dt;a.hit=Math.max(0,a.hit-dt);
   if(id===9)return mimic(a);
+  if(id===31)return sensor(a,dt);
+  if(a.mode==='eat')return eat(a);
+  if(a.mode==='leap')return skullJump(a,dt);
   if(a.mode==='grab'){
    // Gibdo action 6. The US grip animation (0xcf3a4) has 32 quiet
    // frames and an eight-frame hurt pose. The fifth pulse lets go.
    roadItems.cancel();stopRoll();cancelGust();dest=null;
    hero.position.copy(p);hero.position.y=.04;
+   glow(a,.1+.48*Math.max(0,1-a.timer/.19));
    if(inputSerial-a.start>=24||a.timer<=1e-8&&a.pulses>=4){
-    hurt=.5;change(a,'pause',1,'stun');return
+    hurt=.5;glow(a,0);change(a,'pause',1,'stun');return
    }
    if(a.timer<=1e-8){
     a.pulses++;a.timer+=40/60;hurt=0;roadHurt();hurt=.2
@@ -346,35 +473,64 @@ const skyCrypt=(()=>{
    if(a.timer>0)return;
    a.o.visible=false;a.id=66;a.hp=2;
    a.o=asset('EnemyStalfosGreen',active,p.x,p.z,1.42,.03);a.o.userData.rom=a.e.addr;
-   a.o.userData.name='Stalfos';a.p=a.o.position;change(a,'idle',.5);return
+   a.o.userData.name='Stalfos';a.p=a.o.position;a.lights=combatMaterials(a.o,a.id);
+   earlyEnemyMotion.bind(a.o,a);change(a,'idle',.5);return
   }
   if(a.mode==='pause'){
    if(a.timer<=0){if(a.o.animation)release(a.o);change(a,'idle',.31)}
    return
   }
   if(a.mode==='idle'){
-   if(d>(id===44?6:4)||a.timer>0||actors.some(b=>b.mode==='grab'))return;
+   if(a.bait?.visible)a.bait.rotation.y+=2.7*dt;
+   if(d>(id===44?6:id===23?1.94:4)||a.timer>0||actors.some(b=>b.mode==='grab'||b.mode==='eat'))return;
+   if(id===44){
+    if(lane(a,12))change(a,'aim',30/60,'attack_st');
+    return
+   }
+   if(id===58){change(a,'shake',30/60);return}
    if(a.bait){a.bait.visible=false;a.o.visible=true}
-   face(a.o,hero);change(a,'aim',id===59?.4:.29,({44:'attack_st',66:'jump_st',23:'eat_st'})[id]);
+   face(a.o,hero);
+   if(id===66&&d>36/16){advance(a,dt*.81);return}
+   if(id===59)lane(a,64);
+   change(a,id===66?'wind':'aim',id===59?24/60:.32,({66:'jump_st',23:'junp'})[id]);
    return
   }
-  if(a.mode==='aim'){
-   if(id===58)p.y=.03+Math.min(1,a.age/.29)*.57;
-   if(a.timer<=0){
-    change(a,'rush',id===59?1.32:id===66?.55:.83,({44:'attack',66:'jump_lp',23:'eat_loop'})[id]);
+  if(a.mode==='shake'){
+   a.o.rotation.z=.16*sin(a.age*94);
+   if(a.timer<=1e-8){a.o.rotation.z=0;change(a,'rise',6/60)}
+   return
+  }
+  if(a.mode==='rise'){
+   p.y=.03+Math.min(6,a.age*60)/16;
+   if(a.timer<=1e-8){face(a.o,hero);change(a,'aim',10/60)}
+   return
+  }
+  if(a.mode==='aim'||a.mode==='wind'){
+   glow(a,.08+.26*(.5+.5*sin(a.age*32)));
+   if(a.timer<=1e-8){
+    glow(a,0);
+    if(id===66){face(a.o,hero);change(a,'leap',51/60,'jump_lp');return}
+    change(a,'rush',id===59?1.32:id===44||id===58?2:.83,({44:'attack',23:'wait_move'})[id]);
     if(id===59)cue(a.o,'walk',null,.42)
    }
    return
   }
-  if(id===66)p.y=.03+Math.max(0,sin(pi*a.age/.55))*.94;
-  const collided=!advance(a,dt*({44:6.8,59:2.81,66:5.2,58:7.5,31:6.2,23:2.2})[id]);
+  if(id===23&&Math.floor(a.age*7.5)>Math.floor((a.age-dt)*7.5))face(a.o,hero);
+  if(id===59&&Math.floor(a.age*2.5)>Math.floor((a.age-dt)*2.5))lane(a,64);
+  const speed=id===59?(d<=1.5?0x100:0xc0)*60/4096:id===44?0x1a0*60/4096:id===58?7.5:2.2;
+  const collided=!advance(a,dt*speed);
   const touched=distance(p)<.77&&!hurt&&!rolling;
   if(touched&&!guardIncoming(p.x-hero.position.x,p.z-hero.position.z)){
    if(id===59&&!actors.some(b=>b.mode==='grab')){
     a.start=inputSerial;a.pulses=0;change(a,'grab',32/60,'wait');
     stopRoll();cancelGust();roadItems.cancel();face(hero,a.o);sound('block');return
    }
-   if(id===23)dungeon.rupees=Math.max(0,(dungeon.rupees||0)-10);
+   if(id===23){
+    if(!actors.some(b=>b.mode==='eat')){
+     a.start=inputSerial;change(a,'eat',65/60);cue(a.o,'eat_st','eat_loop',.3)
+    }
+    return
+   }
    roadHurt()
   }
   if(touched||a.timer<=0||collided){

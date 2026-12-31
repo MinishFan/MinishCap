@@ -1,5 +1,33 @@
 # Late enemy movement and attack timing
 
+## Palace and castle combat
+
+The [Palace of Winds](PalaceEnemies.md) and [Dark Hyrule Castle](DarkEnemies.md) use the supplied rigs and share attack cues. The caster’s two lights follow the finger bones. Each spell has its own moving shape. A Spear Moblin braces, carries its spear through the charge and rests after contact. A Bow Moblin points along the firing lane. The Keaton listens before it runs. The visual pose follows the combat timer. Rotating a wrist cannot change an attack’s reach.
+
+The shared contact checks cover **30 distinct enemy IDs** across these two dungeons, excluding Darknuts. Arrow and Boomerang tests use the half-width and half-height at offsets 6 and 7 from each USA hitbox pointer. Body attacks use those dimensions with a five-pixel allowance for Link. The small Rupee Like bait uses a 2 × 3 half-box until the creature appears. The large Moblins use 7 × 8. These checks use the 3D ground anchor and separate height rules. They do not reproduce the original sprites’ vertical offsets or every per-frame weapon rectangle.
+
+| Area | Enemy types |
+|---|---|
+| Both | Keese, Spear Moblin, Bow Moblin, Spark, Bob-omb, Floormaster, Wind Wizzrobe, Fire Wizzrobe, Gibdo, Stalfos, Skull, Ball and Chain Soldier |
+| Palace | Blue Chuchu, Peahat, Rupee Like, Spiked Beetle, Ice Wizzrobe, Crow, Bombarossa, Lakitu |
+| Castle | Door Mimic, Moldorm, Wallmaster, Sensor Blade Trap, Blade Trap, Keaton, Wisp, Flying Pot, Bridge Guard, Ghini |
+
+The USA routines in `spearMoblin.c`, `moblinSpear.c`, `bowMoblin.c`, `lakitu.c`, `spikedBeetle.c`, `chuchu.c`, `wallMaster.c` and `doorMimic.c` informed the changes. The browser maps attack windows onto the available clips. For instance, the knight and Moblin use separate combat rules, even when both hold weapons. The two dungeons retain their own encounter flags and room records. [Simon’s Simulations](TownDream.md) uses the shared combat actors. Beetles correct their aim every eight ticks.
+
+### Local verification
+
+The local comparison in `proof/src/foe-rank-pairs.png` shows 16 scenes with identical camera angles, zoom and elapsed game ticks. The left column uses the previous revisions of the three combat scripts. The right column uses the updated scripts. The comparison hides Link and prevents damage to keep each actor visible. The tests below check real damage, recovery and the timing of selected attacks separately. They start in individual rooms.
+
+```powershell
+$env:PICORI_RELEASE = (Resolve-Path src).Path
+node proof/src/foe-palace-rom.cjs
+node proof/src/foe-dark-rom.cjs
+node proof/src/foe-attack-clocks.cjs
+node proof/src/foe-rank-review.cjs
+```
+
+## Earlier version 34 comparison
+
 The comparison sheet (`proof/src/late-enemy-motion.png`) shows version 34 on the left and the local build on the right. The paired frames use the same scene, target, camera angle, zoom and number of gameplay ticks. The labels follow the encounter list (`proof/src/late-enemy-scenes.cjs`). The three Darknut rows show one sword swing at ticks 75, 82 and 90 of the same encounter.
 
 ## Walkthrough observations

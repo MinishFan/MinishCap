@@ -28,6 +28,8 @@ Use **N** facing soft cloud banks to dig. Use **E** at a chest or a mysterious c
 
 On the lower layer, watch for a moving shadow. A Cloud Piranha ignores attacks while it swims below the surface. Swing the sword or fire an arrow as it leaps. Each guarded island has two fish. Defeat both to uncover the piece and the return current. At either Lakitu, throw the Boomerang with **U** to stun the rider or hold the Gust Jar with **F** to pull away the cloud. Finish the grounded rider with the sword.
 
+Watch the gold lightning gather in front of Lakitu. Step sideways once the rider faces you. Each bolt keeps its heading, but a second throw can target your new position. Keep moving until the cloud settles. A bolt already in flight can reach you while you pull away the cloud.
+
 | Lower cloud | How to reach it |
 | --- | --- |
 | Northeast (936,72) | After the first chest, dig south at (840,472) to prepare a return landing. Drop through (920,424), go up at (904,280) and dig north and west from (944,168). Drop through (824,72) and walk east. |
@@ -74,6 +76,8 @@ The [cloud runtime](../src/sky-cloud.js) reads the three USA cloud maps, four to
 An early visit via Kinstone fusion 15 in South Hyrule Field reaches the tower at (184,88). The return warp goes to (584,264). Before the main story opens the tower, go upstairs and hold the Gust Jar on the spirit above Gregal. Turn with the spirit for four seconds, then keep the jar trained on it until capture. Losing contact resets the pull. See the matched tower views (`proof/src/gregal-comparison.png`). Speak to Gregal for 100 Mysterious Shells. Visit him again after arriving through the clouds for the Light Arrows. Hold **V** until the bow shines and release to shoot. Missing the early rescue changes the second-floor cast and dialogue.
 
 ## Verification and limits
+
+The two riders at (80,208) and (352,768) use the USA release offsets from `gUnk_080D0154`. After a second in range, each aims in one of 32 directions. A bolt travels half a pixel per tick for up to 180 ticks. The charge, release and recovery use the supplied Octorok rig. The [enemy guide](EnemyGuide.md) lists the hit, sidestep, stun and dismount checks.
 
 The [Cloud Tops flights](../src/sky-cloud.js) use the same [inflated bonnet](../src/ezlo.js) and float pose as earlier whirlwinds. The 51-frame glide after a room transfer finishes the ride without playing another refill sound or starting another timer.
 

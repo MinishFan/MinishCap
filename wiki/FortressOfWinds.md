@@ -47,6 +47,25 @@ Continue from **75 · Ocarina of Wind** with the [Lake Hylia and library walkthr
 
 The first and fifth north doors in the entrance hall lead to optional rewards. Small Keys, Map, Compass, Big Key and warp flags belong to this dungeon. A marked ledge never fires on idle or reload. If a Wallmaster catches Link it takes him to the central stair room. Ordinary enemies stay defeated until death. Completed battles, opened chests and the bomb opening remain cleared.
 
+## Reading the attacks
+
+| Enemy | What to watch for |
+|---|---|
+| Flying Skull | A loose skull shakes for 30 ticks, rises six pixels and picks a direction. Step aside during its ten-tick pause. Some skulls instead stand up as blue Stalfos. Plain skulls still give supplies. |
+| Blue Stalfos | Inside 36 pixels it prepares to leap. Move away from its landing spot during the 15-tick pause at the top. The Gust Jar and Cane can still remove its head. |
+| Spark | Watch for a gold flash by the wall. A Boomerang destroys the Spark and releases a Fairy after 14 ticks. |
+| Wallmaster and Floormaster | The falling hand marks a single spot for 90 ticks. Leave that shadow before it descends. A crawling hand can correct its course every four ticks, so keep moving or stun it. |
+| Wind Wizzrobe and Torch Trap | The green wind spell travels straight along a row or column. Sidestep once the caster raises its hands. The four torches fire separately from the spells. Each timer pauses within 32 pixels of its torch. Clearing the fight disables the traps. |
+| Moldorm | Give the entire winding body room in the exterior tunnels. The three segments follow the head around bends at eight-tick intervals. |
+
+The [Fortress gameplay reference](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=7381s) shows the contrast between the electric Spark and the pale skulls above the levers. The client keeps the LA actors and their native motion. The timing references are the matching routines in `tmc-master/src/enemy/`, including `wallMaster2.c` for the ground hand and `wizzrobeWind.c` for the casters. Flight paths, visual scale and contact radii are 3D adaptations. The room records, collision grids, shutters and reward flags stay separate from the visuals.
+
+Local checks use `PICORI_RELEASE` set to the absolute path of `src/`. The scripts and images stay under the ignored `proof/src/` folder.
+
+- `fort-rom-test.cjs` compared 33 maps, 66 layers, 376 actors and 23 conditional records with the supplied USA cartridge.
+- `wind-fort-wave.cjs` checked Wizzrobe damage and the shutter after reloading a fight, a Floormaster carrying Link to the hall, skull variants, the Boomerang Fairy, both ways to disarm Stalfos and defeat records across death.
+- `wind-fort-details.cjs` checked Wallmaster targeting and recovery, the Stalfos jump, Moldorm segment delay and a wind spell after Link stepped aside. `wind-fort-review.cjs` renders matched camera views.
+
 ## Sources and adaptations
 
 The [map audit](FortMaps.md) covers 33 additional USA rooms, both tile and collision layers, 376 entity records, doors, drop regions, moving paths and travel coordinates. The existing entrance hall is separate. The game uses USA text and script references from the local ROM and `tmc-master`. It renders 3D surfaces over the extracted grids. The GBA room backgrounds appear only in the comparison tools.
@@ -74,3 +93,11 @@ Each sheet pairs the local USA view with the Three.js camera centered on the sam
 | `node src/controls-test.cjs` | Remapping, simulated pad and touch controls including digging |
 
 The Edge check passed at 1100 × 840 and 412 × 866. The checks combine live inputs with room-specific setups. Passage and puzzle tests isolate some enemies and gates. They do not represent a continuous manual playthrough.
+
+### Blade and roller warnings
+
+* **Room 20** — Wait in one of the four holes while the two rollers pass. Watch the warm glint as the rollers reach the end of their 129-pixel run. Both LA meshes spin around the axle. The USA type-3 contact box at `0xFD4D0` extends three pixels across and 32 pixels along the shaft before accounting for Link’s own hitbox.
+* **Room 21** — The four blades follow separate rails. Each glows during the last ten ticks of a moving section and clinks at the corner. A pause in a rail program leaves the blade stationary.
+* **Room 25** — Step off the row when a blade starts glowing. Both sensor blades charge at two pixels per tick, travel up to 88 pixels horizontally or 16 vertically and return at three quarters of a pixel per tick. The directions and speeds come from `sensorBladeTrap.c` and USA tables `0xCD3D4` and `0xCD3DC`.
+
+The local check `proof/src/blade-route-check.cjs` covers both sensors, all four rail cycles, roller contact and saving in the shelter at (120, 312). The [library cave](TempleEnemies.md#library-cave-blades) uses the same sensor routine with its own limits.

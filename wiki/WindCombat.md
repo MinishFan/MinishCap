@@ -20,6 +20,14 @@ At the Wind Ruins, a blue light marks an armed Armos. A red light marks one that
 - Switch **off** the western runner in the last courtyard before crossing west at normal size. If it has already blocked the passage, leave the courtyard to the north and re-enter. It returns to its starting cell.
 - Defeat the three other Armos and clear the Spiny Beetles and Ropes. These encounters open different exits.
 
+## Reading the encounters
+
+- **Eyegore.** Aim at the pupil. The eye lights up while the statue wakes. Its hop ends in two sprays of stone chips. It stays on its firing ledge, including at the steep southern approach to the second statue in Castor Wilds.
+- **Armos.** The visor heats up as the statue shakes off sleep. Watch for a sidestep after a short pursuit. A wounded statue moves faster. A Minish switch and the runner still have their own rules.
+- **Scissors Beetle.** Sidestep as its bright jaws close. The beetle locks one of eight directions before the 32-tick windup, then circles while its blades fly out and back. Attack the exposed body or stun it with a Boomerang. Guarding against the blades sends them back.
+- **Like Like.** Watch for a burst of dirt at your feet. Both kinds check their chase direction every eight ticks. If a shield thief catches Link, press buttons quickly to escape before it takes the shield. Defeat the thief to recover a stolen shield, even after reloading.
+- **Rupee Like.** The lure matches the amount that can be stolen. A green lure costs one Rupee per bite, blue costs five and red costs twenty. The green lure among the coins outside the Fortress blends into its neighbours.
+
 ## USA placements and encounter flags
 
 Coordinates below are pixels relative to the room origin. `windROM` holds the exported enemy lists, transitions and changed cells. `wildROM` supplies the main swamp placements.
@@ -49,9 +57,11 @@ The 3D attack arcs, movement decisions, animations and contact timing are adapta
 
 ## Verification
 
-Run these checks from the workspace root.
+The local checks run from the workspace root with `PICORI_RELEASE` set to the absolute path of `src/`. Developer tests and captures in `proof/` stay out of the release.
 
-- `node src/wind-combat-test.cjs` passed the chest reward, the Rupee Like ambush, Scissors Beetle mandibles, seven interior switches, their returns and the three gate groups. It also checked the Darknut blocking a frontal slash, landing a swing and taking damage in recovery. The archery test staged Link on each southern firing lane with active enemies and damage enabled. All four Eyegores fell using the V input and 17 of the first 30 arrows.
+- `node proof/src/wind-combat-test.cjs` passed the chest reward, the Rupee Like ambush, Scissors Beetle mandibles, seven interior switches, their returns and the three gate groups. It also checked the Darknut blocking a frontal slash, landing a swing and taking damage in recovery. The archery test staged Link on each southern firing lane with active enemies and damage enabled. All four Eyegores fell using the V input and 17 of the first 30 arrows.
+- `node proof/src/wind-rom-test.cjs` checked 33 USA rooms, 65 layers, 144 actor records and 55 transfers. The timing references are `eyegore.c`, `armos.c`, `likeLike.c`, `rupeeLike.c` and `scissorsBeetle.c` in the supplied `tmc-master/src/enemy/`.
+- `node proof/src/wind-thieves-test.cjs` checked all four buried Like Like records, the Mirror Shield theft and recovery across saves, and the red Rupee Like in Eastern Hills with its purple reward after theft.
 - `node src/wind-fusion-test.cjs` checks a lethal swing immediately after the introduction, four trapped saves, keyboard and tap movement, a valid mid-fight restore, a second defeat, bomb damage, chest recovery and the return passage.
 - `node src/wind-travel-test.cjs` covers walking through the ruins, switch saves and the route back from the fortress.
 - `node src/wild-enemy-test.cjs` checks the original field roster and dormant Eyegore footprints.

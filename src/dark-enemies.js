@@ -18,7 +18,7 @@ const darkEnemies=(()=>{
   77:['Ball and Chain Soldier','EnemySoldierIronBall',1.87,'wait','throw_sign'],
   80:['Ghini','EnemyDeguGhini',1.32,'wait','pop']
  }});
- const {actors,traps,shots,turn,move,enemyContact:contact,clear,change}=B;
+ const {actors,traps,shots,turn,move,enemyContact:contact,touches,overlaps,clear,change}=B;
  const towers={14:0x4c,16:0x4d,19:0x53,21:0x56};
  // Safe points inside the sealed faces of the shutters, in room pixels.
  const anchors={6:[168,176],10:[136,104],11:[136,136],14:[136,136],
@@ -290,7 +290,8 @@ const darkEnemies=(()=>{
    a.timer=0;a.behavior=mimic
   }
   if(id===13){
-   a.trail=[];a.tail=[.66,.53,.42].map(h=>asset('EnemyTail',active,a.x,a.z,h,a.p.y));
+   a.trail=Array.from({length:18},()=>a.p.clone());a.trailFrame=0;
+   a.tail=[.66,.53,.42].map(h=>asset('EnemyTail',active,a.x,a.z,h,a.p.y));
    a.behavior=moldorm
   }
   if(id===26){
@@ -436,27 +437,35 @@ const darkEnemies=(()=>{
    turn(a);
    if(a.timer<=0)change(a,'watch',30/60,'listen')
   }else if(a.mode==='watch'&&a.timer<=0){
-   turn(a);change(a,'dash',70/60,'attack')
+   change(a,'dash',70/60,'attack')
   }else if(a.mode==='dash'){
-   if(a.timer<=0||!move(a,dt*0x1e0*60/4096)||contact(a.p,.84))change(a,'idle',.79,'walk')
+   if(a.timer<=0||!move(a,dt*0x1e0*60/4096)||touches(a,.84))change(a,'idle',45/60,'walk')
   }
  }
  function moldorm(a,d,dt){
   if(a.timer<=0){
    turn(a);a.timer=.32+gameRandom()*.54
   }
-  if(!move(a,dt*a.stats.speed*60/4096)){
-   const tmp=a.dx;a.dx=a.dz;a.dz=-tmp
+  // Sample on the cartridge clock so each tail follows the same bend
+  // even when a render frame advances several simulation ticks.
+  a.trailFrame+=dt*60;
+  while(a.trailFrame>=1){
+   a.trailFrame--;
+   const point=a.trail.pop();a.trail.unshift(point.copy(a.p));
+   if(!move(a,a.stats.speed/4096)){
+    const tmp=a.dx;a.dx=a.dz;a.dz=-tmp;
+    a.o.rotation.y=Math.atan2(a.dx,a.dz)
+   }
+   a.p.y=ground(a.p.x,a.p.z)+.04
   }
-  a.trail.unshift(a.p.clone());if(a.trail.length>18)a.trail.pop();
   for(const [i,t] of a.tail.entries()){
-   t.position.copy(a.trail[Math.min((i+1)*6,a.trail.length-1)]);
+   t.position.copy(a.trail[(i+1)*6-1]);
    const lead=i?a.tail[i-1].position:a.p;
    t.rotation.y=Math.atan2(lead.x-t.position.x,lead.z-t.position.z);
    t.rotation.z=.14*sin(9*a.life-i*1.35);
    contact(t.position,.48)
   }
-  contact(a.p,.79)
+  touches(a,.79)
  }
  function wallmaster(a,d,dt){
   const {p,o}=a;
@@ -468,18 +477,19 @@ const darkEnemies=(()=>{
   else if(a.mode==='drop'){
    a.air=Math.max(0,a.air-dt*60*3/16);
    if(!a.air){
-    if(d<.77&&!hurt&&!rolling&&!C().airborne())begin(B.grabbed(a));
+    if(overlaps(a,hero.position.x,hero.position.z)&&!hurt&&!rolling&&!C().airborne()&&
+      abs(hero.position.y-ground(p.x,p.z))<.61)begin(B.grabbed(a));
     change(a,'hold',.69,'fly_wait')
    }
-  }else if(a.mode==='hold'&&a.timer<=0)change(a,'lift',.57,'fly_return');
+  }else if(a.mode==='hold'&&a.timer<=0)change(a,'lift',81/60,'fly_return');
   else if(a.mode==='lift'){
-   a.air+=dt*14;
+   a.air+=dt*60*2/16;
    if(a.timer<=0){a.air=0;o.visible=a.shade.visible=false;change(a,'idle',a.e.type2>>>8&255)}
   }
  }
  function flyingPot(a,d,dt){
   if(a.mode==='idle'){
-   if(d<4)change(a,'shake',30/60)
+   if(d<4&&abs(hero.position.y-ground(a.p.x,a.p.z))<.61)change(a,'shake',30/60)
   }else if(a.mode==='shake'){
    a.o.rotation.z=.16*sin(94*a.age);
    if(a.timer<=0){a.o.rotation.z=0;change(a,'rise',6/60)}
@@ -488,7 +498,7 @@ const darkEnemies=(()=>{
    if(a.timer<=0){turn(a);change(a,'aim',10/60)}
   }else if(a.mode==='aim'&&a.timer<=0)change(a,'dive',2);
   else if(a.mode==='dive'){
-   if(!move(a,dt*a.stats.speed*60/4096)||contact(a.p,.71)||a.timer<=0)hit(a,1,'bomb')
+   if(!move(a,dt*a.stats.speed*60/4096)||touches(a,.71)||a.timer<=0)hit(a,1,'bomb')
   }
  }
  function closeDoor(o){
@@ -504,7 +514,11 @@ const darkEnemies=(()=>{
   else if(a.mode==='wind'&&a.timer<=0)change(a,'slam',.24,'open');
   else if(a.mode==='slam'){
    a.o.rotation.x=Math.min(pi/2,a.age*7);
-   if(a.age>.16)contact(a.p,1.31,false);
+   // The final USA slam frame lays an 8 × 12 half-box ahead of
+   // the hinge. Standing behind a door must not deal a phantom hit.
+   const x=(hero.position.x-a.x)*16,z=(hero.position.z-a.z)*16;
+   const along=[z,-x,-z,x][i],across=i&1?z:x;
+   if(a.age>.16&&abs(across)<=13&&abs(along-(i===0?11:12))<=17)contact(a.p,2,false);
    if(a.timer<=0){sound('block');burst('chip',a.x,a.p.y,a.z,.6);change(a,'flat',2,'wait')}
   }else if(a.mode==='flat'&&a.timer<=0)change(a,'raise',.31,'close');
   else if(a.mode==='raise'){
@@ -521,7 +535,7 @@ const darkEnemies=(()=>{
   if(a.timer<=0){turn(a);a.timer=.84}
   if(!move(a,dt*a.stats.speed*60/4096))a.timer=0;
   a.air=.29+.13*sin(time*6);
-  if(d>.71||hurt||rolling||C().airborne()||abs(hero.position.y-ground(a.p.x,a.p.z))>.6)return;
+  if(!overlaps(a,hero.position.x,hero.position.z)||hurt||rolling||C().airborne()||abs(hero.position.y-ground(a.p.x,a.p.z))>.6)return;
   state().curse=600;
   burst('chip',a.p.x,a.p.y+.31,a.p.z,.75);sound('linkHurt');
   a.o.visible=a.shade.visible=false;
@@ -550,7 +564,7 @@ const darkEnemies=(()=>{
    if(a.timer<=0)change(a,'float',1.01,'wait')
   }else if(a.mode==='float'){
    // Ghini can float over the two rows of objects in the northeast room.
-   if(!move(a,dt*3.75,true)||contact(a.p,.92)||a.timer<=0)change(a,'idle',.62,'wait')
+   if(!move(a,dt*3.75,true)||touches(a,.92)||a.timer<=0)change(a,'idle',.62,'wait')
   }
  }
  function bridgeGuard(a,d,dt){
@@ -558,7 +572,7 @@ const darkEnemies=(()=>{
    turn(a);
    if(a.timer<=0&&d<=6.5)change(a,'wind',25/60,'throw_sign')
   }else if(a.mode==='wind'&&a.timer<=0){
-   turn(a);a.angle=a.o.rotation.y;change(a,'throw',19/60,'throw_st')
+   a.angle=a.o.rotation.y;change(a,'throw',19/60,'throw_st')
   }else if(a.mode==='throw'&&a.timer<=0)change(a,'wait',30/60,'throw_lp');
   else if(a.mode==='wait'&&a.timer<=0)change(a,'pull',42/60,'throw_pull');
   else if(a.mode==='pull'&&a.timer<=0)change(a,'recover',60/60,'throw_ed');
@@ -580,7 +594,7 @@ const darkEnemies=(()=>{
    const across=abs(x)>abs(z);a.dx=across?Math.sign(x):0;a.dz=across?0:Math.sign(z)||1;
    a.range=(across?a.e.pointer&65535:a.e.pointer>>>16)/16;
    if(a.range&&clear(p.x+a.dx*.75,p.z+a.dz*.75)){
-    o.rotation.y=Math.atan2(a.dx,a.dz);cue(o,'attack_st','attack');a.mode='charge'
+    o.rotation.y=Math.atan2(a.dx,a.dz);cue(o,'attack_st','attack');change(a,'charge',0)
    }
   }
   if(a.mode==='charge'){
@@ -591,7 +605,7 @@ const darkEnemies=(()=>{
    if(hypot(p.x-a.x,p.z-a.z)<=step){p.x=a.x;p.z=a.z;a.mode='idle';release(o)}
    else{p.x-=step*a.dx;p.z-=step*a.dz}
   }
-  contact(p,.71,false)
+  touches(a,.71,false)
  }
  function blade(a,d,dt){
   let t=dt*60;
@@ -599,15 +613,16 @@ const darkEnemies=(()=>{
    const [dir,count,speed]=a.rail[a.index];
    if(dir===254){a.index-=count;continue}
    const n=Math.min(count-a.frame,t);
-   if(dir!==255){
+   a.sliding=dir!==255;
+   if(a.sliding){
     const r=dir*pi/16;
     a.p.x+=sin(r)*speed*n/4096;a.p.z-=cos(r)*speed*n/4096;
-    a.o.rotation.y=r
+    a.o.rotation.y=pi-r
    }
    t-=n;a.frame+=n;
    if(a.frame>=count){a.index++;a.frame=0}
   }
-  contact(a.p,.72,false)
+  touches(a,.72,false)
  }
  function firebar(e){
   const x=e.x/16,z=e.y/16,count=Math.min(8,e.type2>>>8&255);
@@ -624,6 +639,9 @@ const darkEnemies=(()=>{
   a.parts.forEach((o,i)=>{
    const radius=(14+i*12)/16,p=o.position;
    p.x=a.x+sin(angle)*radius;p.z=a.z-cos(angle)*radius;
+   p.y=ground(p.x,p.z)+.07;
+   o.rotation.order='YXZ';o.rotation.y=pi/2-angle;
+   o.rotation.x=-.26*radius/6;
    if(dt)contact(p,.54,false)
   })
  }

@@ -26,6 +26,12 @@ The return drop from Cloud Tops reaches (88,72), a tile south of the current. To
 
 ## Optional paths on the ascent
 
+* **Rock Chuchu.** At (392,520), break the rock with a bomb or the Rock Breaker technique. Give the exposed Chuchu eight ticks before striking again. Arrows bounce off the intact rock.
+* **Bomb Peahat.** The bomb tumbles toward the spot where Link stood at release. Step away from the landing spot while it falls.
+* **Spark.** The orange ball in the Digging Cave follows the edges of its passage. Throw the Boomerang for a Fairy after a short delay. Sword swings and bombs leave the Spark intact.
+* **Red Wisp.** Follow its movement along the wall before throwing the Boomerang. After a curse, the Wisp returns to its starting point and becomes visible twelve ticks before it can touch Link again.
+* **Rupee Like.** Step back when the false red Rupee opens. A successful bite in the upper cave takes up to 20 Rupees. You can attack once its body comes out.
+
 These are the detours in the [Palace of Winds walkthrough](https://www.zeldadungeon.net/the-minish-cap-walkthrough/palace-of-winds/). The controls below are the default keyboard bindings. Each coordinate is local to the current room.
 
 1. **Red Wisp and the north wall.** From the dark entrance take the northeast stairs. Face the red Wisp on the west side and hold **F** to draw it into the Gust Jar. Arrows and the Boomerang work too. A sword strike passes through it. Touching it prevents attacks for ten seconds of game time. Break the jars for bombs, then set a bomb at the north wall between the stones at (152,24). Through the opening, break the jars south of the chest at (120,88) for **50 Mysterious Shells**.
@@ -65,6 +71,8 @@ The scene uses the project’s extracted LA stone tablets, rocks, quartz, cave m
 
 ## Verification and limits
 
+The current local walkthrough uses `node proof/src/sky-moving-tool-test.cjs veil-walkthrough` with `PICORI_RELEASE` set to the absolute path of `src`. It waits for walking item actions to finish and follows the eastbound Wisp before throwing. The original stationary aim now misses. All detour assertions remain in place. The [enemy guide](EnemyGuide.md) also covers the isolated shell, Fairy and curse checks.
+
 In Hallway 2F (`h51_0`), the low divider follows nine blocked tiles to its east wall junction. The [room renderer](../src/sky-art.js) seats the cave rocks on the stonework and leaves both south openings clear. The geometry test (`proof/src/veil-hallway-geometry-test.cjs`) checked all 420 cells across both USA layers, the rocks, pots, chest, stairs and both exits on first entry and with a completed save. The side-by-side views (`proof/src/veil-hall-comparison.png`) show the chest closed and open from the same camera angle.
 
 The [last two heart routes](WoodsAndVeilTour.md#final-hearts-before-vaati) include the shortcut from the crest. After the east bank Forest Minish completes fusion 31, walk left off the west-facing ledge at (184,536) into the lower pool and swim to the newly exposed digging entrance. The pre-clear test (`proof/src/dark-hearts-test.cjs`) checks the jump by keyboard and tap, the heart, 50 shells and the tunnel exit.
@@ -75,6 +83,6 @@ Run `node src/sky-veil-test.cjs` from the workspace. The test (`proof/src/sky-ve
 
 The test independently checks the USA cartridge commands for the hidden actor, the door’s fusion and synchronization, both stone leaves and Ezlo’s message. It also checks the restored summit actor, its full motion cycle and the first sound cue. The importer’s `summit_reference()` reads graphics group 48 into the BG1 reference (`proof/src/sprite_refs/sky-veil-crown.png`). Run `node src/sky-art-review.cjs 5 1` to recreate both comparison sheets.
 
-Run `node src/sky-veil-walkthrough-test.cjs` to replay the detour checks (`proof/src/sky-veil-walkthrough-test.cjs`). One run starts at the Red Wisp, opens the north wall, collects both shell chests, completes the two formations with ordinary controls, reloads after moving the four small stones, digs for 50 Rupees and reaches the crest. Separate starts check the Valley enemies, Wisp curse, upper caves after fusion 19 and ranch route after fusion 29. The two fusion outcomes are set at the start of those tests. The [postgame trip](WoodsAndVeilTour.md) earns the matches in play. Run `node src/sky-art-review.cjs 8` to render the four comparisons.
+The moving-item wrapper runs the detour checks in `proof/src/sky-veil-walkthrough-test.cjs`. One run starts at the Red Wisp, opens the north wall, collects both shell chests, completes the two formations with ordinary controls, reloads after moving the four small stones, digs for 50 Rupees and reaches the crest. Separate starts check the Valley enemies, Wisp curse, upper caves after fusion 19 and ranch route after fusion 29. The two fusion outcomes are set at the start of those tests. The [postgame trip](WoodsAndVeilTour.md) earns the matches in play. Run `node src/sky-art-review.cjs 8` to render the four comparisons.
 
 The [shared combat controller](../src/sky-actors.js) adapts enemy attacks to the available meshes and animations. The tests do not establish frame-by-frame equivalence of combat, camera shake, sound or dialogue timing.

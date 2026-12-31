@@ -33,6 +33,12 @@ After all four switches, use the stairs at (504,340) between the trees. Walk aro
 
 See also the [five beanstalks](Beanstalks.md), [Blade Brothers](DojoRooms.md), [Goron Cave and Biggoron](GoronCave.md) and [partner side quests](FuserRooms.md).
 
+## Fighting golden enemies
+
+The golden body brightens as an attack starts. Wait for all three shots from a Golden Octorok before crossing its lane. The Golden Rope changes direction at right angles during its rush. A Golden Tektite braces, then leaps high enough to pass over Link. Watch its shadow and step out of the landing area. It can correct its course during the jump and spring up again after a short pause.
+
+The [golden enemy controller](../src/town-golden.js) keeps the reward tied to the fusion record while the Tektite uses its own launch, airtime and landing clips. The local combat check follows a 38-tick jump and the 20-tick landing pause. The launch velocity and gravity come from the supplied USA `tektiteGolden.c`. The timing of the 3D preparation pose is an adaptation.
+
 ## Data and checks
 
 The golden enemy test (`proof/src/town-golden-test.cjs`) checks the three Golden Tektites, two Golden Octoroks and a Golden Rope. The Tektite reward follows the variant in the supplied `tektiteGolden.c`. Defeating an enemy clears its map marker. Pick up the Rupee before leaving the room to collect the money. Reloading after pickup preserves both the balance and the enemy’s defeat.

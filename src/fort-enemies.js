@@ -11,7 +11,7 @@ const fortEnemies=(()=>{
   39:['Wizzrobe','EnemyWizzrobe',1.43,3],66:['Stalfos','EnemyStalfosGreen',1.4,2],
   67:['Flying Skull','ObjSkullStone',.69,1]
  };
- let wave,movingHand,boomerang,throwPose=false;
+ let wave,movingHand,boomerang,shock,throwPose=false;
  // Minish combat rooms and boss arenas retain their own rules.
  function canThrow(){
   if(!dungeon.town?.boomerang||!toolsAvailable())return false;
@@ -23,19 +23,63 @@ const fortEnemies=(()=>{
   return true
  }
  function reset(){
+  for(const a of actors)a.ink?.forEach(m=>m.dispose());
   for(const s of skulls)s.o.geometry.dispose();
   skulls.length=0;
   torches.length=0;
-  wave=boomerang=null;throwPose=false;actors.length=shots.length=0
+  wave=boomerang=shock=null;throwPose=false;actors.length=shots.length=0
  }
  const living=id=>[...roadEnemies.enemies,...windCombat.targets.filter(e=>e.id!==43),...actors].filter(e=>e.id===id&&e.hp).length;
  const cleared=()=>!!wave&&wave.every(e=>enemyLife.defeated(e));
+ // Keep the extracted diffuse details. Separate the two hand colours,
+ // blue Stalfos and the skull's eye sockets on actor-local materials.
+ function dress(a){
+  if(a.id===13||a.id===39)return;
+  a.ink=[];
+  const palette=a.id===66?(a.e.subtype===66&&a.e.type?'1.,.25,.12':'.47,.78,1.18'):
+   a.id===26?'.55,.32,1.':a.id===35?'1.45,.17,.085':'';
+  for(const mesh of a.o.children)if(mesh.isMesh){
+   const m=mesh.material=mesh.material.clone();a.ink.push(m);
+   if(palette||a.id===67||a.id===28){
+    const color=palette?`diffuseColor.rgb=vec3(${palette})*luma;`:
+     a.id===67?`
+      float sockets=1.-smoothstep(.012,.042,luma);
+      diffuseColor.rgb=mix(vec3(.11,.1,.14),vec3(1.,.91,.73),smoothstep(.045,.23,luma));
+      diffuseColor.rgb*=1.-sockets*.89;
+      totalEmissiveRadiance*=sockets;`:`
+      float face=smoothstep(.32,.68,diffuseColor.b/max(.001,diffuseColor.r));
+      diffuseColor.rgb=mix(vec3(1.,.37,.009),vec3(.039,.012,.018),face);
+      totalEmissiveRadiance*=1.-face;`;
+    m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      float luma=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));
+      ${color}
+     `)
+    };
+    m.customProgramCacheKey=()=> 'fort-'+(palette||a.id)
+   }
+  }
+ }
+ function pulse(a,color,strength){
+  for(const m of a.ink)m.emissive.setHex(color).multiplyScalar(strength)
+ }
+ function flash(parent,n){
+  const rays=(impactModels??=buildImpactModels()).flashes,o=group(parent);
+  for(let i=0;i<n;i++){
+   const ray=rays[i%2].clone(),yaw=i*2*pi/n;
+   ray.rotation.z=yaw;ray.position.set(-sin(yaw)*.69,cos(yaw)*.69,0);
+   ray.scale.set(.11,i%2?.28:.47,.11);o.add(ray)
+  }
+  o.rotation.x=-pi/4;return o
+ }
  function create(e){
   const id=e.subtype;
   if(e.kind==='enemy'&&id===73){
    const x=(e.y&63)+.5,z=(e.y>>6&63)+.5;
    const o=group(active,x,groundHeight(x,z)+.79,z);
-   shrineFire(o,0,0,0,.81);torches.push({o,p:o.position,time:1.34+.5*torches.length});return
+   const flame=shrineFire(o,0,0,0,.81);
+   torches.push({o,flame,p:o.position,time:e.type*4/60,period:e.type*4/60});return
   }
   if(e.kind!=='enemy'||!models[id]||enemyLife.defeated(e))return;
   const [name,key,size,hp]=models[id];
@@ -43,17 +87,28 @@ const fortEnemies=(()=>{
   const o=asset(key,active,x,z,size,h+.03),shade=shadow(active,x,z,.41);
   o.userData.rom=e.addr;o.userData.name=name;
   const a={o,shade,id,hp,e,p:o.position,home:o.position.clone(),mode:'idle',age:0,time:.41+.09*actors.length,hit:0};
-  a.air=0;actors.push(a);
+  a.air=0;actors.push(a);dress(a);
   if(id===67&&!e.type){
    registerRock((z|0)*W+(x|0),o);o.userData.skull=a;o.userData.name='Lift skull'
   }
-  if(id===26){a.o.visible=a.shade.visible=false;a.time=2.3}
+  if(id===26){a.o.visible=a.shade.visible=false;a.time=e.type2&255}
   if(id===28){
    const dir=(e.type2&31)*pi/16;
-   a.dx=Math.round(sin(dir));a.dz=-Math.round(cos(dir));a.time=2
+   a.dx=Math.round(sin(dir));a.dz=-Math.round(cos(dir));a.time=2;
+   a.arcs=flash(active,10)
   }
-  if(id===39)cue(o,'popup',null,.51);
-  if(id===13){a.trail=[];a.tail=[.63,.48,.36].map(d=>asset('EnemyTail',active,x,z,d,h+.06))}
+  if(id===39){
+   cue(o,'popup',null,40/60);a.time=56/60;
+   a.charge=windOrb();a.charge.visible=false
+  }
+  if(id===13){
+   a.trail=[];a.heading=Math.floor(gameRandom()*32);a.time=0;a.turns=0;
+   a.tail=[.63,.48,.36].map((d,i)=>{
+    const seg=asset('EnemyTail',active,x,z,d,h+.06);
+    seg.traverse(m=>{if(m.isMesh)shrineTint(m,[0xf7b865,0xe27551,0xef4449][i])});
+    return seg
+   })
+  }
   earlyEnemyMotion.bind(o,a)
  }
  function spawn(rows,append=false){
@@ -97,6 +152,8 @@ const fortEnemies=(()=>{
    burst('chip',p.x,p.y+.46,p.z,.31);sound('crack');return
   }
   enemyLife.kill(a.e);a.shade.visible=false;
+  if(a.arcs)a.arcs.visible=false;
+  if(a.charge)a.charge.visible=false;
   for(const seg of a.tail||[])seg.visible=false;
   if(a.id===39)cue(o,'vanish_st',null,.38);
   else cue(o,a.id===66?'dead_f':a.id===13?'dead01':'dead',null,.43);
@@ -234,33 +291,49 @@ const fortEnemies=(()=>{
   if(a.mode==='idle'){
    if(!a.e.type||tiny||d>3)return;
    if(a.e.type>1){
-    a.o.visible=false;a.id=66;a.hp=2;
+    a.o.visible=false;a.id=66;a.hp=2;a.ink.forEach(m=>m.dispose());
     a.o=asset('EnemyStalfosGreen',active,a.p.x,a.p.z,1.43,a.p.y);a.p=a.o.position;
-    a.o.userData.rom=a.e.addr;earlyEnemyMotion.bind(a.o,a);next(a,'idle',.6,'jump_ed');return
+    a.o.userData.rom=a.e.addr;dress(a);earlyEnemyMotion.bind(a.o,a);next(a,'idle',.6,'jump_ed');return
    }
    next(a,'shake',.5)
   }else if(a.mode==='shake'){
-   a.o.rotation.z=.21*sin(94*a.age);
-   if(a.time<=0){a.o.rotation.z=0;aimAt(a);next(a,'rise',16/60)}
+   a.o.rotation.z=.21*sin(94*a.age);pulse(a,0xff3914,.66+.44*cos(a.age*48));
+   if(a.time<=0){a.o.rotation.z=0;next(a,'rise',6/60)}
   }else if(a.mode==='rise'){
-   a.air=Math.min(.57,a.age*5.7);
+   // FlyingSkull locks Link's position at the top of its six-pixel
+   // rise, then holds that direction through ten more frames.
+   a.air=Math.min(6/16,a.age*60/16);
+   if(a.time<=0){aimAt(a);next(a,'aim',10/60);pulse(a,0xff4412,.83)}
+  }else if(a.mode==='aim'){
    if(a.time<=0)next(a,'fly',1.33)
   }else if(a.mode==='fly'){
    a.o.rotation.x+=dt*6;
    if(!move(a,dt*6.65)||contact(a.p,.75)||a.time<=0)crack(a)
   }
  }
+ function windOrb(){
+  const o=group(active);
+  shrineModel('ObjBlueQuartz',o,0,0,.37,.45,.37,-.21,0,0xfbfff4,0x71ffc8);
+  for(let i=0;i<3;i++){
+   const vane=group(o);vane.rotation.y=i*2*pi/3;
+   shrineModel('ObjBlueQuartz',vane,.29,0,.13,.14,.53,-.08,.22,0xc3fff3,0x39caa5)
+  }
+  return o
+ }
  function fire(a,magic){
   const p=a.p;
-  aimAt(a);
-  const o=asset(magic?'ObjBlueQuartz':'ObjStalfosBoneWeapon',active,p.x,p.z,magic?.51:.43,p.y+.67);
-  if(magic)o.traverse(k=>{if(k.isMesh)shrineTint(k,0xc0eaff,0x307ded)});
-  shots.push({o,dx:a.dx,dz:a.dz,age:0,magic})
+  if(!a.charge)aimAt(a);
+  const o=a.flame?shrineFire(active,p.x,p.y,p.z,1.13):magic?windOrb():asset('ObjStalfosBoneWeapon',active,p.x,p.z,.43);
+  o.position.set(p.x,a.flame?p.y:p.y+.67,p.z);
+  const speed=a.flame?[128,256,384,512][Math.floor(gameRandom()*4)]*60/4096:5;
+  shots.push({o,dx:a.dx,dz:a.dz,age:0,speed,magic})
  }
  function missiles(dt){
   for(let i=shots.length-1;i>=0;i--){
    const s=shots[i],p=s.o.position;
-   p.x+=dt*s.dx*5;p.z+=dt*s.dz*5;s.o.rotation.z+=dt*9;s.age+=dt;
+   p.x+=dt*s.dx*s.speed;p.z+=dt*s.dz*s.speed;s.age+=dt;
+   if(s.magic)s.o.rotation.y+=dt*13;
+   else s.o.rotation.z+=dt*9;
    if(s.age<2.2&&!contact(p,.62,true)&&p.x>0&&p.x<W&&p.z>0&&p.z<H&&groundCodes[(p.z|0)*W+(p.x|0)]!==15)continue;
    burst('chip',p.x,p.y,p.z,.22);s.o.removeFromParent();shots.splice(i,1)
   }
@@ -358,20 +431,38 @@ const fortEnemies=(()=>{
    else if(d>2&&d<6)move(a,dt*.81)
   }else if(a.mode==='wind'&&a.time<=0){
    if(ranged){fire(a,false);next(a,'idle',1.85,'jump_ed')}
-   else{aimAt(a);next(a,'leap',.55,'jump_lp')}
+   else{aimAt(a);next(a,'leap',51/60,'jump_lp')}
   }else if(a.mode==='leap'){
-   a.air=Math.max(0,1.04*sin(pi*a.age/.55));move(a,dt*4.18);
-   if(a.time<=0){contact(a.p,1.06);next(a,'idle',1.28,'jump_ed')}
+   // Stalfos actions 5–7. Commit to one heading until the apex, hang
+   // for 15 ticks, then drop vertically at four pixels per tick.
+   const ticks=60*a.age,t=Math.min(27,ticks);
+   a.air=Math.max(0,(2.5*t-24/512*t*(t-1)-4*Math.max(0,ticks-42))/16);
+   if(ticks<27+60*dt)move(a,1.5*Math.min(dt*60,27-ticks+60*dt)/16);
+   if(a.time<=0){
+    a.air=0;contact(a.p,1.06);burst('chip',a.p.x,a.p.y,a.p.z,.46);
+    sound('roadLand');next(a,'idle',2,'jump_ed')
+   }
   }
  }
- function wizard(a,d){
+ function wizard(a){
+  if(a.mode==='cast'){
+   a.charge.position.set(a.p.x+a.dx*.59,a.p.y+.75,a.p.z+a.dz*.59);
+   a.charge.rotation.y=a.age*15;
+   a.charge.scale.setScalar(.25+1.23*a.age)
+  }
   if(a.time>0)return;
-  if(a.mode==='idle'){aimAt(a);next(a,'cast',.59,'shot')}
-  else if(a.mode==='cast'){fire(a,true);next(a,'spent',1.1,'wait')}
-  else if(a.mode==='spent')next(a,'hide',.31,'vanish_st');
-  else if(a.mode==='hide'){a.o.visible=a.shade.visible=false;next(a,'gone',.77)}
+  if(a.mode==='idle'){
+   // The wind spell keeps the cardinal direction shown at windup.
+   // WizzrobeWind_Action2 releases it on count 8 of 40.
+   aimAt(a);a.o.rotation.y=Math.round(a.o.rotation.y*2/pi)*pi/2;
+   a.dx=sin(a.o.rotation.y);a.dz=cos(a.o.rotation.y);
+   a.charge.visible=true;a.charge.scale.setScalar(0);next(a,'cast',32/60,'shot')
+  }
+  else if(a.mode==='cast'){a.charge.visible=false;fire(a,true);next(a,'spent',64/60,'wait')}
+  else if(a.mode==='spent')next(a,'hide',40/60,'vanish_st');
+  else if(a.mode==='hide'){a.o.visible=a.shade.visible=false;next(a,'gone',(32+Math.floor(gameRandom()*64))/60)}
   else{
-   a.o.visible=a.shade.visible=true;next(a,'idle',.81,'popup')
+   a.o.visible=a.shade.visible=true;next(a,'idle',56/60,'popup')
   }
  }
  function* grabbed(a){
@@ -385,49 +476,87 @@ const fortEnemies=(()=>{
   const high=a.id===26;
   if(a.mode==='idle'){
    if(!high){
-    aimAt(a);move(a,dt*.94);
+    aimAt(a);if(d>.35)move(a,dt*0x60*60/4096);
     if(d>3.3)return
    }
    if(a.time<=0){
     a.o.visible=a.shade.visible=true;
-    if(high){a.p.copy(hero.position);a.air=3.72}
-    aimAt(a);next(a,'warning',.83,'fly_attack_sign')
+    if(high){a.p.copy(hero.position);a.air=128/16}
+    aimAt(a);next(a,'warning',high?90/60:.83,'fly_attack_sign')
    }
-  }else if(a.mode==='warning'&&a.time<=0){
-   if(!high)aimAt(a);next(a,'grab',.52,'fly_attack')
+  }else if(a.mode==='warning'){
+   pulse(a,high?0x512eb2:0xec3219,.14+.14*sin(23*a.age));
+   if(a.time>0)return;
+   pulse(a,0,0);
+   if(!high)aimAt(a);
+   next(a,'grab',high?43/60:2+Math.floor(gameRandom()*4),'fly_attack')
   }else if(a.mode==='grab'){
-   if(high)a.air=3.72*Math.max(0,1-a.age/.52);
-   else move(a,dt*4.3);
-   if(d<.71&&!hurt&&!rolling&&!tiny&&a.air<.5&&onHeroLevel(groundHeight(a.p.x,a.p.z))&&!guardIncoming(a.p.x-hero.position.x,a.p.z-hero.position.z)){
+   if(high)a.air=Math.max(0,(128-3*a.age*60)/16);
+   else{
+    // WallMaster2 adjusts the chase every fourth tick.
+    if(Math.floor(a.age*15)>Math.floor((a.age-dt)*15))aimAt(a);
+    move(a,dt*0xc0*60/4096)
+   }
+   if(distance(a.p)<.71&&!hurt&&!rolling&&!tiny&&a.air<.5&&onHeroLevel(groundHeight(a.p.x,a.p.z))&&!guardIncoming(a.p.x-hero.position.x,a.p.z-hero.position.z)){
     begin(grabbed(a));return
    }
-   if(a.time<=0){a.air=0;next(a,'miss',1.16,'wait')}
+   if(a.time<=0){a.air=0;next(a,'miss',high?.5:2.5,'wait')}
   }else if(a.mode==='miss'&&a.time<=0){
-   if(high)a.o.visible=a.shade.visible=false;
-   next(a,'idle',high?1.8:1.04)
+   if(high)next(a,'lift',80/60,'fly_return');
+   else next(a,'idle',1)
+  }else if(a.mode==='lift'){
+   a.air=2*a.age*60/16;
+   if(a.time<=0){a.o.visible=a.shade.visible=false;next(a,'idle',a.e.type2&255)}
   }
  }
- function patrol(a,d,dt){
-  const worm=a.id===13;
-  if(!a.dx&&!a.dz||worm&&a.time<=0){
-   if(worm&&d<4)aimAt(a);
-   else{a.dx=1;a.dz=0}
-   a.time=1.28
+ function worm(a,dt){
+  // Moldorm turns in 1/32 circles, changing curvature every eighth
+  // turn. Each segment replays its predecessor's last eight ticks.
+  const tr=a.trail;
+  for(let left=dt*60;left>1e-8;left--){
+   const ticks=Math.min(1,left);
+   if(!a.turnTime||a.turnTime<=1e-8){
+    if(!(a.turns++%8))a.turn=gameRandom()<.5?1:-1;
+    a.heading=(a.heading+a.turn)&31;a.turnTime=(a.turnTime||0)+4
+   }
+   a.turnTime-=ticks;
+   for(let i=0;i<4;i++){
+    const yaw=a.heading*pi/16;
+    a.dx=sin(yaw);a.dz=cos(yaw);
+    if(move(a,ticks/16))break;
+    a.heading=(a.heading+a.turn*8)&31
+   }
+   a.o.rotation.y=a.heading*pi/16;
+   a.pathClock=(a.pathClock||0)+ticks;
+   if(a.pathClock<1)continue;
+   a.pathClock--;
+   const point=tr.length===25?tr.pop():{};
+   point.x=a.p.x;point.z=a.p.z;point.yaw=a.o.rotation.y;
+   point.y=groundHeight(point.x,point.z)+.04;tr.unshift(point)
   }
-  const wall=!move(a,dt*(worm?2.54:60/16));
-  if(wall||!worm&&a.time<=0){
+  a.tail.forEach((v,i)=>{
+   const q=tr[(i+1)*8];v.visible=!!q;
+   if(q){v.position.set(q.x,q.y,q.z);v.rotation.y=q.yaw;contact(v.position,.54)}
+  });
+  contact(a.p,.75)
+ }
+ function spark(a,dt){
+  const wall=!move(a,dt*60/16);
+  if(wall||a.time<=0){
    // Spark tracks the left or right edge according to its USA subtype.
-   const dx=a.dx,turn=worm||!!a.e.type===wall?1:-1;
+   const dx=a.dx,turn=!!a.e.type===wall?1:-1;
    a.dx=-a.dz*turn;a.dz=dx*turn;a.time=2
   }
   a.o.rotation.y=Math.atan2(a.dx,a.dz);
-  if(worm){
-   const tr=a.trail;
-   if(!tr.length||tr[0].distanceTo(a.p)>.087)tr.unshift(a.p.clone());
-   if(tr.length>24)tr.pop();
-   a.tail.forEach((v,i)=>{v.position.copy(tr[Math.min(tr.length-1,(i+1)*6)]);v.rotation.y=a.o.rotation.y})
-  }else a.air=.22+.08*sin(time*6);
-  contact(a.p,.75)
+  a.air=.22+.08*sin(time*6);
+  const charge=.5+.5*cos(a.age*46);
+  pulse(a,0xff9507,.17+.36*charge);
+  a.arcs.rotation.z=a.age*4;a.arcs.scale.setScalar(.54+.24*charge);
+  a.arcs.position.set(a.p.x,groundHeight(a.p.x,a.p.z)+a.air+.36,a.p.z);
+  const before=hp;
+  if(contact(a.p,.75)&&hp<before){
+   shock??=flash(active,14);shock.life=.4;shock.visible=false
+  }
  }
  function boomerangFrame(dt){
   if(hero.animation.name!=='throw'||!hero.animation.cue)throwPose=false;
@@ -435,6 +564,13 @@ const fortEnemies=(()=>{
  }
  function update(dt){
   checkWave();
+  if(shock){
+   shock.visible=(shock.life-=dt)>0;
+   if(shock.visible){
+    shock.position.copy(hero.position);shock.position.y+=.74;
+    shock.rotation.z=shock.life*23;shock.scale.setScalar(1.11+.28*sin(67*shock.life))
+   }
+  }
   flames.outdoorPacci.update(dt);looseSkulls(dt);
   for(const a of actors)if(a.fairy>0&&(a.fairy-=dt*60)<=0)itemDrops.spawn(96,a.p.x,a.p.z);
   if(room==='fort25'&&wave)for(const e of wave)if(enemyLife.defeated(e))dungeon.fort.flags[e.x===48?53:56]=true;
@@ -448,15 +584,23 @@ const fortEnemies=(()=>{
    else if(!tiny){
     if(a.id===66)skeleton(a,d,dt);
     if(a.id===35||a.id===26)hand(a,d,dt);
-    if(a.id===13||a.id===28)patrol(a,d,dt);
-    if(a.id===39)wizard(a,d)
+    if(a.id===13)worm(a,dt);
+    if(a.id===28)spark(a,dt);
+    if(a.id===39)wizard(a)
    }
    if(sequence)return true;
-   const y=groundHeight(a.p.x,a.p.z);a.p.y=y+.04+a.air;rockShadow(a.shade,a.p,y)
+   const y=groundHeight(a.p.x,a.p.z);a.p.y=y+.04+a.air;rockShadow(a.shade,a.p,y);
+   if(a.id===26&&(a.mode==='warning'||a.mode==='grab')){
+    const width=a.mode==='warning'?.82+.73*a.age/1.5+.08*sin(a.age*17):1.55;
+    a.shade.scale.set(width,.81*width,1)
+   }
   }
   for(const t of torches){
-   if(dungeon.fort.flags[66]||!dungeon.fort.engaged.fort35)break;
-   if((t.time-=dt)<=0&&distance(t.p)>2){fire(t,true);t.time=3}
+   // TorchTrap only counts down while the target is outside 32 px.
+   t.flame.visible=!dungeon.fort.flags[66];
+   if(!t.flame.visible||!dungeon.fort.engaged.fort35||distance(t.p)<=2)continue;
+   if((t.time-=dt)<=0){fire(t,true);t.time+=t.period}
+   t.flame.scale.x=t.flame.scale.z=.81+.69*Math.max(0,1-t.time/.4)
   }
   missiles(dt);return !!sequence
  }

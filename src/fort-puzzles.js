@@ -1,4 +1,77 @@
 'use strict';
+// The sensor blades in the Fortress and the library caves share one
+// attack. Keep the LA material palette separate from hit positions.
+const bladeTraps=(()=>{
+ const ramps=new WeakMap();
+ function signal(o){
+  const surfaces=[];
+  o.traverse(m=>{
+   if(!m.isMesh)return;
+   const base=m.material;
+   if(!ramps.has(base)){
+    const palette=[base];
+    for(let i=1;i<=8;i++){
+     const mat=base.clone();
+     mat.emissive.setHex(0xff7c20);mat.emissiveIntensity=i/16;
+     palette.push(mat)
+    }
+    ramps.set(base,palette)
+   }
+   surfaces.push({m,palette:ramps.get(base)})
+  });
+  return amount=>{
+   const level=Math.max(0,Math.min(8,Math.round(amount*8)));
+   for(const {m,palette} of surfaces)m.material=palette[level]
+  }
+ }
+ // SensorBladeTrap, USA 0xCD3D4 and 0xCD3DC. The two halves of
+ // the record give independent travel limits in pixels.
+ function sensor(e,dt){
+  const a=e.actor,rig=e.blade||a,p=a.position,h=hero.position,dx=h.x-p.x,dz=h.z-p.z;
+  if(e.phase==='idle'&&Math.min(abs(dx),abs(dz))<=14/16&&onHeroLevel(p.y-.04)){
+   const across=abs(dx)>abs(dz);
+   e.u=across?Math.sign(dx):0;e.v=across?0:Math.sign(dz)||1;
+   const range=across?e.record.pointer&65535:e.record.pointer>>>16;
+   if(range&&valid(p.x+e.u*.75,p.z+e.v*.75)){
+    e.range=range/16;e.phase='attack';a.rotation.y=Math.atan2(e.u,e.v);
+    cue(rig,'attack_st','attack')
+   }
+  }
+  if(e.phase==='attack'){
+   const speed=(0x100+0x80*e.record.type)*60/4096;
+   const step=Math.min(speed*dt,e.range),x=p.x+e.u*step,z=p.z+e.v*step;
+   const clear=valid(x,z)&&abs(groundHeight(x,z)-p.y)<.58;
+   if(clear){p.x=x;p.z=z;e.range-=step}
+   e.glow(.38+.62*Math.max(0,1-e.range/1.2));
+   if(!clear||e.range<=0){
+    e.phase='return';a.rotation.y+=pi;cue(rig,'attack_ed','wait');e.glow(1);
+    return true
+   }
+  }else if(e.phase==='return'){
+   const step=0xc0*60/4096*dt;
+   e.glow(0);
+   if(hypot(p.x-e.x,p.z-e.z)<=step){p.x=e.x;p.z=e.z;e.phase='idle';release(rig)}
+   else{p.x-=e.u*step;p.z-=e.v*step}
+  }
+  return false
+ }
+ // Static assets have a floor origin. Spin the mesh around its axle
+ // without displacing either endpoint or the projectile hitbox.
+ function axle(o,horizontal){
+  const radius=cache.ObjRollingSpike.size.y/2;
+  o.children[0].position.y=-radius;
+  o.scale.y=o.scale.z=.95;o.rotation.order='YXZ';o.rotation.y=horizontal?0:pi/2;
+  return radius*o.scale.y
+ }
+ function touchesRoller(q,half,horizontal){
+  // 0xFD4C8, 0xFD4D0 and 0xFD4F8. Three pixels across the axle.
+  // gPlayerHitbox and the Minish box are offset towards the north.
+  const h=hero.position,r=tiny?2:6;
+  const dx=abs(q.x*16-Math.floor(h.x*16)),dz=abs(q.z*16-Math.floor(h.z*16)+(tiny?1:3));
+  return dx<=(horizontal?half*16:3)+r&&dz<=(horizontal?3:half*16)+r
+ }
+ return {signal,sensor,axle,touchesRoller}
+})();
 // Fortress of Winds. Flags are the area-local USA numbers. The 0x8000
 // room flags (plates, moving bridges and battle triggers) are separate.
 const fortPuzzles=(()=>{
@@ -340,9 +413,9 @@ const fortPuzzles=(()=>{
    // The projectile carries its own signed travel and 8.8 speed.
    const half=(e.type+1)/2,y=ground(x,z+half);
    const o=asset('ObjRollingSpike',active,x,z+half,-2*half,y+.44);
-   o.scale.y=o.scale.z=.95;o.rotation.order='YXZ';o.rotation.y=pi/2;
+   const radius=bladeTraps.axle(o,false);
    o.userData.rom=e.addr;
-   spikes.push({e,o,x,y,half,dx:(e.pointer<<16>>16)/16,speed:high(e)/4096,age:0});
+   spikes.push({e,o,x,y,half,radius,dx:(e.pointer<<16>>16)/16,speed:high(e)/4096,age:0,glow:bladeTraps.signal(o)});
    return
   }
   const path=fortROM.paths[room][platform?e.type2:e.type];
@@ -351,41 +424,31 @@ const fortPuzzles=(()=>{
   if(platform){
    shrineModel('ObjHeavyRock',o,0,0,w,.32,w,-.31,0,0xcac6a5);
    shrineModel('ObjFloorTipTurtle',o,0,0,w*.95,.09,w*.95,-.04,0,0xffdb94);
-  }else shrineModel('ObjBladeTrap',o,0,0,w,.72,w,.04);
-  (platform?platforms:spikes).push({e,o,w,sensor,platform,path,x,z,index:0,left:path?.[0].frames})
- }
- function sensorStep(a,frames){
-  const q=a.o.position,p=hero.position;
-  if(!a.dx&&!a.dz){
-   if(abs(p.x-q.x)<.875)a.dz=Math.sign(p.z-q.z);
-   else if(abs(p.z-q.z)<.875)a.dx=Math.sign(p.x-q.x);
-   else return;
-   a.dx||=0;a.dz||=0;a.returning=false
-  }
-  if(!a.returning){
-   const step=frames*(1+a.e.type*.5)/16,x=q.x+a.dx*step,z=q.z+a.dz*step;
-   const i=Math.floor(z+.7*a.dz)*W+Math.floor(x+.7*a.dx);
-   if(groundCodes[i]===15||abs(x-a.x)>low(a.e)/16||abs(z-a.z)>high(a.e)/16||
-      blocked(x,z))a.returning=true;
-   else{q.x=x;q.z=z}
   }else{
-   const step=frames/16;
-   if(hypot(q.x-a.x,q.z-a.z)<=step){q.x=a.x;q.z=a.z;a.dx=a.dz=0}
-   else{q.x-=a.dx*step;q.z-=a.dz*step}
+   const blade=shrineModel('ObjBladeTrap',o,0,0,w,.72,w,.04);
+   if(sensor){
+    spikes.push({o,sensor,actor:o,blade,record:e,x,z,phase:'idle',glow:bladeTraps.signal(blade)});
+    return
+   }
   }
+  (platform?platforms:spikes).push({e,o,w,platform,path,x,z,index:0,left:path?.[0].frames,
+   glow:platform?null:bladeTraps.signal(o)})
  }
  function track(a,frames){
-  if(a.sensor)return sensorStep(a,frames);
   if(!a.path)return;
   const p=a.o.position;
+  let arrived=false;
   while(frames>0){
    const seg=a.path[a.index],f=Math.min(frames,a.left),len=f*seg.speed/4096,ang=pi*seg.direction/16;
-   if(seg.direction!==255){p.x+=sin(ang)*len;p.z-=cos(ang)*len}
+   if(!(seg.direction&128)){p.x+=sin(ang)*len;p.z-=cos(ang)*len}
    frames-=f;a.left-=f;
    if(a.left<=0){
+    arrived=!(seg.direction&128);
     a.index=(a.index+1)%a.path.length;a.left=a.path[a.index].frames
    }
   }
+  if(!a.platform)a.glow(arrived?1:a.path[a.index].direction&128?0:1-a.left/10);
+  return arrived
  }
  // floatingPlatform.c gUnk_08120658, types 2 and 3. The extra eight
  // pixels on each side of the latter let it dock at both ends of fort18.
@@ -426,19 +489,24 @@ const fortPuzzles=(()=>{
    if(valid(nx,nz)){p.x=nx;p.z=nz;moved=true}
   }
   const hidden=cover(p,dt);
+  let clink=false;
   for(const a of spikes){
    if(a.half){
     const extent=abs(a.dx)+a.speed;
     a.age=(a.age+dt*60*a.speed)%(2*extent);
     const d=Math.min(abs(a.dx),a.age,2*extent-a.age)*Math.sign(a.dx);
-    a.o.position.x=a.x+d;a.o.rotation.x=-d*2.35;
-    if(!hidden&&!hurt&&inside(p.x,p.z,a.o,tiny?.45:.61,a.half+(tiny?.08:.18))&&
+    a.o.position.x=a.x+d;a.o.rotation.x=d/a.radius;
+    a.glow(1-Math.min(abs(d),abs(a.dx-d))/.9);
+    if(!hidden&&!hurt&&bladeTraps.touchesRoller(a.o.position,a.half,false)&&
        abs(ground(p.x,p.z)-a.y)<.55)roadHurt();
     continue
    }
-   track(a,dt*60);a.o.rotation.y+=dt*3;
+   const turn=a.sensor?bladeTraps.sensor(a,dt):track(a,dt*60);
+   if(turn&&distance(a.o.position)<7)clink=true;
+   a.o.rotation.y+=dt*(a.phase==='attack'?12:3);
    if(!hurt&&inside(p.x,p.z,a.o,tiny?.54:.73)&&onHeroLevel(a.o.position.y))roadHurt()
   }
+  if(clink)sound('block')
  }
  function sync(){
   for(const d of gates){

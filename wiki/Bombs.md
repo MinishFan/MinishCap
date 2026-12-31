@@ -12,6 +12,14 @@ The local archive keeps a record of cleared routes for the whole playthrough. En
 
 After receiving the Bomb Bag, walk to the cracked stones between the two shrubs on the north bank of the central path. Face north, place a bomb with **Shift+B** and move away. Walk into the opening. The cave contains two Keese and a chest with 20 Mysterious Shells. Leave at the south edge. The entrance stays open and the chest stays empty on a return visit.
 
+### Dodging Keese
+
+Watch the eyes. A Keese rises and turns its pale eyes amber just before a dive. Step sideways after it turns, face it with the shield raised or cut it down. A cave wall can block the dive. A distant Keese folds its wings and sleeps until Link comes back within seven tiles. The six above the Trilby chest beat their wings separately.
+
+The [cave controller](../src/bomb-caves.js) handles 14 Keese across Central Path, Trilby Highlands and Mt. Crenel rooms 38.8 and 38.11. Each retains the supplied LA rig, wing, attack and death motions. The USA room records and `sub_0804A720` determine the home bounds. `keese.c` supplies the five flight offsets, weighted flight and rest times and 112-pixel wake distance. The 3D dive and retreat are specific to this client. Contact checks the four-pixel half-extents of `gHitbox_8` against Link on the same floor.
+
+Local check `node proof/src/cavern-combat.cjs` compares the 14 records to the supplied cartridge and tests sidestepping, contact, sleep, waking and a partial reload. The matched views in `proof/src/cavern-review-pass2.png` include the two [Lake Hylia rollers](FusionTunnels.md).
+
 ## Route coverage
 
 Coordinates below are **zero-based metatiles** of the manager in the source room. The game uses each original pixel trigger, including the offset entrances in Trilby Highlands. Room identifiers are decimal USA area and room numbers.

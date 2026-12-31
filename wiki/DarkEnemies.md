@@ -62,6 +62,16 @@ The USA Bob-omb code (`proof/assets/GBA-assets/tmc-master/src/enemy/bobomb.c`) s
 
 The Darknut collision handler (`proof/assets/GBA-assets/tmc-master/src/enemy/darkNut.c`) selects action 11 for bomb smoke (`0x16`). File offset `0xCAB10` gives 90, 90, 45 and eight frames for types 0 through 3. The USA collision matrix at `0xB7B74` gives zero damage against the shield and four during exposure. The browser uses its attack recovery state for the exposed window.
 
+## Dodging the castle enemies
+
+- When a **Keaton** stops to listen, sidestep its line. It holds that direction when it bursts forward after 30 ticks. The **bridge soldier** also commits to a line before throwing the ball.
+- Watch the hinge of a **Door Mimic**. Its 18-tick rattle leads into a slam on the opening side. The floor behind the door is safe. A **Flying Pot** only shakes when Link approaches on its floor.
+- A **Wallmaster** marks one landing point, then falls three pixels per tick. Step away from the shadow. A missed grab gives Link time to pass as the hand rises at two pixels per tick.
+- Give **Moldorm** room to turn. Each segment follows the path taken by the head six game ticks after its predecessor. Let the smallest segment pass before crossing.
+- **Sensor blades** flare during a charge. Rail blades cool during a stop. The fire bar flames lean against the sweep and follow the local floor under each flame.
+
+The [shared combat notes](LateEnemyMotion.md) describe the checks for all 22 non-Darknut castle types, including recurring Palace enemies. The local `proof/src/foe-dark-rom.cjs` suite checks the cartridge's hitbox dimensions alongside the castle encounters, timers, gates, retries and reloads.
+
 ## Traps and models
 
 The 17 spinning fire bars place their flames at 14 pixels from the pivot, then at 12-pixel intervals. Room 39’s blade trap follows the direction, duration, pause and loop commands of property 8. Four sensor blades in room 47 charge when Link lines up with them. Two Winders in room 49 trail four flames behind each head. Wisps in room 48 impose a 600-frame item restriction. Watch for Door Mimics in rooms 48 and 53, and for falling hands in room 8.

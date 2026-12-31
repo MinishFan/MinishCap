@@ -94,6 +94,23 @@ The route test (`proof/src/shrine-route-test.cjs`) collects the pieces at (200,6
 10. **Sanctum.** Use the blue warp at the entrance for the fourth Piece of Heart and return through it. Vacuum the web over the left stairs. Push the movable block right and open the chest from the south for 20 Rupees. Go back upstairs, clear the right web and take the east stairs. Aim the Gust Jar west across the pool. After landing, walk around to the shallow south bank and pull the same mushroom from below. Open the boss door with the Big Key.
 11. **[Big Green Chuchu](BigGreenChuchu.md).** Aim the Gust Jar at the base. Orange flashes show the foot shrinking. Move sideways once the Chuchu takes off. When it wobbles, release the jar, dodge the falling head and slash it on the ground. In the last round, watch for consecutive jumps. Take the Earth Element and Heart Container, then use the exit warp. The container adds one heart and fully heals Link. After Ezlo speaks, walk south through the woods and abbey, then [report to Gentari](Village.md#return-to-minish-village).
 
+## Shrine enemies
+
+The shrine has 40 ordinary enemies across 12 rooms. Watch the floor for shadows and dust, especially when approaching the east wing.
+
+| Enemy | What to watch for | How to fight |
+| --- | --- | --- |
+| Sluggula (20) | Seven start on the ground. The other 13 drop when Link comes within two tiles. The shadow gives between 8 and 60 ticks of warning, depending on the room record. | Step out from under the shadow. Allow space for the short slide south on landing, then slash. The fading yellow trail is harmless. |
+| Pesto (5) | Its eyes brighten just before it dives. After its first straight pass it banks, then makes another pass if Link stays close. | Sidestep the dive and slash when the Pesto flies low. Alternatively, keep the Gust Jar aimed at it until it disappears into the nozzle, then release to fire it. Interrupting suction resets the catch. |
+| Puffstool (9) | Four hide under dust. Exposed mushrooms seek open ground and hop twice before dusting up to four tiles. | Vacuum the red cap until it shrinks and turns gold. A fully charged blast also strips it. Slash during the 11-second opening. The cap flashes just before the armour returns. |
+| Mulldozer (6) | Watch for the [bright shell and white puffs](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=1367s) and [yellow tips](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=1392s). It tracks Link while bracing, then charges in a zigzag. | Step away from its line as the shell flashes. Strike during recovery. In the east wing the Small Key falls after all three are defeated. |
+
+[Shrine combat](../src/shrine-fight.js) advances at 60 ticks per game second. The USA routines in `sluggula.c`, `pesto.c`, `puffstool.c` and `mulldozer.c` guide the timing. A Sluggula drops 128 pixels and slides 1, 2 and 6 pixels at the three landing cues. A Pesto takes 10 ticks to aim, then flies at 0.75 pixels per tick for its first 64-tick pass. A Puffstool loses 3 of 240 armour points per suction tick or 40, 120 or 240 per blast. A Mulldozer aims for 48 ticks, turns after eight ticks of charging and changes direction every 16 ticks thereafter. The 3D flight arcs, wall reflections, floor targeting and steering are adaptations.
+
+The shrine uses the supplied Link’s Awakening Zol, Creepee and Hidy meshes and motions. The markings, shrinking cap and raised antennae are local to the shrine. The comparison in `proof/src/canopy-pass3.png` shows two states for each species from the same camera angle before and after the change.
+
+For local verification, run `node proof/src/canopy-combat.cjs` with the supplied USA cartridge. It checks all 40 placement records, the landing offsets at `0xCBDF4`, Puffstool tables at `0xCBFE8`, `0xCBFF8`, `0xCC000` and `0xCC020`, and the Mulldozer patrol table at `0xCEA50`. Battle checks cover contact damage, the Gust Jar, dust placement, recovery, partial room clears and reloads. With `PICORI_RELEASE` set to the absolute path of `src`, `proof/src/shrine-fight-game-test.cjs` and `proof/src/shrine-retry-test.cjs` also exercise the three locked encounters, rewards and retries.
+
 ## Madderpillar
 
 Hit the [dark head with the red nose](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=8s) once. Run to the gold tail as the cyan segments turn red one by one. Wait for the shell to spread, then slash the exposed core. [An orange flash across the entire body](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=22s) confirms a hit. Back away as the shell closes. Avoid the [red rush](https://www.youtube.com/watch?v=oxQkt7x0C6U&t=13s) until the body turns cyan again.

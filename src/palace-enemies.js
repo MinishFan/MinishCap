@@ -51,6 +51,20 @@ function createDungeonCombat(R,route,options={}){
  const flyingHeight=a=>a.id===71?.78:.51;
  const yMatch=(p,h=.61)=>abs(hero.position.y-.04-level(p.x,p.z))<h;
  const alive=a=>a.hp>0&&!a.carry&&a.o.visible&&a.mode!=='cloudless';
+ // Half extents at bytes 6 and 7 of the USA enemy definition's hitbox.
+ // Centre the footprint on the ground anchor. Sprite lift is represented
+ // by the model's height, independently of these two horizontal axes.
+ const footprints={
+  1:[4,4],8:[4,4],31:[4,4],47:[4,4],21:[7,8],70:[7,8],26:[7,4],35:[7,4],23:[2,3]
+ },standard=[6,6];
+ function overlaps(a,x,z,pad=5){
+  const [w,h]=a.body;
+  return abs(a.p.x-x)*16<=w+pad&&abs(a.p.z-z)*16<=h+pad
+ }
+ function touches(a,r,guard=true){
+  if(!a.body)return contact(a.p,r,guard);
+  if(overlaps(a,hero.position.x,hero.position.z))return contact(a.p,2,guard)
+ }
  const fighting=()=>!!wave;
  function reset(){
   for(const a of actors)if(a.armour)for(const mat of a.armour)mat.dispose();
@@ -165,6 +179,7 @@ function createDungeonCombat(R,route,options={}){
   shade.position.y=y+.031;o.userData.name=name;o.userData.rom=e.addr;
   const a={e,id,o,shade,idle,attack,stats,p:o.position,x,z,hp:savedHP??stats.hp,
    owner:monitored===true?wave:monitored||null,age:0,life:0,hit:0,air:0,dx:0,dz:1,mode:'idle',timer:.55+.16*(actors.length%5)};
+  if(!options.temporary&&id!==5)a.body=footprints[id]||standard;
   actors.push(a);
   if(idle)cue(o,idle);
   if(id===34)o.animation.bomber=a;
@@ -189,7 +204,8 @@ function createDungeonCombat(R,route,options={}){
    // robe's cached elemental materials as light gathers in both hands.
    a.accents=o.children.filter(m=>m.isMesh&&/^(eye|hand)_/.test(m.name))
     .map(part=>({part,base:part.material}));
-   tint(o,c,l);
+   if(a.body&&id===39)tint(o,0xc1ff7f,0x2a7309);
+   else tint(o,c,l);
    for(const v of a.accents){v.lit=v.part.material;v.part.material=v.base}
    change(a,'appear',40/60,'popup')
   }
@@ -203,6 +219,7 @@ function createDungeonCombat(R,route,options={}){
    o.userData.skull=a;o.userData.name='Lift skull'
   }
   if(id===71){
+   if(a.body)a.timer=1;
    a.cloud=skyArt.cloud(0,0,0,1.05);o.add(a.cloud);a.cloud.position.y=-.35;
    a.cloudScale=a.cloud.scale.clone()
   }
@@ -263,7 +280,7 @@ function createDungeonCombat(R,route,options={}){
   burst('chip',a.p.x,a.p.y+.38,a.p.z,.65)
  }
  function flip(a){
-  a.flipped=3.1;change(a,'over',a.flipped,'stun');sound('block');
+  a.flipped=a.body?150/60:3.1;change(a,'over',a.flipped,'stun');sound('block');
   a.o.rotation.z=pi;a.air=.8
  }
  function hit(a,power,kind){
@@ -271,6 +288,11 @@ function createDungeonCombat(R,route,options={}){
   const override=options.hit?.(a,power,kind);
   if(override!==undefined)return override;
   const {id,o,p}=a;
+  if(id===1&&a.charged&&['sword','spin','dash'].includes(kind)){
+   sound('block');burst('chip',p.x,p.y+.51,p.z,.47);
+   if(yMatch(p))contact(p,1.35,false);
+   return true
+  }
   if(id===67){fortEnemies.crack(a);return true}
   if(id===51){
    if(kind==='bomb'&&R===palaceROM){
@@ -293,6 +315,7 @@ function createDungeonCombat(R,route,options={}){
    }
   }
   if(id===59&&kind==='flame'){replace(a,0);return true}
+  if(a.castFx)a.castFx.visible=false;
   a.hp=Math.max(0,a.hp-power);a.hit=.29;a.stun=0;
   if(a.owner)state().health[a.e.addr]=a.hp;
   if(a.hp){
@@ -325,12 +348,14 @@ function createDungeonCombat(R,route,options={}){
   }
  }
  function arrow(x,z){
-  for(const a of actors)if(alive(a)&&yMatch(a.p)&&hypot(a.p.x-x,a.p.z-z)<.56&&hit(a,4,'arrow'))return true
+  for(const a of actors)if(alive(a)&&yMatch(a.p)&&
+    (a.body?overlaps(a,x,z,3):hypot(a.p.x-x,a.p.z-z)<.56)&&hit(a,4,'arrow'))return true
  }
  function boomerang(p,seen){
   for(const a of actors){
    const {id,p:q}=a;
-   if(!alive(a)||seen.has(a)||abs(level(q.x,q.z)+.77-p.y)>.55||hypot(q.x-p.x,q.z-p.z)>.53)continue;
+   if(!alive(a)||seen.has(a)||abs(level(q.x,q.z)+.77-p.y)>.55||
+     (a.body?!overlaps(a,p.x,p.z,2.5):hypot(q.x-p.x,q.z-p.z)>.53))continue;
    if(id===28){
     // Spark_OnCollision accepts contact 0x14 and releases one Fairy
     // as the death effect ends, even when Link has full health.
@@ -341,6 +366,7 @@ function createDungeonCombat(R,route,options={}){
    else if([1,21,34,35,39,40,41,59,66,70].includes(id)){
     // USA collision column 0x14. Moblins recover a second earlier.
     a.stun=id===21||id===70?2:3;
+    if(id===1)a.charged=false;
     burst('chip',q.x,q.y+.74,q.z,.47);sound('block')
    }else if([5,30,71,76].includes(id))sound('block');
    else continue;
@@ -364,14 +390,19 @@ function createDungeonCombat(R,route,options={}){
   const {p,id}=a,angle=Math.atan2(a.dx,a.dz);
   const key=({21:'ObjMoblinSpearWeapon',66:'ObjStalfosBoneWeapon',70:'ItemArrow'})[id]||'ObjBlueQuartz';
   const y=level(p.x,p.z)+.68;
-  const o=asset(key,active,p.x,p.z,id===70?.65:id===21?.4:.52,y);
+  const o=a.castFx?lateFoeMotion.element(id):asset(key,active,p.x,p.z,id===70?.65:id===21?.4:.52,y);
+  if(a.castFx){
+   o.visible=true;o.position.set(p.x+.55*a.dx,y,p.z+.55*a.dz);
+   a.castFx.visible=false
+  }
   o.rotation.y=angle;
-  if(mage(id)||id===71){
+  if(!a.castFx&&(mage(id)||id===71)){
    const [c,l]=({39:[0xbeffe0,0x24b58a],40:[0xff8544,0xe73909],41:[0xbbefff,0x177ff9],71:[0xffff96,0xf2bc1f]})[id];
    tint(o,c,l)
   }
   if(id===21)a.weapon.visible=false;
-  shots.push({o,id,dx:a.dx,dz:a.dz,x:p.x,z:p.z,y,speed:id===70?8:5.5,age:0});
+  const limit=!a.body?2.1:id===70?106/60:id===71?180/60:2.1;
+  shots.push({o,id,dx:a.dx,dz:a.dz,x:p.x,z:p.z,y,speed:id===70?8:5.5,age:0,limit});
   sound('spit')
  }
  function missiles(dt){
@@ -379,11 +410,19 @@ function createDungeonCombat(R,route,options={}){
    const s=shots[i],p=s.o.position;
    s.age+=dt;
    p.x+=dt*s.speed*s.dx;p.z+=dt*s.speed*s.dz;
-   if(s.id===66)s.o.rotation.z+=dt*12;
+   if(s.id===66){
+    s.o.rotation.z+=dt*12;
+    if(!options.temporary&&s.age>1){
+     s.speed=0x120*60/4096;
+     const t=s.age-1;
+     p.y=s.y-12*t*t;
+     if(p.y<=s.y-.63)s.limit=s.age
+    }
+   }
    if(mage(s.id)||s.id===71)s.o.rotation.y+=dt*9;
    const wall=!inside(p.x,p.z)||route().code(p.x,p.z)===15;
    const touch=!wall&&contact(p,.59,true,true);
-   if(!touch&&!wall&&s.age<2.1)continue;
+   if(!touch&&!wall&&s.age<s.limit)continue;
    if(touch==='hurt'&&s.id===41&&!sequence)cue(hero,'dmg_b',null,.51);
    if(touch==='hurt'&&s.id===39&&!sequence){
     for(let d=0;d<6;d++){
@@ -476,7 +515,8 @@ function createDungeonCombat(R,route,options={}){
    if(d>3&&d<7)move(a,dt*1.07);
    if(a.timer<=0&&d<=6)change(a,'wind',.68,'throw_sign')
   }else if(a.mode==='wind'&&a.timer<=0){
-   turn(a);a.pulling=false;change(a,'throw',.95,'throw_st')
+   if(!a.body)turn(a);
+   a.pulling=false;change(a,'throw',.95,'throw_st')
   }else if(a.mode==='throw'&&a.timer<=0)change(a,'recover',.91,'throw_ed');
   else if(a.mode==='recover'&&a.timer<=0)change(a,'idle',.91,'wait');
   chain(a,dt)
@@ -511,7 +551,7 @@ function createDungeonCombat(R,route,options={}){
   }else if(a.mode==='aim'&&a.timer<=0)change(a,'dive',1.45);
   else if(a.mode==='dive'){
    a.o.rotation.x+=dt*5;
-   if(!move(a,dt*a.stats.speed*60/4096)||contact(a.p,.71)||a.timer<=0)fortEnemies.crack(a)
+   if(!move(a,dt*a.stats.speed*60/4096)||touches(a,.71)||a.timer<=0)fortEnemies.crack(a)
   }
  }
  function* grabbed(a){
@@ -527,13 +567,15 @@ function createDungeonCombat(R,route,options={}){
   if(a.bait?.visible){
    a.bait.rotation.y+=dt*2;
    if(d>2.42||!yMatch(p))return;
-   a.bait.visible=false;o.visible=true
+   a.bait.visible=false;o.visible=true;
+   if(a.body)a.body=standard
   }
   if(a.flipped){
    a.flipped=Math.max(0,a.flipped-dt);
-   if(!a.flipped){o.rotation.z=0;a.air=0;change(a,'idle',.82,a.idle)}
+   if(!a.flipped){o.rotation.z=o.rotation.x=0;a.air=0;change(a,'idle',.82,a.idle)}
    return
   }
+  if(id===1&&a.body&&d<=72/16&&a.age>=.5&&a.mode==='idle')a.charged=true;
   const ranged=[21,70,71].includes(id)||id===66&&a.e.type;
   if(a.mode==='idle'){
    if(d>=(id===49?10:ranged?8:6))return;
@@ -541,25 +583,38 @@ function createDungeonCombat(R,route,options={}){
    if(!ranged&&!flying(id)&&d>1.4)move(a,dt*Math.min(1.63,a.stats.speed*60/4096));
    if(a.timer<=0&&(d<3.6||ranged||flying(id)||id===30)){
     if(id===34){change(a,'fuse',2.35,'countdown_run');return}
-    change(a,'wind',id===35?.72:id===30?.5:.43,a.attack)
+    if(a.body&&id===70){
+     const angle=Math.round(o.rotation.y/(pi/2))*pi/2;
+     o.rotation.y=angle;a.dx=sin(angle);a.dz=cos(angle)
+    }
+    change(a,'wind',a.body&&id===21?32/60:id===35?.72:id===30?.5:.43,a.attack)
    }
   }else if(a.mode==='wind'&&a.timer<=0){
-   if(ranged){
-    turn(a);fire(a);change(a,'recover',1.36,a.idle)
+   if(id===21&&a.body){
+    // SpearMoblin action 4 carries its spear at speed 0x180. The
+    // weapon stays with its parent and stops when the charge stops.
+    change(a,'rush',1.18,'walk')
+   }else if(ranged){
+    if(!a.body)turn(a);
+    fire(a);change(a,'recover',1.36,a.idle)
    }else{
     const clip=({1:'jump',3:'fly',8:'attack_lp',23:'eat_st',30:'run',35:'fly_attack',49:'glid',66:'jump_lp'})[id];
-    change(a,'rush',id===30?.95:id===49?1.31:.56,clip)
+    change(a,'rush',id===30?(a.body?120/60:.95):id===49?1.31:.56,clip)
    }
   }else if(a.mode==='rush'){
    const leaping=id===1||id===66;
    if(leaping)a.air=Math.max(0,.84*sin(pi*a.age/.56));
-   const speed=id===30?6.24:id===59?2.36:5.48;
+   const speed=id===21?0x180*60/4096:id===30?(a.body?0x1c0*60/4096:6.24):id===59?2.36:5.48;
    if(!move(a,speed*dt,flying(id)))a.timer=0;
    if(!leaping||a.age>=.39){
-    if(id===35&&d<.73&&!hurt&&!rolling&&!above()&&yMatch(p)&&!guardIncoming(p.x-hero.position.x,p.z-hero.position.z)){
+    if(id===35&&(a.body?overlaps(a,hero.position.x,hero.position.z):d<.73)&&!hurt&&!rolling&&!above()&&yMatch(p)&&!guardIncoming(p.x-hero.position.x,p.z-hero.position.z)){
      begin(grabbed(a));return
     }
-    const touch=contact(p,id===59?.97:.82);
+    let touch=touches(a,id===59?.97:.82);
+    if(!touch&&id===21){
+     const x=p.x+a.dx*1.17,z=p.z+a.dz*1.17;
+     if(clear(x,z))touch=contact({x,z},.59)
+    }
     if(touch){
      if(id===30&&touch==='blocked')return flip(a);
      if(id===23&&touch==='hurt'){dungeon.rupees=Math.max(0,dungeon.rupees-10);hud()}
@@ -568,7 +623,7 @@ function createDungeonCombat(R,route,options={}){
    }
    if(a.timer<=0){
     if(leaping)a.air=0;
-    change(a,'recover',.78,id===66?'jump_ed':id===1?'jump_ed':a.idle)
+    change(a,'recover',id===1&&a.body?1:.78,leaping?'jump_ed':a.idle)
    }
   }else if(a.mode==='recover'&&a.timer<=0){
    if(a.weapon)a.weapon.visible=true;
@@ -590,7 +645,7 @@ function createDungeonCombat(R,route,options={}){
     if(direction===254){a.index-=ticks;continue}
     const at=Math.min(ticks-a.frame,frames);a.frame+=at;frames-=at;
     const r=direction*pi/16;
-    a.p.x+=sin(r)*at*speed/4096;a.p.z-=cos(r)*at*speed/4096;
+    if(direction!==255){a.p.x+=sin(r)*at*speed/4096;a.p.z-=cos(r)*at*speed/4096}
     if(a.frame>=ticks){a.frame=0;a.index++}
    }
   }
@@ -606,10 +661,11 @@ function createDungeonCombat(R,route,options={}){
    a.dx=-a.dz*turn;a.dz=dx*turn;a.timer=2
   }
   a.o.rotation.y=Math.atan2(a.dx,a.dz);
-  a.air=.22+.08*sin(time*6);contact(a.p,.72,false)
+  a.air=.22+.08*sin(time*6);touches(a,.72,false)
  }
  function unseat(a){
   a.cloud.visible=false;a.shade.visible=false;
+  if(a.castFx)a.castFx.visible=false;
   change(a,'cloudless',.42,'damage');burst('chip',a.p.x,a.p.y,a.p.z,.64);sound('block')
  }
  function lakitu(a,d,dt){
@@ -631,7 +687,29 @@ function createDungeonCombat(R,route,options={}){
    return
   }
   if(a.pull){a.pull=0;a.cloud.scale.copy(a.cloudScale)}
-  chase(a,d,dt)
+  // Lakitu aims once per bolt, including the optional second throw.
+  // Walking directly under the cloud or out of its rectangle breaks
+  // acquisition, but cannot steer a throw that has already started.
+  if(a.mode==='idle'){
+   if(abs(dx)>0x70/16||abs(dz)>0x50/16||d<=0x28/16){a.timer=1;return}
+   turn(a);
+   if(a.timer>1e-8)return;
+   a.followUp=false
+  }else if(a.mode==='recover'){
+   if(a.timer>1e-8)return;
+   if(!a.followUp){change(a,'idle',180/60,a.idle);return}
+   turn(a)
+  }else if(a.mode==='wind'){
+   if(a.timer<=1e-8){
+    fire(a);
+    a.followUp=!a.followUp&&gameRandom()<.5;
+    change(a,'recover',(a.followUp?15:30)/60,'attack_ed')
+   }
+   return
+  }else return;
+  const angle=Math.round(a.o.rotation.y*16/pi)*pi/16;
+  a.o.rotation.y=angle;a.dx=sin(angle);a.dz=cos(angle);
+  change(a,'wind',.43,a.attack)
  }
  function trap(e){
   const x=e.x/16,z=e.y/16,y=level(x,z);
@@ -659,7 +737,7 @@ function createDungeonCombat(R,route,options={}){
     const w=abs(a.span),offset=w-abs(w-a.t*a.speed%(2*w));
     for(const o of a.parts){
      o.position.x=a.x+Math.sign(a.span)*offset;
-     o.rotation.x=offset*2.35;contact(o.position,.78,false)
+     o.rotation.order='YXZ';o.rotation.x=-Math.sign(a.span)*offset/.41;contact(o.position,.78,false)
     }
    }else{
     // Five Winder segments, eight stored positions per segment. The
@@ -676,6 +754,7 @@ function createDungeonCombat(R,route,options={}){
     for(const [i,o] of a.parts.entries()){
      const row=a.history[i*8];
      if(row)o.position.set(row[0],level(...row)+.065,row[1]);
+     o.rotation.z=.15*sin(time*12-i);o.rotation.x=.15*cos(time*12-i);
      contact(o.position,.59,false)
     }
    }
@@ -719,6 +798,6 @@ function createDungeonCombat(R,route,options={}){
  const music=()=>!!(wave?.m.pointer&65535);
  return {reset,prepare,populate,update,open,objective,recover,fighting,music,
   strike,arrow,boomerang,cane,dash,flame,actors,traps,shots,
-  spawn,trap,turn,move,enemyContact:contact,clear,change,chain,tint,hit,grabbed}
+  spawn,trap,turn,move,enemyContact:contact,touches,overlaps,clear,change,chain,tint,hit,grabbed}
 }
 const palaceEnemies=createDungeonCombat(palaceROM,()=>palace);

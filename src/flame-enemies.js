@@ -13,29 +13,99 @@ const flameEnemies=(()=>{
  };
  // Match the dungeon palettes in linear light without changing any LA
  // UVs, textures, eye swaps or the blade model used on lava platforms.
+ // Paint the small markings in bind space so they stay on the LA skins
+ // through a stretch, an upside-down pose or a change of heading.
  const colors={
-  29:'vec3(c.r*1.78, c.g*.14, c.r*.05)',
-  30:'mix(vec3(c.r*.91,c.g*3.1,c.r*13.8),mix(c,vec3(c.r*1.63,c.g*2.35,c.r*1.92),smoothstep(.043,.065,c.b)),smoothstep(.064,.13,c.r))',
-  31:'mix(c,vec3(.08*c.r,.95*c.r,1.67*c.r),smoothstep(.13,.21,c.r-c.g))',
-  34:'mix(c,vec3(c.g*2.6,c.r*.23,c.b*.26),smoothstep(.036,.073,c.g-c.r))'
+  8:`
+   float eye=smoothstep(.04,.16,c.g-c.b)*smoothstep(.2,.23,v.z);
+   c=mix(c*vec3(.88,.9,1.3),vec3(1.,.96,.79),eye);
+  `,
+  23:`
+   float lip=smoothstep(.72,.79,v.y);
+   c=mix(c*vec3(1.,1.24,.68),vec3(1.,.79,.055),lip*.7);
+   c*=1.-.24*(1.-smoothstep(.025,.055,abs(v.y-.403)));
+  `,
+  29:`
+   vec3 n=normalize(v-vec3(0.,.516,0.));
+   c=vec3(.66+c.r*.29,.013,.018);
+   float band=step(.91,max(abs(n.x),abs(n.z)))*step(min(abs(n.x),abs(n.z)),.24);
+   c=mix(c,vec3(.84,.9,.95),band);
+   float d=length(n.xz-vec2(0.,.17));
+   vec3 eye=mix(vec3(.008,.002,.013),vec3(.99,.97,.88),smoothstep(.26,.31,d));
+   eye*=1.-.9*smoothstep(.47,.52,d);
+   eye+=1.-smoothstep(.05,.095,length(n.xz-vec2(-.085,.08)));
+   c=mix(c,eye,step(.1,n.y)*(1.-smoothstep(.56,.59,d)));
+  `,
+  30:`
+   vec3 shell=vec3(c.r*.74,c.g*4.4,c.r*19.);
+   vec3 silver=vec3(c.r*1.45,c.g*2.32,c.r*2.04);
+   vec3 trim=mix(silver,vec3(.99,.55,.045),smoothstep(.27,.34,v.y)*(1.-smoothstep(.49,.54,v.y)));
+   vec3 feet=mix(silver,c,smoothstep(.08,.14,v.y));
+   c=mix(shell,mix(feet,trim,smoothstep(.043,.065,c.b)),smoothstep(.064,.13,c.r));
+  `,
+  31:`
+   float edge=smoothstep(.345,.595,length(v.xz));
+   vec3 steel=mix(c,c*vec3(1.05,1.22,1.36)+vec3(.055,.108,.18),edge);
+   c=mix(steel,vec3(.07,1.1,2.4)*c.r,smoothstep(.13,.21,c.r-c.g));
+  `,
+  34:`
+   vec3 boot=vec3(c.g*3.1,c.r*.3,c.b*.15);
+   c=mix(c,boot,smoothstep(.036,.073,c.g-c.r));
+  `
  };
  const palettes=new Map();
  function recolor(actor,id){
   if(!colors[id])return;
   for(const m of actor.children){
-   if(!m.isMesh||id===30&&m.name.endsWith('eye')||id===34&&m.name.endsWith('face'))continue;
+   if(!m.isMesh||m.name.endsWith('eye')||m.name.endsWith('face')||m.name.endsWith('dark'))continue;
    const base=m.material;
    if(!palettes.has(base)){
     const mat=base.clone();
+    mat.roughness=id===31?.24:.42;
+    if(id===31)mat.metalness=.22;
     mat.customProgramCacheKey=()=>'flame_palette_'+id;
     mat.onBeforeCompile=shader=>{
      const map='#include <map_fragment>';
-     shader.fragmentShader=shader.fragmentShader.replace(map,map+'\n{vec3 c=diffuseColor.rgb; diffuseColor.rgb='+colors[id]+';}')
+     shader.vertexShader='varying vec3 flameBind;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nflameBind=position;');
+     shader.fragmentShader='varying vec3 flameBind;\n'+shader.fragmentShader.replace(map,
+      map+'\n{vec3 c=diffuseColor.rgb, v=flameBind;'+colors[id]+'diffuseColor.rgb=c;}')
     };
     palettes.set(base,mat)
    }
    m.material=palettes.get(base)
   }
+ }
+ // The clock digits swap the front half of the sphere. Give the same
+ // incandescent pulse to every face texture and to the rear hemisphere.
+ function bomberSkin(e){
+  const a=e.actor,body=a.children.find(m=>m.name.startsWith('body_low__MI_body'));
+  e.flash=body.material=body.material.clone();
+  a.animation.bomber=e;
+  for(const slot of a.animation.faces){
+   slot.variants=slot.variants.map(base=>{
+    const mat=base.clone();
+    mat.emissive=e.flash.emissive;mat.roughness=e.flash.roughness;
+    mat.color.setHex(0xffcbc0);
+    return mat
+   });
+   slot.skin.material=slot.variants[0]
+  }
+  e.spark=roadItems.spark(a.getObjectByName('fuse_b'));e.spark.visible=false
+ }
+ // Bend the extracted lever cord around the lip. The lure is still the
+ // very same green Rupee that sits on the floor before the ambush.
+ function lureStem(e){
+  e.mouth=e.actor.getObjectByName('top_a');
+  e.stem=group(e.actor);
+  let prev=new V(.31,-.1,0);
+  for(let i=0;i<8;i++){
+   const arc=pi*(i+1)/8;
+   const tip=new V(.31+.27*(1-cos(arc)),.43*sin(arc)+.1,0);
+   shrineCord(e.stem,prev,tip,.11-i*.008,0xffed55,0xd78f13);
+   prev=tip
+  }
+  e.tip=prev
  }
  let pending=false,wave=false,spinyPalette;
  // Only the eight Cane guards use the silver dungeon palette. Keep the
@@ -135,7 +205,11 @@ const flameEnemies=(()=>{
   party.reset();
   for(const e of special){
    e.actor.animation.skeleton.dispose();e.actor.removeFromParent();e.shade.removeFromParent();
-   e.lure?.removeFromParent();e.flash?.dispose()
+   e.lure?.removeFromParent();
+   if(e.flash){
+    e.flash.dispose();
+    for(const slot of e.actor.animation.faces)for(const m of slot.variants)m.dispose()
+   }
   }
   special.length=0;pending=wave=false
  }
@@ -151,6 +225,7 @@ const flameEnemies=(()=>{
   if(room==='f6')for(const e of party.enemies)if(e.id===8){
    const {pointer,type2}=e.record,left=(pointer&65535)/16,top=(pointer>>>16)/16;
    e.bounds=[left,top,left+((type2>>>16)&255)/2,top+(type2>>>24)/2];
+   recolor(e.actor,8);
    if(tiny)e.actor.visible=e.shade.visible=true
   }
   for(const record of records){
@@ -164,12 +239,10 @@ const flameEnemies=(()=>{
    if(id===23){
     // Match the surrounding f5 pickups, including their height and shadow.
     e.lure=asset('ItemRupeeGreen',active,x,z,.42,y+.16);
+    lureStem(e);
     actor.visible=shade.visible=false;change(e,'lure')
    }else if(id===34){
-    actor.animation.bomber=e;
-    const body=actor.children.find(m=>m.name.startsWith('body_low__MI_body'));
-    e.flash=body.material=body.material.clone();
-    e.spark=roadItems.spark(actor.getObjectByName('fuse_b'));e.spark.visible=false;
+    bomberSkin(e);
     actor.rotation.y=pi/4+special.length*pi/2;
     change(e,'walk',1,'walk_f')
    }
@@ -198,7 +271,8 @@ const flameEnemies=(()=>{
   sound('octoDead')
  }
  function flip(e){
-  if(e.state==='flip'||e.state==='stun')return;
+  if(e.state==='flip'||e.state==='stun'||e.state==='recover')return;
+  e.actor.rotation.z=0;
   change(e,'flip',.38,'rebound_st','rebound');sound('block');
   const p=e.position;burst('chip',p.x,p.y+.19,p.z,.43)
  }
@@ -211,6 +285,7 @@ const flameEnemies=(()=>{
  function light(e,blast){
   if(blast)return explode(e);
   if(!e.fuse){
+   e.actor.rotation.y=pi/4+(gameRandom()*4|0)*pi/2;
    e.fuse=200/60;e.spark.visible=true;change(e,'run',0,'countdown_run');roadItems.fuseSound()
   }else if(e.state==='run')change(e,'stun',.22,'damege','stun');
  }
@@ -232,7 +307,10 @@ const flameEnemies=(()=>{
   // vulnerable after the eight invulnerable ticks of the flip.
   if(e.id===30&&e.state!=='stun'&&!(e.state==='flip'&&e.age>=8/60)){
    if(blast)flip(e);
-   else{sound('block');burst('chip',p.x,p.y+.35,p.z,.32)}
+   else{
+    if(e.state==='charge')brake(e);
+    sound('block');burst('chip',p.x,p.y+.35,p.z,.32)
+   }
    return
   }
   if(e.id===23){
@@ -244,7 +322,7 @@ const flameEnemies=(()=>{
   e.hp-=blast?(e.id===30?8:10):damage;
   if(e.hp>0){
    e.inv=(blast?24:12)/60;
-   if(e.id===23)change(e,'hurt',e.inv,'damage');
+   if(e.id===23){e.lure.visible=false;change(e,'hurt',e.inv,'damage')}
    burst('chip',p.x,p.y+.35,p.z,.32);sound('crack');return
   }
   kill(e)
@@ -288,34 +366,63 @@ const flameEnemies=(()=>{
   const p=e.position,h=hero.position,dx=h.x-p.x,dz=h.z-p.z;
   if(!sameFloor(p)||Math.min(abs(dx),abs(dz))>width/2||!clearLane(p,h,abs(dx)>abs(dz)))return false;
   e.actor.rotation.y=abs(dx)>abs(dz)?Math.sign(dx)*pi/2:dz<0?pi:0;
+  if(e.id===31){
+   // sub_0802BB2C probes the same collision layer 12 pixels ahead.
+   const x=p.x+.75*sin(e.actor.rotation.y),z=p.z+.75*cos(e.actor.rotation.y);
+   const map=flames.layers[flames.layer(p.x,p.z)].collision;
+   return shrineMask(map[(z|0)*W+(x|0)],x,z)
+  }
   return true
  }
  function near(e,r=.76){return distance(e.position)<r&&sameFloor(e.position)}
+ // sub_08004596 turns one of the 32 compass steps per correction.
+ function steer(e){
+  const {actor:a,position:p}=e,h=hero.position;
+  const d=Math.atan2(h.x-p.x,h.z-p.z)-a.rotation.y;
+  a.rotation.y+=Math.sign(Math.round(Math.atan2(sin(d),cos(d))*16/pi))*pi/16
+ }
+ function brake(e){change(e,'brake',1,'run_ed','wait')}
+ function passedTick(seconds,dt,period){
+  return Math.ceil(seconds*60/period-1e-8)<Math.ceil((seconds+dt)*60/period-1e-8)
+ }
+ const patrolTime=()=>[48,72,96,120][gameRandom()*4|0]/60;
  function beetle(e,dt){
-  const a=e.actor,p=e.position,h=hero.position;
+  const a=e.actor,p=e.position,h=hero.position,t=Math.round(e.timer*60);
   if(e.state==='flip'){
-   if(e.timer<=0)change(e,'stun',150/60,'stun');
+   if(e.timer<=0){change(e,'stun',150/60,'stun');sound('roadLand')}
    return
   }
   if(e.state==='stun'){
-   if(e.timer<=0)change(e,'idle',.51,'stun_ed');
+   // Last second of the exposed window. Rock the shell in place, never
+   // move the attack target with the USA sprite's side-to-side jitter.
+   if(t<60)a.rotation.z=[-1,0,1,0][(59-t)>>1&3]*.135;
+   if(t<=0){a.rotation.z=0;change(e,'recover',22/60,'stun_ed','wait')}
+   return
+  }
+  if(e.state==='recover'){
+   if(t<=0)change(e,'idle',.5,'wait');
    return
   }
   if(e.state==='charge'){
-   if(e.timer<=0||!walk(e,0x1c0*60/4096,dt))change(e,'idle',1,'run_ed')
+   if(!walk(e,0x1c0*60/4096,dt)||t<=0)brake(e);
+   else if(passedTick(e.timer,dt,16)&&sameFloor(p))steer(e)
   }else if(e.state==='wind'){
-   if(e.timer<=0)change(e,'charge',120/60,'run_st','run')
-  }else if(e.timer<=0){
+   if(t<=0)change(e,'charge',120/60,'run_st','run')
+  }else if(e.state==='brake'){
+   if(t<=0)change(e,'idle',1,'wait')
+  }else if(e.state==='patrol'||t<=0){
    if(aim(e,12/16))change(e,'wind',30/60,'discover');
-   else{
-    face(a,hero);a.rotation.y=Math.round(a.rotation.y/(pi/2))*pi/2;
-    if(walk(e,0x60*60/4096,dt)){if(a.animation.name!=='walk')cue(a,'walk')}
-    else change(e,'idle',.5,'wait')
+   else if(e.state==='patrol'){
+    if(t<=0||!walk(e,0x60*60/4096,dt))change(e,'idle',.5,'wait')
+   }else{
+    if(gameRandom()<.125){face(a,hero);a.rotation.y=Math.round(a.rotation.y/(pi/2))*pi/2}
+    else a.rotation.y=(gameRandom()*4|0)*pi/2;
+    change(e,'patrol',patrolTime(),'walk')
    }
   }
   if(near(e)){
    if(guardIncoming(p.x-h.x,p.z-h.z))flip(e);
-   else flames.hurt(1,p)
+   else if(flames.hurt(1,p)&&e.state==='charge')brake(e)
   }
  }
  function pickupBomb(){
@@ -329,7 +436,11 @@ const flameEnemies=(()=>{
    pulse:dt=>pulse(e,dt),explode:()=>explode(e)}
  }
  function pulse(e,dt){
-  e.flash.emissive.setHex(0xf53f06).multiplyScalar(.57+.5*sin(e.fuse*(e.fuse<1?41:20)));
+  const tick=200-Math.round(e.fuse*60);
+  if(passedTick(e.fuse-200/60,dt,28))roadItems.fuseSound();
+  const beat=1-(tick%(e.fuse<1?7:14))/(e.fuse<1?7:14);
+  e.flash.emissive.setHex(0xff3007).multiplyScalar(.08+beat*beat*.94);
+  e.spark.scale.setScalar(1.05+beat*.55+(e.fuse<1?.37:0));
   e.spark.rotation.z+=dt*13
  }
  function explode(e){
@@ -345,11 +456,21 @@ const flameEnemies=(()=>{
   const a=e.actor,p=e.position;
   if(e.fuse){
    e.fuse-=dt;
-   if(e.fuse<=0)return explode(e);
+   if(e.fuse<=1e-8)return explode(e);
    pulse(e,dt);
    if(e.state==='stun')return
   }
-  if(!walk(e,e.fuse?7.5:1.875,dt)||!e.fuse&&e.timer<=0){a.rotation.y+=pi/2;e.timer=1}
+  // Reflect the component that hit masonry without resetting either the
+  // unlit 60-tick turn interval or the live fuse.
+  const speed=e.fuse?7.5:1.875,dx=sin(a.rotation.y),dz=cos(a.rotation.y);
+  const x=p.x+speed*dt*dx,z=p.z+speed*dt*dz;
+  const blockX=!valid(x+Math.sign(dx)*5/16,p.z);
+  const blockZ=!valid(p.x,z+Math.sign(dz)*5/16);
+  if(blockX||blockZ||!walk(e,speed,dt)){
+   a.rotation.y=Math.atan2(blockX||!blockZ?-dx:dx,blockZ||!blockX?-dz:dz)
+  }
+  if(!e.fuse&&e.timer<=1e-8){a.rotation.y+=pi/2;e.timer=1}
+  if(e.fuse&&passedTick(e.fuse-8/60,dt,16))burst('chip',p.x,p.y,p.z,.19);
   if(near(e,.64)&&!guardIncoming(p.x-hero.position.x,p.z-hero.position.z))flames.hurt(1,p)
  }
  // Chasers and both blade traps use gHitbox_13 (4 x 4 half-extents).
@@ -369,16 +490,32 @@ const flameEnemies=(()=>{
     change(e,'attack',0,sensor?'attack_st':'wait',sensor?'attack':null)
    }
   }else if(e.state==='attack'){
-   if(!sensor)e.speed=Math.min(0x220*60/4096,e.speed+4*3600/4096*dt);
-   if(!walk(e,e.speed,dt)||sensor&&hypot(p.x-e.origin.x,p.z-e.origin.z)>=e.range){
-    if(sensor){a.rotation.y+=pi;change(e,'return',0,'attack_ed');sound('block')}
-    else change(e,'idle',30/60)
+   const remaining=sensor?e.range-hypot(p.x-e.origin.x,p.z-e.origin.z):Infinity;
+   const step=Math.min(remaining,e.speed*dt);
+   if(!walk(e,step,1)||step>=remaining){
+    if(sensor){
+     a.rotation.y+=pi;change(e,'return',0,'attack_ed');sound('block')
+    }else{
+     change(e,'impact',10/60);sound('roadLand')
+    }
+    burst('chip',p.x,p.y+.1,p.z,.28)
+   }else if(!sensor){
+    e.speed=Math.min(0x220*60/4096,e.speed+4*3600/4096*dt)
    }
+  }else if(e.state==='impact'){
+   if(e.timer<=1e-8)change(e,'idle',30/60)
   }else if(e.state==='return'){
    const step=0xc0*60/4096;
    if(hypot(p.x-e.origin.x,p.z-e.origin.z)<step*dt||!walk(e,step,dt)){
     p.copy(e.origin);change(e,'idle',.3,'wait')
    }
+  }
+  const load=e.state==='attack'?e.age:e.state==='return'?-e.age:0;
+  if(sensor)a.scale.y=a.scale.x*(1+.11*sin(load*26));
+  else{
+   const crush=e.state==='impact'?.42*sin(e.age*6*pi):0;
+   a.scale.y=a.scale.x*(1-crush);
+   a.rotation.x=load?Math.min(.26,load*.7):0
   }
   if(bladeContact(p)&&sameFloor(p)){
    flames.hurt(1,p);
@@ -386,10 +523,30 @@ const flameEnemies=(()=>{
   }
  }
  function reveal(e){
-  e.actor.visible=e.shade.visible=true;e.lure.visible=false;change(e,'rise',.32,'junp')
+  e.actor.visible=e.shade.visible=true;change(e,'rise',.32,'junp')
+ }
+ function spit(e){
+  change(e,'spit',1,'spit');e.lure.visible=false;
+  // RupeeLike action 5 kicks Link along his facing and grants 90
+  // invulnerable ticks. Stop before a wall, a drop or a floor change.
+  e.kick=hero.rotation.y;
+  dest=null;hurt=Math.max(hurt,90/60)
  }
  function rupee(e,dt){
   const a=e.actor,p=e.position;
+  if(e.state!=='lure'){
+   a.worldToLocal(e.mouth.getWorldPosition(e.stem.position));
+   e.stem.rotation.z=.18*sin(e.age*10);
+   // The lure rises with the mouth, then one green Rupee falls back in
+   // just before each actual withdrawal. No second collectible is born.
+   const t=e.state==='rise'?e.age/.32:e.state==='eat'&&dungeon.rupees?1-e.timer/.42:-1;
+   e.lure.visible=t>=0&&t<1&&e.timer>1e-8;
+   if(e.lure.visible){
+    e.lure.rotation.y+=dt*8;
+    const tip=e.stem.localToWorld(e.lure.position.copy(e.tip));
+    tip.lerp(p,t*t*.75);tip.y+=.36*sin(pi*t)
+   }
+  }
   if(e.state==='lure'){
    e.lure.rotation.y+=dt*2.7;
    if(sameFloor(p)&&abs(p.x-hero.position.x)<=8/16&&abs(p.z-hero.position.z)<=9/16)reveal(e)
@@ -398,40 +555,59 @@ const flameEnemies=(()=>{
    // RupeeLike action 4 permits escape after 60 frames. A fresh input
    // counts once, regardless of how long the button remains down.
    if(e.age>=1&&(!dungeon.rupees||inputSerial-e.start>0x2d)){
-    change(e,'spit',1,'spit');return
+    spit(e);return
    }
    if(e.timer<=1e-8){
     e.stole||=dungeon.rupees>0;
     e.timer=65/60;dungeon.rupees=Math.max(0,dungeon.rupees-[1,5,20][e.record.type]);hud()
    }
+  }else if(e.state==='spit'&&e.age<=16/60&&e.kick!==null){
+   const h=hero.position,x=h.x+sin(e.kick)*dt*60*1.25/16,z=h.z+cos(e.kick)*dt*60*1.25/16;
+   if(valid(x,z)&&flames.type(x,z)!==793&&abs(groundHeight(x,z)-h.y)<.3)h.set(x,groundHeight(x,z),z);
+   else e.kick=null
   }else if(e.state==='chase'){
-   face(a,hero);walk(e,0x60*60/4096,dt);
+   if(e.timer<=1e-8){steer(e);e.timer=8/60}
+   walk(e,0x60*60/4096,dt);
    if(near(e,.68)&&!rolling&&!hurt){e.start=inputSerial;change(e,'eat',65/60,'eat_st','eat_loop')}
-  }else if(e.timer<=1e-8)change(e,'chase',0,'wait_move')
+  }else if(e.timer<=1e-8){
+   face(a,hero);change(e,'chase',8/60,'wait_move')
+  }
  }
  // The Minish route crosses two open chambers. Keese fly across their
  // recorded home rectangles. Beetles patrol but cannot target Minish
  // Link for a charge. Neither can reach inside the covered passages.
+ function flightDuration(rest){
+  const roll=gameRandom()*16|0,i=roll<2?0:roll<8?1:roll<14?2:3;
+  return (rest?[30,45,60,75]:[180,300,480,720])[i]/60
+ }
  function minishPassage(dt){
   const h=hero.position,open=flames.type(h.x,h.z)===19;
   for(const e of party.enemies){
    if(!e.hp||e.id!==8)continue;
    const {actor:a,position:p,bounds:[left,top,right,bottom]}=e;
    a.visible=e.shade.visible=true;e.age+=dt;
-   if(e.age<=dt)a.rotation.y=e.turn;
-   const step=dt*0x100*60/4096;
+   if(e.flight===undefined){a.rotation.y=e.turn;e.flight=flightDuration(false);cue(a,'fly_wait')}
+   e.flight-=dt;
+   if(e.flight<=1e-8){
+    e.roost=!e.roost;e.flight=flightDuration(e.roost);
+    if(!e.roost)a.rotation.y=(gameRandom()*32|0)*pi/16;
+    cue(a,e.roost?'wait':'fly_wait')
+   }
+   const step=e.roost?0:dt*0x100*60/4096;
    let dx=sin(a.rotation.y),dz=cos(a.rotation.y);
    if(p.x+step*dx<left||p.x+step*dx>right)dx=-dx;
    if(p.z+step*dz<top||p.z+step*dz>bottom)dz=-dz;
    a.rotation.y=Math.atan2(dx,dz);p.x+=step*dx;p.z+=step*dz;
    const y=groundHeight(p.x,p.z);
-   e.air=.49+.18*sin(e.age*7+e.turn);p.y=y+.04+e.air;rockShadow(e.shade,p,y);
+   const height=e.roost?.14:.49+.18*sin(e.age*7+e.turn);
+   e.air+=(height-e.air)*Math.min(1,dt*19);
+   p.y=y+.04+e.air;rockShadow(e.shade,p,y);
    if(open&&near(e,.46)&&e.air<.5)flames.hurt(1,p)
   }
   for(const e of special){
    if(!e.hp||e.id!==30)continue;
    const {actor:a,position:p}=e;
-   if((e.timer-=dt)<=0){a.rotation.y+=pi/2;e.timer=1.2;cue(a,'walk')}
+   if((e.timer-=dt)<=0){a.rotation.y+=pi/2;e.timer=patrolTime();cue(a,'walk')}
    const x=p.x+sin(a.rotation.y)*dt*0x60*60/4096,z=p.z+cos(a.rotation.y)*dt*0x60*60/4096;
    if(flames.type(x,z)!==19||!walk(e,0x60*60/4096,dt))e.timer=0;
    rockShadow(e.shade,p,groundHeight(p.x,p.z));
@@ -455,7 +631,13 @@ const flameEnemies=(()=>{
    else if(e.id===23)rupee(e,dt);
    else trap(e,dt);
    const p=e.position,y=groundHeight(p.x,p.z);
-   p.y=y+.04+(e.state==='flip'?.52*sin(e.age/.38*pi):0);
+   const tick=e.age*60;
+   let lift=0;
+   if(e.state==='flip')lift=.52*sin(e.age/.38*pi);
+   if(e.state==='recover')lift=Math.max(0,tick*(1-12*tick/256)/16);
+   if(e.id===34&&e.state==='stun')lift=Math.max(0,tick*(1.5-20*tick/256)/16);
+   if(e.id===29)lift=.14+.09*sin(e.age*9);
+   p.y=y+.04+lift;
    rockShadow(e.shade,p,y)
   }
  }

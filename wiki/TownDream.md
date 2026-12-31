@@ -13,7 +13,9 @@ All currently playable chapters precede `LV4_CLEAR`. Each visit draws one of two
 | 0 | Six Beetles, six Leevers and five Keatons |
 | 1 | Four Keatons, four Spear Moblins and five Peahats |
 
-Move toward buried Leevers to draw them out. Beetles attach to Link and slow him for up to three seconds. Press buttons to shake them free faster. Defeat the entire formation and the camera returns to the middle of the room, where a chest appears. Open it to receive the prize and wake up in the shop.
+Move toward buried Leevers to draw them out. Beetles turn toward Link every eight ticks and slow him when they latch on. Tap controls repeatedly to break free. Holding one button counts once. The normal three-second latch pauses in the air. When the Beetle jumps off, move away from its landing spot.
+
+Defeat the entire formation and the camera returns to the middle of the room, where a chest appears. Open it to receive the prize and wake up in the shop.
 
 The first clear awards a Piece of Heart. It refills Link’s health after any increase from completing a set of four. Later chests contain 20 Rupees (12 of 32 entries), Kinstone 117 (12 of 32) or Kinstone 116 (8 of 32). The choice of formation and repeat prize uses different bits of one random word. Defeated placements, the prize and the appearance of the chest survive a reload. As in other sealed encounters in this project, dying restarts the paid fight inside the arena. Clearing another simulation requires a new entry fee.
 

@@ -16,7 +16,7 @@ const dropletsTraps=(()=>{
     const actor=asset('ObjBladeTrap',active,x,z,.64,y+.04);
     actor.userData.rom=record.addr;
     const shade=shadow(active,x,z,.53);shade.position.y=y+.026;
-    blades.push({actor,shade,record,x,z,phase:'idle'});
+    blades.push({actor,shade,record,x,z,phase:'idle',glow:bladeTraps.signal(actor)});
     continue
    }
    if(record.kind!=='object')continue;
@@ -119,42 +119,18 @@ const dropletsTraps=(()=>{
   }
   journeyGoal()
  }
- function trap(e,dt){
-  const a=e.actor,p=a.position,h=hero.position;
-  // SensorBladeTrap uses a 14px alignment check and a 12px probe.
-  // The low and high halves of the record are independent travel limits.
-  const dx=h.x-p.x,dz=h.z-p.z;
-  if(e.phase==='idle'&&Math.min(abs(dx),abs(dz))<=14/16&&onHeroLevel(p.y-.04)){
-   const alongX=abs(dx)>abs(dz);
-   e.u=alongX?Math.sign(dx):0;e.v=alongX?0:Math.sign(dz)||1;
-   const range=alongX?e.record.pointer&65535:e.record.pointer>>>16;
-   if(range&&valid(p.x+e.u*.75,p.z+e.v*.75)){
-    e.range=range/16;e.phase='attack';a.rotation.y=Math.atan2(e.u,e.v);
-    cue(a,'attack_st','attack')
-   }
-  }
-  if(e.phase==='attack'){
-   const speed=(0x100+0x80*e.record.type)*60/4096;
-   const step=Math.min(speed*dt,e.range),x=p.x+e.u*step,z=p.z+e.v*step;
-   const clear=valid(x,z)&&abs(groundHeight(x,z)-p.y)<.58;
-   if(clear){p.x=x;p.z=z;e.range-=step}
-   if(!clear||e.range<=0){
-    e.phase='return';a.rotation.y+=pi;cue(a,'attack_ed','wait');sound('block')
-   }
-  }else if(e.phase==='return'){
-   const step=0xc0*60/4096*dt;
-   if(hypot(p.x-e.x,p.z-e.z)<=step){p.x=e.x;p.z=e.z;e.phase='idle';release(a)}
-   else{p.x-=e.u*step;p.z-=e.v*step}
-  }
-  p.y=groundHeight(p.x,p.z)+.04;rockShadow(e.shade,p,p.y-.04);
-  if(distance(p)<.77&&onHeroLevel(p.y-.04))roadHurt()
- }
  function update(dt){
   if(owner!==active||sequence)return false;
   if(ice)thaw(dt);
+  let clink=false;
   for(const b of blades){
-   trap(b,dt);if(sequence)return true
+   if(bladeTraps.sensor(b,dt))clink=true;
+   const p=b.actor.position;
+   p.y=groundHeight(p.x,p.z)+.04;rockShadow(b.shade,p,p.y-.04);
+   if(distance(p)<.77&&onHeroLevel(p.y-.04))roadHurt();
+   if(sequence)return true
   }
+  if(clink)sound('block');
   for(let i=fairies.length-1;i>=0;i--){
    const f=fairies[i],p=f.actor.position;
    f.age+=dt;p.x=f.x+.44*sin(3*f.age);p.z=f.z+.28*sin(6*f.age);

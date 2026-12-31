@@ -17,6 +17,13 @@ The chapter numbers below match Inventory → Chapters. Room numbers refer to US
 
 In room 7 stand directly south of the **western** mushroom, face north and hold **F** until the Gust Jar launches Link. The other two mushrooms face stonework above the pit. Use the key on the middle door. The side doors are Door Mimics. On the way back, stand against the western edge of the north bank, line up with that same mushroom and pull it toward Link while facing south.
 
+### Dodging attacks
+
+- **Gibdo.** Watch its hands as it starts to move. The Gibdo turns in steps and lunges faster in the last 24 pixels. If it catches Link, press buttons quickly to escape. Burning its wrappings reveals a blue Stalfos. Step away during the pause at the top of its leap. Its carried item stays with it.
+- **Door Mimic.** Back away when the door shakes. It gives 18 ticks of warning before it falls. Six dust puffs mark the impact. A bomb can clear it permanently for this life.
+- **Rail blade.** The cutting edges warm up near the end of each pause. Listen for the metal impact at the end of a run. The crossing still uses the original rail positions and wait times.
+- **Rope.** In the water passage, watch for the eyes brightening when the snake lines up. It winds up for 30 ticks and then dashes in a straight line. Guard or attack down the lane.
+
 ### Moving three Links
 
 Hold **Space** until the sword fully charges. Walk across three glowing panels while still holding it. The last panel determines which Link you control.
@@ -32,7 +39,7 @@ The audience uses the conditional actors at (280,72) and (280,40). The three USA
 
 The comparison sheet (`proof/src/sky-art-comparison-0.png`) includes the key room and tomb. The 3D version uses LA dungeon props and enemy rigs. Gustaf uses the EOW Hyrule King rig with a translucent finish. The supplied USA backgrounds are comparison images.
 
-Run `node src/sky-crypt-test.cjs` from the workspace root. The input test (`proof/src/sky-crypt-test.cjs`) starts outside the open grave with three hearts, follows tap paths and keyboard inputs through the six rooms, then checks the messages, reward and landing. Separate cases exercise the reverse route, a Gibdo grab and 24-input escape, failed mushroom launch, independent key counts, saving after pickup, opening locks by keyboard and tap, entering a sealed fight on reload, death recovery, all three upper ledge directions, and completed encounters.
+With `PICORI_RELEASE` set to the absolute path of `src/`, run `node proof/src/sky-crypt-test.cjs` from the workspace root. This local input test starts outside the open grave with three hearts, follows tap paths and keyboard inputs through the six rooms, then checks the messages, reward and landing. Separate cases exercise the reverse route, a Gibdo grab and 24-input escape, failed mushroom launch, independent key counts, saving after pickup, opening locks by keyboard and tap, entering a sealed fight on reload, death recovery, all three upper ledge directions, and completed encounters.
 
 ## Walkthrough audit
 
@@ -48,3 +55,7 @@ The [Palace of Winds walkthrough](https://www.zeldadungeon.net/the-minish-cap-wa
 ### Scope of verification
 
 Rooms 3, 5 and 6 have zero map origins and no route to the six linked rooms in the supplied transition and boundary data. Their records are imported. They have no playable connection here. The 3D enemy attacks, jumps and ghost presentation adapt the donor assets. Enemy targeting, attack timing, the Gibdo grab and the fade have not been verified frame by frame against handheld gameplay.
+
+The local `proof/src/wind-crypt-actors.cjs` check loads the two unused enemy layouts directly. Room 5 has four green Rupee Like lures. They take one Rupee every 65 ticks. The check covers two successive bites and escape. Room 6 contains six Flying Pots that shake for 30 ticks, rise six pixels, then hold their chosen direction for ten ticks before launching. The two sensor blades check alignment within 14 pixels, travel along one axis and return to their starting points. The test also checks the Rope windup and sprint in connected room 2.
+
+The timing references are the corresponding enemy routines in `tmc-master/src/enemy/`. The props and actors use the existing LA meshes. `proof/src/sky-rom-test.cjs` checks the area records against the supplied USA cartridge. `proof/src/wind-crypt-review.cjs` renders before and after views with the same camera. The local test scripts and comparison images stay out of the web build.

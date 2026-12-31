@@ -37,10 +37,23 @@ The table uses decimal USA room numbers and flag IDs. The five enemy lists come 
 | 53 | One Madderpillar | On entry | 123 | 124 |
 
 - Scissors Beetles throw their mandibles. Room 38 also has four ordinary Scissors Beetles. The fights in rooms 5 and 51 use Ezlo message `11:15`. On dry ground, hit a beetle with the Boomerang to stun it for three seconds. Attack while it cannot guard. Watch for jaws already in flight.
-- Hit a Madderpillar's head to open its own tail. Damage the exposed tail before the caterpillar turns red. The two in room 44 keep independent body trails, timers and health.
-- Use the Gust Jar or light the Lantern to clear a web. The south web in room 44 has its own persistent flag 103.
-- Dive under rolling spikes. The blades in room 10 follow all 13 USA rail programs. Flying pots shake, rise and charge, and can be broken. Torches fire at Link, and both the head and trailing flames of a Winder hurt on contact.
+- Hit a moving Madderpillar on its dark head. Watch the red wave travel down its blue back. Attack the gold tail when its red core opens. Step clear when the tail folds, as the caterpillar speeds up for six seconds. The pair in room 44 keep independent trails, timers and health. See [the single Madderpillar between the ice and the web at 3:49:43](https://www.youtube.com/watch?v=67JnuDtTp_Y&t=13783s) for the turning pattern and colors.
+- Aim the Gust Jar straight at a web from the room side. Hold until the silk comes away or light it with the Lantern. The south web in room 44 has its own persistent flag 103.
+- Dive under the rolling spikes in room 38. Their warm glint marks a reversal. The blades in room 10 flash and clink at a turn. Wait for the gap in the line.
+- In rooms 1 and 8, watch for a pot that shivers and glows. Sidestep once it rises and tilts back. You can also shatter it with an arrow or catch it in the Gust Jar. In the first room, the torch flames swell before firing along the line they aimed at the start of the charge.
 - Ordinary enemy deaths persist until Link dies. Completed encounters remain clear. During a sealed fight, a saved arena position keeps death and reload on the playable side of the shutter. A valid position within the arena is preserved.
+
+### Attack timing
+
+| USA routine or table | What happens in the Temple |
+| --- | --- |
+| `flyingPot.c`, actions 2–5 | The pot shakes for 30 ticks, rises six pixels over six ticks and takes aim for ten more. It flies two pixels per tick. Releasing suction after it has left the floor breaks it. |
+| `torchTrap.c` at `0xD0458` and `torchTrapProjectile.c` | Each of the four torches pauses its countdown when Link comes within 32 pixels. A shot locks one of 32 directions and waits 30 ticks before moving. |
+| `winder.c` and `0xB4488` | The head checks the neighboring collision byte for railings from `0x20` to `0x3F`. Four trailing flames follow its path in eight-tick steps. Each can burn Link. |
+| `madderpillar.c` at `0xCCDA0`, `0xCCDC8` and `0xCCDD4` | Body segments change color at ticks 36, 48, 58, 65 and 69. The tail opens at 71 for 120 ticks. The closing clip takes eight ticks. During the 360-tick rush the head still chooses among available exits at tile centers. |
+| `spiderWeb.c` | The Jar must face the direction in the web record. Releasing it early lets the silk spring back. A Lantern burn takes 90 ticks. |
+
+The moving flames use the LA Degu Flame mesh and texture. The blade and roller warnings affect only their own materials. The Madderpillar rematches share the Deepwood Shrine shell and eye details. Combat tests use the positions on the USA grid independently of the posing, silk stretch and flickering flame tips.
 
 ## Walkthrough corrections
 
@@ -61,11 +74,16 @@ From the project root, run the local checks against the playable client.
 ```powershell
 $env:PICORI_RELEASE = (Resolve-Path src).Path
 node proof/src/temple-enemies-test.cjs
+node proof/src/temple-cast-check.cjs
 node proof/src/blue-chu-test.cjs
 node proof/src/blue-chu-play.cjs
 ```
 
 The temple test checks 121 room enemy and projectile records against ROM bytes, five additional FightManager lists, the blue Chuchu and the rail programs. Gameplay tests cover all five groups, death and reload under each shutter, keyboard and tap movement, timed secrets, swimming under spikes, projectiles, web removal and all three Chuchu phases through the chest and reload. Room 39 sets flag 87 as soon as the ninth torch lights and plays its secret cue 60 frames later.
+
+The ordinary encounter checks match all 121 records to live actors by address. The rooms contain 25 Mulldozers, 11 Sluggulas, 21 Pestos, four Scissors Beetles, 14 flying pots, four torch traps, 13 blades, six rollers, four Winders and 19 webs. The five FightManager groups above are counted separately.
+
+The checks read the turn, palette, timing and railing tables from the supplied cartridge. They test the pot’s flight and early release, torch aim after Link moves, web direction and persistence, Pesto misses, Winder tail spacing and the Madderpillar’s full cycle. The paired local review uses `proof/src/temple-cast-review.cjs` with the same camera angle in the previous and current clients.
 
 The Blue Chuchu checks compare the timing tables and collision rows, resume suction, flight, wobble and stun from saves, and exercise both chained and single jumps. Eight targeted runs use direct positioning to verify all three rounds through the lantern award and reload. Five additional runs start inside the room with ten hearts and use movement, aim, Gust Jar and sword inputs to clear the fight. Compare the six paired poses in `proof/src/blue-chu-compare3.png`.
 
@@ -74,3 +92,9 @@ Open `src/test.html?templeEnemies#road` for ten matched camera views. Supply a r
 The Boomerang tests use the supplied USA collision matrix at `0xB7B74`, including column 20 for thrown Boomerangs. The tests exercise actual throws in all three beetle rooms. The fire checks use `CollisionFire`, `LinkFire_Update_Type1` and the burning speed in `player.c`. The Pesto checks cover both groups and the two-quarter hit in `DirtBallProjectile_OnCollision`. The dirt ball uses the local LA Octorok rock with a soil tint. The fire effect shares the existing dungeon flame meshes. These tests use targeted room starts to exercise timing and misses independently of the continuous playthrough.
 
 The combat module adapts AI steering, collision volumes, camera timing, effects and native 3D animation to the browser. The checks verify imported records and gameplay outcomes. They do not establish frame-by-frame equivalence to a hardware playthrough. See [Temple puzzles](TemplePuzzles.md) and [Big Octorok](BigOctorok.md) for the other dungeon systems.
+
+### Library cave blades
+
+In the [fountain passage to the Power Bracelets](DropletsEntry.md), the blades at (56, 104) and (216, 104) glow when they charge. Move out of their row. A clink marks the turn after 72 pixels. The two blades return at three quarters of a pixel per tick, giving you time to reach the Cane socket. The same sensor routine handles [Fortress room 25](FortressOfWinds.md#blade-and-roller-warnings).
+
+Inside the Temple, the roller meshes in rooms 7, 38 and 49 now turn around their axles. Their USA type-2 and type-8 half-extents at `0xFD4C8` and `0xFD4F8` are 3 × 24 and 24 × 3 pixels. The library cave test in `proof/src/droplets-traps-test.cjs` covers the opposing sensors, contact damage, the Cane launch and the return route. The Temple test covers the diving route.

@@ -8,7 +8,9 @@ On the way back to town, clear the beetle’s cover before attacking. On the rid
 
 Keep moving on the cliff. Boulders now continue below the first ledge. Their initial speed, angle and gravity come from the supplied data. The game uses a repeatable random sequence per boulder and checks room edges for deflection. The cartridge also uses individual terrain tiles. Side-by-side encounters (`proof/src/mountain-enemies-comparison.png`) · Combat and climbing checks (`proof/src/mountain-enemies-test.cjs`)
 
-Face a Helmasaur and hold **F** for one second to pull its mask into the Gust Jar. It staggers for a second and a half before running away. Strike during that opening, circle behind the mask, or face a charge with **G**. For a Spiny Chuchu, wait for the spikes to retract or knock them down with one slash and follow up with another.
+Face a Helmasaur and hold the Gust Jar for one second to pull off its mask. It staggers for a second and a half before running away. Strike during that opening, circle behind the mask, or face a charge with the shield. An armored Helmasaur bounces back from a shield or wall for 24 ticks. For a Spiny Chuchu, wait for the spikes to retract or knock them down with one slash and follow up with another. A long jump leaves a two-second opening.
+
+In the **Mt. Crenel Digging Cave**, follow the gold arcs around the Spark. A sword, bomb, arrow or Pegasus Boots hit leaves it alive. Throw the Boomerang to turn it into a Fairy after 14 ticks. One Spark gives one Fairy even when a returning Boomerang crosses the same spot. Moldorm’s tail follows the turns of its head across the floor.
 
 The [USA room lists](../src/ascent-rom-data.js) supply the initial coordinates and enemy IDs (`proof/assets/GBA-assets/tmc-master/include/enemy.h`). The [road combat code](../src/road-enemies.js) manages 44 records in the 17 mountain caverns, four Minish paths and bean cave. Keese and Business Scrubs have separate handlers.
 
@@ -16,8 +18,8 @@ The [USA room lists](../src/ascent-rom-data.js) supply the initial coordinates a
 | --- | ---: | --- | --- |
 | Helmasaur | 8 | cc0, cc10 | Blocks frontal sword attacks, charges, recoils from shields and walls, loses its mask to the Gust Jar |
 | Spiny Chuchu | 2 | cc6 | Extends spikes at close range and jumps from farther away |
-| Pesto | 5 | beanCave, pm0 | Hovers, then dives to contact height |
-| Mulldozer | 14 | pm1, pm3 | Rushes along a clear line and stuns on impact with a shield or wall |
+| Pesto | 5 | beanCave, pm0 | Raises its wings before diving to contact height. Hold the Gust Jar on it for a second to begin drawing it in. |
+| Mulldozer | 14 | pm1, pm3 | Rocks its striped shell before a rush. The run lasts 30, 45, 60 or 75 ticks unless a shield or wall stops it. |
 | Red Chuchu | 15 | cc2, cc3, cc6, cc7, cc11, cc12 | Jumps at Link |
 
 Compare USA sprites and animated models (`proof/src/ascent-enemies.png`) · Replay comparison (`proof/src/ascent-enemies.html`)

@@ -6,6 +6,8 @@
 
 [Boss fights](BossFights.md) collects the current combat guides, gameplay references, USA data checks and Easy mode verification.
 
+The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
+
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.
 
 **[Version 35](Release.md#version-35--29-december-2026)** · [Play](https://minishfan.github.io/MinishCap/) · Download (`proof/release/The-Minish-Road.zip`) · Completed save (`proof/release/The-Minish-Road-v35-complete.json`) · [Route ledger](Route35.md) · Verification (`proof/src/complete-v35.log`)

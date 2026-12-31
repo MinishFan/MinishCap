@@ -23,6 +23,10 @@ Head south to the double arrows at (88,392). Hold down or tap the ground below t
 
 ## Side paths
 
+Watch for a **Takkuri** banking above the trees. The bird winds up for 40 ticks and adjusts its dive every eight ticks. Step sideways late or face it with the Gust Jar. After a theft, collect the scattered Rupees while the bird returns to its perch. The Graveyard Key birds still follow the separate story sequence.
+
+A **Ghini** lifts and tilts for half a second before it lunges. Dodge across its line, or keep suction aimed at the ghost until its resistance gives way. The same timing applies to the dark staircase at [Veil Falls](VeilFalls.md).
+
 * **Forest chest.** From the southern entrance, go west three times and north three times. Open the chest at (120,72) for 200 Mysterious Shells. Leave north for the cemetery. Entering the maze from the cemetery gives the separate return sign.
 * **Spookter.** Speak to the ghost at (136,280) on the west side of the graveyard. His first blue match, fusion 49, unlocks Borlov’s harder chest game in Hyrule Town. Come back after the audience with Gustaf for the other blue match, fusion 40. The second scene shows the town ghost leave.
 * **West grave.** Push the northwest gravestone up. In the chamber, form a vertical line from (200,56) to (200,88). Step left one tile, down one, left two and up one. Push the broad seal west twice. The Piece of Heart at (120,36) fills Link’s new maximum health.

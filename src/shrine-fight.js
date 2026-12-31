@@ -30,7 +30,53 @@ const shrineFight=(()=>{
   g.computeVertexNormals();
   return g
  }
- let madderShell;
+ // Keep these markings local to the shrine. Other areas and figurines use
+ // the same LA rigs with their own colours and sizes.
+ const shrineMarkings={
+  Slug:{
+   eye:'diffuseColor.rgb=mix(vec3(.08,.02,.004),vec3(1.,.98,.91),smoothstep(.463,.482,rest.z));',
+   body:[
+    'float band=abs(rest.y-.745-.058*abs(rest.x));',
+    'diffuseColor.rgb*=mix(vec3(.48,.22,.07),vec3(1.4,1.26,.94),smoothstep(.11,.76,rest.y));',
+    'diffuseColor.rgb=mix(vec3(.004,.012,.19),diffuseColor.rgb,smoothstep(.088,.102,band));',
+    'diffuseColor.rgb=mix(vec3(.024,.19,.95),diffuseColor.rgb,smoothstep(.063,.074,band));',
+    'float glint=length((rest.xz-vec2(-.136,.055))*vec2(.52,1.));',
+    'if(rest.y>.82)totalEmissiveRadiance+=vec3(.86,.67,.24)*(1.-smoothstep(.042,.065,glint));'
+   ].join('\n')
+  },
+  Pesto:{
+   eye:[
+    'vec2 uv=rest.xy-vec2(sign(rest.x)*.144,.658);',
+    'float r=length(uv);',
+    'diffuseColor.rgb=mix(vec3(.29,1.,.025),vec3(.008,.11,.015),smoothstep(.063,.103,r));',
+    'totalEmissiveRadiance+=vec3(1.-smoothstep(.019,.032,length(uv-vec2(-.026,.036))));'
+   ].join('\n'),
+   o:'diffuseColor.rgb*=mix(vec3(.36,.16,.28),vec3(1.6,1.94,.37),smoothstep(.12,.79,rest.y));',
+   wing:'diffuseColor.rgb*=mix(vec3(.4,.42,.55),vec3(1.25,1.31,1.39),smoothstep(.17,.61,abs(rest.x)));'
+  },
+  Puff:{
+   mushroom:[
+    'float rim=rest.y-.053*cos(16.*atan(rest.x,rest.z));',
+    'float spots=smoothstep(.19,.42,pigment.r);',
+    'diffuseColor.rgb*=mix(vec3(.5,.2,.08),vec3(1.33,1.85,1.32),smoothstep(.42,1.16,rest.y));',
+    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.008,.003),.72*spots);',
+    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.42,.25),.95*smoothstep(.32,.43,pigment.r));',
+    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.8,.61),1.-smoothstep(.48,.54,rim));'
+   ].join('\n'),
+   o:'diffuseColor.rgb*=mix(vec3(.36,.18,.08),vec3(1.22,1.49,.97),smoothstep(.01,.44,rest.y));'
+  },
+  Beetle:{
+   carapace:[
+    'float chevron=abs(rest.z-.21+.46*abs(rest.x));',
+    'diffuseColor.rgb=mix(vec3(.013,.029,.26),diffuseColor.rgb,smoothstep(.087,.101,chevron));',
+    'diffuseColor.rgb=mix(vec3(1.,.58,.024),diffuseColor.rgb,smoothstep(.05,.064,chevron));',
+    'if(rest.y<.4)diffuseColor.rgb=vec3(1.,.37,.006);'
+   ].join('\n'),
+   antenna:'diffuseColor.rgb=mix(vec3(.025,.01,.03),vec3(1.,.84,.01),smoothstep(.569,.599,rest.z));',
+   leg:'diffuseColor.rgb*=mix(vec3(1.,1.,.74),vec3(.035,.02,.08),smoothstep(.05,.36,rest.y));'
+  }
+ };
+ let madderShell,beetleHorns,puffCap;
  function model(key,parent,x,z,h,style){
   const green=style==='green',madder=style==='madder';
   const o=asset('Shrine'+key,parent,x,z,h);
@@ -123,6 +169,31 @@ const shrineFight=(()=>{
    if(key==='Slug'&&!eye)detail='diffuseColor.rgb*=.55+.9*rest.y;if(rest.y>.68 && rest.y<.81)diffuseColor.rgb=vec3(.02,.13,.69);';
    if(key==='Puff'&&part==='mushroom')detail='if(rest.y<.51 || pigment.r>.34) diffuseColor.rgb=vec3(1.,.86,.75);';
    if(key==='Beetle'&&part==='body')detail='if(tone<.032)diffuseColor.rgb=vec3(.01,.004,.015);';
+   if(style==='shrine'){
+    detail=shrineMarkings[key][part]??detail;
+    if(part==='antenna'){
+     if(!beetleHorns){
+      beetleHorns=s.geometry.clone();
+      const pos=beetleHorns.attributes.position;
+      for(let i=0;i<pos.count;i++){
+       const tip=clamp((pos.getZ(i)-.535)*8);
+       pos.setXYZ(i,pos.getX(i)*(1+1.67*tip),pos.getY(i)+.59*tip,pos.getZ(i))
+      }
+      beetleHorns.computeVertexNormals()
+     }
+     s.geometry=beetleHorns
+    }
+    if(part==='mushroom'){
+     if(!puffCap){
+      puffCap=s.geometry.clone();
+      const pos=puffCap.attributes.position.clone();
+      for(let i=0;i<pos.count;i++)
+       pos.setXYZ(i,.69*pos.getX(i),.71+.46*(pos.getY(i)-.71),.69*pos.getZ(i));
+      puffCap.morphAttributes.position=[pos]
+     }
+     s.geometry=puffCap;s.updateMorphTargets();o.userData.cap=s
+    }
+   }
    if(madder&&key==='Segment'){
     // The LA Tail export stores its 16 foot triangles first and its 400
     // shell triangles last. Replace the raised trim with gold markings.
@@ -196,15 +267,17 @@ const shrineFight=(()=>{
  };
  function enemy(record){
   const {subtype:type,x,y}=record,[kind,key,h,health]=types[type];
-  const a=model(key,active,x/16,y/16,h,type===19?'green':type===24?'madder':'');
+  const a=model(key,active,x/16,y/16,h,type===19?'green':type===24?'madder':'shrine');
   const p=a.position;p.y=base(p);
-  const e={kind,record,actor:a,position:p,hp:health,state:'move',age:0,timer:0,turn:0,
+  const e={kind,record,actor:a,position:p,hp:health,state:'move',ticks:0,age:0,timer:0,turn:0,
    dir:pi/2*(enemies.length%4),hit:0,shield:0,air:0,suck:0,scale:a.scale.x,
    shade:shadow(active,p.x,p.z,type===19?1.13:.47)};
   enemies.push(e);
   if(type===16&&record.type===0){e.state='ceiling';a.visible=e.shade.visible=false}
-  if(type===17){e.air=1.1;e.timer=.4}
-  if(type===18)e.shield=240;
+  if(type===16&&record.type!==0)startSlug(e);
+  if(type===17){e.air=1.1;e.bank=1}
+  if(type===18){e.shield=240;forage(e)}
+  if(type===50)patrol(e);
   if(type===24)initWorm(e);
   if(type===19){
    e.phase=0;e.head={position:p.clone()};e.direction=1;e.yaw=0;
@@ -258,7 +331,7 @@ const shrineFight=(()=>{
   if(guard&&guardIncoming(point.x-p.x,point.z-p.z)){
    e.dir=angle(p,point);e.turn=.65;
    if(e.kind==='Mulldozer'||e.kind==='Pesto'){
-    enter(e,'stun',.87);cue(e.actor,'piyo',null,.87)
+    enter(e,'stun',e.kind==='Mulldozer'?200/60:.87);cue(e.actor,'piyo',null,.87)
    }
    return true
   }
@@ -285,32 +358,63 @@ const shrineFight=(()=>{
   a.rotation.order='YXZ';
   if(kind==='Pesto'){
    const diving=state==='dive';
-   a.rotation.x=diving?.61*(1-clamp(t/.34)):state==='windup'?-.37*wave:0;
-   a.rotation.z=state==='move'?-.26*cos(3*t):0;
-   if(!e.hit)a.children.find(m=>m.name.startsWith('eye_')).material.emissive.setHex(state==='windup'?0xcffd27:diving?0xff6914:0)
+   a.rotation.x=diving?.61*(1-clamp(t/.34)):state==='windup'?-.5*wave:state==='pull'?-.39:0;
+   a.rotation.z=state==='move'?-.26*cos(3*t):state==='bank'?-.61*e.bank*wave:state==='pull'?.22*sin(29*t):0;
+   if(!e.hit)a.children.find(m=>m.name.startsWith('eye_')).material.emissive.setHex(state==='windup'?0xb98700:diving?0x387c00:0)
   }else if(kind==='Mulldozer'){
-   const brace=state==='windup'?clamp(t/.32):state==='rush'?1-clamp(t/.14):0;
+   const brace=state==='windup'?clamp(t/.8):state==='rush'?1-clamp(t/.14):0;
    a.scale.set(s*(1+.12*brace),s*(1-.18*brace),s);
    a.rotation.x=state==='rush'?.09+.035*sin(47*t):-.17*brace;
-   a.rotation.z=state==='rush'?.065*sin(34*t):0
+   a.rotation.z=state==='rush'?.18*e.bank:state==='windup'?.076*sin(53*t)*brace:0;
+   if(!e.hit)a.children.find(m=>m.name.startsWith('carapace_')).material.emissive.setHex(
+    state==='windup'&&e.timer<=16/60&&Math.round(t*60)%8<4?0xf3680b:0)
   }else if(kind==='Puffstool'){
    const swell=state==='spore'?wave:state==='spread'?-.58*wave:0;
    a.scale.set(s*(1+.15*swell),s*(1-.12*swell),s*(1+.15*swell));
    a.rotation.z=state==='bare'?.16*sin(17*t):state==='spore'?.065*sin(43*t):0;
    // The mushroom cap itself shows how much dust is left.
-   const cap=a.children.find(m=>m.name.startsWith('mushroom_'));
-   cap.material.color.setHex(0xf43e24).lerp(bareCap,1-e.shield/240)
+   const cap=a.userData.cap,remaining=Math.round(e.timer*60);
+   const warning=state==='bare'&&remaining<120&&remaining&([1,1,1,3,3,3,7,7][remaining>>4]+1);
+   cap.morphTargetInfluences[0]=1-e.shield/240;
+   cap.material.color.setHex(0xf43e24).lerp(bareCap,warning?0:1-e.shield/240)
   }else if(kind==='Sluggula'){
-   const stretch=state==='fall'?.28*clamp(t/.53):state==='move'?-.27*sin(pi*clamp(t/.24)):0;
+   const stretch=state==='fall'?.24*clamp(t/.53):state==='land'?-.37*(1-clamp(t/.27)):
+    state==='move'?-.12+.11*sin(60*t*2*pi/29):0;
    a.scale.set(s*(1-.5*stretch),s*(1+stretch),s*(1-.5*stretch));
    const radius=state==='warning'?.6+.39*wave:state==='fall'?.99-.48*clamp(e.air/8):.94;
    e.shade.scale.set(radius,.77*radius,1)
   }
  }
- const bareCap=new T.Color(0x986c3b);
- function wander(e,speed,dt){
-  if(e.turn<=0){e.dir=gameRandom()*2*pi;e.turn=.65+1.3*gameRandom()}
-  if(!move(e,speed*dt)){e.turn=.22;e.dir+=pi*.53}
+ const bareCap=new T.Color(0xffbe5c);
+ const roll=n=>Math.floor(gameRandom()*n);
+ const facing=(e,step=pi/4)=>Math.round(angle(e.position,hero.position)/step)*step;
+ // Shared, short-lived particles. They never enter collision or drop lists.
+ let fleck,slime,dust;
+ function trail(e,goo){
+  fleck??=new T.SphereGeometry(1,8,5);
+  slime??=new T.MeshBasicMaterial({color:0xffe055,transparent:true,opacity:.48,depthWrite:false});
+  dust??=new T.MeshBasicMaterial({color:0xfff9e1,transparent:true,opacity:.7,depthWrite:false});
+  const marks=e.marks??=[];
+  let mark=marks.find(m=>!m.visible);
+  if(!mark){mark=new T.Mesh(fleck,goo?slime:dust);active.add(mark);marks.push(mark)}
+  const p=e.position,back=goo?.125:.38,side=goo?0:.18*(marks.indexOf(mark)%2?1:-1);
+  mark.position.set(p.x-sin(e.dir)*back+side*cos(e.dir),base(p)+.01,p.z-cos(e.dir)*back-side*sin(e.dir));
+  mark.visible=true;mark.userData.life=goo?96:16;
+  if(goo)mark.scale.set(.18,.015,.15);else mark.scale.setScalar(.05)
+ }
+ function fadeMarks(e){
+  if(!e.marks)return;
+  for(const m of e.marks)if(m.visible){
+   const t=--m.userData.life;
+   if(!t){m.visible=false;continue}
+   if(m.material===slime){
+    const r=.18*Math.sqrt(t/96);
+    m.scale.set(r,.015,r*.85)
+   }else{
+    m.position.y+=.013;
+    m.scale.setScalar(.112*sin(pi*t/16))
+   }
+  }
  }
  function aimAt(e,range=gust.range,width=.64){
   const h=hero.position,d=gap(e,h);
@@ -345,10 +449,16 @@ const shrineFight=(()=>{
   cue(e.actor,e.kind==='Sluggula'?'piyo':'damage',null,.29);
   enter(e,'stun',.38);e.dir=angle(hero.position,p)
  }
- function slug(e,dt){
+ function startSlug(e){
+  enter(e,'move',(180+16*roll(4))/60);
+  e.dir=pi/2*roll(4);
+  e.drip=29;
+  release(e.actor)
+ }
+ function slug(e){
   const a=e.actor,p=e.position;
   if(e.state==='ceiling'){
-   if(distance(p)<2.05){
+   if(distance(p)<=2){
     enter(e,'warning',((e.record.type2>>8&255)||8)/60);
     e.shade.visible=true
    }
@@ -359,24 +469,75 @@ const shrineFight=(()=>{
    return
   }
   if(e.state==='fall'){
-   e.air=Math.max(0,8-10.55*e.age*e.age);
-   if(!e.air){burst('chip',p.x,p.y,p.z,.4);enter(e,'move');release(a)}
-  }else wander(e,.47,dt)
+   // 128 px drop, Q8.8 gravity 24. Keep the floor contact at the spawn.
+   const n=Math.round(e.age*60);
+   e.air=Math.max(0,8-n*(n+1)*24/(2*256*16));
+   if(!e.air){enter(e,'land',55/60);e.dir=0;release(a);sound('chuSplash')}
+   return
+  }
+  if(e.state==='land'){
+   // Fall animation events 1–3, gUnk_080CBDF4.
+   const n=Math.round(e.age*60);
+   if(n===37||n===45||n===53)move(e,(n===37?1:n===45?2:6)/16);
+   if(e.timer<=0)startSlug(e);
+   return
+  }
+  if(!move(e,.125/16))e.dir+=pi/2;
+  if(!--e.drip){e.drip=29;trail(e,true)}
+  if(e.timer<=0){
+   e.timer=(180+16*roll(4))/60;
+   e.dir=roll(4)===0?facing(e,pi/2):e.dir+(roll(3)-1)*pi/2
+  }
  }
  function pesto(e,dt){
   const a=e.actor,p=e.position;
   if(e.state==='move'){
    e.air=Math.min(e.air+dt*2,1.04+.17*sin(5*e.age));
    e.dir=angle(p,hero.position)+.94*sin(3*e.age);
-   move(e,1.1*dt,true);
-   if(e.timer<=0&&distance(p)<4.4){enter(e,'windup',.44);cue(a,'shot',null,.56)}
+   move(e,.25/16,true);
+   if(e.timer<=0&&distance(p)<=(hurt>0?10:4)){enter(e,'windup',10/60);cue(a,'shot',null,.35)}
   }else if(e.state==='windup'){
-   e.air=1.18+e.age*1.1;
+   e.air=1.18+e.age*2.35;
    e.dir=angle(p,hero.position);
-   if(e.timer<=0){enter(e,'dive',.74);sound('spit')}
+   if(e.timer<=0){enter(e,'dive',64/60);sound('spit')}
+  }else if(e.state==='recoil'){
+   e.air=Math.min(1.04,e.air+dt*3);
+   if(e.timer<=0){enter(e,'move');release(a)}
   }else{
-   e.air=Math.max(.15,1.62-6.4*e.age);
-   if(!move(e,6.6*dt,true)||e.timer<=0)enter(e,'move',1.1)
+   // Type 0. Alternate straight passes and banking turns (sub_08024D00).
+   e.air=Math.max(.22,e.air-6.4*dt);
+   if(distance(p)>5||!move(e,.75/16,true)){enter(e,'move',32/60);release(a);return}
+   if(e.state==='dive'){
+    if(e.timer<=0){
+     e.bank*=-1;e.dir+=e.bank*pi/4;
+     enter(e,'bank',(32+roll(16))/60);cue(a,'avoid',null,e.timer)
+    }
+   }else if(e.timer<=0){
+    enter(e,'dive',(32+roll(32))/60);release(a)
+   }else if(Math.round(e.age*60)%16===0)e.dir-=e.bank*pi/16
+  }
+ }
+ // gUnk_080CC000 and gUnk_080CC020. Search four neighbouring 2x2
+ // footprints per tick, skipping the current square in the 5x5 scan.
+ const waits=[30,30,90,90,180,180,180,180,180,240,240,240,240,240,300,300];
+ function forage(e){
+  enter(e,'move',waits[roll(waits.length)]/60);
+  e.scan=roll(24);e.dir=roll(8)*pi/4;
+  release(e.actor)
+ }
+ function findPatch(e){
+  const p=e.position;
+  for(let i=0;i<4;i++){
+   const index=e.scan+(e.scan>=12?1:0);
+   e.scan=(e.scan+1)%24;
+   const x=Math.round(p.x)+Math.floor(index/5)-2,z=Math.round(p.z)+index%5-2;
+   if(!valid(x,z))continue;
+   for(const dx of [-1,0])for(const dz of [-1,0]){
+    const tile=(z+dz)*W+x+dx;
+    if(!groundCodes[tile]&&landTypes[tile]===11&&!fixtures.some(o=>o.slot===room+'dust'+tile&&o.visible)){
+     e.patch={x,z};enter(e,'approach',4);return
+    }
+   }
   }
  }
  // sub_08025A54. On the second landing a Puffstool dusts a square
@@ -393,16 +554,23 @@ const shrineFight=(()=>{
    dust.sucked=0;dust.visible=true;dust.scale.setScalar(1)
   }
  }
- function puff(e,dt){
+ function puff(e){
   if(e.state==='bare'){
-   wander(e,1.2,dt);
-   if(e.timer<=0){e.shield=240;paint(e.actor);enter(e,'move',2)}
+   if(e.timer<=0){e.shield=240;forage(e)}
    return
   }
-  if(e.state==='move'){
-   wander(e,.68,dt);
-   if(e.timer<=0&&distance(e.position)<3.7){
-    enter(e,'spore',.5);cue(e.actor,'shot',null,.55);e.dir=angle(e.position,hero.position)
+  if(e.state==='settle'){
+   if(e.timer<=0)forage(e)
+  }else if(e.state==='move'){
+   if(!move(e,.68/60))e.dir+=pi/2;
+   if(e.timer<=0)findPatch(e)
+  }else if(e.state==='approach'){
+   const p=e.position,d=gap(e.patch,p);
+   e.dir=angle(p,e.patch);
+   if(e.timer<=0||!move(e,Math.min(.68/60,d)))forage(e);
+   else if(d<=.68/60){
+    e.dir=angle(p,hero.position);
+    enter(e,'spore',.5);cue(e.actor,'shot',null,.55)
    }
   }else if(e.state==='spore'){
    if(e.timer<=0)enter(e,'hop',24/60)
@@ -412,22 +580,54 @@ const shrineFight=(()=>{
    if(e.timer<=0){
     if(!second){enter(e,'spread',32/60);return}
     const p=e.position;spreadDust(p);
-    burst('chip',p.x,base(p)+.25,p.z,.85);
-    sound('spit');enter(e,'move',2.45)
+    trail(e,false);
+    sound('spit');enter(e,'settle',.5);release(e.actor)
    }
   }
  }
- function beetle(e,dt){
+ function patrol(e){
+  e.dir=roll(4)*pi/2;
+  enter(e,'move',[30,45,60,90][roll(4)]/60);
+  cue(e.actor,'walk')
+ }
+ function beetlePause(e){
+  enter(e,'pause',(24+8*roll(8))/60);release(e.actor)
+ }
+ function beetleMove(e,speed){
+  const step=speed/(256*16),dir=e.dir;
+  if(move(e,step))return;
+  // Reflect on the blocked axis. A corner reverses both axes.
+  e.dir=-dir;
+  if(!move(e,step)){e.dir=pi-dir;if(!move(e,step))e.dir=dir+pi}
+ }
+ function beetle(e){
   const a=e.actor,p=e.position;
+  const n=Math.round(e.age*60);
   if(e.state==='move'){
-   wander(e,1.3,dt);
-   if(e.timer<=0&&distance(p)<4.7){
-    enter(e,'windup',.32);e.dir=angle(p,hero.position);cue(a,'move_st',null,.32)
-   }
+   const h=hero.position;
+   if(e.timer<=0)beetlePause(e);
+   else if(abs(h.x-p.x)<=3.5&&abs(h.z-p.z)<=3.5&&cos(facing(e)-e.dir)>.999){
+    enter(e,'windup',48/60);e.bank=roll(2)?1:-1;cue(a,'move_st',null,e.timer)
+   }else beetleMove(e,0x60)
+  }else if(e.state==='pause'){
+   if(e.timer<=0)patrol(e)
   }else if(e.state==='windup'){
-   if(e.timer<=0){enter(e,'rush',.72);cue(a,'walk')}
-  }else if(!move(e,7.03125*dt)||e.timer<=0){
-   burst('chip',p.x,p.y,p.z,.36);enter(e,'move',1.4);release(a);e.turn=0
+   if(e.timer<=0){
+    const r=roll(8);
+    enter(e,'rush',(r&4?60:r&1?75:r&2?45:30)/60);
+    e.dir+=e.bank*pi/4;cue(a,'walk');a.animation.rate=2
+   }else if(n%8===0){
+    e.dir=facing(e);
+    if(n%16===0||n>32)trail(e,false)
+   }
+  }else if(e.state==='rush'){
+   if(e.timer<=0){enter(e,'recover',(24+8*roll(4))/60);cue(a,'walk');return}
+   if(n%16===8){e.bank*=-1;e.dir+=e.bank*pi/2}
+   if(n%8===0)trail(e,false);
+   beetleMove(e,0x1e0)
+  }else{
+   if(e.timer<=0)beetlePause(e);
+   else beetleMove(e,0xa0)
   }
  }
 
@@ -715,11 +915,12 @@ const shrineFight=(()=>{
   if(e.shield<=0)return;
   e.shield=Math.max(0,e.shield-amount);
   if(e.shield===0){
-   const p=e.position;burst('chip',p.x,p.y+.74,p.z,.8);
-   sound('crack');paint(e.actor,0xe7dabe);enter(e,'bare',0x294/60)
+   trail(e,false);
+   sound('crack');enter(e,'bare',0x294/60);cue(e.actor,'piyo')
   }
  }
  function inhale(e,dt){
+  if(e.state!=='pull'){e.suck=0;enter(e,'pull');cue(e.actor,'piyo')}
   e.suck+=dt;e.dir=angle(e.position,hero.position);
   move(e,Math.min(dt*4.77,Math.max(0,distance(e.position)-.39)),true);
   e.air=Math.max(.31,e.air-dt);
@@ -744,13 +945,20 @@ const shrineFight=(()=>{
    const e=captive;captive=null;
    e.position.copy(hero.position);e.dir=hero.rotation.y;e.air=.49;
    e.actor.scale.setScalar(e.scale);e.actor.visible=e.shade.visible=true;
+   e.suck=0;
    enter(e,'thrown');move(e,.5)
   }
   for(const e of enemies){
    if(e.hp<=0||e.parts||e.state==='thrown'||e.state==='ceiling'||e.state==='warning')continue;
    if(!aimAt(e.position,3.8+1.75*power,.73))continue;
    if(e.kind==='Chuchu'&&e.state!=='move')continue;
-   if(e.kind==='Puffstool')dustOff(e,Math.max(36,power*96));
+   if(e.kind!=='Chuchu'&&!clearGustLine(e.position))continue;
+   if(e.kind==='Puffstool'){
+    // releaseGust maps half a second of charging onto .53 through 1.
+    dustOff(e,power>=1?240:power>=.765?120:40);
+    if(!e.shield)continue;
+    enter(e,'settle',1);cue(e.actor,'damage',null,1)
+   }
    e.dir=hero.rotation.y;
    for(let i=0;i<5;i++)if(!move(e,.29*power))break;
    if(e.kind==='Chuchu')insideArena(e.position)
@@ -775,34 +983,47 @@ const shrineFight=(()=>{
  }
  function updateOne(e,dt,sucking){
   const p=e.position,a=e.actor;
+  fadeMarks(e);
   if(e.state==='dead'||e.state==='caught')return;
   e.timer-=dt;e.age+=dt;e.turn-=dt;
   if(e.hit>0&&(e.hit-=dt)<=1e-10){e.hit=0;paint(a)}
   if(e.parts)worm(e,dt);
   else if(e.kind==='Chuchu')jelly(e,sucking);
   else {
+   if(abs(e.timer)<1e-10)e.timer=0;
    const suck=sucking&&aimAt(p)&&clearGustLine(p);
    if(e.state==='thrown')eject(e,dt);
    else if(e.kind==='Pesto'&&suck&&!captive)inhale(e,dt);
    else if(e.state==='stun'){
+    if(e.kind==='Sluggula')e.air=Math.max(0,e.air-.30);
     if(e.hit>0)move(e,dt*1.98);
-    if(e.timer<=0){enter(e,'move',.87);release(a)}
-   }else if(e.kind==='Sluggula')slug(e,dt);
+    if(e.timer<=0){
+     if(e.kind==='Sluggula')startSlug(e);
+     else if(e.kind==='Mulldozer'){enter(e,'recover',(24+8*roll(4))/60);cue(a,'walk')}
+     else{enter(e,'move',.87);release(a)}
+    }
+   }else if(e.kind==='Sluggula')slug(e);
    else if(e.kind==='Pesto'){
-    e.suck=Math.max(0,e.suck-dt*1.7);
-    a.scale.setScalar(e.scale*(1-.82*e.suck));pesto(e,dt)
+    if(e.state==='pull'){e.suck=0;enter(e,'move',32/60);release(a)}
+    a.scale.setScalar(e.scale);pesto(e,dt)
    }else if(e.kind==='Puffstool'){
     e.air=Math.max(0,e.air-dt*1.7);
-    if(suck){dustOff(e,180*dt);e.dir=angle(p,hero.position)}
-    else puff(e,dt)
-   }else if(e.kind==='Mulldozer')beetle(e,dt);
+    if(suck&&e.shield){
+     if(e.state!=='pull'){enter(e,'pull');cue(a,'piyo')}
+     dustOff(e,3);e.dir=angle(p,hero.position)
+    }else if(e.state==='pull')forage(e);
+    else puff(e)
+   }else if(e.kind==='Mulldozer')beetle(e);
    if(!e.hp)return;
    p.y=base(p)+e.air;a.rotation.y=e.dir;
    accent(e);
    if(a.visible&&e.state!=='thrown'&&e.state!=='stun'&&
-      (e.kind!=='Pesto'||e.state==='dive'&&!suck)&&
-      (e.kind!=='Puffstool'||e.shield>0&&!suck))
-    touch(e,.65)
+      (e.kind!=='Pesto'||(e.state==='dive'||e.state==='bank')&&!suck)&&
+      (e.kind!=='Puffstool'||e.shield>0&&!suck)){
+    if(touch(e,.65)&&e.kind==='Pesto'&&e.state!=='stun'){
+     enter(e,'recoil',48/60);cue(a,'avoid',null,e.timer)
+    }
+   }
   }
   // The head casts the contact shadow once the body lies on its side.
   const at=e.kind==='Chuchu'&&e.lean?e.head.position:p;
@@ -813,7 +1034,7 @@ const shrineFight=(()=>{
    shrineEvent('intro',enemies[0]);return
   }
   for(const e of enemies){
-   if(e.kind!=='Chuchu'){updateOne(e,dt,sucking);continue}
+   if(e.parts){updateOne(e,dt,sucking);continue}
    // Keep ROM contact and motion counters at 60 Hz across display rates.
    e.ticks+=dt*60;
    while(e.ticks>=1-1e-8){e.ticks--;updateOne(e,1/60,sucking)}

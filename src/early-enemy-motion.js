@@ -86,6 +86,18 @@ const earlyEnemyMotion=(()=>{
     return;
    case 'EnemyMoblinSpear':
     if(e.id===21&&s==='leap')cycle(a,'stance_walk_f',t*88,ease(t/.09));
+    else if(e.id===21&&s==='brace'){
+     sample(a,'stance_wait',Math.min(31,t*60),ease(t/.08));
+     b.spine_a.rotateX(.21*ease(t*2));b.head.rotateX(-.15*ease(t*2))
+    }else if(e.id===70&&e.nocked){
+     const bow=e.weapon;
+     if(s==='throw')sample(a,'spear_throw',14+13*ease(t/.4),ease(t/.07));
+     // Keep the frame of the bow upright while the wrist draws back.
+     bow.parent.getWorldQuaternion(bow.quaternion).invert().multiply(o.quaternion);
+     bow.rotateZ(pi/2);
+     bow.position.set(.03,-.31,.2).applyQuaternion(bow.quaternion);
+     e.nocked.position.z=-.31-.23*ease(t/.36)
+    }
     else if(e.id===21&&s==='idle'&&n==='wait'){
      const f=a.clock%310;
      if(f<110)sample(a,'kyorokyoro',f,ease(f/12)*ease((110-f)/12))
@@ -93,6 +105,7 @@ const earlyEnemyMotion=(()=>{
     return;
    case 'EnemyTail':
     if(index)cycle(a,index===e.tail.length?'wait_move03':'wait_move02',30+(t*60-index*4)%30);
+    if(!a.fade)b.n_hara.scale.multiplyScalar(1+.074*sin(t*16-.84*index));
     return;
    case 'EnemyZolRed':
     if(s==='crawl'){cycle(a,'walk',t*41,ease(t/.1));return}
@@ -114,6 +127,10 @@ const earlyEnemyMotion=(()=>{
   const wind=s==='wind'||s==='aim',rush=s==='leap'||s==='dive';
   const effort=wind?ease(t/Math.max(.0001,t+Math.max(0,e.timer??(.31-t)))):0;
   const arc=rush?sin(pi*clamp(t/(e.total||.63))):0;
+  if(s==='tug'){
+   root.rotateZ(.18*sin(77*t));root.rotateX(-.31*ease(t*7));
+   root.scale.multiplyScalar(1-.38*ease((t-1)*3))
+  }
   switch(k){
    case 'EnemyOctorok': {
     // Inflate the mantle through the inhalation and let it recoil at
@@ -128,12 +145,21 @@ const earlyEnemyMotion=(()=>{
     if(rush||s==='rush')b.tail_c.rotateZ(.18*sin(a.clock*.43));
     break;
    case 'EnemyKeese':case 'EnemyCrowly':case 'ShrinePesto':
-    root.rotation.x+=.39*arc-.18*effort;
+    root.rotation.x+=.48*arc-.33*effort;
     root.rotation.z+=.17*arc*sin(2*pi*t/(e.total||.63));
+    if(k==='EnemyCrowly'){
+     b.head.rotateX(.32*effort-.24*arc);
+     b.wing_L_a.rotateZ(.27*arc);b.wing_R_a.rotateZ(-.27*arc)
+    }else if(k==='ShrinePesto'){
+     b.wing_L.rotateZ(.37*effort);b.wing_R.rotateZ(-.37*effort);
+     b.mouth.rotateX(.32*effort)
+    }
     if(s==='retreat')root.rotation.x-=.21*sin(pi*clamp(t/.96));
     break;
    case 'EnemyTektight':
     b.eye0.scale.multiplyScalar(1+.2*effort);
+    b.body0.scale.y*=1-.25*effort;
+    b.FLleg0.rotateX(-.34*effort+.43*arc);b.FRleg0.rotateX(-.34*effort+.43*arc);
     if(arc)root.rotateX(.18*arc*cos(pi*t/(e.total||.63)));
     break;
    case 'SpinyChuchu':case 'ShrineSlug':case 'EnemyZolRed': {
@@ -144,29 +170,55 @@ const earlyEnemyMotion=(()=>{
     break
    }
    case 'EnemyPeahat':
-    b.propeller.rotation.y+=.36*effort;
-    root.rotation.x+=.25*arc;break;
+    b.propeller.rotation.y+=effort*4*pi;
+    root.rotation.x+=.39*arc-.23*effort;
+    root.rotation.z+=arc*sin(7*t)*.28;break;
    case 'EnemyHeiho':
-    if(s==='tower')b.head.rotateY(.16*sin(8*t-.7*index));
+    if(s==='tower'){
+     b.head.rotateY(.16*sin(8*t-.7*index));
+     b.cap_a.rotateZ(.29*sin(t*9-index));b.waist.rotateZ(.075*sin(8*t-.7*index))
+    }
     if(s==='rise'||s==='tower')cycle(a,'run',t*60+index*4,.76);
     break;
    case 'NpcFox':
     b.ear_L_a.rotateX(-.29*effort);b.ear_R_a.rotateX(-.29*effort);
-    b.tail_a.rotateY(.29*sin(t*13)*effort);break;
+    b.tail_a.rotateY(.29*sin(t*13)*effort);
+    b.head.rotateX(.18*effort);b.tail_b.rotateX(-.24*arc);
+    if(e.dagger?.visible){
+     const blade=e.dagger;
+     blade.parent.getWorldQuaternion(blade.quaternion).invert().multiply(o.quaternion);
+     blade.rotateX(pi/2);blade.rotateZ(.66*effort-.3);blade.rotateY(pi/2);
+     blade.position.set(0,-.17,0).applyQuaternion(blade.quaternion)
+    }
+    break;
    case 'EnemyHiploop':
-    b.head.rotateX(.21*effort);break;
+    b.head.rotateX(.32*effort+.22*arc);
+    if(e.mask&&rush)root.rotateZ(.095*sin(t*45));break;
    case 'ShrineBeetle':case 'EnemyHidy':
-    if(!e.covered)root.rotation.x+=.18*effort+.09*arc;
+    if(!e.covered){
+     root.rotation.x+=.24*effort+.16*arc;
+     root.rotation.z+=.13*effort*sin(49*t)+.08*arc*sin(67*t)
+    }
     break;
    case 'EnemyLeever':
-    if(s==='dash')root.rotation.y+=t*5.7;break;
+    if(s==='dash'){
+     root.rotation.y+=t*5.7;
+     b.spine_a.scale.y*=1+.14*sin(t*18);
+     for(let i=1;i<=4;i++)b['hone'+i+'_a'].rotateX(.21*sin(t*15+i*pi/2))
+    }
+    break;
    case 'EnemyTogezo':
     b.shell.rotateX(.18*effort);break;
    case 'EnemyBomberGreen':
     if(s==='run')root.rotation.x+=.19;
     break;
    case 'EnemySpark':
-    root.scale.multiplyScalar(1+.14*sin(a.clock*.49));break;
+    root.scale.multiplyScalar(1+.14*sin(a.clock*.49));
+    if(e.halo){
+     e.halo.rotation.y=1.7*t;
+     e.halo.scale.setScalar(1+.09*sin(t*49))
+    }
+    break;
    case 'ObjBladeTrap':
     if(s==='attack')b.j_blade.rotation.y+=14*t;
     break;
@@ -177,5 +229,53 @@ const earlyEnemyMotion=(()=>{
     if(s==='chase')b.top_a.scale.multiplyScalar(1+.09*sin(t*13));break
   }
  }
- return {bind,pose}
+ function sparkHalo(o){
+  const halo=group(o,0,.57,0);
+  for(let i=0;i<8;i++){
+   const angle=i*pi/4;
+   const ray=shrineModel('ObjBlueQuartz',halo,.8*sin(angle),.8*cos(angle),.093,.29,.095,0,angle,0xffed54,0xffd514);
+   ray.rotation.z=1.04
+  }
+  return halo
+ }
+ // Road-specific fittings never touch the shared gallery or dungeon rigs.
+ function dress(e){
+  if(e.id===28){
+   const mesh=e.actor.children.find(m=>m.isMesh);
+   // Keep the native face mask, reversing its pale marks over the bright
+   // amber body seen at the wall. The other Spark instances share the rig.
+   e.sparkShell=mesh.material=mesh.material.clone();
+   mesh.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     float mask=smoothstep(.12,.73,diffuseColor.b);
+     diffuseColor.rgb=mix(vec3(1.,.34,.005),vec3(.034,.009,.004),mask);
+     totalEmissiveRadiance+=vec3(.43,.066,0.)*(1.-mask);`)
+   };
+   e.halo=sparkHalo(e.actor)
+  }
+  if(e.dagger)e.dagger.traverse(m=>{
+   if(m.isMesh)shrineTint(m,0xffe6af,m.name.startsWith('blade')?0x887671:0x49290b)
+  });
+  if(e.id===45){
+   for(const m of e.actor.children)if(m.isMesh&&m.name.startsWith('o_body'))m.material.color.setHex(0xf19f0e)
+  }
+  if(e.id===50&&e.record.subtype!==7){
+   for(const m of e.actor.children)if(m.isMesh){
+    if(m.name.startsWith('carapace'))m.material.color.setHex(e.record.type?0x2684f7:0xffc324);
+    if(m.name.startsWith('antenna'))m.material.color.setHex(0xffda73)
+   }
+  }
+ }
+ function dust(e){
+  const p=e.position,y=p.y,puff=new T.Sprite((impactModels??=buildImpactModels()).puffs[0]);
+  active.add(puff);
+  const side=(Math.floor(60*e.age/4)%3-1)*.19;
+  puff.position.set(p.x-.26*e.dx+side*e.dz,p.y+.09,p.z-.26*e.dz-side*e.dx);
+  puff.scale.setScalar(.05);
+  effectBursts.push({kind:'dust',root:puff,age:0,duration:.29,parts:[{step:t=>{
+   puff.position.y=y+.08+t;
+   puff.scale.setScalar(.38*sin(pi*Math.sqrt(t/.29)))
+  }}]})
+ }
+ return {bind,pose,dress,dust,sparkHalo}
 })();

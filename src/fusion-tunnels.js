@@ -96,7 +96,37 @@ heartRooms.register((()=>{
    o.userData.rom=e.addr
   }
  }
+ function roller(e){
+  // Both USA records are type 6. The seven-tile cylinder runs north
+  // to south and its contact centre sits 56 pixels below its origin.
+  const x=e.x/16,z=(e.y+56)/16;
+  const o=asset('ObjRollingSpike',active,x,z,-7,.44);
+  o.userData.rom=e.addr;o.scale.y=o.scale.z=.95;o.rotation.order='YXZ';o.rotation.y=pi/2;
+  // Static props are based at floor height. Centre the mesh on the
+  // axle before rotation so the teeth stay seated throughout a turn.
+  const m=o.children[0],radius=cache.ObjRollingSpike.size.y*.95/2;
+  m.position.y=-cache.ObjRollingSpike.size.y/2;
+  const steel=m.material=m.material.clone();
+  steel.roughness=.34;steel.metalness=.29;
+  steel.emissive.setHex(0xf78017);steel.emissiveIntensity=0;
+  steel.customProgramCacheKey=()=>'lakeRoller';
+  steel.onBeforeCompile=g=>{
+   g.vertexShader='varying vec3 axle;\n'+g.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\naxle=position-vec3(0.,'+(radius/.95).toFixed(6)+',0.);');
+   g.fragmentShader='varying vec3 axle;\n'+g.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    float edge=smoothstep(.285,.345,length(axle.yz));
+    float trim=1.-smoothstep(.085,.102,abs(abs(axle.x)-4.21));
+    vec3 shaft=diffuseColor.rgb*vec3(.62,.95,1.58);
+    vec3 spikes=vec3(.42,.55,.72)+diffuseColor.rgb*1.35;
+    diffuseColor.rgb=mix(mix(shaft,spikes,edge),vec3(.94,.49,.11),trim);
+   `)
+  };
+  rollers.push({o,x,z,radius,steel,limit:e.pointer<<16>>16,
+   speed:(e.pointer>>>16)/256,offset:0,clock:-1})
+ }
  function populate(){
+  for(const r of rollers)r.steel.dispose();
   rollers.length=0;
   if(room===house&&townRoute.progress()>8){
    const p=actor('Librari','Gentari',elder.x,elder.y,1.45);
@@ -110,24 +140,30 @@ heartRooms.register((()=>{
   }
   if(room!==cave)return;
   roadEnemies.spawn(R.entities[cave]);
-  // SpikedRollers_Init shifts the pivot by 56px for a type 6 roller.
-  for(const e of R.entities[cave].filter(e=>e.kind==='projectile')){
-   const half=(e.type+1)/2,x=e.x/16,z=e.y/16+half;
-   const o=asset('ObjRollingSpike',active,x,z,-half*2,.44);
-   o.userData.rom=e.addr;o.scale.y=o.scale.z=.95;o.rotation.order='YXZ';o.rotation.y=pi/2;
-   const dx=(e.pointer<<16>>16)/16;
-   rollers.push({o,x,z,half,dx,speed:(e.pointer>>>16)/4096,age:0})
-  }
+  for(const e of R.entities[cave])if(e.kind==='projectile'&&e.subtype===30)roller(e)
  }
  function update(dt){
   if(room!==cave||sequence)return;
   const h=hero.position;
   for(const r of rollers){
-   const extent=abs(r.dx)+r.speed;
-   r.age=(r.age+dt*60*r.speed)%(2*extent);
-   const d=Math.min(abs(r.dx),r.age,2*extent-r.age)*Math.sign(r.dx);
-   r.o.position.x=r.x+d;r.o.rotation.x=-d*2.35;
-   if(abs(r.o.position.x-h.x)<.61&&abs(r.z-h.z)<r.half+.18&&!flippers.diving&&palaceMotion.height()<.74)roadHurt()
+   // SpikedRollers_Action1 starts both rollers eastward. The negative
+   // route reverses on its first step. Clamp the overshoot at each end.
+   r.clock+=dt*60;
+   while(r.clock>=1-1e-8){
+    r.clock--;
+    r.offset+=r.speed;
+    const along=r.offset*Math.sign(r.limit);
+    if(along<0||along>abs(r.limit)){
+     r.offset=along<0?0:r.limit;r.speed=-r.speed
+    }
+   }
+   r.o.position.x=r.x+r.offset/16;r.o.rotation.x=r.offset/(16*r.radius);
+   const end=Math.min(abs(r.offset),abs(r.limit-r.offset));
+   r.steel.emissiveIntensity=.44*Math.max(0,1-end/16);
+   // gUnk_080FD4E8 has half-extents (3,56). Add Minish Link's two
+   // pixels on each axis, with his centre shifted north by one pixel.
+   if(abs(r.o.position.x*16-Math.floor(h.x*16))<=5&&abs(r.z*16+1-Math.floor(h.z*16))<=58&&
+      !flippers.diving&&palaceMotion.height()<.74)roadHurt()
   }
  }
  function objective(save){

@@ -482,28 +482,62 @@ function* buyBottle(o){
  journeyGoal()
 }
 function merchantFire(dt){
- const m=merchant,o=m.actor,p=m.rock.position;
+ const m=merchant,o=m.actor,p=m.rock.position,h=hero.position;
  if(m.offer?dungeon.road.scrubs?.[room]:dungeon.road.scrub)return;
  if(m.back){
-  p.lerp(o.position.clone().add(new V(0,.66,0)),Math.min(1,dt*13));
-  if(p.distanceTo(o.position)<.82){
-   breakShot(m.rock);sound('scrubHurt');cue(o,'damage');
+  const dx=o.position.x-p.x,dz=o.position.z-p.z,d=hypot(dx,dz),step=dt*seedSpeed;
+  m.grace-=dt;
+  if(d<=step+.34&&m.grace<=1e-8){
+   shotCue.sparks(p,1.05);breakShot(m.rock);sound('scrubHurt');cue(o,'damage');
    if(m.offer)(dungeon.road.scrubs??={})[room]=true;else dungeon.road.scrub=true;
    npc(o,()=>(m.offer||buyBottle)(o));journeyGoal()
+  }else{
+   const fraction=Math.min(1,step/Math.max(.001,d));
+   p.x+=dx*fraction;p.z+=dz*fraction;m.rock.rotation.x-=dt*18;
   }
   return
  }
  if(!m.rock.visible){
+  // BusinessScrub_Action2. Acquire within 80 px on each axis, keep
+  // tracking out to 88, and duck when Link closes inside 40 px.
+  const range=Math.max(abs(h.x-o.position.x),abs(h.z-o.position.z))*16;
+  if(m.rest>0){m.rest-=dt;return}
+  if(range<40||range>(m.tracking?88:80)||abs(h.y-o.position.y)>.8){
+   if(range<40&&!m.duck)note('Step back, face the Scrub and hold G.');
+   if(!m.duck&&m.aim)release(o);
+   m.duck=true;m.tracking=m.aim=false;shotCue.aim(o,0);
+   o.scale.y=(m.height??=o.scale.y)*.45;
+   return
+  }
+  if(m.duck){m.duck=false;o.scale.y=m.height}
+  if(!m.tracking){
+   m.tracking=true;m.delay=1;m.track=0
+  }
   m.delay-=dt;
-  if(m.delay>0)return;
-  if(!m.aim){m.aim=true;m.delay=windUp(o,hero)/60;return}
-  m.aim=false;m.shot=spit(o,m.rock);return
+  if(!m.aim){
+   m.track-=dt;
+   if(m.track<=0){face(o,hero);m.track+=16/60}
+   if(m.delay<=1e-8){m.aim=true;m.delay=windUp(o,hero)/60}
+   return
+  }
+  shotCue.aim(o,Math.min(1,o.animation.frame/o.animation.clip.frames));
+  if(m.delay<=1e-8){m.tracking=m.aim=false;m.shot=spit(o,m.rock)}
+  return
  }
- const f=m.shot;f.age+=dt;
- p.x+=dt*rockSpeed*f.x;p.z+=dt*rockSpeed*f.z;p.y=hero.position.y+.65;
- if(distance(p)<1.17&&guardIncoming(-f.x,-f.z)){m.back=true;return}
- if(distance(p)<.62){breakShot(m.rock);roadHurt();m.delay=1.18}
- else if(f.age>.88||!valid(p.x,p.z)){breakShot(m.rock);m.delay=1.04}
+ const f=m.shot;
+ while(dt>0){
+  const part=Math.min(dt,1/60);
+  dt-=part;f.age+=part;
+  p.x+=part*seedSpeed*f.x;p.z+=part*seedSpeed*f.z;m.rock.rotation.x+=part*18;
+  if(!valid(p.x,p.z)||p.y<groundHeight(p.x,p.z)||f.age>=48/60){
+   breakShot(m.rock);m.rest=80/60;return
+  }
+  if(abs(p.y-h.y)>1.12)continue;
+  if(distance(p)<1.17&&guardIncoming(-f.x,-f.z)){
+   shotCue.projectile(m.rock,'return');shotCue.sparks(p,.81);m.back=true;m.grace=3/60;return
+  }
+  if(distance(p)<.62){breakShot(m.rock);roadHurt(2/8,30/60);m.rest=80/60;return}
+ }
 }
 
 // A tap or Interact can explain a pour, but only the X action supplies a bottle.

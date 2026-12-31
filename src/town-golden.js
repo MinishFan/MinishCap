@@ -26,13 +26,15 @@ const townGolden=(()=>{
  }
  function attach(e){
   const a=e.actor;
+  e.goldSurfaces=[];
   a.traverse(m=>{
    if(!m.isMesh)return;
    m.material=m.material.clone();m.material.onBeforeCompile=gold;
-   m.material.roughness=.38;m.material.metalness=.19
+   m.material.roughness=.38;m.material.metalness=.19;
+   if(m.material.emissive&&!/eye/i.test(m.name))e.goldSurfaces.push(m.material)
   });
   e.shots=e.id===60?Array.from({length:3},()=>({id:0,position:e.position,shot:makeRock()})):[];
-  e.cooldown=e.timer=0;e.state='seek'
+  e.cooldown=0;e.timer=e.id===61?(32+Math.floor(gameRandom()*32))/60:0;e.state='seek'
  }
  function dispose(e){
   e.actor.traverse(m=>{if(m.isMesh)m.material.dispose()});
@@ -94,13 +96,53 @@ const townGolden=(()=>{
    e.before=e.last;e.last=side;turn(e,(e.heading+side+4)%4)
   }else turn(e,e.heading)
  }
+ // Golden Tektites use a much faster jump than their red and blue
+ // cousins. Keep the shadow on the floor when the body passes over Link.
+ function tektite(e,dt,stepToward,damage){
+  const p=e.position,a=e.actor,floor=groundHeight(p.x,p.z,1);
+  if(e.state==='hurt'){
+   e.air=Math.max(0,e.air-dt*7);
+   if(e.timer<=0){e.state='idle';e.timer=20/60;release(a)}
+  }else if(e.state==='leap'){
+   const ticks=dt*60;
+   e.age+=dt;
+   // tektiteGolden.c, launch velocity 3.5, gravity 48/256. First
+   // correction after 6 ticks, then after 8 on repeat jumps.
+   const f=e.age*60;
+   e.air=Math.max(0,f*(3.5-(f-1)*24/256)/16);
+   if(e.timer<=1e-8){
+    face(a,hero);e.timer=(16+Math.floor(gameRandom()*16))/60
+   }
+   const d=ticks*576/4096;
+   if(!stepToward(e,d*sin(a.rotation.y),d*cos(a.rotation.y)))a.rotation.y+=pi;
+   if(!e.contact&&e.air<.84&&distance(p)<.77&&onHeroLevel(floor)){
+    e.contact=true;
+    if(!guardIncoming(-sin(a.rotation.y),-cos(a.rotation.y))&&!roadItems.spinning)damage(p)
+   }
+   if(f>=38-1e-8){
+    e.air=0;e.state='land';e.timer=20/60;
+    cue(a,'jump_ed',null,e.timer);sound('roadLand')
+   }
+  }else if(e.timer<=1e-8){
+   if(e.state==='idle'){
+    e.state='brace';e.timer=12/60;cue(a,'jump_st',null,e.timer)
+   }else{
+    e.timer=(e.state==='land'?8:6)/60;
+    face(a,hero);e.state='leap';e.age=0;e.contact=false;
+    cue(a,'jump',null,38/60);sound('roadHop')
+   }
+  }
+ }
  function update(e,dt,quiet,stepToward,clearLine,projectile,damage){
   for(const o of e.shots)if(o.shot.visible)projectile(o,dt);
   if(sequence||quiet||!e.actor.visible)return;
   const p=e.position,d=distance(p),a=e.actor,floor=groundHeight(p.x,p.z,1);
-  if(d>12||!onHeroLevel(floor))return;
+  // A Tektite can land lower down the Crenel slope. Let the landing
+  // finish and the next hop take it back up. Damage still checks height.
+  if((d>12||e.state!=='land'&&!onHeroLevel(floor))&&e.state!=='leap'&&e.state!=='hurt')return;
   e.timer-=dt;e.cooldown-=dt;
-  if(e.state==='seek'){
+  if(e.id===38)tektite(e,dt,stepToward,damage);
+  else if(e.state==='seek'){
    const x=hero.position.x-p.x,z=hero.position.z-p.z;
    if(e.cooldown<=0&&(Math.min(abs(x),abs(z))<=4/16||e.id===62&&d<=36/16)){
     facePlayer(e);
@@ -115,7 +157,7 @@ const townGolden=(()=>{
    }
    if(e.timer<=0){
     facePlayer(e);e.timer=8/60;
-    if(e.id===60&&!clearLine(p,e.dx,e.dz,.8))turn(e,Math.floor(gameRandom()*4))
+    if(e.id===60&&!clearLine(p,e.dx,e.dz,12/16))turn(e,Math.floor(gameRandom()*4))
    }
    const step=dt*60/16*(e.id===60?96/256:1);
    if(!stepToward(e,e.dx*step,e.dz*step))e.timer=0
@@ -126,7 +168,14 @@ const townGolden=(()=>{
    else if(e.state==='coil'){e.state='rush';e.timer=10/60;cue(a,'attack','walk')}
    else seek(e,1)
   }
-  p.y=groundHeight(p.x,p.z,1)+.04;rockShadow(e.shade,p,p.y-.04)
+  const light=e.state==='hurt'?0xd84412:e.state==='fire'||e.state==='coil'||e.state==='brace'?0x995200:
+   e.state==='rush'||e.state==='leap'?0x572a02:0;
+  if(light!==e.goldLight){
+   e.goldLight=light;
+   for(const mat of e.goldSurfaces)mat.emissive.setHex(light)
+  }
+  const y=groundHeight(p.x,p.z,1);
+  p.y=y+.04+(e.air||0);rockShadow(e.shade,p,y)
  }
  return {populate,attach,dispose,defeat,update}
 })();

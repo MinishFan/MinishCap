@@ -13,7 +13,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   0:['Octorok','EnemyOctorok',1.04,1,6.6,0],
   1:['Chuchu','ShrineSlug',.86,1,3.8,2.4],
   2:['Leever','EnemyLeever',.86,1,4.7,5.25],
-  3:['Peahat','EnemyPeahat',.89,2,4.7,3.25],
+  3:['Peahat','EnemyPeahat',.89,2,0x30/16,5.25],
   8:['Keese','EnemyKeese',.69,1,5.4,5.6],
   11:['Spiny Chuchu','SpinyChuchu',.94,1,4,3.25],
   13:['Moldorm','EnemyTail',.78,3,4,7],
@@ -35,7 +35,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   60:['Golden Octorok','EnemyOctorok',1.04,64,7.5,Infinity],
   61:['Golden Tektite','EnemyTektight',.81,64,7.5,2.95],
   62:['Golden Rope','EnemyRope',.76,64,7.5,Infinity],
-  70:['Bow Moblin','EnemyMoblinSpear',1.69,2,6.8,0]
+  70:['Bow Moblin','EnemyMoblinSpear',1.69,2,0x40/16,0]
  };
  // Eyegore_Init snaps to (x & ~15, (y & ~15) + 12). Its four obstacle
  // tiles start at COORD_TO_TILE_OFFSET(8,20), centred on a tile corner.
@@ -55,7 +55,10 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     continue
    }
    e.actor.animation?.skeleton.dispose();
-   e.blueShell?.dispose();e.redShell?.dispose();
+   for(const segment of e.tail||[]){
+    segment.animation.skeleton.dispose();segment.removeFromParent()
+   }
+   e.blueShell?.dispose();e.redShell?.dispose();e.sparkShell?.dispose();
    e.actor.removeFromParent();e.shade.removeFromParent();e.shot?.removeFromParent();
    if(e.stone)takeBeetleStone(e);
    if(e.id===17||e.id===45||e.id===50||e.electric)for(const m of e.actor.children)if(m.isMesh)m.material.dispose();
@@ -123,10 +126,11 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    if(cavePesto)hp=4;
    if(diggingWorm)hp=10; // USA gEnemyDefinition_D, type 0 head
    const x=id===43?record.x>>4:record.x/16,z=id===43?record.y>>4:record.y/16;
-   const actor=id===17||id===45||id===50||electric?shrineFight.model(key.slice(6),active,x,z,size):asset(key,active,x,z,size);
+   const actor=id===17||id===45||id===50||electric?
+    shrineFight.model(key.slice(6),active,x,z,size,electric||beetle?undefined:'shrine'):asset(key,active,x,z,size);
    actor.userData.name=name;actor.userData.rom=record.addr;
    if(id===0&&record.type)actor.rotation.y=pi;
-   const air=rotor?5/16:id===8?.81:id===45?.87:id===17||id===49?1.1:0,p=actor.position;
+   const air=id===3?5/16:id===8?.81:id===45?.87:id===17?1.1:id===49?.42:0,p=actor.position;
    p.y=floorAt(x,z)+.04+air;
    const shade=shadow(active,x,z,id===43?1:id===21||id===70?.7:.46);
    shade.position.y=floorAt(x,z)+.033;
@@ -179,7 +183,16 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
      e.bounds=[left,top,left+((record.type2>>>16)&255)/2,top+(record.type2>>>24)/2]
     }
    }
-   if(id===49)cue(actor,'fly_lp');
+   if(id===28){
+    const heading=record.type2*pi/16;
+    e.dx=sin(heading);e.dz=-cos(heading);e.timer=2
+   }
+   if(id===48){
+    // KeatonDagger follows its parent. Fit the short blade to the fox's
+    // muzzle rather than making it a separate free-flying projectile.
+    e.dagger=asset('ItemSwordLv1',actor.getObjectByName('nose'),0,0,.76);
+    e.dagger.visible=false
+   }
    if(id===43){actor.rotation.y=0;eyegores.push(e)}
    if(id===33){
     // Keep falling-rock randomness separate from gameplay drop rolls.
@@ -203,8 +216,10 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     e.weapon.position.y=-.005
    }
    if(id===70){
-    e.weapon=asset('ItemBow',actor.getObjectByName('attach_R'),0,.06,.52);
+    e.weapon=asset('ItemBow',actor.getObjectByName('attach_R'),0,.06,.71);
     e.weapon.rotation.y=pi/2;
+    e.nocked=asset('ItemArrow',e.weapon,0,.14,1.05,.44);
+    e.nocked.rotation.x=pi/2;e.nocked.visible=false;
     e.shot=asset('ItemArrow',active,0,0,.68);
     e.shot.visible=false
    }
@@ -255,6 +270,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     if(id===61){e.id=38;e.state='idle'}
    }
    earlyEnemyMotion.bind(actor,e);
+   if(!record.fusion)earlyEnemyMotion.dress(e);
    enemies.push(e)
   }
  }
@@ -343,6 +359,9 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function strikeOne(e,x,z,power,blade){
   if(e.state==='latched')return;
   const p=e.position,a=e.actor;
+  if(e.id===28){sound('block');burst('chip',p.x,p.y+.25,p.z,.32);return}
+  if(e.dagger)e.dagger.visible=false;
+  if(e.nocked)e.nocked.visible=false;
   if(e.electric){
    if(e.charged&&blade){shock(e);return}
    // Chuchu_OnCollision kills type 2 for either arrow or bomb contact.
@@ -379,7 +398,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   e.hp=Math.max(0,e.hp-power);
   if(e.hp){
    enter(e,'hurt',.31);sound('crack');burst('chip',p.x,p.y+.4,p.z,.36);
-   cue(a,e.tail?'damage01':e.id===21||e.id===70?'damage_f':e.id===44||e.id===62||e.green||e.electric?'piyo':e.record.subtype===16?'jump':'damage',null,.29,.035);
+   cue(a,e.tail?'damage01':e.id===21||e.id===70?'damage_f':e.slug?'jump':e.id===44||e.id===62||e.id===1||e.id===11?'piyo':'damage',null,.29,.035);
    return
   }
   e.shade.visible=false;e.state='dead';
@@ -404,19 +423,27 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    const q=e.position;
    if(!e.hp||e.band||e.record.fusion||!e.actor.visible||seen.has(e)||e.state==='hurt'||
       abs(floorAt(q.x,q.z)+.77-p.y)>.55||abs(q.y+.4-p.y)>.9||hypot(q.x-p.x,q.z-p.z)>.53)continue;
-   if(e.rotor&&!e.grounded)groundPeahat(e,true);
+   if(e.id===28){
+    // Spark action 2 converts to item 0x60 after 14 ticks. Reserve the
+    // defeat immediately so repeated contacts cannot pay it twice.
+    e.hp=0;e.state='dead';e.actor.visible=e.shade.visible=false;
+    enemyLife.kill(e.record);e.fairy=14;
+    burst('enemy',q.x,q.y+.12,q.z,.61);sound('octoDead')
+   }else if(e.id===3&&!e.grounded)groundPeahat(e,true);
    // Temple Pestos use hit type 119. A Boomerang removes two of
    // their four health units instead of applying the beetle stun.
-   else if(e.id===17&&e.caveHP)strikeOne(e,p.x,p.z,2,false);
+   else if(e.id===17&&e.caveHP||e.id===8||e.id===49)strikeOne(e,p.x,p.z,2,false);
    else if(e.stone||e.mask){sound('block');burst('chip',q.x,q.y+.5,q.z,.32)}
-   else if([0,1,11,21,38,48,50,53].includes(e.id)){
+   else if([0,1,11,21,38,48,50,53,70].includes(e.id)){
     if(e.electric)discharge(e);
     if(e.grass?.visible)cutBeetleGrass(e);
     if(e.spines)e.spines.visible=false;
     e.contact=false;e.air=0;
-    enter(e,'stun',e.id===21?2:3);
+    if(e.dagger)e.dagger.visible=false;
+    if(e.nocked)e.nocked.visible=false;
+    enter(e,'stun',e.id===21||e.id===70?2:3);
     // Neither Zol skin has a damage clip. Use its own stunned pose.
-    cue(e.actor,e.slug?'jump_ed':e.id===1||e.id===11?'piyo':e.id===53?'kyoro':e.id===21?'damage_f':'damage',null,.29);
+    cue(e.actor,e.slug?'jump_ed':e.id===1||e.id===11?'piyo':e.id===53?'kyoro':e.id===21||e.id===70?'damage_f':'damage',null,.29);
     burst('chip',q.x,q.y+.46,q.z,.31);sound('crack')
    }else continue;
    seen.add(e);return true
@@ -435,17 +462,19 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   }
   if(e.state==='emerge'&&e.timer<=0){
    face(a,hero);e.dx=sin(a.rotation.y);e.dz=cos(a.rotation.y);
-   cue(a,'wait_move');enter(e,'dash',1.45)
+   cue(a,'wait_move');enter(e,'dash',(e.record.type?110:180)/60)
   }
   if(e.state==='dash'){
-   const step=dt*3.75;
+   const blue=e.record.type===1;
+   if(crossedTick(e,dt,blue?8:16))steer(e,pi/16);
+   const step=dt*60*(blue?0x140:0x100)/4096;
    if(!stepToward(e,e.dx*step,e.dz*step)||e.timer<=0){cue(a,'depop');enter(e,'dig',.5)}
    if(!e.contact&&distance(p)<.77&&abs(p.y-hero.position.y)<.64){
     e.contact=true;
     if(!guardIncoming(-e.dx,-e.dz))damage(p)
    }
   }else if(e.state==='dig'&&e.timer<=0){
-   a.visible=e.shade.visible=e.contact=false;p.copy(e.origin);enter(e,'buried',1.23)
+   a.visible=e.shade.visible=e.contact=false;p.copy(e.origin);enter(e,'buried',4)
   }
  }
  function discharge(e){
@@ -661,6 +690,21 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   }
   return true
  }
+ // Match frame counters on the 60 Hz simulation, including partial steps.
+ function crossedTick(e,dt,period){
+  return Math.floor((e.age*60+1e-6)/period)>Math.floor(((e.age-dt)*60+1e-6)/period)
+ }
+ function steer(e,limit){
+  const p=e.position,h=hero.position,a=e.actor.rotation;
+  const delta=Math.atan2(h.x-p.x,h.z-p.z)-a.y;
+  a.y+=Math.max(-limit,Math.min(limit,Math.atan2(sin(delta),cos(delta))));
+  e.dx=sin(a.y);e.dz=cos(a.y)
+ }
+ // sub_080331B4 biases the longer runs. Keep random draws on the replay stream.
+ function dozerRun(){
+  const n=gameRandom()*8|0;
+  return n>=4?60:n&1?75:n&2?45:30
+ }
  function wind(e,d){
   const a=e.actor;
   if(!onHeroLevel(floorAt(e.position.x,e.position.z)))return;
@@ -684,10 +728,10 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   switch(e.id){
    case 0:enter(e,'wind',windUp(a,hero)/60);break;
    case 21:cue(a,'find','stance_wait',32/60);enter(e,'wind',32/60);break;
-   case 70:cue(a,'find',null,.49);enter(e,'wind',.49);break;
+   case 70:e.volley=0;cue(a,'find','stance_wait',32/60);enter(e,'wind',32/60);break;
    case 44:cue(a,'attack_st',null,.5);enter(e,'wind',.5);break;
    case 48:cue(a,'listen',null,42/60);enter(e,'wind',42/60);break;
-   case 49:cue(a,'fly_st',null,16/60);enter(e,'wind',16/60);break;
+   case 49:cue(a,'fly_st','fly_lp',16/60);enter(e,'wind',40/60);break;
    case 38:cue(a,'jump_st',null,.4);enter(e,'wind',.4);break;
    case 8:cue(a,'attack_st','attack_lp',.31);enter(e,'wind',.31);break;
    case 11:
@@ -697,16 +741,18 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    // Only type 1 uses the red Zol rig. The other Chuchus, including
    // the one in Veil Falls' dig cave, use the green rig's pop and jump.
    case 1:cue(a,e.record.type===1?'jump_st':'pop',null,.34);enter(e,'wind',.34);break;
-   case 3:cue(a,'fly_st',null,.65);enter(e,'wind',.65);sound('roadRotor');break;
+   case 3:cue(a,'fly_st','fly',1);enter(e,'wind',1);sound('roadRotor');break;
    case 45:cue(a,'shot',null,.39);enter(e,'wind',.39);break;
    case 17:cue(a,'shot',null,.44);enter(e,'wind',.44);break;
    case 32:cue(a,'guard',null,1);enter(e,'wind',1);break;
-   case 50:cue(a,'move_st',null,.32);enter(e,'wind',.32);sound('beetleRush');break;
+   case 50:
+    enter(e,'wind',(e.record.type?dozerRun()+16:48)/60);
+    cue(a,'move_st',null,e.timer);sound('beetleRush');break;
    case 53:
     if(e.covered)exposeBeetle(e);
     cue(a,'move_st',null,.37);enter(e,'wind',.37);break
   }
-  e.length=Math.min(d+.24,e.leash)
+  e.length=e.id===70?d:Math.min(d+.24,e.leash)
  }
  function launch(e){
   const a=e.actor;
@@ -720,7 +766,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    cue(a,'stance_wait');enter(e,'brace',32/60);return
   }
   if(e.id===70){
-   cue(a,'spear_throw');enter(e,'throw',8/60);return
+   cue(a,'spear_throw','stance_wait');enter(e,'throw',24/60);return
   }
   if(e.id===44||e.id===48){
    // Rope keeps its heading until blocked. Five seconds also covers a
@@ -729,15 +775,25 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    e.length=e.total*(e.id===44?6.09375:7.03125);
    cue(a,'attack',e.id===44?'walk':null,1);return
   }
-  const duration=e.blue?39/60:e.id===53?.47:e.id===45?.58:e.id===17?.74:e.id===50?.72:e.id===32?.5:.7;
+  // Crow rises, hovers, then fixes an attack run past the target. It
+  // returns to its own perch instead of hovering at the end of the dive.
+  if(e.id===49){
+   steer(e,pi);e.length=distance(e.position)+1.4;
+   e.total=e.length*4096/(0x1c0*60);
+   cue(a,'glid');enter(e,'leap',e.total);return
+  }
+  if(e.id===3){
+   steer(e,pi);a.rotation.y+=gameRandom()<.5?pi/4:-pi/4;
+   e.dx=sin(a.rotation.y);e.dz=cos(a.rotation.y);
+   e.total=2;cue(a,'fly');enter(e,'leap',e.total);return
+  }
+  const duration=e.id===38?(e.blue?39:54)/60:e.id===53?.47:e.id===45?.58:e.id===17?.74:e.id===50?dozerRun()/60:e.id===32?.5:.7;
   enter(e,'leap',duration);e.total=duration;
   if(e.id===8)cue(a,'attack_lp');
-  else if(e.id===49)cue(a,'glid');
   else if(e.id===38||e.id===1||e.id===11){
    if(e.blue){e.length=duration*320*60/4096;e.turnAgain=true;e.hops=(e.hops||0)+1}
    cue(a,'jump',null,duration);sound(e.id===38?'roadHop':'roadZol')
-  }else if(e.id===3)cue(a,'fly');
-  else if(e.id===53||e.id===50||e.id===32){
+  }else if(e.id===53||e.id===50||e.id===32){
    // Helmasaur at 0x300, Mulldozer at 0x1e0 pixels/frame in Q8.8.
    if(e.id!==53)e.length=duration*(e.id===32?11.25:7.03125);
    cue(a,'walk')
@@ -759,9 +815,15 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function releaseArrow(e){
   const o=e.shot;
   e.weapon.getWorldPosition(o.position);
-  o.rotation.set(0,e.actor.rotation.y,0);o.rotateX(pi/2);
-  o.visible=true;e.flight={x:e.dx,z:e.dz,age:0};
-  sound('roadSpear');enter(e,'rest',2.2)
+  // The wrist is offset from the sight line. Aim from the actual bow
+  // toward the locked target so a frontal shot doesn't skim past Link.
+  const p=e.position,x=p.x+e.dx*e.length-o.position.x,z=p.z+e.dz*e.length-o.position.z;
+  // The hand is slightly above the player's hurt volume at full draw.
+  // Pitch down to body height at the marked point and never track a dodge.
+  const yaw=Math.atan2(x,z),slope=(p.y+.6-o.position.y)/Math.max(.35,hypot(x,z));
+  o.rotation.set(0,yaw,0);o.rotateX(pi/2-Math.atan(slope));
+  o.visible=true;e.flight={x:sin(yaw),z:cos(yaw),slope,age:0};
+  sound('roadSpear');enter(e,++e.volley<3&&gameRandom()<.75?'reload':'rest',32/60)
  }
  function projectile(e,dt){
   const f=e.flight,p=e.shot.position;
@@ -769,7 +831,8 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    const step=Math.min(1/90,dt);dt-=step;f.age+=step;
    p.x+=f.x*rockSpeed*step;p.z+=f.z*rockSpeed*step;
    if(e.id===0)e.shot.rotation.x+=step*19;
-   if(f.age>=rockFlight||!valid(p.x,p.z,1)||p.y<floorAt(p.x,p.z))return stopShot(e);
+   else p.y+=f.slope*rockSpeed*step;
+   if(f.age>=(e.id===70?106/60:rockFlight)||!valid(p.x,p.z,1)||p.y<floorAt(p.x,p.z))return stopShot(e);
    if(abs(p.y-hero.position.y)>1.05||!onHeroLevel(floorAt(e.position.x,e.position.z)))continue;
    const d=distance(p);
    if(d<1.17&&(guardIncoming(-f.x,-f.z,true)||slash||roadItems.spinning))return stopShot(e);
@@ -791,19 +854,41 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   if(e.turnAgain&&e.age>=16/60){
    face(e.actor,hero);e.dx=sin(e.actor.rotation.y);e.dz=cos(e.actor.rotation.y);e.turnAgain=false
   }
-  let d=e.length*Math.min(dt,e.total-e.age+dt)/e.total;
+  const elapsed=Math.min(dt,e.total-e.age+dt);
+  let d=e.length*elapsed/e.total;
+  if(e.id===3){
+   // Peahat tracks every fourth tick, accelerating on even ticks in
+   // the first half, then losing the same speed on the way out.
+   if(crossedTick(e,dt,4))steer(e,pi/16);
+   const boost=Math.floor(30*Math.max(0,Math.min(e.age,e.timer)));
+   d=(0xc0+4*boost)*elapsed*60/4096
+  }
+  if(e.id===49&&distance(p)>1.1&&t<.62&&crossedTick(e,dt,8))steer(e,pi/16);
   if(e.id===44&&landTypes[(p.z|0)*W+(p.x|0)]===62)d*=.5;
   const moved=stepToward(e,d*e.dx,d*e.dz);
   const arc=4*t*(1-t);
   const rush=e.id===21||e.id===32||e.id===50||e.id===44||e.id===48;
   e.air=e.id===53||rush?0:e.id===8?.81-.56*arc:e.id===45?.87-.75*arc:e.id===17||e.id===49?1.1-.94*arc:arc*(e.id===38?1.13:.67);
-  if(e.blue)e.air=1.8*arc;
+  if(e.id===38){
+   // Tektite_Init uses 2.5 or 3 px/tick with Q8.8 gravity 24 or 40.
+   const ticks=e.age*60;
+   e.air=Math.max(0,ticks*((e.blue?3:2.5)-ticks*(e.blue?40:24)/512)/16)
+  }
+  if(e.id===3)e.air=(6+sin(e.age*6))/16;
   let recoil=rush&&!moved;
-  const tip=e.id===21&&moved&&hypot(hero.position.x-p.x-e.dx,hero.position.z-p.z-e.dz)<.57;
+  const reach=e.id===21?1:e.id===48?9/16:0;
+  const tip=reach&&moved&&hypot(hero.position.x-p.x-reach*e.dx,hero.position.z-p.z-reach*e.dz)<.57;
   if(!e.contact&&(distance(p)<.77||tip)&&e.air<.84&&onHeroLevel(floorAt(p.x,p.z))){
    e.contact=true;
    if(guardIncoming(-e.dx,-e.dz))recoil=rush||e.id===17;
-   else if(!roadItems.spinning)damage(p)
+   else if(!roadItems.spinning){
+    const hpBefore=hp;
+    damage(p);
+    if(e.id===48&&tip&&hp<hpBefore&&hp>0&&room!=='h68_0')itemDrops.stealRupees()
+   }
+  }
+  if(e.id===49&&(e.contact||!moved||t>=1)){
+   e.contact=false;enter(e,'retreat',0);cue(e.actor,'fly_lp');return
   }
   if(e.id===21&&(recoil||e.contact||t>=1)){
    e.contact=false;enter(e,'rest',64/60);cue(e.actor,'stance_wait');return
@@ -820,17 +905,26 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   e.contact=false;
   if(e.id===38){cue(e.actor,'jump_ed');sound('roadLand')}
   else if(e.id===8)cue(e.actor,'fly_wait');
-  else if(e.id===49)cue(e.actor,'fly_lp');
   else if(e.id===44)cue(e.actor,'attack_ed');
   else if(e.id===11||e.id===1&&e.record.type===1)cue(e.actor,'jump_ed');
-  else if(e.id===3)cue(e.actor,'fly_ed');
+  else if(e.id===3)cue(e.actor,'fly');
   else release(e.actor);
   // Tektite type 1 launches two more times after the first jump.
   if(e.blue){
    if(e.hops<3){enter(e,'rebound',.2);return}
    e.hops=0;enter(e,'rest',192/60);return
   }
-  enter(e,'rest',e.green||e.electric?1:e.stone?2:1.3)
+  enter(e,'rest',e.green||e.electric?1:e.stone||e.id===3||e.id===11?2:e.id===48?.75:1.3)
+ }
+ function retreat(e,dt){
+  const p=e.position,x=e.origin.x-p.x,z=e.origin.z-p.z,gap=hypot(x,z);
+  const step=Math.min(gap,dt*0x180*60/4096);
+  if(gap<=step){
+   p.copy(e.origin);e.air=.42;enter(e,'rest',.8);release(e.actor);return
+  }
+  e.air=.42+Math.min(.5,e.age*2,gap*.65);
+  e.actor.rotation.y=Math.atan2(x,z);
+  stepToward(e,step*x/gap,step*z/gap)
  }
  function patrol(e,dt){
   // Rope's normal movement uses cardinal directions at 0x80 Q8.8.
@@ -860,6 +954,30 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   const x=p.x-h.x,z=p.z-h.z,d=hypot(x,z),front=x*sin(a)+z*cos(a);
   return gust.active&&!gust.pull&&front>0&&front<=gust.range&&abs(x*cos(a)-z*sin(a))<.68+front*.19&&
    onHeroLevel(floorAt(p.x,p.z))&&(e.covered?clearLine(p,-x/d,-z/d,d,false,.75):clearLine(h,x/d,z/d,d))
+ }
+ // The Keese can be drawn in immediately. Other grabbable road enemies
+ // resist for 60 consecutive ticks. Interrupting suction releases them
+ // at their last legal point without resuming a half-finished attack.
+ function pullEnemy(e,dt){
+  if(e.state==='hurt'||!inJarCone(e)){
+   if(e.state!=='tug')return false;
+   enter(e,'rest',.35);release(e.actor);
+   if(e.id===8)cue(e.actor,'fly_wait');
+   if(e.id===49){enter(e,'retreat',0);cue(e.actor,'fly_lp')}
+   return false
+  }
+  if(e.state!=='tug'){
+   e.contact=false;enter(e,'tug',e.id===8?0:1);
+   if(e.actor.animation.clips.piyo)cue(e.actor,'piyo')
+  }
+  if(e.timer>1e-6)return true;
+  const p=e.position,h=hero.position,d=distance(p);
+  if(d<.86)strikeOne(e,p.x,p.z,e.hp,false);
+  else{
+   const step=Math.min(d-.64,dt*8)/d;
+   if(stepToward(e,(h.x-p.x)*step,(h.z-p.z)*step,Infinity)&&e.id!==49)e.origin.copy(p)
+  }
+  return true
  }
  // The native top mesh is only the cap. The four blades share the body
  // mesh and use the propeller bones. Keep the uncut rig on other Peahats.
@@ -1063,9 +1181,14 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    else a.rotation.y+=pi/2;
    e.dx=sin(a.rotation.y);e.dz=cos(a.rotation.y);e.timer=spark?1:.87
   }
-  const step=dt*(spark?3.24:e.id===15?3.08:2.54),x=p.x+e.dx*step,z=p.z+e.dz*step,b=e.bounds;
-  if(b&&(x<b[0]||z<b[1]||x>b[2]||z>b[3])||!stepToward(e,e.dx*step,e.dz*step)){
-   const dx=e.dx;e.dx=-e.dz;e.dz=dx
+  const step=dt*(spark?60/16:e.id===15?3.08:2.54),x=p.x+e.dx*step,z=p.z+e.dz*step,b=e.bounds;
+  const wall=b&&(x<b[0]||z<b[1]||x>b[2]||z>b[3])||!stepToward(e,e.dx*step,e.dz*step);
+  if(wall||spark&&e.timer<=1e-6){
+   // The two Spark variants mirror one another. A collision turns in
+   // the opposite direction to the timed 120-frame corner.
+   const dx=e.dx,turn=!spark||!!e.record.type===wall?1:-1;
+   e.dx=-e.dz*turn;e.dz=dx*turn;
+   if(spark)e.timer=2
   }
   a.rotation.y=Math.atan2(e.dx,e.dz);
   if(spark)e.air=.2+.08*sin(time*6);
@@ -1074,10 +1197,13 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    if(!trail.length||trail[0].distanceTo(p)>.08)trail.unshift(p.clone());
    if(trail.length>e.tail.length*6+1)trail.pop();
    for(const [i,s]of e.tail.entries()){
-    s.position.copy(trail[Math.min(trail.length-1,6*(i+1))]);s.rotation.y=a.rotation.y
+    const previous=i?e.tail[i-1].position:p;
+    s.position.copy(trail[Math.min(trail.length-1,6*(i+1))]);
+    s.position.y=floorAt(s.position.x,s.position.z)+.04;
+    s.rotation.y=Math.atan2(previous.x-s.position.x,previous.z-s.position.z)
    }
   }
-  if(!quiet&&d<.72&&!rolling&&!hurt&&!guardIncoming(-e.dx,-e.dz))damage(p)
+  if(!quiet&&d<.72&&!rolling&&!hurt&&onHeroLevel(floorAt(p.x,p.z))&&!guardIncoming(-e.dx,-e.dz))damage(p)
  }
  function update(dt){
   if(sequence||!enemies.length)return;
@@ -1091,6 +1217,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
      continue
     }
     e.actor.visible=e.shade.visible=!hidden&&e.hp>0&&!e.delay&&e.state!=='buried';
+    for(const segment of e.tail||[])segment.visible=e.actor.visible;
     if(e.stone)e.stone.visible=e.actor.visible;
     if(hidden)stopShot(e)
    }
@@ -1099,8 +1226,11 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   quiet=Math.max(0,quiet-dt);nextAttack-=dt;
   for(const e of enemies){
    if(sequence)break;
+   if(e.fairy>0&&(e.fairy-=dt*60)<=1e-6){
+    e.fairy=0;itemDrops.spawn(0x60,e.position.x,e.position.z-.25,1)
+   }
    if(e.state==='dead'||e.id===43)continue;
-   if(e.record.fusion&&e.id!==38){townGolden.update(e,dt,quiet,stepToward,clearLine,projectile,damage);continue}
+   if(e.record.fusion){townGolden.update(e,dt,quiet,stepToward,clearLine,projectile,damage);continue}
    if(e.record.subtype===7){townDream.beetle(e,dt,room==='h19_0'?traversable:undefined);continue}
    const p=e.position,a=e.actor,d=distance(p);
    if(e.delay>0){
@@ -1127,10 +1257,18 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     if(e.shot?.visible)projectile(e,dt);
     if(sequence)break;
     if(e.id===32&&e.mask&&stripMask(e,dt))continue;
-    if(e.rotor&&pullPeahat(e,dt)){
+    if((e.id===3&&pullPeahat(e,dt))||
+       ([0,8,17,44,45,49].includes(e.id)&&pullEnemy(e,dt))){
      if(!e.hp)continue
     }else if(e.ascentBeetle&&(e.stone||e.grass?.visible)&&pullCover(e,dt))continue;
     else if(e.state==='stun'){
+     if(e.id===32&&e.mask){
+      // The armoured charge bounces back on impact. Step along the
+      // floor to avoid kicking the mask through a slope or wall.
+      const t=Math.min(1,e.age*60/24);
+      if(t<1)stepToward(e,-e.dx*dt*3.28125,-e.dz*dt*3.28125);
+      e.air=2.25*t*(1-t)
+     }
      if(e.timer<=0){release(a);enter(e,'rest',.3)}
     }else if(e.state==='rebound'){
      if(e.timer<=0){
@@ -1139,12 +1277,20 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
     }else if(e.id===32&&!e.mask)flee(e,dt);
     else if(e.state==='spines')raiseSpines(e);
     else if(e.state==='leap')leap(e,dt);
-    else if(e.state==='wind'&&e.timer<=0)launch(e);
+    else if(e.state==='retreat')retreat(e,dt);
+    else if(e.state==='wind'){
+     if(e.id===49)e.air=.42+.5*Math.min(1,e.age*60/16);
+     if(e.timer<=1e-6)launch(e)
+    }
     else if(e.state==='brace'&&e.timer<=0){
      e.total=96/60;e.length=96*0x180/(256*16);
      cue(a,'walk');sound('roadSpear');enter(e,'leap',e.total)
     }
-    else if(e.state==='throw'&&e.timer<=0)releaseArrow(e);
+    else if(e.state==='throw'&&e.timer<=1e-6)releaseArrow(e);
+    else if(e.state==='reload'&&e.timer<=1e-6&&!e.shot.visible){
+     if(d<=e.range&&onHeroLevel(floorAt(p.x,p.z)))launch(e);
+     else enter(e,'rest',.5)
+    }
     else if(e.state==='hurt'){
      e.air=Math.max(0,e.air-4*dt);
      if(e.timer<=0){e.contact=false;enter(e,'rest',.76)}
@@ -1153,7 +1299,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
      e.contact=false;enter(e,'idle',hiddenStone?2:e.id===44?0:.28)
     }
     else if(e.state==='idle'){
-     if(e.rotor)e.air=[5,6,7,6][(e.age*60>>4)&3]/16;
+     if(e.id===3)e.air=[5,6,7,6][(e.age*60>>4)&3]/16;
      if(e.id===8)e.air=.81+.11*sin(time*7+e.turn);
      if(e.id===45)e.air=.87+.1*sin(time*4+e.turn);
      if(e.id===17)e.air=1.1+.12*sin(time*4+e.turn);
@@ -1170,6 +1316,10 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    }
    p.y=floorAt(p.x,p.z)+.04+e.air;
    if(e.id===21)spearPose(e);
+   if(e.dagger)e.dagger.visible=e.state==='wind'&&e.age>=12/60||e.state==='leap'&&!e.contact;
+   if(e.nocked)e.nocked.visible=e.state==='throw';
+   if(e.state==='leap'&&[21,32,48,50,53].includes(e.id)&&crossedTick(e,dt,8)||
+      e.state==='wind'&&e.id===48&&e.age>=.2&&crossedTick(e,dt,4))earlyEnemyMotion.dust(e);
    if(e.stone){
     const lifted=e.covered?0:e.state==='wind'?Math.min(1,e.age/.28):1;
     e.stone.position.copy(p);e.stone.position.y+=.5*lifted
