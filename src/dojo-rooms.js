@@ -222,7 +222,7 @@ const dojoRooms=(()=>{
   if(room==='wilds'){
    const e=R.grave,o=put('ObjGrave',e,.97,1.25,.84);
    if(road().dojoGrave){o.position.z--;stair(e)}
-   else{o.userData.name='Push grave';o.userData.reach=1.43;people.push(npc(o,()=>moveGrave(o)))}
+   else{o.userData.name='Push grave';o.userData.reach=1.43;people.push(npc(registerPush(o),()=>moveGrave(o)))}
    return
   }
   if(room==='dojo'){

@@ -116,7 +116,7 @@ const templeObjects=(()=>{
   const {w,x,z,t}=a;
   const o=a.o=shrineProp('block',x,z,{w:w-.04,d:w-.04,h:w===2?1.12:.87,tileType:t,oneWay:w===1});
   o.position.y=a.plane===2?shrineStep:0;
-  a.point=point(w===1?'Push':'Push together',o,()=>push(a),w===1?1.35:1.9)
+  a.point=registerPush(point(w===1?'Push':'Push together',o,()=>push(a),w===1?1.35:1.9),{width:w})
  }
  function pairedTarget(){
   // At a corner two stones can be equally near. Only the face shared

@@ -482,6 +482,7 @@ const ascent=(()=>{
   if(!o.visible)return;
   blocks.set(Math.floor(q.z)*W+Math.floor(q.x),o);
   useFixture(o,name,shove);
+  if(o.kind!=='pot')registerPush(o);
   if(o.kind==='block')o.userData.approach=()=>blockSide(o);
   people.push(o)
  }

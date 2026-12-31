@@ -422,7 +422,7 @@ const skyVeil=(()=>{
    b.o=shrineProp('block',x,z,{w:w-.045,d:w-.045,h:w===3?1.14:.89,
     tileType:b.fixed?869:t===875?866:t===876?867:t,oneWay:!b.fixed});
    if(!b.fixed){
-    b.point=roadPoint(w===3?'Push together':'Push',x*16,z*16,()=>push(b));
+    b.point=registerPush(roadPoint(w===3?'Push together':'Push',x*16,z*16,()=>push(b)),{width:w});
     b.point.userData.reach=w===3?2.54:1.32
    }
   }

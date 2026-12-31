@@ -40,6 +40,8 @@ Both choices are saved in this browser independently of your adventure. Loading 
 
 ## Interaction prompts
 
+Press toward the middle of a movable object to push it on contact. This works with movement keys, the touch D-pad and the gamepad, including the analog stick. Release the direction before pushing again. A blocked push leaves the object in place. Use **Pull** for the opposite direction. A push still requires the correct side, size, equipment and number of Links for each puzzle.
+
 The [nearby actions](Controls.md#interaction-prompts) follow the last input device. If you change **Interact / lift** to **Z** and **Run / dash** to **P**, a small jar shows **Z Lift jar** and **P + Z Push**. With Interact on gamepad **Y** and the default modifier, those prompts become **Y Lift jar** and **RB + Y Push**. Touch always uses **A** for Lift and a separate **Push** button. Tapping the floating action works while another finger holds a direction.
 
 | Situation | What to use |
@@ -103,7 +105,7 @@ Use the arrows or D-pad to browse descriptions. Tapping or confirming a tool und
 
 Under **Bottles**, gifts and purchases fill the first empty bottle from the left. A ✦ marks a charm and the number on milk shows how many servings remain. Highlight a slot to read its description. Tap or confirm it to equip that bottle on X. Opening Inventory, equipping a bottle and receiving another item leave the [contents of each bottle](BottleCatch.md#liquids-and-charms) in place.
 
-Look under **Story items** for Ezlo, the Jabber Nut and the Grip Ring. The four Elements share a panel next to **Pieces of Heart**. Earth, Fire and Water light up when recovered. Three pieces fill three quarters of the heart. Every fourth piece adds a Heart Container and starts the next at **0/4**. Select the heart to see the total collected across all containers.
+Look under **Story items** for Ezlo, the Jabber Nut and the Grip Ring. The [four Elements](Assets.md#four-elements) share a panel next to **Pieces of Heart**. As you recover them, look for the green sprout below, the flame on the left, the blue droplet on the right and the violet cyclone above. Three pieces fill three quarters of the heart. Every fourth piece adds a Heart Container and starts the next at **0/4**. Select the heart to see the total collected across all containers.
 
 Choose **Dungeon map** below Link to check the Small Key count, Big Key, Map and Compass for your current dungeon. Dim icons indicate missing or spent items. Switch floors to explore the chart. Before finding the Map you can still see visited rooms. The Compass shows remaining treasure and the boss. Outside dungeons the same button opens **World map**.
 
@@ -186,6 +188,7 @@ The [HUD](../src/game.js) reads the target’s action and any alternate action. 
 
 Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
 
+- `auto-push-test.cjs` and `push-late-test.cjs` checked directional contact, one push per press, passing an object at an angle and manual lifting and pulling. Puzzle checks included jars, boulders, shelves, ice, gravestones, clone blocks and the throne.
 - `interaction-prompts-test.cjs` checked 53 prompt states, including keyboard and gamepad swaps, catching a Fairy with an empty bottle, finding and equipping water, and swimming at ×5.
 - `sign-cut-test.cjs` checked 40 sign placements and story or maze states, including saving on a cleared square. It also checked a return trip through Hyrule Town, the next Royal Valley sign and a touch attack at Easy ×5. `sign-cut-review.cjs` compared the intact, breaking, cleared and restored signs in North Hyrule Field and Eastern Hills in Chrome.
 - `interaction-prompts-review.cjs` checked 24 Chrome views across 1152×720, 720×404 and 390×844. Touch checks included opening Smith’s chest, diving, opening Inventory from the water prompt and asking Ezlo for advice.

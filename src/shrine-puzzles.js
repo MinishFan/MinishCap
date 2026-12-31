@@ -15,6 +15,7 @@ function movable(o,key){
  const saved=dungeon.objects[o.slot];
  if(saved)placeAt(o,...saved,0);
  useFixture(o,o.kind==='block'?'Push':'Push or pull',o=>pushFixture(o,keys.shift),1.31);
+ registerPush(o,{action:()=>pushFixture(o,false,true),allowTiny:true});
  if(o.kind!=='block'){
   o.userData.prompt=o.kind==='statue'?'Push statue':'Push pot';
   o.userData.alternate='Pull'
@@ -23,6 +24,7 @@ function movable(o,key){
 // Small clay jars are separate from the heavy push/pull puzzle pots.
 // A position survives a checkpoint in this room. Null means already broken.
 function placeJar(o){
+ registerPush(o,{allowTiny:isShrineRoom()||o.palaceJar});
  o.slot=room+'.j'+o.record.addr;
  const saved=dungeon.objects[o.slot];
  if(saved)placeAt(o,...saved,0);
@@ -309,7 +311,7 @@ function* animateBridge(){
  }
  aim=null
 }
-function* pushFixture(o,pullBack=false){
+function* pushFixture(o,pullBack=false,forwardOnly=false){
  const p=hero.position,q=o.position;
  const dx=q.x-p.x,dz=q.z-p.z,ux=abs(dx)>abs(dz)?Math.sign(dx):0,uz=ux?0:Math.sign(dz);
  const mode=o.record.type;
@@ -326,7 +328,7 @@ function* pushFixture(o,pullBack=false){
    sound('block');return
   }
  }else if((pullBack&&o.kind!=='block')||!available(q.x+ux,q.z+uz)){
-  if(o.kind==='block'||!available(q.x-2*ux,q.z-2*uz)){sound('block');return}
+  if(forwardOnly||o.kind==='block'||!available(q.x-2*ux,q.z-2*uz)){sound('block');return}
   pull=true
  }
  const n=pull?-1:1,from=q.clone(),start=p.clone();

@@ -40,7 +40,8 @@ In [Carlov’s figurine gallery](TownGames.md#figurine-gallery), press left or r
 Approach an object or character and look for the button beside the action. The button follows your [keyboard or gamepad assignments](#equipment-and-remapping) in both Normal and Easy mode. You can also tap the action itself. If two actions appear, pick the one you want.
 
 - Face a wooden direction sign and choose **Read sign** to see its message. A sword slash or Spin Attack breaks the sign and clears the path. Leave the map and return, or reload your save, to read it again.
-- Beside a small jar, choose **Lift jar** or **Push**. After lifting it, face the landing spot and choose **Throw**. For a heavy pot the choices are **Push pot** and **Pull**.
+- To **push**, walk straight into a movable object with an arrow key, WASD, the gamepad or the touch D-pad. Link pushes once on contact. Release and press again for another push. Walking past an edge or moving diagonally leaves the object in place.
+- The **Push** and **Push pot** prompts still work. To carry a small jar, stop beside it and choose **Lift jar**, then face the landing spot and choose **Throw**. To drag a heavy pot, choose **Pull**.
 - At Deepwood Shrine’s south mushroom, choose **Short jump** or **Long jump**. The return trip has one destination.
 - For a [Kinstone match](ControlsReference.md#interaction-prompts), use **Fuse** beside the partner. The conversation remains available separately.
 - At a bean, fireplace, dog dish or Fairy, **Equip** opens Inventory. Choose the correct bottle, then return to play. The prompt changes to the assigned item button for pouring, feeding or catching. Opening Inventory leaves the bottle contents alone.

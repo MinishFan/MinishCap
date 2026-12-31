@@ -23,6 +23,7 @@ const windSide=(()=>{
  // corner of castorHeart two different blocks are equally close.
  const offsets={865:[0,-1],866:[0,1],867:[-1,0],868:[1,0]};
  function pushable(o){
+  registerPush(o);
   const [u,v]=offsets[o.record.type],q=o.position;
   o.userData.name='Push block';
   Object.defineProperty(o.userData,'talk',{configurable:true,get(){

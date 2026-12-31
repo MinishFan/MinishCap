@@ -761,9 +761,9 @@ const townRoute=(()=>{
  }
  function* pushShelf(){
   const o=townArt.shelf(),x=o.position.x;
-  sound('bookSlide');
+  hero.rotation.y=-pi/2;cue(hero,'push',null,.48);sound('bookSlide');
   yield {duration:.48,step(t){o.position.x=x-t}};
-  state().shelfMoved=true;
+  release(hero);state().shelfMoved=true;
   shelfMask();rails.delete(5*W+8);rails.add(5*W+5);
   saveGame()
  }
@@ -771,6 +771,10 @@ const townRoute=(()=>{
   if(room!=='h35_1'||tiny||layer()!==1||state().cafeShelf)return false;
   const {x,y}=townGamesData.cafeShelf,p=hero.position;
   return p.x*16>=x+12&&p.x*16<x+29&&abs(p.z*16-y)<9
+ }
+ function byHouseShelf(){
+  const p=hero.position;
+  return room==='h34_7'&&tiny&&state().bracelets&&!bookshelf()&&p.x>=9&&p.x<10.35&&abs(p.z-5.5)<.74
  }
  function* slideCafeShelf(){
   if(!byCafeShelf())return;
@@ -789,7 +793,7 @@ const townRoute=(()=>{
    if(byCafeShelf())return marker(townGamesData.cafeShelf.x,townGamesData.cafeShelf.y,'Push shelf',slideCafeShelf);
    return
   }
-  if(room==='h34_7'&&tiny&&state().bracelets&&!bookshelf()&&p.x>=9&&p.x<10.35&&abs(p.z-5.5)<.74)
+  if(byHouseShelf())
    return marker(136,88,'Push shelf',pushShelf);
   if(!tiny)return;
   const up=layer()!==2;
@@ -944,7 +948,12 @@ const townRoute=(()=>{
   }
   if(room==='returnTown'&&typeof townRent!=='undefined')townRent.populate();
   if(room==='returnTown')townGames.street();
-  if(room==='h34_7'||room==='h35_1')townArt.installShelf?.();
+  if(room==='h34_7'||room==='h35_1'){
+   townArt.installShelf();
+   const cafe=room==='h35_1';
+   registerPush(townArt.shelf(),{width:cafe?1.5:3,allowTiny:!cafe,
+    action:dx=>dx<0&&(cafe?byCafeShelf()&&slideCafeShelf():byHouseShelf()&&pushShelf())})
+  }
   if(digging())townArt.installSoil?.();
   if(typeof townIce!=='undefined')townIce.populate(addTreasures);
   if(splitRoom())splitBlock();
@@ -1020,6 +1029,10 @@ const townRoute=(()=>{
   const stone=shrineProp('block',center,row+width/2,{w:width-.04,d:width-.04,h:1.26,tileType:school?865:866,oneWay:school});
   const directions=school?[-1]:[-1,1];
   const points=directions.map(d=>roadPoint('Push together',center*16,0,()=>push(d)));
+  // The prompt markers are on the two edges. Test contact against the
+  // stone itself and keep the same permitted faces and clone checks.
+  registerPush(stone,{width,allowTiny:true,action:(_,dz)=>
+   directions.includes(dz)&&free(dz)&&(!tiny||s.bracelets)&&push(dz)});
   function free(d){
    const i=(d<0?top-1:top+width)*W+left;
    for(let n=0;n<width;n++)if(groundCodes[i+n]!==0)return false;

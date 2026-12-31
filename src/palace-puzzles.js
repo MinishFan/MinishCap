@@ -240,6 +240,7 @@ const palacePuzzles=(()=>{
    if(b.plane===2)b.o.position.y=shrineStep;
    if(!b.fixed)bind(b,big?'Push together':'Push',push,big?2.64:1.49,()=>!b.fixed&&!b.gone&&
     layer(hero.position.x,hero.position.z)===b.plane&&distance(b)<(big?2.64:1.49)&&preferredBlock()===b)
+   if(!b.fixed)registerPush(b.o,{width:b.w})
   }
   for(const b of [...walls,...plugs]){
    if(flag(b.f))continue;

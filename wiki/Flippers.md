@@ -6,6 +6,8 @@ Link can walk through shallow ponds from the start. Before he gets the Flippers,
 
 Rolling, using charged Pegasus Boots and tapping directly on accessible deep water can all trigger the fall. Tapping a destination on land routes around the water. With the Flippers, Link swims in deep water. Full-size Link still wades in the shallows, while Minish Link swims there too.
 
+On the castle drawbridge in **North Hyrule Field**, step off either side to enter the moat. Before you have the Flippers, the fall costs **¼ heart** and returns you to dry ground. With the Flippers, swim along the castle wall or back onto the bridge.
+
 The shallow crossings (`proof/src/water-wading-comparison.png`) in Minish Woods, Western Wood, Lake Hylia and Castor Wilds use the original water surfaces again. You can wade to Belari, the northern cave and the boulder. The green swamp still requires a charged dash.
 
 Bridges and ice support Link only where they cover the water. In Deepwood Shrine use the lily pad to cross the river. Veil Falls’ western digging bank stays flooded until Kinstone fusion 31. In Minish Village, the eastern house across the pool requires the Flippers. The western heart remains accessible on the boardwalk.
@@ -70,6 +72,10 @@ Diving lasts **120 game frames**, or two seconds. Link is protected from surface
 * **Castor Wilds** — See [the two swimming routes and the Mole Mitts cave](CastorWilds.md#returning-with-the-mole-mitts-and-flippers).
 
 ## Implementation and checks
+
+In both North Hyrule Field layouts, [water depth](../src/flippers.js) treats the six type-988 squares at columns 29 and 33, rows 5–7, as deep water. The [movement check](../src/terrain.js) applies the usual swimming and falling rules there. The underlying collision data, banks and fences are unchanged.
+
+`proof/src/moat-test.cjs` covered both edges at ×1 and ×5, walking, rolling, dashing, direct taps, swimming, recovery of older saves and crossing the bridge in both directions. The local comparison is in `proof/src/moat/comparison.html`.
 
 The cave tests (`proof/src/library-caves-test.cjs`) check Sluggula movement, Mulldozer health, Boomerang stun, flying claws, swimming to the fountain heart, both Rupee chests, the Lantern gate and saved rewards. The quest test (`proof/src/droplets-quest-test.cjs`) checks the frontal guard and the trials. The trap tests (`proof/src/droplets-traps-test.cjs`) include the hidden underwater Rupee. The browser uses the supplied red Zol rig for Sluggulas and chooses turns deterministically. The Scissors Beetle checks the direction of a strike against its facing in 3D.
 

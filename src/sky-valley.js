@@ -115,6 +115,7 @@ const skyValley=(()=>{
   o.userData.rom=e.addr;
   const a={o,e,flag,cell:sky.index(x,z),opened};graves.push(a);
   if(e.type2&&!opened&&flag!==guest)point(o,'Push grave',()=>moveGrave(a),1.43);
+  if(!large&&o.userData.talk)registerPush(o);
   return a
  }
  // kinstone.c loads one of these two separate World Event 15 records.
@@ -571,7 +572,7 @@ const skyValley=(()=>{
   }
   if(block){
    block.o=shrineProp('block',block.x,block.z,{w:2.96,h:1.55,d:2.96,tileType:876});
-   point(block.o,'Push together',push,2.54);
+   registerPush(point(block.o,'Push together',push,2.54),{width:3});
    for(let i=0;i<landTypes.length;i++){
     if(landTypes[i]===789)panel(i);
     if(landTypes[i]===869)shrineProp('block',i%W+.5,(i/W|0)+.5,{tileType:869})

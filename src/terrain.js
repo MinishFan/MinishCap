@@ -162,6 +162,7 @@ function valid(x,z,bridgeLayer=townBridge.current(),throughGrass=false,enterDeep
  if(indoorFurniture.blocked(x,z))return false;
  // Apply the equipment gate before room overrides can admit a swimmer.
  if(flippers.blocked(x,z,bridgeLayer,enterDeep))return false;
+ if(flippers.moatEdge(x,z))return true;
  if(heartRooms.blocked(x,z))return false;
  if(heartRooms.open(x,z))return true;
  if(fortRoute.here()){const a=fortRoute.pitStep(x,z);if(a!==undefined)return a}

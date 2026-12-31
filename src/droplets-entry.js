@@ -160,7 +160,7 @@ const dropletsEntry=(()=>{
    const [x,z]=s.blocks[e.addr]||[e.x/16,e.y/16];
    const o=shrineModel('ObjIceBlock',active,x,z,.974,.96,.974,0,0,0xbddeff,0x0b1633);
    o.userData.rom=e.addr;o.userData.name='Push ice';o.userData.reach=1.35;
-   people.push(npc(o,()=>push(o)));ice.push(o)
+   people.push(npc(registerPush(o),()=>push(o)));ice.push(o)
   }
   // The shared Temple door controller owns the three-cell Big Key seal.
   const x=manager.x/16,z=manager.y/16;

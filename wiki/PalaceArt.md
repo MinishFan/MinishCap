@@ -10,7 +10,7 @@ The Minish passages in rooms 26 and 32 share the same horizontal coordinate of 8
 
 The exporter (`proof/src/palace_art.py`) assembles [the art data](../src/palace-art-data.js) from the supplied Link’s Awakening files. Eagle’s Tower supplies the sky, four cloud layers, floor finishes and stone textures. The exporter includes normal, occlusion and smoothness data for the finishes that supply them. The wall hangings use folded fabric from Kanalet Castle.
 
-Several props adapt existing meshes. The diagonal lattice uses the Crane Fence bars and original UVs. Four lattice sections and an outer frame form a turning hatch. The moving platforms combine the KataKata floor, pedestal and flying tile. A Blade Trap rotor sits in a pedestal housing. The violet Wind Element uses the same faceted Rupee and enamel technique as the other three Elements. The cape in the gameplay comparisons uses the Echoes of Wisdom minister’s cape mesh.
+Several props adapt existing meshes. The diagonal lattice uses the Crane Fence bars and original UVs. Four lattice sections and an outer frame form a turning hatch. The moving platforms combine the KataKata floor, pedestal and flying tile. A Blade Trap rotor sits in a pedestal housing. The [Wind Element](Assets.md#four-elements) forms a violet cyclone around an LA ItemRupeePurple crystal. The cape in the gameplay comparisons uses the Echoes of Wisdom minister’s cape mesh.
 
 ## Side-by-side inspection
 

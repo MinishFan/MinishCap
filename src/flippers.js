@@ -13,10 +13,16 @@ const flippers=(()=>{
  const shallow=new Set([56,58,1058,1162,1163,1176,1179,1181,1182,1183,1207,1209,1212,1356,0x4091]);
  const deep=new Set([...crenelROM.waterTypes,1347,1348]);
  let bank=null,falling=false;
+ // Both North Hyrule Field layouts draw open water beside the castle
+ // drawbridge. Only these six type-988 squares override the solid rim.
+ function moatEdge(x,z){
+  return (room==='north'||room==='castleNorth')&&z>=5&&z<8&&
+   ((x|0)===29||(x|0)===33)&&landTypes[(z|0)*W+(x|0)]===988
+ }
  function surface(x,z,layer=townBridge.current()){
   if(!terrain||x<0||z<0||x>=W||z>=H)return 0;
   const u=Math.floor(x),v=Math.floor(z),t=landTypes[v*W+u];
-  const depth=deep.has(t)?2:shallow.has(t)?1:t===60?3:0;
+  const depth=deep.has(t)||moatEdge(x,z)?2:shallow.has(t)?1:t===60?3:0;
   // These rooms have their own active layers, ice, rafts and currents.
   if(sky.here())return sky.depth(x,z);
   if(temple.here())return temple.depth(x,z);
@@ -283,7 +289,7 @@ const flippers=(()=>{
    button.hidden=false
   }
  }
- return {reset,sync,surface,water,blocked,unsafe,tryFall,restorePosition,restoreTint,planeY,toggleDive,stroke,key,advance,motion,pose,prompts,actions,
+ return {reset,sync,surface,water,blocked,moatEdge,unsafe,tryFall,restorePosition,restoreTint,planeY,toggleDive,stroke,key,advance,motion,pose,prompts,actions,
   savePosition:()=>falling?bank:null,get falling(){return falling},
   get swimming(){return swimming},get diving(){return diveFrames>0}}
 })();

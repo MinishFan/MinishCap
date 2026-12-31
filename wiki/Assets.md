@@ -26,13 +26,28 @@ The Temple importer (`proof/src/temple_rom.py`) combines the LA dungeon lamp, in
 
 The [project budget](../AGENTS.md) allows up to 2,000 triangles for a prop and up to 8,000 for a boss monster. Boss monsters can be recreated when necessary.
 
+## Four Elements
+
+Inventory, dungeon rewards and the Elemental Sanctuary share the same four models. Each keeps its existing item ID and color so saved collections and scripted placements still work.
+
+| Element | Shape | Triangles | Materials |
+| --- | --- | ---: | ---: |
+| Earth | A curled green shoot and two leaves growing from rock | 1,616 | 3 |
+| Fire | Three tongues of flame around a bright core, with two rising embers | 1,852 | 2 |
+| Water | A blue drop above a curling wave and spray | 1,332 | 2 |
+| Wind | A violet cyclone tapering to a point, with a crystal at its center | 1,736 | 2 |
+
+After rebuilding the item bundles, run `proof/src/element-sculpt.py` in Blender 5.3 to replace just these four records. The scene uses the supplied LA `ObjRock` and colored `ItemRupee` meshes and textures with sculpted shapes. The editable file is `proof/assets/BlenderModels/FourElements/Elements.blend`. [The material loader](../src/assets.js) keeps the colors visible in dark rooms.
+
+The local comparisons show [Inventory](ControlsReference.md#inventory-and-dungeon-maps), the Deepwood Shrine reward and the four sanctuary pedestals in `proof/src/elements-review/comparison.html`. The two model views are in `proof/src/element-studio/comparison.html`.
+
 ## Source policy
 
 Use the supplied LA assets first. Zelda, Master Smith, the Business Scrub, the festival crowd and the castle cast use the supplied Echoes of Wisdom assets. Search the inventory by model and filename before creating new art. Some names identify a model inside a larger BFRES file. The LA models belong to a different adventure, so a casting choice does not imply a matching Minish Cap model. Keep the extracted originals unchanged.
 
 ## Inside the Cave of Flames
 
-The prop converter (`proof/src/flame_items.py`) reuses the supplied LA ItemMagicRod, ObjColorBallSwitch, ObjHeavyRock, ObjIronBall and ObjFloorTipTurtle. The Fire Element uses nested LA rupee facets. The 1,948-triangle cart opens the LA ObjWoodenBox, adds a tapered liner and bronze lip, and uses the proportions of the EOW MinisterLeft spectacle rim for its wheels. Compare the props (`proof/src/flame-scenes-0.png`).
+The prop converter (`proof/src/flame_items.py`) reuses the supplied LA ItemMagicRod, ObjColorBallSwitch, ObjHeavyRock, ObjIronBall and ObjFloorTipTurtle. The [Fire Element](#four-elements) uses LA ItemRupeeRed for its embers. The 1,948-triangle cart opens the LA ObjWoodenBox, adds a tapered liner and bronze lip, and uses the proportions of the EOW MinisterLeft spectacle rim for its wheels. Compare the props (`proof/src/flame-scenes-0.png`).
 
 The terrain converter (`proof/src/flame_stone.py`) supplies Turtle Rock textures. See [terrain and pillars](FlamePuzzles.md), [enemy rigs](FlameEnemies.md) and [Gleerok](Gleerok.md) for the controls, source assignments and visual checks. The [south bridge](Town.md#south-entrance-bridge) uses the supplied LA bridge planks and stonework.
 
@@ -230,7 +245,7 @@ Carved floors (`proof/src/shrine-floor.png`) · Gates (`proof/src/shrine-gates.p
 | Puzzle blocks | ObjSquareBlock supplies the tapered body. The nine movable stones have a gold rim and leaf carving. Paired arrows indicate restricted movement. The 33 fixed stones carry a dark diamond. Door and block tests (`proof/src/shrine-door-test.cjs`) check movement, collision and restored puzzle positions. |
 | Architecture and puzzles | `proof/src/shrine-art.py` bakes 19 LA variants, including locks, keys, Compass, lever, cords, silk, drum, ivy and dust. Angler’s Tunnel and Catfish’s Maw provide floor textures. Turtle Rock provides sand. Each exported prop is checked against the 2,000 triangle budget. |
 | Gust Jar | `proof/src/shrine_items.py` reshapes the LA ItemBottle and adapts the two outer rims of the EOW MinisterLeft glasses into handles. The neck and lip share the enamel palette. |
-| Earth Element and treasure | LA ItemRupeeGreen crystals form the green medallion and leaf emblem. Other pickups use the LA heart, seashell, rupee, key, map and Compass models. |
+| Earth Element and treasure | The [Earth Element](#four-elements) combines a sprout with LA ObjRock and ItemRupeeGreen crystals. Other pickups use the LA heart, seashell, rupee, key, map and Compass models. |
 | Enemies | `proof/src/shrine-fight.py` adapts EnemyZolGreen, EnemyCreepee, EnemyHidy, EnemyTail, EnemyDeguTail and EnemyHiploop. [Animations and attack windows](Animations.md#deepwood-shrine). |
 | Sound | The game plays the supplied LA Tail Cave and boss tracks from the local WAV library. Jar suction uses the Kirby vacuum wind effect. Chuchu and Madderpillar use the Deguzol and Degtail effect folders. |
 

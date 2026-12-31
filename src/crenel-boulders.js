@@ -82,7 +82,7 @@ const crenelBoulders=(()=>{
    row.rock=group(active,x/16,groundHeight(x/16,y/16)+(done?-.33:.47),y/16);
    shrineModel('ObjHeavyRock',row.rock,0,0,.971,.94,.98,-.47);
    if(!done){
-    row.handle=roadPoint('Push boulder',x,y,()=>shove(row));
+    row.handle=registerPush(roadPoint('Push boulder',x,y,()=>shove(row)));
     row.handle.userData.approach=()=>!!side(row)
    }
   }

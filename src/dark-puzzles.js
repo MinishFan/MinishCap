@@ -274,6 +274,7 @@ const darkPuzzles=(()=>{
    bind(b,'Move throne',()=>shift(b,!!keys.shift),2.61,()=>!b.moved&&!b.shake&&flag(b.f)&&
     abs(hero.position.z-b.z)<=.65&&abs(hero.position.x-b.x)>=1.5);
    b.o.userData.prompt='Push throne';
+   registerPush(b.o,{width:3});
    Object.defineProperty(b.o.userData,'alternate',{get(){
     const p=hero.position;
     return darkCastle.open(p.x+2*Math.sign(p.x-b.x),p.z)?'Pull':''
@@ -320,6 +321,7 @@ const darkPuzzles=(()=>{
    b.o.position.y=b.plane===2?shrineStep:0;
    if(!b.fixed)bind(b,big?'Push together':'Push',push,reach(b),()=>!b.fixed&&!b.gone&&
     layer(hero.position.x,hero.position.z)===b.plane&&preferredBlock()===b)
+   if(!b.fixed)registerPush(b.o,{width:b.w})
   }
   for(const b of [...walls,...plugs]){
    if(flag(b.f))continue;

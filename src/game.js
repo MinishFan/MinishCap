@@ -621,6 +621,41 @@ function walkDirection(){
  return [+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),
          +(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)]
 }
+// Register only movable faces. The room's own action still checks the
+// destination, keys, clone formation and other puzzle state at contact.
+function registerPush(o,options={}){
+ (things.pushables??=new Map()).set(o,options);
+ return o
+}
+function pushOnContact(dx,dz){
+ if(!things.pushables||keys.shift||keys.g||blocking||hurt||slash||rolling||movingTool||gust.active||heldStone||
+    roadItems.holding||roadItems.charging||roadItems.spinning||windCombat.aiming||rockBusy()||inLily()||
+    flippers.swimming||flippers.falling||wildRoute.charging||wildRoute.dashing||wildRoute.sinking||
+    windCap.active||flames.inPit||flames.flying||flames.casting||townCucco.playing||dungeon.road.bean)return;
+ // Ignore glancing and diagonal movement, but tolerate a little stick drift.
+ const [x,z]=walkDirection(),u=abs(x)>abs(z)*3?Math.sign(x):0,v=abs(z)>abs(x)*3?Math.sign(z):0;
+ if(dx*u+dz*v<=0)return;
+ const p=hero.position;
+ for(const [o,{width=1,action,allowTiny}] of things.pushables){
+  if(!o.visible||o.used||tiny&&!allowTiny)continue;
+  const a=o.position.x-p.x,b=o.position.z-p.z,forward=a*u+b*v,side=abs(a*v-b*u);
+  if(side>=width/2||forward<=side||forward>width/2+.56)continue;
+  if(o.kind==='pot'){
+   if(!reachableJar(o))continue;
+   useJar(o,true)
+  }else{
+   const data=o.userData;
+   if(!onHeroLevel(o.floor??o.position.y)||data.approach&&!data.approach())continue;
+   const move=action?action(u,v):data.name&&distance(o.position)<(o.range??data.reach??1.76)&&data.talk?.();
+   if(!move)continue;
+   begin(move)
+  }
+  // begin() consumes a key or touch until release. Do the same for the
+  // analog axis so a held stick cannot repeat a push or a blocked sound.
+  gameControls.releaseStick(u?u<0?'a':'d':v<0?'w':'s');
+  return !!sequence
+ }
+}
 // A direction and an item can arrive in the same input poll, before the
 // next walking step has turned Link. Aim from that input at button-down.
 function toolHeading(){
@@ -643,7 +678,7 @@ function update(dt){
  }
  if(sky.busy())return sky.update(dt);
  const p=hero.position;
- let [dx,dz]=walkDirection();
+ let [dx,dz]=walkDirection(),contactX=0,contactZ=0;
  if(rolling){dx=rolling.x;dz=rolling.z}
  if(dx||dz)dest=null;
  if(dest){
@@ -722,7 +757,9 @@ function update(dt){
  }
  else{
   if(heroStep(x,p.z)){p.x=x;if(townBridge.present())townBridge.sync()}
-  if(!flippers.unsafe(p.x,p.z)&&heroStep(p.x,z))p.z=z
+  else contactX=dx;
+  if(!flippers.unsafe(p.x,p.z)&&heroStep(p.x,z))p.z=z;
+  else contactZ=dz
  }
  if(!gust.active&&!windCombat.aiming)hero.rotation.y=Math.atan2(dx,dz)
  }
@@ -731,6 +768,7 @@ function update(dt){
  if(flippers.tryFall())return;
  flippers.sync();
  hero.visible=!hurt||Math.floor(hurt*12)%2===0;
+ if(!burn&&(contactX||contactZ)&&pushOnContact(contactX,contactZ))return;
 
  // Inventory throws use the same clip as a loose rock but leave walking,
  // collisions and room updates running throughout the follow-through.

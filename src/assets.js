@@ -6,6 +6,9 @@ const bottleTints={
  DinCharmBottle:0xff417d,NayruCharmBottle:0x4adbff,FaroreCharmBottle:0x52ee93,
  MilkBottle:0xfff6df,DogFoodBottle:0xbe753e
 };
+const elementGlow={
+ EarthElement:0x2aae0d,FireElement:0xff6606,WaterElement:0x18b9ff,WindElement:0x831aff
+};
 const raw64=str=>Uint8Array.from(atob(str),ch=>ch.charCodeAt(0)).buffer;
 function albedoMap(encoded){
  let done;pending.push(new Promise(r=>done=r));
@@ -30,6 +33,17 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
   ?new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
   :new T.MeshStandardMaterial({map:albedoMap(maps[id]),alphaTest:.36,side:T.DoubleSide,roughness:.72});
  if(typeof daylight!=='undefined')daylight.prop(materials[id],key,id)
+ // Let the sculpted Elements keep their own colors in dark chambers.
+ // The colored glaze and the cut crystal chips share the scene lights.
+ if(id==='elementGlaze'){
+  const m=materials[id];
+  m.roughness=key==='WaterElement'?.23:.34;
+  m.emissiveMap=m.map;m.emissive.setScalar(key==='FireElement'?.32:.13)
+ }else if(elementGlow[key]&&id.startsWith('MI_rupee_')){
+  const m=materials[id];
+  m.roughness=.24;
+  m.emissive.setHex(elementGlow[key])
+ }
  // Vaati and the Wishing Cap share a palette. The matching linear
  // swatches give the cloth, circlet and jewel different highlights.
  if(id==='palette'&&maps.finish){

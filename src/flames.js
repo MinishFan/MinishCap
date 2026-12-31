@@ -254,12 +254,11 @@ const flames=(()=>{
  }
  function target(){
   if(!data||windCap.active)return null;
-  const p=hero.position;
   return props.filter(o=>o.visible&&o.userData.name&&(o.userData.talk||o.kind==='pot'&&reachableJar(o))&&
    (!tiny||o.kind==='portal')&&distance(o.position)<(o.range||1.46)&&
    onHeroLevel(o.position.y)&&
    // The chest pillar is within arm's reach through the cart fence.
-   (o.kind!=='pillar'||valid((p.x+o.position.x)/2,(p.z+o.position.z)/2,o))
+   (o.kind!=='pillar'||o.userData.approach())
   ).sort((a,b)=>distance(a.position)-distance(b.position))[0]||null
  }
  function portal(){return data&&all('portal').find(o=>distance(o.position)<1.56&&onHeroLevel(o.position.y))}
@@ -578,7 +577,7 @@ const flames=(()=>{
    o.traverse(m=>{if(m.isMesh&&m.material.emissive)shrineTint(m,k===869?0xff927d:0xffde9d,k===869?0x551529:0x704116)});
    if(k!==869){
     const save=data.blocks[room+'.'+i];
-    if(save)placeAt(o,...save,0);else useFixture(o,'Push block',shove)
+    if(save)placeAt(o,...save,0);else useFixture(registerPush(o),'Push block',shove)
    }
   }
   for(const e of F.platforms[room]){
@@ -676,7 +675,8 @@ const flames=(()=>{
   if(e.type===1)shrineProp('chest',0,0,{parent:o,rise:1.11,w:.94});
   else flameProps.pillarSwitch(o);
   // Capture before begin() clears held inputs, including the touch Pull button.
-  useFixture(o,'Push or pull',()=>slide(!!keys.shift),1.48);
+  useFixture(registerPush(o),'Push or pull',()=>slide(!!keys.shift),1.48);
+  o.userData.approach=()=>valid((hero.position.x+o.position.x)/2,(hero.position.z+o.position.z)/2,o);
   o.userData.prompt='Push pillar';o.userData.alternate='Pull';
   function* slide(pull){
    const p=hero.position,q=o.position.clone(),[a,b]=axis(q.x-p.x,q.z-p.z);

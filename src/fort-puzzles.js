@@ -307,6 +307,7 @@ const fortPuzzles=(()=>{
   const s={e,w,o,statue,slot};
   // begin() clears the input table before the first generator step.
   s.point=point(statue?'Push or pull':'Push',o,()=>push(s,keys.shift));
+  registerPush(s.point,{width:w,action:()=>push(s,false,true)});
   if(statue){
    s.point.kind='statue';s.point.userData.prompt='Push statue';s.point.userData.alternate='Pull'
   }else if(w===2)s.point.userData.prompt='Push together';
@@ -332,7 +333,7 @@ const fortPuzzles=(()=>{
   }
   return true
  }
- function* push(s,pullBack){
+ function* push(s,pullBack,forwardOnly=false){
   if(tiny)return;
   const p=hero.position,q=s.o.position,orig=q.clone(),start=p.clone(),mode=s.e.type;
   const ax=q.x-p.x,az=q.z-p.z,ux=abs(ax)>abs(az)?Math.sign(ax):0,uz=ux?0:Math.sign(az);
@@ -345,7 +346,7 @@ const fortPuzzles=(()=>{
    }
   }
   if(mode===865&&!ux||mode===866&&!uz||mode===867&&ux!==-1||mode===868&&ux!==1){sound('block');return}
-  const pull=s.statue&&(pullBack||!canSeat(s,ux,uz)),dx=pull?-ux:ux,dz=pull?-uz:uz;
+  const pull=s.statue&&(pullBack||!forwardOnly&&!canSeat(s,ux,uz)),dx=pull?-ux:ux,dz=pull?-uz:uz;
   if(!canSeat(s,dx,dz)||pull&&!valid(q.x+dx*2,q.z+dz*2)){sound('block');return}
   const gap=(s.w+1)/2;
   const tx=ux?q.x+dx-ux*gap:s.w===1?q.x:p.x,tz=uz?q.z+dz-uz*gap:s.w===1?q.z:p.z;

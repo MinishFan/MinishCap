@@ -152,7 +152,7 @@ const skyCrypt=(()=>{
     point(a,'Unlock block',()=>unlock(a),1.28)
    }else{
     a.o=shrineProp('block',a.x,a.z,{oneWay:true,tileType:a.type,w:.97,d:.97,h:.78});
-    point(a,'Push',()=>push(a),1.28).visible=!a.moved
+    registerPush(point(a,'Push',()=>push(a),1.28)).visible=!a.moved
    }
   }
   for(let i=0;i<landTypes.length;i++){
