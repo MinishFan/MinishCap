@@ -231,12 +231,12 @@ const darkPuzzles=(()=>{
   yield {...wait(24),step(t){b.o.scale.y=1-t}};
   clearStone(b);b.o.visible=false;sound(3);darkCastle.save()
  }
- function* shift(b){
+ function* shift(b,pull){
   if(!flag(b.f)||b.moved)return;
   const p=hero.position,u=p.x-b.x;
   if(abs(p.z-b.z)>.65||abs(u)<1.5){sound('block');return}
-  const dx=Math.sign(u)*(keys.shift?1:-1),x=b.x,from=p.x;
-  if(keys.shift&&!darkCastle.open(p.x+2*dx,p.z)){sound('block');return}
+  const dx=Math.sign(u)*(pull?1:-1),x=b.x,from=p.x;
+  if(pull&&!darkCastle.open(p.x+2*dx,p.z)){sound('block');return}
   cue(hero,'push');face(hero,b.o);sound('lift');
   yield {...wait(64),step(t){
    p.x=from+dx*2*t;b.o.position.x=x+dx*2*t
@@ -270,7 +270,14 @@ const darkPuzzles=(()=>{
    b.seatX=b.seat.position.x;
    b.shake=flag(b.f)||b.moved?0:32;
    b.stairs=shrineProp('stairs',b.e.x/16,b.z,{turn:pi});b.stairs.visible=!!b.moved;
-   bind(b,'Move throne',shift,2.61,()=>!b.moved&&!b.shake&&flag(b.f)&&abs(hero.position.z-b.z)<.66)
+   // Read the modifier before begin() clears the input table.
+   bind(b,'Move throne',()=>shift(b,!!keys.shift),2.61,()=>!b.moved&&!b.shake&&flag(b.f)&&
+    abs(hero.position.z-b.z)<=.65&&abs(hero.position.x-b.x)>=1.5);
+   b.o.userData.prompt='Push throne';
+   Object.defineProperty(b.o.userData,'alternate',{get(){
+    const p=hero.position;
+    return darkCastle.open(p.x+2*Math.sign(p.x-b.x),p.z)?'Pull':''
+   }})
   }
   for(const b of buttons){
    b.o=shrineProp('switch',b.x,b.z);flameProps.floorSwitch(b.o);b.o.userData.rom=b.e.addr

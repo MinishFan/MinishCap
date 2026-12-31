@@ -138,8 +138,28 @@ const roadItems=(()=>{
   else{const next=create();if(next)place(next)}
   return true
  }
+ function bombBlocked(){
+  return busy()||slash||sword||!dungeon.road?.bag||!carried&&darkEnemies.cursed()
+ }
+ function looseBomb(){
+  return live.find(o=>o.phase==='rest'&&distance(o.root.position)<1.23&&
+   abs(o.root.position.y-hero.position.y)<.56)
+ }
+ function bombPrompt(){
+  if(carried||!live.length&&!flames.here()||bombBlocked()||movingTool||sky.busy()||palaceMotion.fieldJump())return;
+  // A Remote Bomb still responds from anywhere. Show its cue only
+  // nearby, with enough room to step outside the blast radius.
+  if(dungeon.road.remoteBombs){
+   const target=live.find(o=>o.remote)?.root;
+   if(target&&distance(target.position)<4&&abs(target.position.y-hero.position.y)<.56)
+    return {key:'b',label:'Detonate',target};
+   return
+  }
+  const target=looseBomb()?.root||(flames.here()&&flameEnemies.bombTarget()?.actor);
+  if(target)return {key:'b',label:'Lift bomb',target}
+ }
  function drop(){
-  if(busy()||slash||sword||!dungeon.road?.bag||!carried&&darkEnemies.cursed())return;
+  if(bombBlocked())return;
   if(dungeon.road.remoteBombs&&remote())return;
   const b=carried||create();
   if(b)place(b)
@@ -149,7 +169,7 @@ const roadItems=(()=>{
   cueToolThrow(0,.025)
  }
  function bomb(){
-  if(busy()||slash||sword||!dungeon.road?.bag||!carried&&darkEnemies.cursed())return;
+  if(bombBlocked())return;
   if(dungeon.road.remoteBombs&&remote())return;
   if(carried){
    if(carried.phase==='hold')toss(carried);
@@ -157,8 +177,7 @@ const roadItems=(()=>{
    return
   }
   // A bomb on the ground can be picked back up without resetting its fuse.
-  let b=live.find(o=>o.phase==='rest'&&distance(o.root.position)<1.23&&
-   abs(o.root.position.y-hero.position.y)<.56);
+  let b=looseBomb();
   if(!b&&flames.here()){
    b=flameEnemies.pickupBomb();
    if(b)live.push(b)
@@ -333,7 +352,7 @@ const roadItems=(()=>{
   }
   for(let i=live.length-1;i>=0&&!sequence;i--)updateBomb(live[i],dt)
  }
- return {bomb,drop,charge,repeatSpin,release:swordUp,demo,cancel,reset,update,detonate,spark,fuseSound:()=>playFx('bombFuse'),
+ return {bomb,bombPrompt,drop,charge,repeatSpin,release:swordUp,demo,cancel,reset,update,detonate,spark,fuseSound:()=>playFx('bombFuse'),
   get great(){return sword?.turns||0},
   get holding(){return !!carried},get charging(){return !!sword&&sword.phase!=='spin'},
   get ready(){return sword?.phase==='charge'&&!!sword.ready},get spinning(){return sword?.phase==='spin'},

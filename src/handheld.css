@@ -131,6 +131,7 @@ footer #controls,footer #controls:has(button:not([hidden])){
 @keyframes padPulse{to{filter:brightness(1.38)}}
 #heldKeys{display:inline-flex;margin-left:6px;padding:4px 9px;border-radius:18px;border:1.5px solid #e5bf74;background:#102f2de8;color:#ffe8a4;font:bold 18px Georgia,serif}
 #playfield #wallet{display:inline-flex}
+#askEzlo{font:bold 23px/1 Georgia,serif;color:#ffdd91;padding:0}
 #hearts{
  --heart:clamp(16px,2.7vw,37px);--space:clamp(1px,.24vw,4px);
  flex-wrap:wrap;gap:2px var(--space);max-width:calc(10 * var(--heart) + 9 * var(--space))
@@ -179,6 +180,7 @@ footer #controls,footer #controls:has(button:not([hidden])){
  #padTools{gap:5px}
 }
 @media(hover:none){#controls #padTools kbd{display:none}}
+#controls.usingTouch #padTools kbd{display:none}
 @media(prefers-reduced-motion:reduce){#padTools #fuseTown{animation:none}}
 
 /* Preserve the Easy quest and Cucco timer in the center of the footer. */

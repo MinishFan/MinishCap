@@ -10,7 +10,11 @@
 | Run or use Pegasus Boots | Hold Shift while moving | Hold RB while moving |
 | Roll | X | B |
 | Talk, continue, lift or throw | E or Enter | A |
-| Push, pull or make a long jump | Shift + E | RB + A |
+| Push a loose jar, pull a heavy object or make a long mushroom jump | Shift + E | RB + A |
+| Offer a Kinstone fusion | Left arrow | D-pad left |
+| Swim faster | E | A |
+| Dive or surface | Space | Y |
+| Land while gliding on an air current | E | A |
 | Use the equipped X item | H | X |
 | Slash or charge the sword | Tap or hold Space | Tap or hold Y |
 | Raise the shield | Hold G | Hold LB |
@@ -31,13 +35,25 @@
 
 In [Carlov’s figurine gallery](TownGames.md#figurine-gallery), press left or right to browse, up for the collection grid and down to switch between the model and the original artwork. Drag a model to turn it, or hold Shift on keyboard or RB on gamepad while pressing left or right.
 
+## Interaction prompts
+
+Approach an object or character and look for the button beside the action. The button follows your [keyboard or gamepad assignments](#equipment-and-remapping) in both Normal and Easy mode. You can also tap the action itself. If two actions appear, pick the one you want.
+
+- Beside a small jar, choose **Lift jar** or **Push**. After lifting it, face the landing spot and choose **Throw**. For a heavy pot the choices are **Push pot** and **Pull**.
+- At Deepwood Shrine’s south mushroom, choose **Short jump** or **Long jump**. The return trip has one destination.
+- For a [Kinstone match](ControlsReference.md#interaction-prompts), use **Fuse** beside the partner. The conversation remains available separately.
+- At a bean, fireplace, dog dish or Fairy, **Equip** opens Inventory. Choose the correct bottle, then return to play. The prompt changes to the assigned item button for pouring, feeding or catching. Opening Inventory leaves the bottle contents alone.
+- When carrying a bomb, choose **Throw** or **Place bomb**. Step back up to a live bomb to lift it again. A nearby Remote Bomb offers **Detonate**.
+
+On a touchscreen, **A** interacts, **B** rolls, **X** uses the equipped item and **Y** normally swings the sword. **Y** changes to Resize at a portal and Dive or Surface in water. Tap the **?** beside Inventory to ask Ezlo for advice.
+
 ## Choosing an answer
 
-Move left or right to cycle through the answers. Going past either end wraps to the opposite end. Confirm with the interact key, Enter, gamepad A or Start. On a touchscreen, tap the answer itself. The question stays visible as you move between options.
+Move left or right to cycle through the answers. Going past either end wraps to the opposite end. Confirm with the displayed Interact control or Enter. On a touchscreen, tap the answer itself. The question stays visible as you move between options.
 
 ## Equipment and remapping
 
-Choose a tool in **Inventory** or **Settings → X item** and confirm with Enter or gamepad A. The X button on the screen shows the equipped item. Keyboard **H** uses that item. Keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.
+Choose a tool in **Inventory** or in the item row in **Settings** and confirm with Enter or gamepad A. The badge on the equipped item shows its current control. By default, keyboard **H** uses that item and keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.
 
 Under **Settings**, choose **Keyboard** or **Gamepad**, select the action, then press the desired control. Reusing an assigned control exchanges the two bindings.
 

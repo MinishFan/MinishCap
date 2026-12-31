@@ -62,7 +62,7 @@ const townGames=(()=>{
   const cols=state().chestGame.hard?[56,88,120]:[72,104];
   for(const [index,x] of cols.entries()){
    const o=shrineProp('chest',x/16,72/16,{w:1.16,rise:.03});
-   Object.assign(o.userData,{name:'Treasure chest',reach:1.52});
+   Object.assign(o.userData,{name:'Treasure chest',prompt:'Choose chest',reach:1.52});
    people.push(npc(o,()=>wager(index)));journeyLocks.push(o);boxes.push(o)
   }
  }
@@ -391,6 +391,7 @@ const townGames=(()=>{
     const needed=({5:1,1:2,4:3})[i]||0;
     if((dungeon.picoBloom?.harvests||0)>=needed)type={...bootsQuest.brew(id),id};
     point=roadPoint(type?.name||'Empty Bottle',e.x+dx,e.y+dy,null);
+    point.userData.prompt=type?type.name+' · '+type.price+' Rupees':'Check empty bottle';
     point.userData.rom=db.rack.addr;
     asset(type?.model||'ItemBottle',point,0,0,.79,0)
    }
@@ -442,6 +443,10 @@ const townGames=(()=>{
    const piece=stock?.[slot]??min+random(count),o=group(active);
    placeAt(o,x,y);
    Object.assign(o.userData,{name:'Kinstone piece',piece,slot,reach:1.75});
+   const color=piece<113?'Red':piece<115?'Blue':'Green';
+   o.userData.prompt=color+' Kinstone · '+db.prices[shop.level][slot]+' Rupees';
+   // The merchant stands directly behind the three halves on the rug.
+   o.userData.promptHeight=4.15;
    o.display=townRent.stone(townFusionData.shapes[piece],0,o,.89);
    // The fusion overlay normally draws over the hero. An item on the
    // market rug belongs behind somebody walking past it.

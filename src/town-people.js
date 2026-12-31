@@ -461,6 +461,7 @@ const townPeople=(()=>{
   const drop=s.fallen??={};
   const pos={...e,y:e.y+(drop[i]&&i!==1?48:0)};
   const o=anchor(pos,'Library book','TownBook',.06,.27,drop[i]?1.8:1);
+  o.userData.prompt=()=>drop[i]||i===1?'Pick up book':'Push book';
   o.position.y=drop[i]?.04:i===1?(e.y+16)/16:2.06;
   looseBook={o,i,drop,press:0,steps:0,cooldown:0};
   interact(o,handleBook,()=>o.visible&&(i===1?!tiny:!!drop[i]!==tiny))
@@ -533,6 +534,7 @@ const townPeople=(()=>{
  function gift(id){
   const s=state(),[x,y]=db.inn[id][0];
   const o=anchor({x,y},'Treasure chest','ObjTreasureBox',.03,.78,1.52);
+  o.userData.prompt='Open chest';
   if(id===s.innRoom&&s.innPrize)npc(o,function*(){
    const prize=s.innPrize[2];
    s.innPrize=null;o.userData.talk=null;o.display.rotation.x=-.14;
@@ -633,6 +635,10 @@ const townPeople=(()=>{
   const i=e.type;
   if(!stock[i]||!shop)return;
   const o=anchor(e,...stock[i],i===54?.04:.895,i>=104&&i<=107?.36:.52,1.7);
+  // The shelves select an item. Only Stockwell or Pita can charge for it.
+  const quantity=i===108||i===110?10:i===109||i===111||i===97?30:0;
+  const label=stock[i][0]+(quantity?' × '+quantity:'');
+  o.userData.prompt=()=>i===54?'Check bottle':shop.selected?.o===o?'Put back '+label:'Pick up '+label;
   o.visible=!!available(i);
   if(i>=104&&i<=107){
    o.display.rotation.y=(i-104)*pi/2;
@@ -871,12 +877,20 @@ const townPeople=(()=>{
    }
    if(key==='Phonograph'){
     const machine=anchor(e,'Phonograph','ItemConchHorn',.91,.73,2.4);
+    machine.userData.prompt='Play music';
     interact(machine,()=>music(machine));
     continue
    }
    if(key==='TownMinish3'&&(!state().libraryQuest||state().bookFell))e={...e,x:392,y:152};
    const p=actorFor(e);if(!p)continue;
-   if(key==='Stockwell'||key==='Pita'){shop=p;shop.products=new Map()}
+   if(key==='Stockwell'||key==='Pita'){
+    shop=p;shop.products=new Map();
+    p.userData.prompt=()=>shop.selected?'Check out · '+db.goods[shop.selected.e.type][0]+' Rupees':p.userData.name
+   }
+   if(key==='LibrarianLeftWithQuest')p.userData.prompt=()=>{
+    const s=state(),count=s.booksReturned||0;
+    return count<3&&s.book===57+count?'Return book':p.userData.name
+   };
    const counter=['Pita','Stockwell','Emma','Stamp','Marcy','LibrarianRight','LibrarianLeft','LibrarianLeftWithQuest','Wheaton',
     'Mama','Simon','Carlov2','DrLeft','Mayor'].includes(key);
    p.userData.reach=counter?2.45:key==='SmallTownMinish'?.88:1.76;
@@ -909,6 +923,7 @@ const townPeople=(()=>{
    if(e.kind!=='object')continue;
    if(id==='h33_1'&&e.subtype===96&&e.type<s.issues){
     const o=anchor(e,'Swordsman Newsletter','TownBook',.9,.17);
+    o.userData.prompt='Read issue '+(e.type+1);
     interact(o,()=>newsletter(o,e.type))
    }
    if(e.subtype===2&&shop)merchandise(e);
@@ -916,6 +931,8 @@ const townPeople=(()=>{
    if(e.subtype===34&&id==='h35_7'){
     const p=townVisit.actors.get('Carlov2');
     const o=anchor(e,e.type?'Lever':'Figurines',e.type?'ObjLever':'NpcMarin',1.2,e.type?.47:.99,2);
+    if(e.type)o.userData.prompt=()=>s.draw?'Pull lever':!s.figurines?.length||s.carlovMedal?'Check lever':'Trade shells';
+    else o.userData.prompt=()=>s.figurines?.length?'View figurines':'Check display';
     // LA's pull handle includes a very long shaft. Fit the mechanism
     // to its three-tile pedestal, outside the player's aisle.
     if(e.type){

@@ -12,6 +12,9 @@ const bootsQuest=(()=>{
  function person(e,name,key,h,talk){
   if(!e)throw Error('Missing '+name+' record in '+room);
   const o=roadActor(name,key,e,h,talk);
+  // The ranch family only speaks to full-size Link. Keep their bodies
+  // solid at both sizes and refresh the prompt at the outdoor stump.
+  if(name==='Talon'||name==='Malon')fullSizeNpc(o,o.userData.talk);
   if(key==='NpcTarin')for(const part of o.children)if(/^(backpack|strap)_/.test(part.name))part.visible=false;
   o.userData.script=e.script;return o
  }
@@ -482,7 +485,7 @@ const bootsQuest=(()=>{
  }
  function potionPoint(e,type){
   const p=roadPoint(brew(type).name,e.x,e.y,()=>buyPotion(type));
-  Object.assign(p.userData,{rom:e.addr,script:e.script})
+  Object.assign(p.userData,{rom:e.addr,script:e.script,approach:()=>!tiny&&!carrying})
  }
  // The mushroom and the fusion reward share one counter position.
  function stockRedPotion(){

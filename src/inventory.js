@@ -111,22 +111,22 @@ const backpack=(()=>{
  }
  function bottleInfo(id,kind=bottleKind(id)){
   if(kind==='food')return {model:'DogFoodBottle',name:'Dog Food',
-   detail:'Equip on X. Press H at the dog dish in Stockwell’s house.'};
+   detail:'Equip the bottle. Press H at the dog dish in Stockwell’s house.'};
   if(kind==='mineral')return {model:'MineralWaterBottle',name:'Mt. Crenel Mineral Water',label:'Mineral Water',
-   detail:'Equip on X. Press H beside the planted green bean.'};
+   detail:'Equip the bottle. Press H beside the planted green bean.'};
   if(kind==='water')return {model:'WaterBottle',name:'Bottle of Water',label:'Water',
-   detail:'Equip on X. Press H at the blue bean or a fireplace in town.'};
+   detail:'Equip the bottle. Press H at the blue bean or a fireplace in town.'};
   if(kind==='empty'){
    const found={dogBottle:'Stockwell’s house',fusionBottle:'Eastern Hills',goronBottle:'Goron Cave'};
    return {model:'ItemBottle',name:'Empty Bottle',label:'Catch',
-    detail:'Equip on X. Face a Fairy and press H to catch it. '+(found[id]?'Found in '+found[id]+'.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.')}
+    detail:'Equip the bottle. Face a Fairy and press H to catch it. '+(found[id]?'Found in '+found[id]+'.':'Stand at the water’s edge on Mt. Crenel and press E to fill it.')}
   }
   if(kind==='milk1'||kind==='milk2')return {model:'MilkBottle',name:'Lon Lon Milk',label:'Milk ×'+wildTown.milkCount(id),
-   detail:(kind==='milk2'?'Two servings left. ':'One serving left. ')+'Equip on X. Press H to recover up to five hearts.'};
+   detail:(kind==='milk2'?'Two servings left. ':'One serving left. ')+'Equip the bottle. Press H to recover up to five hearts.'};
   if(charmInfo[kind])return {model:townRent.charmModel(kind),name:townRent.leases[kind]+'’s Charm',
-   detail:'Equip on X. Press H to drink. '+charmInfo[kind]+' Lasts one minute.'};
+   detail:'Equip the bottle. Press H to drink. '+charmInfo[kind]+' Lasts one minute.'};
   const brew=bootsQuest.brew(kind);
-  return {...brew,detail:'Equip on X. Press H to '+(kind===40?'release the Fairy. ':'drink. ')+brew.detail}
+  return {...brew,detail:'Equip the bottle. Press H to '+(kind===40?'release the Fairy. ':'drink. ')+brew.detail}
  }
  let preferred=stored('minishQuickItem');
  function quickItem(){
@@ -138,6 +138,14 @@ const backpack=(()=>{
   if(isBottle(id))return 'bottle';
   // J is also a legacy menu shortcut when the Cape is unavailable.
   return !id||id==='cape'&&!canUseCape()?'':tools[id].key
+ }
+ function refreshBindings(){
+  const key=gameControls.promptName('quick');
+  $('quickLabel').textContent=key+' item';
+  for(const button of $('quickItems').children)button.setAttribute('aria-label','Equip '+button.title+' on '+key);
+  for(const group of [$('invTools'),$('invBottles')]){
+   for(const button of group.children)if(button.dataset.id)button.dataset.binding=key
+  }
  }
  function markQuickItem(){
   const id=quickItem();
@@ -158,6 +166,12 @@ const backpack=(()=>{
  function equip(id){
   if(!available(id))return;
   preferred=id;persist('minishQuickItem',id);markQuickItem();
+  // On touch, equipping a tool moves its action from the tray to X.
+  const detail=$('invDetail');
+  if(detail.dataset.source)detail.textContent=gameControls.hint(detail.dataset.source);
+  if(gameControls.usingTouch){
+   refreshTask();$('invQuest').textContent=gameControls.hint(goal?.label||'Opening scene')
+  }
   replayInput.equip(id);
   handheld.invalidate()
  }
@@ -325,7 +339,7 @@ const backpack=(()=>{
     name:dungeon.sanctuary?.four?'Four Sword':dungeon.sanctuary?.triple?'White Sword (Three Elements)':dungeon.sanctuary?.infused?'White Sword (Two Elements)':dungeon.road.whiteSword?'White Sword':'Smith’s Sword',
     detail:dungeon.sanctuary?.four?'Charge the sword and cross four glowing panels to create three copies. Release a charged spin near stone statues to break the curse.':dungeon.sanctuary?.triple?'Charge the sword and cross three glowing panels to form three Links.':dungeon.sanctuary?.infused?'Hold Space or Slash to charge. Cross two glowing tiles, then walk both Links onto the switches.':dungeon.road.whiteSword?'Melari reforged the Picori Blade. Take it to the Elemental Sanctuary inside Hyrule Castle.':blade?'Press Space to swing the sword. Cut bushes and strike nearby enemies.':'Deliver this sword to the minister at Hyrule Castle.'},
    {id:'shield',owned:shield,model:dungeon.road?.mirrorShield?'ItemMirrorShield':'ItemShield',name:dungeon.road?.mirrorShield?'Mirror Shield':'Small Shield',
-    detail:dungeon.road?.mirrorShield?'Face an incoming shot and hold the shield to send a beam back.':'Zelda’s gift from the Picori Festival. Hold G or the Shield button to guard.'},
+    detail:dungeon.road?.mirrorShield?'Face an incoming shot and hold G to send a beam back.':'Zelda’s gift from the Picori Festival. Hold G to guard.'},
    {id:'hilt',owned:hasPicoriHilt(),model:'PicoriHilt',name:'Broken Picori Blade',
     detail:'The hilt and broken edge of the sword that sealed the chest. Take it to the Picori for repair.'},
    {id:'ezlo',owned:cap,name:'Ezlo',detail:'Your traveling companion. Press Q to ask Ezlo for advice. Use R at a portal to change size.'},
@@ -374,7 +388,7 @@ const backpack=(()=>{
     detail:'Return this overdue book to the librarian on the ground floor of Hyrule Town’s library.'})
   }
   if(dungeon.fort?.ocarina)items.push({id:'ocarina',owned:true,model:'ItemOcarina',name:'Ocarina of Wind',
-   detail:'Equip on X to play a tune. Play outdoors at full size to call Zeffa and fly to an activated Wind Crest.'});
+   detail:'Equip the Ocarina and press H to play. Play outdoors at full size to call Zeffa and fly to an activated Wind Crest.'});
   if(wind?.bow)items.push({id:'bow',owned:true,model:'ItemBow',name:'Bow · '+wind.arrows+' / '+[30,50,70,99][wind.quiver||0],
    detail:'Face your target and press V to shoot. Aim for an Eyegore’s open eye.'});
   const gold=[106,107,108].filter(k=>wind?.pieces?.[k]),matches=[6,7,8].filter(k=>wind?.fused?.[k]);
@@ -479,7 +493,6 @@ const backpack=(()=>{
    const slot=document.createElement('button');
    slot.dataset.id=id;slot.dataset.model=item.model;
    slot.title=isBottle(id)?item.name+' · Bottle '+(bootsQuest.bottles.indexOf(id)+1):item.name;
-   slot.setAttribute('aria-label','Equip '+slot.title+' on X');
    slot.onclick=()=>equip(id);
    strip.append(slot);icons.push({...item,slot})
   }
@@ -496,7 +509,7 @@ const backpack=(()=>{
   ++revision;setupGraphics();
   dressLink(preview,cap,blade,shield,false,townRent.activeCharm());
   selectMotion(preview.animation,blade?'wait':'idle_bare',0);
-  renderModels(icons);markQuickItem()
+  renderModels(icons);refreshBindings();markQuickItem()
  }
 
  // DLC events belong to the live adventure. They are never chapter
@@ -695,7 +708,7 @@ const backpack=(()=>{
   if(next<0||next>=controls.length)next=pos+Math.sign(step);
   controls[(next+controls.length)%controls.length].focus()
  }
- return {render,settings,key,hudIcon,swordModel,quickItem,quickAction,replayEquip,isBottle,bottleKind,bottleInfo,
+ return {render,settings,key,hudIcon,swordModel,quickItem,quickAction,replayEquip,isBottle,bottleKind,bottleInfo,refreshBindings,
   quickLabel:id=>tools[id].label}
 })();
 

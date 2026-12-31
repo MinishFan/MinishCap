@@ -147,8 +147,11 @@ function drawGuide(){
  if(target==='inventory'){
   const arrow=$('guideArrow'),box=$('journal').getBoundingClientRect?.();
   if(!box)return;
-  arrow.style.left=(box.left-28)+'px';arrow.style.top=(box.top+box.height/2)+'px';
-  arrow.style.transform='translate(-50%,-50%) rotate(-90deg)';
+  // With the touch advice button beside the bag, point up from below.
+  const beside=$('askEzlo').hidden;
+  arrow.style.left=(beside?box.left-28:box.left+box.width/2)+'px';
+  arrow.style.top=(beside?box.top+box.height/2:box.bottom+28)+'px';
+  arrow.style.transform='translate(-50%,-50%) rotate('+(beside?-90:180)+'deg)';
   arrow.hidden=false;return
  }
  if(!target||!Number.isFinite(target[0])||!Number.isFinite(target[1]))return;

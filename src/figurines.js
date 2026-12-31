@@ -180,7 +180,7 @@ const figurineGallery=(()=>{
    $('fig3d').onclick=()=>chooseArt(false);$('fig2d').onclick=()=>chooseArt(true);
    $('figLeft').onclick=()=>turn(angle-.5);$('figRight').onclick=()=>turn(angle+.5);
    $('figConfirmText').textContent=draw?'Continue':'View';
-   confirm.querySelector('kbd').textContent=gameControls.keyName('e');
+   confirm.querySelector('kbd').textContent=gameControls.interactName();
    confirm.onclick=accept;
    for(const row of [grid,strip])row.onclick=e=>{
     const b=e.target.closest('button');

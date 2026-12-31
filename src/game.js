@@ -276,7 +276,12 @@ function equip(){
  const bare=cap ? !companion.visible&&hero.visible : !!capGround&&room==='castleNorth';
  dressLink(original,(cap||windCap.active)&&!bare,blade&&!hands&&!flippers.swimming,shield&&!hands&&!flippers.swimming,bare,townRent.activeCharm())
 }
-function note(t){clearTimeout(timeout);$('toast').textContent=gameControls.hint(t);timeout=setTimeout(()=>$('toast').textContent='',2400)}
+function note(t){
+ clearTimeout(timeout);
+ const toast=$('toast');
+ toast.dataset.source=t;toast.textContent=gameControls.hint(t);
+ timeout=setTimeout(()=>toast.textContent='',2400)
+}
 // The last played checkpoint and the high-water mark are separate. Replaying a
 // chapter never discards later chapters. Old single-slot saves bootstrap both.
 const archive=stored('minishArchive')||{starts:{},furthest:null};
@@ -832,7 +837,8 @@ function showResizePrompt(p,label){
  if(abs(hx-x)<margin+16)y=Math.min(y,hy-8);
  // Leave the Easy arrow pointing at the portal. Other nearby actions
  // (such as lifting a jar) keep their own prompt and key.
- for(const [el,width,clearance] of [[$('guideArrow'),94,28],[$('prompt'),152,56]]){
+ const actions=$('actionsPrompt');
+ for(const [el,width,clearance] of [[$('guideArrow'),94,28],[actions,margin+actions.offsetWidth/2,actions.offsetHeight+6]]){
   if(el.hidden)continue;
   const left=parseFloat(el.style.left),top=parseFloat(el.style.top);
   if(abs(left-x)<width&&abs(top-y)<74)y=Math.min(y,top-clearance)
@@ -845,6 +851,80 @@ function showResizePrompt(p,label){
  }
  button.style.left=x+'px';button.style.top=Math.max(60,y)+'px'
 }
+// Match the input dispatch order. While carrying or in flight, Interact
+// acts on Link even when a conversation or chest would be in reach.
+function nearbyActions(){
+ if(movingTool||rolling||flippers.falling)return [];
+ if(vaatiBoss.busy())return [{key:'e',label:'Break free · press repeatedly'}];
+ if(flames.inPit)return flames.canHop?[{key:'e',label:'Hop out'}]:[];
+ if(flippers.swimming)return flippers.actions();
+ if(palaceMotion.gliding()||skyCloud.busy())return [{key:'e',label:'Land'}];
+ if(windCap.active||palaceMotion.airborne())return [];
+ if(roadItems.holding)return [{key:'e',label:'Throw'},{key:'b',modify:true,label:'Place bomb'}];
+ if(heldStone)return heldStone.phase==='hold'?[{key:'e',label:'Throw'}]:[];
+ if(room==='pm0'&&dungeon.road.bean)return [{key:'e',label:'Throw'}];
+ const actions=[];
+ if(near&&near.kind!=='portal'){
+  const data=near.userData,catching=data.drop===96;
+  if(data.pour||catching){
+   const slot=typeof backpack==='undefined'?'':backpack.quickItem()||'';
+   const ready=catching?bootsQuest.empty(slot):bootsQuest.canPour(slot,data.accepts);
+   if(!ready){
+    const owned=catching||bootsQuest.bottles.some(id=>bootsQuest.canPour(id,data.accepts));
+    const label=catching?'Equip an empty bottle':owned?data.equip:data.equip.replace('Equip','Find');
+    actions.push({key:owned?'i':'',label,target:near})
+   }
+   else if(!slash&&itemDrops.canBottle())actions.push({key:'quick',label:data.name,target:near})
+  }else{
+   const label=typeof data.prompt==='function'?data.prompt():data.prompt??data.name;
+   const alternate=data.alternate??(near.kind==='pot'&&!(near.palaceJar&&tiny)?'Push':'');
+   if(label)actions.push({key:'e',label,target:near});
+   if(alternate)actions.push({key:'e',modify:true,label:alternate,target:near})
+  }
+ }
+ const bomb=roadItems.bombPrompt();
+ if(bomb&&actions.length<2)actions.push(bomb);
+ return actions
+}
+function actionButton(id,action){
+ const button=$(id);
+ button.hidden=!action;
+ if(!action)return;
+ const {key='',label,modify=false}=action;
+ if(button.dataset.key!==key){
+  button.dataset.key=key;button.disabled=!key
+ }
+ if(button.dataset.modify!==String(modify))button.dataset.modify=String(modify);
+ if(!key){
+  if(button.textContent!==label)button.textContent=label;
+  return
+ }
+ const html=gameControls.tag(key,modify)+' '+label.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ if(button.innerHTML!==html)button.innerHTML=html
+}
+function showActions(actions,lifting){
+ const partner=townFusion.target,group=$('actionsPrompt');
+ const target=actions[0]?.target||partner||hero;
+ actionButton('prompt',actions[0]);
+ actionButton('alternatePrompt',actions[1]);
+ actionButton('fusionPrompt',partner&&{key:'fuse',label:partner!==target&&partner.userData.name?'Fuse · '+partner.userData.name:'Fuse'});
+ group.hidden=!actions.length&&!partner;
+ if(group.hidden)return;
+ const p=target.position;
+ const height=target.userData.promptHeight??(target===hero?2.45*hero.scale.x:lifting?1.31:partner===target?2.55:1.9);
+ const [sx,sy]=project(p.x,p.y+height,p.z);
+ const compact=innerWidth<=760||innerHeight<=530;
+ const margin=(group.offsetWidth||150)/2+8,h=group.offsetHeight||48;
+ const x=Math.max(margin,Math.min(innerWidth-margin,sx));
+ let y=Math.min(sy,innerHeight-(innerWidth<=615?175:compact?155:110));
+ // Leave the room title and north wall visible. Smith's chest sits
+ // directly under the title, so place its cue just below Link's feet.
+ const titleBottom=innerWidth<=615?93:compact?75:112;
+ if(target===things.smithChest||y<titleBottom+h&&abs(x-innerWidth/2)<innerWidth*.22+margin){
+  y=project(hero.position.x,hero.position.y,hero.position.z)[1]+h+12
+ }
+ group.style.left=x+'px';group.style.top=Math.max(h+8,Math.min(innerHeight-64,y))+'px'
+}
 function prompts(){
  const portal=!sequence&&resizePoint(),resizeLabel=tiny?'Grow':'Shrink';
  townFusion.tick();
@@ -853,26 +933,34 @@ function prompts(){
  updateQuestVisibility();
  $('marker').hidden=true;
  $('guideArrow').hidden=true;
- $('prompt').hidden=!!sequence||!near||near.kind==='portal';
  $('resizePrompt').hidden=!portal;
  if(dialog?.id==='17:38'||action?.exclamation||action?.question){
   $('marker').hidden=false;$('marker').textContent=action?.exclamation?'!':'?';
   place($('marker'),{x:hero.position.x,z:hero.position.z,h:hero.position.y+2.55})
  }
- if(sequence){if(typeof handheld!=='undefined')handheld.cancel();return}
+ if(sequence){
+  $('actionsPrompt').hidden=$('prompt').hidden=$('alternatePrompt').hidden=$('fusionPrompt').hidden=true;
+  $('askEzlo').hidden=true;
+  if(typeof handheld!=='undefined')handheld.cancel();
+  return
+ }
  if(townRoute.active()||room==='woods')$('dig').hidden=!fortRoute.canDig();
  $('roll').disabled=!canRoll();
- const jar=near?.kind==='pot',longJump=room==='d5'&&near?.kind==='mushroom';
- const alternate=jar?'Push':longJump?'Long jump':'Pull';
- $('pull').hidden=!(jar||near?.kind==='pillar'||fortRoute.here()&&near?.kind==='statue'||isShrineRoom()&&(longJump||['statue','pushPot'].includes(near?.kind)));
+ const actions=nearbyActions(),primary=actions[0];
+ const alternate=actions.find(a=>a.key==='e'&&a.modify)?.label;
+ $('pull').hidden=!alternate;
  if(!$('pull').hidden&&$('pull').dataset.mode!==alternate){
   $('pull').dataset.mode=alternate;
   $('pull').innerHTML=gameControls.tag('e',true)+' '+alternate
  }
- const lifting=jar||near?.kind==='cucco'||near?.userData.rockCell!==undefined;
+ const lifting=near?.kind==='pot'||near?.kind==='cucco'||near?.userData.rockCell!==undefined;
+ $('askEzlo').hidden=!gameControls.usingTouch||!cap||movingTool||flippers.swimming||heldStone||rockBusy()||
+  rolling||gust.active||sky.busy()||palaceMotion.airborne()||flames.inPit||darkEnemies.cursed()||windCap.active;
+ $('talk').hidden=false;
  if(flippers.swimming)flippers.prompts();
  else{
- const talkLabel=heldStone||roadItems.holding||room==='pm0'&&dungeon.road.bean?'Throw':lifting?'Lift':'Interact';
+ const talkLabel=primary?.key==='e'&&!primary.target?(vaatiBoss.busy()?'Escape':primary.label):
+  lifting?(near.palaceJar&&tiny?'Push':'Lift'):'Interact';
  if($('talk').dataset.label!==talkLabel){
   $('talk').dataset.label=talkLabel;$('talk').innerHTML=gameControls.tag('e')+' '+talkLabel
  }
@@ -892,18 +980,7 @@ function prompts(){
  }
  if(typeof handheld!=='undefined')handheld.refresh();
  if(easyMode&&$('marker').hidden)drawGuide();
- if(!$('prompt').hidden){
-  const data=near.userData,catching=data.drop===96;
-  if(data.pour||catching){
-   const slot=typeof backpack==='undefined'?'':backpack.quickItem();
-   const ready=catching?bootsQuest.empty(slot):bootsQuest.canPour(slot,data.accepts);
-   if(ready)$('prompt').innerHTML=gameControls.tag('quick')+' '+data.name;
-   else $('prompt').textContent=(catching?'Equip an empty bottle':data.equip)+' on X'
-  }else $('prompt').innerHTML=gameControls.tag('e')+' '+data.name;
-  // The workshop chest sits directly under the room title.
-  if(near===things.smithChest)place($('prompt'),hero.position,66);
-  else place($('prompt'),{x:near.position.x,z:near.position.z,h:near.position.y+(lifting?1.31:1.9)})
- }
+ showActions(actions,lifting);
  if(portal)showResizePrompt(portal,resizeLabel)
 }
 function interact(){
@@ -1082,9 +1159,7 @@ function gameKeyDown(e){
  if(flames.inPit)return flames.pitKey(k);
  if(dialog?.select&&['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return dialog.select(['a','w','arrowleft','arrowup'].includes(k),k,e.shiftKey);
  if(flippers.key(k))return;
- if(!sequence&&!gust.active&&!flippers.swimming&&!townCucco.playing&&k==='arrowleft'&&
-    (onCrenelRoad()&&(tryCrenelFusion()||typeof townRent!=='undefined'&&townRent.fuse())||
-     (onCrenelRoad()||room==='smith'||room==='elder'||room==='sideHouse'||room==='village'||room==='side')&&townFusion.fuse()))return;
+ if(k==='arrowleft'&&townFusion.fuse())return;
  if(portalFilm.state&&(k==='b'||k==='r'))return portalFilm.skip();
  if(k==='j'){if(canUseCape()&&!sequence){keys.j=true;palaceMotion.jump()}return}
  if(!sequence&&palaceMotion.fieldJump()){

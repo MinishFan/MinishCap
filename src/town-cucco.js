@@ -48,6 +48,7 @@ const townCucco=(()=>{
   flock=run.birds.map((b,i)=>{
    const p=actor(b.type===2?'Golden Cucco':'Cucco','NpcCucco',b.x,b.y,.86);
    p.kind='cucco';p.userData.slot=i;p.userData.type=b.type;
+   p.userData.prompt='Lift '+p.userData.name;
    wildTown.trackAnimal(p,'Cucco');
    // Only tint feathers on the golden variant. Eyes, base textures and
    // the regular street Cucco keep the original LA materials.
@@ -217,6 +218,7 @@ const townCucco=(()=>{
   }
   return true
  }
+ const canLift=()=>!heldStone&&!rockBusy()&&!(slash>0||gust.active||hurt>0||rolling);
  function near(){
   if(!run||heldStone)return null;
   let best=Infinity,found;
@@ -224,11 +226,11 @@ const townCucco=(()=>{
    const d=distance(bird.p.position);
    if(d<best){best=d;found=bird.p}
   }
-  return found||(withinReach(anju)?anju:null)
+  return found?(canLift()?found:null):withinReach(anju)?anju:null
  }
  // eslint-disable-next-line require-yield -- begin() runs the pickup as a single synchronous step.
  function* pickUp(bird){
-  if(!run||!reachable(bird)||heldStone||rockBusy()||slash>0||gust.active||hurt>0||rolling)return;
+  if(!run||!canLift()||!reachable(bird))return;
   const {p,shade,b}=bird;
   b.carried=true;p.userData.airborne=true;b.flee=0;b.hold=db.carry[b.type-1];b.hop=0;chase=null;
   liftObject(p,shade);cue(p,'lifted');sound('cuccoCry');

@@ -50,6 +50,52 @@ function* wakeUp(landing){
  release(hero);selectMotion(hero.animation,'idle_bare',0);
  yield motion(hero,landing,1.3)
 }
+// USA shoulder-button glyphs stand for different actions in different
+// lessons. Resolve those actions on display, leaving the ROM text intact.
+function dialogueControls(raw,id){
+ switch(id){
+  case '5:16':
+   return raw.replace('equip it to either\n{Key:A} or {Key:B}','equip it,\nthen press {Key:Quick}');
+  case '5:17':
+   return raw.replace('Set it to {Key:A} or {Key:B}','Equip it for {Key:Quick}');
+  case '5:80':
+   return raw.replace('Press Up or Down on {Key:Dpad}','Use the floor buttons');
+  case '5:81':
+   return raw.replace('and then {Key:Left} or {Key:Right}','and choose Dungeon map');
+  case '11:50':
+   return raw.replace('to grab it, then press {Key:DDown} to pull.', 'to grab it and pull.');
+  case '11:51':
+   return raw.replace('Once you take hold of something with\n{Key:Right}, use {Key:Dpad} to', 'Stand in front of it and press\n{Key:Right} to')
+    .replace(' or {Color:Blue}pull', ' or {Key:Pull} to {Color:Blue}pull');
+  case '11:59':case '34:2':case '34:3':
+   return raw.replaceAll('{Key:Right}','{Key:Resize}');
+  case '16:94':
+   return raw.replace('and then {Key:Left} or\n{Key:Right} to open the map.', 'and choose\nWorld map.');
+  case '16:99':
+   return raw.replace('{Key:Right}','{Key:Roll}').replace('choose SAVE from the {Color:Blue}Items\nscreen{Color:White} or the {Color:Blue}Quest Status screen{Color:White}.',
+    'choose {Color:Blue}Export save{Color:White} from\nthe {Color:Blue}Chapters{Color:White} tab.');
+  case '18:4':
+   return raw.replace('Use {Key:Dpad} to choose a {Color:Red}Kinstone piece{Color:White},\nand press {Key:A} to',
+    'Choose {Color:Red}Fuse{Color:White} for your Kinstone piece\nand {Key:Confirm} to');
+  case '44:34':
+   return raw.replace('{Key:Right}','{Key:Quick}');
+  case '70:36':case '70:100':
+   return raw.replace('{Key:Right}','{Key:Roll}');
+  default:return raw
+ }
+}
+function dialogueBinding(token){
+ if(token==='Dpad')return gameControls.usingTouch?'the D-pad':gameControls.usingPad?'the left stick':'the arrow keys';
+ if(token==='Pull')return gameControls.usingTouch?'Pull':gameControls.promptName('e',true);
+ if(token==='Confirm')return gameControls.usingTouch?'tap it':'press '+gameControls.interactName();
+ if(token==='Left'&&gameControls.usingTouch)return 'Fuse';
+ const action={Left:'fuse',Right:'e',A:'e',B:' ',Resize:'r',Roll:'x',Quick:'quick',START:'i',SELECT:'q'}[token];
+ return action?gameControls.promptName(action):token
+}
+function refreshDialogBindings(){
+ if(!dialog)return;
+ for(const tag of $('speech').querySelectorAll('[data-dialog-key]'))tag.textContent=dialogueBinding(tag.dataset.dialogKey)
+}
 function* textPages(name,group,number,amount,amount2){
  let raw=source.groups[group][number];if(!raw)throw Error('Missing message '+group+'/'+number);
  if(amount!==undefined)raw=raw.replaceAll('{Var:1}',String(amount));
@@ -61,13 +107,20 @@ function* textPages(name,group,number,amount,amount2){
  const enquiry=raw.includes('{Choice:')||links.some(([,g,n])=>
   source.groups[parseInt(g,16)]?.[parseInt(n,16)]?.trimStart().startsWith('{Choice:'));
  if(raw.includes('{Choice:'))raw=raw.split('{Choice:')[0].trimEnd();
- let clean=raw.replaceAll('{Player}','Link').replace(/\{Key:(\w+)\}/g,(_,s)=>({Left:'◀',Right:'▶',A:'A',B:'B',DDown:'↓',Dpad:'✚'}[s]||s)).replace(/\{(?!Color:)[^}]+\}/g,'').trim();
+ const clean=dialogueControls(raw,group+':'+number).replaceAll('{Player}','Link')
+  .replace(/\{(?!Color:|Key:)[^}]+\}/g,'').trim();
  let color='White',rows=clean.split('\n').map(s=>s.split(/(\{Color:\w+\})/).map(piece=>{
  if(piece.startsWith('{Color:')){color=piece.slice(7,-1);return ''}
  return '<span class="ink'+color+'">'+piece.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</span>'
  }).join(''));
  if(clean||!enquiry)while(rows.length){
-  const html=rows.splice(0,2).join('<br>');
+  // Resolve each page when reached, including a device change between
+  // pages. Keyboard bindings may contain punctuation such as < and &.
+  const html=rows.splice(0,2).join('<br>').replace(/\{Key:(\w+)\}|\b(?:START|SELECT)\b/g,(word,key)=>{
+   const token=key||word;
+   const text=dialogueBinding(token).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+   return '<span data-dialog-key="'+token+'">'+text+'</span>'
+  });
   yield {speaker:name,html,id:group+':'+number,question:enquiry&&!rows.length}
  }
  for(let link of links)if(!(group===16&&number===4))yield* textPages(name,parseInt(link[1],16),parseInt(link[2],16),amount,amount2)

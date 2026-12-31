@@ -307,7 +307,9 @@ const fortPuzzles=(()=>{
   const s={e,w,o,statue,slot};
   // begin() clears the input table before the first generator step.
   s.point=point(statue?'Push or pull':'Push',o,()=>push(s,keys.shift));
-  if(statue)s.point.kind='statue';
+  if(statue){
+   s.point.kind='statue';s.point.userData.prompt='Push statue';s.point.userData.alternate='Pull'
+  }else if(w===2)s.point.userData.prompt='Push together';
   stones.push(s)
  }
  const inside=(x,z,o,w,d=w)=>abs(o.position.x-x)<w&&abs(o.position.z-z)<d;

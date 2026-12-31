@@ -35,7 +35,7 @@ const townRent=(()=>{
    'Find tenants for both of Gorman’s rentals first.';
   return {title:'A Home for the Last Oracle',status:done?'✓ Complete':id?'Available':'Locked',detail}
  }
- let patrol,marker,cutaway=false,returning=false;
+ let patrol,cutaway=false,returning=false;
  const materials=new Map();
  function lotTiles(){
   const s=dungeon.town;
@@ -43,7 +43,7 @@ const townRent=(()=>{
   return thirdTenant()?west.concat(garden):west
  }
  function prepare(id,upper,types){
-  patrol=marker=null;
+  patrol=null;
   // Show the current lot in cutaways and on reload. Only an actual
   // street visit advances construction (sub_unk3_HyruleTown_0).
   if(!cutaway){
@@ -218,8 +218,7 @@ const townRent=(()=>{
   }
   return found
  }
- function fuse(){
-  const found=nearby();
+ function fuse(found=nearby()){
   if(!found)return false;
   face(hero,found.p);face(found.p,hero);
   begin(match(found.p,found.e,found.f));return true
@@ -238,7 +237,6 @@ const townRent=(()=>{
  }
  function* match(p,e,f){
   const data=db.fusions[f.offer],bag=bagFor(data.piece);
-  if(marker)marker.visible=false;
   yield* say(p,f.lines[0]);
   const pair=group(active,p.position.x,p.position.y+2.35,p.position.z);
   const a=stone(data,0,pair,2.25),b=stone(data,1,pair,2.25);
@@ -375,13 +373,6 @@ const townRent=(()=>{
   if(sequence||cutaway)return;
   if(s&&room!=='returnTown'&&s.rentalRoom==='returnTown')s.rentalRoom=room;
   if(room==='returnTown'&&patrol)walk(patrol,dt);
-  if(room!=='returnTown'&&room!=='h33_8')return;
-  const found=nearby();
-  if(marker)marker.visible=false;
-  if(!found)return;
-  if(!marker)marker=stone(db.fusions[found.f.offer],1,active,1.12);
-  marker.position.copy(found.p.position);marker.position.y+=2.08;
-  marker.visible=true
  }
  function walk(a,dt){
   const {p,path}=a;
@@ -415,6 +406,6 @@ const townRent=(()=>{
   if(a.remaining<=0)a.turn=150;
   else if(d<=step+.001)a.remaining=0
  }
- return {thirdTenant,thirdDoor,thirdExit,resident,rentalEvent,
+ return {thirdTenant,thirdDoor,thirdExit,resident,rentalEvent,nearby,
   stone,bagFor,preview:flag=>{cutaway=flag},get previewing(){return cutaway},lotTiles,prepare,populate,room:roomFor,blocked,deny,visible,oracle,fuse,tick,bottled,drink,attack,guard,leases,charmModel,activeCharm}
 })();

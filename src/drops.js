@@ -239,7 +239,7 @@ const itemDrops=(()=>{
   const target=near?.userData;
   if(target?.pour&&bootsQuest.canPour(slot,target.accepts)){
    face(hero,near);begin(target.pour(slot))
-  }else if(target?.equip)note(target.equip+' on X.');
+  }else if(target?.equip)note(target.equip+' and press H.');
   else note(bootsQuest.waterIn(slot)?'Stand beside a matching bean or a fireplace.':'Stand beside the dog dish.')
  }
  function take({id,param,fixedPiece}){
@@ -301,5 +301,5 @@ const itemDrops=(()=>{
    if(collect)take(d)
   }
  }
- return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,useBottle,random:()=>Math.floor(gameRandom()*0x80000000)}
+ return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,canBottle,useBottle,random:()=>Math.floor(gameRandom()*0x80000000)}
 })();

@@ -6,7 +6,7 @@
 
 ## Equip an item on X
 
-1. Open Inventory with **I**, **Esc** or gamepad **Start**. Choose a tool under **Equipment**, any owned bottle under **Bottles** or open **Settings → X item**.
+1. Open Inventory with **I**, **Esc** or gamepad **Start**. Choose a tool under **Equipment**, any owned bottle under **Bottles** or the item row in **Settings**. The row title and equipped item badge show the current binding.
 2. Tap the tool or highlight it and confirm with **Enter** or gamepad **A**. Moving the highlight alone lets you read an equipment description without changing X.
 3. Resume play. Use **X** on the gamepad or touchscreen, or **H** on the keyboard. **Keyboard X** still rolls. These are the [default controls](#default-layout).
 
@@ -37,6 +37,21 @@ A wall, pit or other obstacle can require a detour. The arrow hides during story
 Easy ×5 in the Sanctuary, Wind Ruins, castle and Vaati fight (`proof/src/guide-x5.png`) · Library rafters (`proof/src/guide-library.png`) · Bedroom stairs (`proof/src/guide-bedroom.png`) · Distant objective in South Hyrule Field (`proof/src/guide-field.png`)
 
 Both choices are saved in this browser independently of your adventure. Loading a chapter or importing a save keeps your settings.
+
+## Interaction prompts
+
+The [nearby actions](Controls.md#interaction-prompts) follow the last input device. If you change **Interact / lift** to **Z** and **Run / dash** to **P**, a small jar shows **Z Lift jar** and **P + Z Push**. With Interact on gamepad **Y** and the default modifier, those prompts become **Y Lift jar** and **RB + Y Push**. Touch always uses **A** for Lift and a separate **Push** button. Tapping the floating action works while another finger holds a direction.
+
+| Situation | What to use |
+| --- | --- |
+| Talk, read, open a chest, lift or throw | Use the displayed Interact binding. Shop prompts can also show the price, the item to put back or the total at checkout. |
+| Fusion partner | Use **←** on the keyboard, **D-pad left** on the controller or tap **Fuse**. The left stick remains available for walking. |
+| Bottle required | **Find** means the required contents are missing. **Equip** opens Inventory. Once equipped, use the displayed item control. |
+| Swimming | Use Interact for **Stroke** and the sword control for **Dive** or **Surface**. At the lake portal you can tap **Shrink** directly. |
+| Air current | Use **Land** to end a steerable glide. Ordinary Cape jumps finish on their own. |
+| Cave of Flames pit | Use **Hop out** in an uncharged hole. A charged hole launches Link in the direction he faces. |
+| Vaati’s dark magic | Press **Break free** repeatedly. Release between presses. |
+| Dialogue or Carlov’s gallery | Confirm with the current Interact binding or tap the on-screen control. The adventure menu keeps its fixed gamepad navigation. |
 
 ## On-screen controls
 
@@ -116,7 +131,7 @@ In **Inventory → Settings**, choose **Keyboard** or **Gamepad**. Select an act
 
 For a two-button tool such as the Cane, press only the second button when assigning it. The game adds the **Run / dash** button automatically. With the default layout, choosing **Y** for the Cane swaps **RB + X** and **RB + Y** between the Cane and Mole Mitts. Moving **Run / dash** changes the modifier for every combination. Combinations with **Interact / lift**, **Bomb** and **Inventory** are reserved.
 
-Reset affects only the selected layout. The browser stores keyboard bindings in `minishControls`, gamepad bindings in `minishPadControls` and your X item choice in `minishQuickItem` when local storage is available. Prompts follow the most recently used device. Story dialogue keeps its original text.
+Reset affects only the selected layout. The browser stores keyboard bindings in `minishControls`, gamepad bindings in `minishPadControls` and your X item choice in `minishQuickItem` when local storage is available. Control lessons translate the original button symbols to the current actions as each page appears. The USA message tables and story are unchanged.
 
 ## Default layout
 
@@ -129,7 +144,9 @@ Settings shows the connection status. The game keeps the first controller it det
 | [Pegasus Boots](Boots.md#clearing-leaves-with-the-boots) after waking Rem | Hold Shift while moving | Hold RB while moving |
 | Roll | X | B |
 | Talk, continue, lift or throw | E or Enter | A |
-| Push, pull or make a long jump | Shift + E | RB + A |
+| Push a loose jar, pull a heavy object or make a long mushroom jump | Shift + E | RB + A |
+| Offer a Kinstone fusion | Left arrow | D-pad left |
+| Stroke / dive or surface | E / Space | A / Y |
 | Use the [X item](#equip-an-item-on-x) | Tap or hold H | Tap or hold X |
 | Slash or charge the sword | Tap or hold Space | Tap or hold Y |
 | Raise the shield | Hold G | Hold LB |
@@ -163,6 +180,16 @@ After the White Sword absorbs both elements, hold the same sword control and cro
 Menu navigation keeps the same gamepad buttons after remapping. **LB** and **RB** switch tabs. Use the left stick or D-pad to focus items, chapter entries and settings. Left and right change a focused volume slider. **A** selects, **B** goes back from the map or resumes play, and **Start** closes the menu. Hold a direction to repeat menu navigation.
 
 ## Implementation and checks
+
+The [HUD](../src/game.js) reads the target’s action and any alternate action. The [input handler](../src/controls.js) resolves each label against the active bindings. [Touch controls](../src/handheld.js) send the same commands as the corresponding buttons, including separate Pull and Fuse commands for Replay. [Dialogue](../src/chapter.js) distinguishes actions such as lifting, changing size and rolling even when they share the original shoulder-button symbol.
+
+Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
+
+- `interaction-prompts-test.cjs` checked 53 prompt states, including keyboard and gamepad swaps, catching a Fairy with an empty bottle, finding and equipping water, and swimming at ×5.
+- `interaction-prompts-review.cjs` checked 24 Chrome views across 1152×720, 720×404 and 390×844. Touch checks included opening Smith’s chest, diving, opening Inventory from the water prompt and asking Ezlo for advice.
+- `town-prompts-test.cjs` checked the tutorial, Oracle rentals, ordinary partners, shops and replayed fusions. Chrome touch events activated ten town prompts across 390×844 and 720×404 views.
+- `wind-binding-review.cjs` checked Inventory, control lessons, symbols used as key bindings, choices and device changes while a dialogue was open. Gamepad input was simulated.
+- `dungeon-interaction-cues.cjs` checked the two mushroom distances, heavy pots, statues, pillars and pulling the Dark Castle throne from either side. `flame-hole-cue.cjs` checked 21 holes and nine charged launches. `cloud-flight-prompts-test.cjs` checked Land at ×1 and ×5 with story and completed saves.
 
 The [walking controls](Controls.md#walking-while-using-items) work with shortcuts, remapped inputs and the equipped X item. The [input handler](../src/controls.js) resolves gamepad combinations before starting a dash. The [animation system](../src/animation.js) advances Link’s legs by the distance he actually travels while his upper body handles the item. The Cane uses the supplied `rod_st` and `rod_ed` motions and the left-hand grip. A fired bolt keeps its original heading.
 

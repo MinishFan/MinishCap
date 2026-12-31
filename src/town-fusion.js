@@ -68,7 +68,7 @@ const townFusion=(()=>{
  // remains a Minish partner throughout that visit.
  const enlarged=new Set(['belari','elder','sideHouse','rockCrack','mine','mine16','mine17']);
  const minishVisit=()=>tiny||enlarged.has(room);
- let marker;
+ let marker,target;
  function eligible(f){
   return !!(f&&dungeon.road?.fused&&dungeon.road.kinstone&&townRoute.progress()>=f.level)
  }
@@ -122,8 +122,18 @@ const townFusion=(()=>{
   return x>=-w&&x<w&&z>=-h&&z<h&&groundCodes[(v>>4)*W+(u>>4)]!==15
  }
  function nearby(){
-  if(sequence||townCucco.playing||!dungeon.road?.kinstone||(!onCrenelRoad()&&!['smith','elder','sideHouse','village','side'].includes(room))||rolling||heldStone||
-     roadItems.holding||roadItems.spinning||rockBusy())return;
+  if(sequence||!dungeon.road?.kinstone||!hero.visible||!$('shade').hidden||!toolsAvailable()||
+     movingTool||rolling||slash||heldStone||gust.active||rockBusy()||windCombat.aiming||
+     roadItems.holding||roadItems.spinning||roadItems.charging||flames.casting||fortRoute.digging||
+     wildRoute.dashing||wildRoute.sinking||flippers.falling||flames.inPit||windCap.active||palaceMotion.airborne()||sky.busy())return;
+  // Keep the Left shortcut, touch button and replay on the same partner.
+  // The tutorial and housing scripts take priority over ordinary offers.
+  if(onCrenelRoad()){
+   const man=crenelFusionPartner();
+   if(man)return {p:man,tutorial:true};
+   const rent=townRent.nearby();
+   if(rent)return rent
+  }else if(!['smith','elder','sideHouse','village','side'].includes(room))return;
   let found,dist=Infinity;
   for(const p of people){
    if(!p.userData.fuser||!p.visible)continue;
@@ -137,10 +147,11 @@ const townFusion=(()=>{
  }
  function tick(){
   const found=nearby();
+  target=found?.p;
   $('fuseTown').hidden=!found;
   if(marker)marker.visible=false;
-  if(!found)return;
-  const {p,id}=found,shape=R.shapes[R.events[id].piece];
+  if(!found||found.tutorial)return; // Hurdy has his own bobbing half.
+  const {p}=found,shape=R.shapes[R.events[found.f?.offer??found.id].piece];
   if(marker?.parent!==active||marker.userData.shape!==shape.shape){
    marker?.removeFromParent();
    marker=townRent.stone(shape,1,active,1.08);marker.userData.shape=shape.shape
@@ -151,6 +162,8 @@ const townFusion=(()=>{
  function fuse(){
   const found=nearby();
   if(!found)return false;
+  if(found.tutorial)return tryCrenelFusion(found.p);
+  if(found.f)return townRent.fuse(found);
   begin(match(found.p,found.id));return true
  }
  function* say(p,id){if(id)yield* townSpeech(p,id>>8,id&255)}
@@ -296,7 +309,7 @@ const townFusion=(()=>{
   }))
  }
  function populate(){
-  marker=null;
+  marker=target=null;
   if(typeof fuserRooms!=='undefined')fuserRooms.populate();
   if(room==='ranch'&&!done(41)){
    const p=townPerson(R.ranch,'GoronWorker1','Goron',1.72,pi);
@@ -325,5 +338,5 @@ const townFusion=(()=>{
   townGolden.populate();townLilies.populate();townButterfly.populate()
  }
 
- return {identify,offer,match,count,give,award,chestPiece,done,total,claimed,claim,populate,tiles,tick,fuse}
+ return {identify,offer,match,count,give,award,chestPiece,done,total,claimed,claim,populate,tiles,tick,fuse,get target(){return target}}
 })();

@@ -425,8 +425,11 @@ const flameEnemies=(()=>{
    else if(flames.hurt(1,p)&&e.state==='charge')brake(e)
   }
  }
+ function bombTarget(){
+  return special.find(o=>o.id===34&&o.hp&&o.state==='stun'&&near(o,1.23))
+ }
  function pickupBomb(){
-  const e=special.find(o=>o.id===34&&o.hp&&o.state==='stun'&&near(o,1.23));
+  const e=bombTarget();
   if(!e)return null;
   // Hand the existing rig and fuse to Link's normal carry/throw physics.
   // Only this encounter owns the actor, its flash material and death cue.
@@ -641,5 +644,5 @@ const flameEnemies=(()=>{
    rockShadow(e.shade,p,y)
   }
  }
- return {populate,reset,update,strike,dash,cane,pickupBomb,bladeContact,get enemies(){return [...party.enemies,...special]}}
+ return {populate,reset,update,strike,dash,cane,bombTarget,pickupBomb,bladeContact,get enemies(){return [...party.enemies,...special]}}
 })();

@@ -153,8 +153,8 @@
 }
 #invGrid .invSlots button:disabled canvas{filter:grayscale(1) sepia(.6);opacity:.28}
 #invTools .onX:before,#invBottles .onX:before{
- content:"X";position:absolute;z-index:2;left:-.3em;top:-.28em;display:grid;place-items:center;
- width:1.55em;aspect-ratio:1;border-radius:50%;font:bold .92em Arial,sans-serif;
+ content:attr(data-binding);position:absolute;z-index:2;left:-.3em;top:-.28em;display:grid;place-items:center;
+ min-width:1.55em;width:max-content;height:1.55em;padding-inline:.25em;box-sizing:border-box;border-radius:1em;font:bold .92em Arial,sans-serif;
  color:#ffecaa;background:#103431;border:1px solid #ffe399;box-shadow:0 .08em .25em #2f1e1499
 }
 #book #settingsPanel:has(#quickBar:not([hidden])){grid-template-rows:auto minmax(min-content,1fr) auto}

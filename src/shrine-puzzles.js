@@ -14,7 +14,11 @@ function movable(o,key){
  o.solid=true;o.slot=room+'.'+key;
  const saved=dungeon.objects[o.slot];
  if(saved)placeAt(o,...saved,0);
- useFixture(o,o.kind==='block'?'Push':'Push or pull',o=>pushFixture(o,keys.shift),1.31)
+ useFixture(o,o.kind==='block'?'Push':'Push or pull',o=>pushFixture(o,keys.shift),1.31);
+ if(o.kind!=='block'){
+  o.userData.prompt=o.kind==='statue'?'Push statue':'Push pot';
+  o.userData.alternate='Pull'
+ }
 }
 // Small clay jars are separate from the heavy push/pull puzzle pots.
 // A position survives a checkpoint in this room. Null means already broken.
@@ -86,7 +90,9 @@ function breakJar(o,x,y,z,cut=false){
 function floatingItem(kind,model,x,z,e,height=.69){
  const o=asset(model,active,x,z,height,groundHeight(x,z)+.29);
  Object.assign(o,{kind,record:e,float:o.position.y});fixtures.push(o);
- o.floor=groundHeight(x,z);useFixture(o,'Take',takeDrop);return o
+ o.floor=groundHeight(x,z);
+ useFixture(o,{piece:'Take Piece of Heart',element:'Take Earth Element',heart:'Take Heart Container'}[kind],takeDrop);
+ return o
 }
 function buildFixtures(){
  const made=new Set();
@@ -103,7 +109,7 @@ function buildFixtures(){
   if(e.kind==='manager'&&s===32)movable(fixture('pushPot',x,z,e),e.addr);
   if(e.kind==='manager'&&s===23&&e.type===83){
    const o=fixture('key',x,z,e);o.floor=o.position.y;o.visible=false;
-   useFixture(o,'Take',takeDrop)
+   useFixture(o,'Take Small Key',takeDrop)
   }
   if(e.kind==='projectile'&&s===21){
    const o=fixture(room==='shrine'?'cobweb':'web',x,z,e,{turn});
@@ -119,10 +125,10 @@ function buildFixtures(){
    const locked=s===57&&room==='d23'||[8,9,11].includes(e.type);
    const o=fixture(s===57?'bossDoor':locked?'lockedDoor':'door',x,z,e,{turn});
    o.width=(e.type&1)?.94:s===57?3:1.55;o.depth=(e.type&1)?1.55:.94;
-   if(locked)useFixture(o,'Unlock',unlockDoor)
+   if(locked)useFixture(o,s===57?'Use Big Key':'Unlock door',unlockDoor)
   }
   if(s===3)fixture('switch',x,z,e);
-  if(s===84)useFixture(fixture('lever',x,z,e),'Pull',pullLever,1.63);
+  if(s===84)useFixture(fixture('lever',x,z,e),'Pull lever',pullLever,1.63);
   if(s===50)useFixture(fixture('mushroom',x,z,e),'Pull mushroom',o=>spring(o,keys.shift),room==='d5'?3.76:1.53);
   if(s===51)fixture('rail',x,z,e).solid=true;
   if(s===52)fixture('warp',x,z,e,{red:e.type===1});
@@ -134,7 +140,7 @@ function buildFixtures(){
   const big=e.type===3;
   const o=fixture(big?'bigChest':'chest',e.x/16,e.y/16,e);
   o.solid=true;o.width=big?1.64:1;
-  useFixture(o,'Open',openChest,1.58)
+  useFixture(o,'Open chest',openChest,1.58)
  }
  for(let i=0;i<landTypes.length&&room!=='d32';i++){
   const t=landTypes[i],x=i%W+.5,z=(i/W|0)+.5;
@@ -243,6 +249,12 @@ function shrineTarget(){
   // front, never over the back of the Compass or sanctum chest.
   (o.kind!=='chest'||hero.position.z>o.position.z+.5&&abs(hero.position.x-o.position.x)<.5)&&
   (o.kind==='lily'?abs(o.position.y-hero.position.y)<.98:onHeroLevel(o.floor??o.position.y))).sort((a,b)=>score(a)-score(b))[0];
+ if(room==='d5'&&target?.kind==='mushroom'){
+  // Only the south bank offers two destinations in springRoute().
+  const south=hero.position.z>=11;
+  target.userData.prompt=south?'Short jump':'Pull mushroom';
+  target.userData.alternate=south?'Long jump':''
+ }
  return target||fixtures.filter(o=>o.kind==='pot'&&reachableJar(o)).sort((a,b)=>score(a)-score(b))[0]
 }
 function* openChest(o){

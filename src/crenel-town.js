@@ -464,10 +464,13 @@ function townFusionMarker(p){
  const icon=townVisit.icon=townStone(1,active,1.18);
  icon.position.copy(p.position);icon.position.y+=2.12
 }
-function tryCrenelFusion(){
- if(room!=='returnTown'||sequence||!dungeon.road?.kinstone||dungeon.road.fused)return false;
+function crenelFusionPartner(){
+ if(room!=='returnTown'||sequence||!dungeon.road?.kinstone||dungeon.road.fused)return;
  const man=townVisit.actors.get(townHurdy);
- if(!man?.visible||distance(man.position)>1.76)return false;
+ if(man?.visible&&distance(man.position)<=1.76)return man
+}
+function tryCrenelFusion(man=crenelFusionPartner()){
+ if(!man)return false;
  face(hero,man);face(man,hero);
  begin(firstTownFusion(man,false));return true
 }

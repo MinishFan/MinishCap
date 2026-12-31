@@ -8,13 +8,13 @@ const handheld=(()=>{
  // Keep capture even in the D-pad's neutral center. A canceled pointer
  // must not steer again until its next pointerdown.
  const captures=new Map(),fingers=new Map();
- function change(pointer,commands){
+ function change(pointer,commands,modify=false){
   const before=fingers.get(pointer)||[];
   if(typeof commands==='string')commands=[...commands];
   if(before.length===commands.length&&commands.every((key,i)=>before[i]===key))return;
   if(commands.length)fingers.set(pointer,commands);else fingers.delete(pointer);
   for(const key of before)if(!commands.includes(key))gameControls.touch(pointer,key,false);
-  for(const key of commands)if(!before.includes(key))gameControls.touch(pointer,key,true);
+  for(const key of commands)if(!before.includes(key))gameControls.touch(pointer,key,true,modify);
   paint()
  }
  function paint(){
@@ -32,7 +32,7 @@ const handheld=(()=>{
   change(e.pointerId,(horizontal?(x<0?'a':'d'):'')+(vertical?(y<0?'w':'s'):''))
  }
  function enabled(el){
-  return !el.disabled&&(!gameControls.connected||el.id==='resizePrompt')&&!sequence&&$('shade').hidden&&!demoScreen.active
+  return !el.disabled&&(!gameControls.connected||el.id==='resizePrompt'||el.parentElement===$('actionsPrompt'))&&!sequence&&$('shade').hidden&&!demoScreen.active
  }
  function end(id,canceled){
   const el=captures.get(id);
@@ -60,7 +60,7 @@ const handheld=(()=>{
  pad.onpointermove=e=>{if(captures.get(e.pointerId)===pad)steer(e)};
  // Secondary touches may never produce a click. Start every gameplay
  // button on contact, keeping clicks for keyboard and assistive activation.
- const commands={roll:'x',talk:'e',swing:' ',resizePrompt:'r',guard:'quick',shieldTool:'g',dash:'dash',
+ const commands={roll:'x',talk:'e',swing:' ',resizePrompt:'r',guard:'quick',shieldTool:'g',dash:'dash',askEzlo:'q',
   gust:'f',cane:'c',cape:'j',lantern:'l',dig:'n',bow:'v',boomerang:'u',bomb:'b'};
  const activate=e=>!e?.detail&&!e?.pointerType;
  for(const [id,key] of Object.entries(commands)){
@@ -77,11 +77,29 @@ const handheld=(()=>{
  }
  // These two context actions have their own handlers. Emulating a left
  // direction or holding Shift here would interfere with ongoing movement.
+ const context={};
  for(const id of ['pull','fuseTown']){
   const el=$(id),action=el.onclick;
-  const use=e=>{runReplay.record(id);action(e)};
+  const use=context[id]=e=>{runReplay.record(id);action(e)};
   capture(el,use);
   el.onclick=e=>{if(activate(e)&&enabled(el))use(e)}
+ }
+ // Keep the command from pointerdown even if the action removes the
+ // target or changes this button from Lift to Throw before pointerup.
+ for(const id of ['prompt','alternatePrompt','fusionPrompt']){
+  const el=$(id);
+  function use(e){
+   const {key,modify}=el.dataset;
+   if(key==='fuse')return context.fuseTown(e);
+   if(key==='e'&&modify==='true')return context.pull(e);
+   if(key)change(e.pointerId,[key],modify==='true')
+  }
+  capture(el,use);
+  el.onclick=e=>{
+   if(!activate(e)||!enabled(el))return;
+   const pointerId='activate:'+id;
+   use({pointerId});change(pointerId,'')
+  }
  }
  // The equipped Jar replaces its tray button, including drag-to-aim.
  $('guard').onpointermove=e=>{

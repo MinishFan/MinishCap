@@ -29,11 +29,23 @@ const gameControls=(()=>{
  const padName=k=>layout.chords[k]?padButton('shift')+' + '+padButton(layout.chords[k]):padButton(k);
  const keyName=k=>padMode&&k!=='m'?padName(k):label(map[k]);
  const touchControls=()=>touchMode&&connected===null;
- // On the lake the Y button dives. Tapping the floating prompt still
- // issues the Resize command while Link is swimming.
- const resizeKey=()=>touchControls()?(flippers.swimming?'Tap':$('swing').parentElement.dataset.letter):keyName('r');
  const combo=k=>keyName('shift')+' + '+keyName(k);
- const tag=(k,modify=false)=>'<kbd>'+(modify?combo(k):k==='r'?resizeKey():keyName(k)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</kbd>';
+ // Touch uses the letters printed on the face pad. Equipping a tool
+ // moves it from the tray to X. Neither follows keyboard or pad swaps.
+ const touchNames={e:'A',x:'B',' ':'Y',quick:'X',g:'Shield',f:'Gust Jar',b:'Bomb',shift:'Dash',
+  c:'Cane',v:'Bow',n:'Dig',l:'Lantern',j:'Jump',u:'Boomerang',q:'?',i:'Inventory',m:'Sound'};
+ function promptName(k,modify=false){
+  if(k==='fuse')return touchControls()?'Tap':padMode?'D-pad left':'←';
+  if(!touchControls())return modify?combo(k):keyName(k);
+  if(modify)return 'Tap';
+  if(k==='e'&&windCap.active)return 'Tap';
+  // On the lake Y dives. The floating resize button remains tappable.
+  if(k==='r')return flippers.swimming?'Tap':'Y';
+  if(!['e','x',' ','quick'].includes(k)&&typeof backpack!=='undefined'&&backpack.quickAction()===k)return 'X';
+  return touchNames[k]||'Tap'
+ }
+ const interactName=()=>touchControls()?'Tap':keyName('e');
+ const tag=(k,modify=false)=>'<kbd>'+promptName(k,modify).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</kbd>';
  const legal=k=>typeof k==='string'&&(k==='shift'||k===' '||/^[\p{L}\p{N}\p{P}\p{S}]$/u.test(k))&&k===k.toLowerCase();
  function apply(saved){
   const next=defaults();
@@ -78,36 +90,56 @@ const gameControls=(()=>{
  // Translate interface instructions at display time only. Checkpoints
  // and USA dialogue scripts keep their original, device-neutral content.
  function hint(s){
-  if(padMode)s=s.replace('movement keys','left stick');
+  if(padMode||touchControls())s=s.replace('movement keys',padMode?'left stick':'D-pad');
+  if(touchControls()){
+   s=s.replace('Fuse Kinstones with ← or Interact','Tap Fuse or press E')
+    .replace('Shift + E for a long mushroom jump','Tap Long jump at the mushroom')
+    .replace('Shift + E pulls the right statue past the switch','Tap Pull to move the right statue past the switch')
+    .replace('Press J or tap Jump','Press J')
+    .replace('Drag the Jar button or use the right stick','Drag the held button')
+  }
   // Match once. A remapped key can itself be the default for another action.
-  return s.replace(/hold Shift|Shift \+ [BE]|\bSpace\b|← or E|Shrink with R\b|(\bpress|\bhold|\buse|\bthen|\bor|•) ([BEFGHQRCVNLJU])\b/gi,(word,verb,k)=>{
-   if(word.toLowerCase()==='shrink with r')return touchControls()?'Tap Shrink':'Shrink with '+resizeKey();
-   if(k?.toLowerCase()==='r')return verb+' '+resizeKey();
-   if(verb)return verb+' '+keyName(k.toLowerCase()==='h'?'quick':k.toLowerCase());
-   if(word.toLowerCase()==='hold shift')return 'Hold '+keyName('shift');
-   if(word==='← or E')return (padMode?'D-pad left':'←')+' or '+keyName('e');
-   return word.startsWith('Shift')?combo(word.at(-1).toLowerCase()):keyName(' ')
+  return s.replace(/[Hh]old Shift|Shift \+ [BE]\b|\bSpace\b|←(?: or (?:Interact|E\b|tap Fuse))?|Shrink with R\b|(\b[Pp]ress|\b[Hh]old|\b[Rr]elease|\b[Uu]se|\b[Tt]hen|\b[Oo]r|•) ([BEFGHQRCVNLJU])\b/g,(word,verb,k)=>{
+   if(word==='Shrink with R')return touchControls()?'Tap Shrink':'Shrink with '+promptName('r');
+   if(verb)return (touchControls()&&verb==='Press'?'Tap':verb)+' '+promptName(k==='H'?'quick':k.toLowerCase());
+   if(word.endsWith('Shift'))return 'Hold '+promptName('shift');
+   if(word.startsWith('←')){
+    const fuse=touchControls()?'Fuse':promptName('fuse');
+    return word==='←'||word.endsWith('tap Fuse')?fuse:fuse+' or '+promptName('e')
+   }
+   if(word==='Space')return promptName(' ');
+   if(touchControls())return word.endsWith('B')?'Place bomb':'Pull';
+   return combo(word.at(-1).toLowerCase())
   })
  }
  function refresh(){
   if(!document.querySelector)return;
   if(typeof handheld!=='undefined')handheld.invalidate?.();
   const tags={
-   '#talk':keyName('e'),'#dialog aside':keyName('e'),'#figConfirm':keyName('e'),'#roll':keyName('x'),'#dash':keyName('shift'),
-   '#boomerang':keyName('u'),
-   '#gust':keyName('f'),'#guard':keyName('quick'),'#shieldTool':keyName('g'),'#cane':keyName('c'),'#bomb':keyName('b'),'#bow':keyName('v'),'#dig':keyName('n'),'#lantern':keyName('l'),'#cape':keyName('j'),
-   '#pull':combo('e'),'#portalSkip':keyName('r'),'#prompt':keyName('e'),'#resizePrompt':resizeKey(),
-   '#swing':keyName(['Grow','Shrink'].includes($('swing').dataset.label)?'r':' ')
+   '#talk':promptName('e'),'#dialog aside':interactName(),'#figConfirm':interactName(),'#roll':promptName('x'),'#dash':promptName('shift'),
+   '#boomerang':promptName('u'),
+   '#gust':promptName('f'),'#guard':promptName('quick'),'#shieldTool':promptName('g'),'#cane':promptName('c'),'#bomb':promptName('b'),'#bow':promptName('v'),'#dig':promptName('n'),'#lantern':promptName('l'),'#cape':promptName('j'),
+   '#pull':promptName('e',true),'#fuseTown':promptName('fuse'),'#portalSkip':touchControls()?'Tap':keyName('r'),'#resizePrompt':promptName('r'),
+   '#swing':promptName(['Grow','Shrink'].includes($('swing').dataset.label)?'r':' ')
   };
+  for(const id of ['prompt','alternatePrompt','fusionPrompt']){
+   const data=$(id).dataset;
+   if(data.key)tags['#'+id]=promptName(data.key,data.modify==='true')
+  }
   for(const [selector,name] of Object.entries(tags)){
    const tag=document.querySelector(selector+' kbd');
    if(tag)tag.textContent=name
   }
-  $('journal').title='Inventory ('+keyName('i')+')';
-  $('audio').title='Toggle sound ('+keyName('m')+')';
+  $('journal').title=touchControls()?'Inventory':'Inventory ('+keyName('i')+')';
+  $('audio').title=touchControls()?'Toggle sound':'Toggle sound ('+keyName('m')+')';
+  $('controls').classList.toggle('usingTouch',touchControls());
   $('book').classList.toggle('usingPad',padMode);
-  $('resume').querySelector('kbd').textContent=padMode?'B':'Esc';
+  $('resume').querySelector('kbd').textContent=touchControls()?'Tap':padMode?'B':'Esc';
+  if(typeof refreshDialogBindings==='function')refreshDialogBindings();
+  if(typeof backpack!=='undefined')backpack.refreshBindings?.();
   if(typeof refreshTask==='function')refreshTask();
+  const toast=$('toast');
+  if(toast.textContent&&toast.dataset.source)toast.textContent=hint(toast.dataset.source);
   if(!$('shade').hidden){
    $('invQuest').textContent=hint(goal?.label||'Opening scene');
    const detail=$('invDetail');
@@ -120,8 +152,7 @@ const gameControls=(()=>{
  }
  function useTouch(on){
   if(on===touchMode)return;
-  touchMode=on;
-  if(typeof goal!=='undefined'&&goal)refreshTask()
+  touchMode=on;refresh()
  }
  function draw(message){
   if(!cells.size)return;
@@ -252,14 +283,14 @@ const gameControls=(()=>{
  }
  function down(e){
   const k=e.key.toLowerCase();
+  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  useTouch(false);usePad(false);
   if(editing){
    e.preventDefault();
    if(showPad){if(k==='escape')cancel();return}
    if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey)bind(k);
    return
   }
-  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
-  useTouch(false);usePad(false);
   const number=e.shiftKey&&/^Digit[0-9]$/.test(e.code)?e.code.at(-1):'';
   const command=reverse.get(k)??reverse.get(number)??(arrows.includes(k)?k:Object.hasOwn(aliases,k)?aliases[k]:null);
   if(!command){
@@ -284,10 +315,10 @@ const gameControls=(()=>{
  }
  // Use logical commands, independently of any keyboard rebindings.
  // A second finger or a physical key may still own the same action.
- function touch(source,action,pressed){
+ function touch(source,action,pressed,modify=false){
   const token='touch:'+source+':'+action;
   if(!pressed)return release(token);
-  press(token,action)
+  press(token,action,modify?{shiftKey:true}:undefined)
  }
  function cancelTouch(source){dropHolds('touch:'+source+':')}
  // Keep the stick direction in 'previous' until it crosses neutral. Its
@@ -348,13 +379,15 @@ const gameControls=(()=>{
   if(connected!==null){
    dropHolds('pad:');
    previous.clear();neutral=true;power=1;repeatKey='';
-   if(showPad)cancel();
-   usePad(false)
+   if(showPad)cancel()
   }else{
    dropHolds('touch:');
    if(typeof handheld!=='undefined')handheld.cancel()
   }
-  connected=index;status()
+  // The connecting press can be held through neutral. Show the pad's
+  // bindings immediately, while still waiting for a fresh gameplay press.
+  connected=index;padMode=index!==null;status();
+  if(typeof handheld!=='undefined')refresh()
  }
  function menu(k,repeat=false){
   if(editing){if(k==='x'||k==='i')cancel();return}
@@ -412,7 +445,7 @@ const gameControls=(()=>{
   }
   if(neutral){neutral=now.size>0;return}
   if(!now.size&&!previous.size&&!rx&&!rz)return;
-  if(now.size)usePad(true);
+  if(now.size||rx||rz)usePad(true);
   for(const k of previous)if(!now.has(k))release('pad:'+k);
   const intent=[...now].filter(k=>!previous.has(k));
   previous=now;
@@ -462,7 +495,8 @@ const gameControls=(()=>{
  window.addEventListener('focus',()=>{focused=true;selectPad(readPad())});
  window.addEventListener('gamepadconnected',e=>{if(connected===null)selectPad(e.gamepad)});
  window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===connected)selectPad(readPad(connected))});
- return {init,down,up,blur,poll,pause,cancel,refresh,hint,keyName,padName,tag,stillHeld,releaseStick,modifier,touch,cancelTouch,panel,settings:()=>panel(padMode),
+ return {init,down,up,blur,poll,pause,cancel,refresh,hint,keyName,padName,promptName,interactName,tag,stillHeld,releaseStick,modifier,touch,cancelTouch,panel,settings:()=>panel(padMode),
+  get usingTouch(){return touchControls()},
   readPad,replayPress,replayRelease,stickHeld:key=>held.has('pad:'+key),replayPower:value=>{power=value},
   get speed(){return power},get usingPad(){return padMode},get connected(){return connected!==null}}
 })();

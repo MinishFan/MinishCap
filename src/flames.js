@@ -552,7 +552,7 @@ const flames=(()=>{
     if(data.filled[e.addr]){
      const [a,b]=data.filled[e.addr];o.position.set(a,height(a,b)-.47,b);o.plug=true
     }else{
-     o.solid=true;useFixture(o,'Roll',pushRoller,1.36);
+     o.solid=true;useFixture(o,'Nudge Rollobite',pushRoller,1.36);
      o.throwRoller=(r,drop)=>roll(o,hero.position.x,hero.position.z,r,drop)
     }
    }
@@ -677,6 +677,7 @@ const flames=(()=>{
   else flameProps.pillarSwitch(o);
   // Capture before begin() clears held inputs, including the touch Pull button.
   useFixture(o,'Push or pull',()=>slide(!!keys.shift),1.48);
+  o.userData.prompt='Push pillar';o.userData.alternate='Pull';
   function* slide(pull){
    const p=hero.position,q=o.position.clone(),[a,b]=axis(q.x-p.x,q.z-p.z);
    const free=(x,z)=>valid(x,z,o)&&layer(x,z)===e.sourceLayer&&
@@ -1167,7 +1168,7 @@ const flames=(()=>{
     o.pivot.position.x=dx*d;o.pivot.position.z=dz*d;
     if(distance(p)>.74)o.solid=true
    }
-   o.userData.name=o.stun?'Lift Rollobite':'Roll';
+   o.userData.name=o.stun?'Lift Rollobite':'Nudge Rollobite';
    o.pivot.rotation.x=o.stun?pi:sin(clock*3)*.17;
    if(!o.stun&&distance(p)<.77&&onHeroLevel(p.y))hurtPlayer(1,p);
    return
@@ -1371,6 +1372,8 @@ const flames=(()=>{
    safePoint=hero.position.clone();roadStart=[x*16,z*16];journeyGoal()
   }
  };
- return {here,nav,layers,state,reset,tiles,populate,objective,update,valid,height,hurt:hurtPlayer,victory,portal,target,cast,fire,caneAvailable,outdoorPacci,animateCharge,strike,blast,layer,type,under,passage,clearRoom,shove,resize:resizeLink,wind,caneDrop,inCaneArena,tryDrop,openHole,enteringHole,pitKey,pitTap,savePosition,douse,extinguish,get inPit(){return !!pit},get drops(){return dropSites[room]||[]},get flying(){return here()&&windCap.active},get casting(){return !!casting},get props(){return props}}
+ return {here,nav,layers,state,reset,tiles,populate,objective,update,valid,height,hurt:hurtPlayer,victory,portal,target,cast,fire,caneAvailable,outdoorPacci,animateCharge,strike,blast,layer,type,under,passage,clearRoom,shove,resize:resizeLink,wind,caneDrop,inCaneArena,tryDrop,openHole,enteringHole,pitKey,pitTap,savePosition,douse,extinguish,
+  get inPit(){return !!pit},get canHop(){return !!pit&&!pit.charged&&!pit.jumping&&!pit.out},
+  get drops(){return dropSites[room]||[]},get flying(){return here()&&windCap.active},get casting(){return !!casting},get props(){return props}}
 })();
 

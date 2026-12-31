@@ -267,16 +267,23 @@ const flippers=(()=>{
    })
   }else if(!submerged&&dye.length)restoreTint()
  }
+ // Keep the floating hint and the face buttons on the same commands.
+ // A submerged stroke is ignored by stroke(), even on the first frame.
+ const above=[{key:'e',label:'Stroke'},{key:' ',label:'Dive'}];
+ const below=[{key:' ',label:'Surface'}];
+ function actions(){
+  return !swimming||sequence?[]:diveFrames?below:above
+ }
  function prompts(){
   for(const id of ['roll','gust','dash','guard','bomb','cane','bow','dig','pull','fuseTown'])$(id).hidden=true;
-  const action=diveFrames?'Surface':'Dive';
-  for(const [id,key,label] of [['talk','e','Stroke'],['swing',' ',action]]){
-   const button=$(id);
+  $('talk').hidden=!!diveFrames;
+  for(const {key,label} of actions()){
+   const button=$(key==='e'?'talk':'swing');
    if(button.dataset.label!==label){button.dataset.label=label;button.innerHTML=gameControls.tag(key)+' '+label}
-   button.hidden=id==='talk'&&!!diveFrames
+   button.hidden=false
   }
  }
- return {reset,sync,surface,water,blocked,unsafe,tryFall,restorePosition,restoreTint,planeY,toggleDive,stroke,key,advance,motion,pose,prompts,
+ return {reset,sync,surface,water,blocked,unsafe,tryFall,restorePosition,restoreTint,planeY,toggleDive,stroke,key,advance,motion,pose,prompts,actions,
   savePosition:()=>falling?bank:null,get falling(){return falling},
   get swimming(){return swimming},get diving(){return diveFrames>0}}
 })();

@@ -173,6 +173,8 @@ Compare Link’s two costumes, Ezlo and the Octoroks (`proof/src/companions.html
 
 [View the full gamepad layout and keyboard settings](ControlsReference.md). Press **I** or **Start**, open **Settings** and select **Keyboard** to change an assignment. The table shows defaults.
 
+For [interaction prompts](ControlsReference.md#interaction-prompts), keep the actor’s name separate from the action label. Set `userData.prompt` to a string or a function that reads current state, and `userData.alternate` to the action available with the Run modifier. Keep the same reach and availability checks as the action itself. Resolve the key at display time with `gameControls.promptName()`. Verify the displayed command after changing devices, including a tap on the prompt while moving. See [local checks](ControlsReference.md#implementation-and-checks).
+
 | Input | Action |
 | --- | --- |
 | WASD or arrows | Walk |
