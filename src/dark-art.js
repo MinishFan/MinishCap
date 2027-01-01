@@ -316,7 +316,16 @@ const darkArt=(()=>{
    put('WoodFenceSingle',25.5,9.21,6.37,.22,.21,2.21,0,rim,0x474065)
   }
   if(area===137&&n===0){
-   for(const x of [5.4,9.6])post(x,3.49,0,2.76,.86);
+   // Extend the belfry feet over the two solid shoulders. The outer
+   // half tiles and the approach behind the dais remain open.
+   for(const side of [-1,1]){
+    const x=7.5+side*2.25;
+    post(7.5+side*2.1,3.49,0,2.76,.86);
+    darkSlab(x,4.49,1.44,.44,1.04,-.06,0,'stone');
+    darkSlab(x,4.49,1.49,.12,1.04,.36);
+    darkSlab(7.5+side*2,5.5,.97,.32,1,-.04,0,'trim');
+    darkSlab(7.5+side*2,5.5,.98,.12,1,.26)
+   }
    darkSlab(7.5,3.45,4.87,.48,1.12,2.58,0,'stone');
    darkSlab(7.5,3.45,5.05,.11,1.19,3.04,0,'trim');
    darkSlab(7.5,3.45,5.2,.17,1.24,3.13);
@@ -446,12 +455,13 @@ const darkArt=(()=>{
      surface(i,x,z,l,y);
      border(x,z,c,y,false)
     }else if(!l&&outside&&n>1){
-     // Keep the coping just below the .91 upper deck. The reveal
-     // follows the outside wall cells even on one-tile-wide landings.
+     // The tower rim stops walking. Show a low step above the deck on
+     // its four sides and corners, leaving the two type-55 gaps flush.
+     const edge=upper[i],lift=(edge>=936&&edge<=939||edge>=448&&edge<=451)?.29:0;
      darkSlab(u,v,1,.4,1,-.98,0,'base');
-     darkSlab(u,v,1,1.18,1,-.602,0,'stone');
-     darkSlab(u,v,1,.126,1,.553,0,'trim');
-     darkSlab(u,v,.998,.244,.998,.66)
+     darkSlab(u,v,1,1.18+lift,1,-.602,0,'stone');
+     darkSlab(u,v,1,.126,1,.553+lift,0,'trim');
+     darkSlab(u,v,.998,.244,.998,.66+lift)
     }else{
      if(l&&outside&&n>1&&landTypes[i]===784)continue;
      const low=t===949||t===925||t===927||z>=H-2;
@@ -472,6 +482,14 @@ const darkArt=(()=>{
     continue
    }
    surface(i,x,z,l,y);
+   if(!l&&area===137&&n===0){
+    // The bell tower's two outside returns stop at the abyss. The
+    // centre exit triggers on the near half of the threshold.
+    if(t===1174){
+     darkSlab(u,v,.99,.33,1,y-.04,0,'stone');
+     darkSlab(u,v,1,.11,1,y+.27)
+    }else if(t===1312)darkSlab(u,z+.75,1,.14,.48,y-.04,0,'brass')
+   }
    if(t===112){
     if(bridge||area===137&&n===0)lamp(u,v,y);
     else if(area===137&&n===1){if(types[l][i-1]!==112&&types[l][i-W]!==112)

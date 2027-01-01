@@ -134,8 +134,13 @@ function roadSurfaces(id,{top,skirt,block,quad},interior=id){
   return true
  }
  if(id==='crenel'){
-  const shelves=crenelBanks(quad);
-  const pt=(x,z)=>[x,mountainHeight(x,z),z];
+  // Column 29 is a solid bank between two grades. Its eastern rim
+  // must use the height of the trail immediately to its right, or
+  // interpolating across column 30 buries Link and the gravel there.
+  const surface=(x,z)=>mountainHeight(x===30&&z>=16&&z<=26?30.5:x,z);
+  const shelves=crenelBanks(quad,surface);
+  const pt=(x,z)=>[x,surface(x,z),z];
+  const gap=i=>groundCodes[i]===33;
   // 461 is the foot of a climbable vine. Keep its grounding visible.
   const poolAt=t=>t===56;
   const waterAt=(x,z)=>{
@@ -144,6 +149,13 @@ function roadSurfaces(id,{top,skirt,block,quad},interior=id){
   };
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){
    const i=z*W+x,t=landTypes[i];
+   // The narrow northern crossing continues into the ridge map.
+   // Its two chasms have the same edges and depth on either side.
+   if(gap(i)){
+    top('earth',x,z,x+1,z+1,-1.7,0x211323);
+    crenelScenery.drop(quad,x,z,gap,surface,-1.7,'crenelOchre',0xffcf9a);
+    continue
+   }
    const pool=poolAt(t,x);
    if(waterAt(x,z)){
     top('shallows',x,z,x+1,z+1,-.06,pool?0xc1ffff:0x73caff,3,null,[1.32,1.66,1.66,1.32]);

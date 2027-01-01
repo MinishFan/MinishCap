@@ -168,6 +168,22 @@ const ascentArt=(()=>{
     continue
    }
    if(t===1051)continue;
+   // The ridge's low outcrops stop grown Link. Minish Link can
+   // follow the southern half of each tile beneath the rock line.
+   if(id==='ridge'&&t===1064&&c===67){
+    for(const side of [-1,1])crenelScenery.stone('Lively_rock_01',x+side*.225,z-.25,
+     .54+.04*sin(i+side),-.025,side*.11,0xffdb9c,0x53250b);
+    continue
+   }
+   // Melari's rock walls end on diagonal collision masks. Point a
+   // native ledge along the diagonal, backed by a darker corner stone.
+   if(id==='mine'&&t>=994&&t<=997&&c>=16&&c<=19){
+    // On the northwest mask the diagonal itself is walkable.
+    const u=c%2?-1:1,v=c<18?1:-1,narrow=c===19;
+    crenelScenery.stone('ObjCaveRock',x+.5*u,z+.5*v,narrow?1.12:1.48,-.07,i*.2,0xffa66c,0x63230d);
+    crenelScenery.stone('Lively_rock_01',x+.2*u,z+.2*v,narrow?.8:.94,-.035,u*v*pi/4,0xffc48a,0x50200a);
+    continue
+   }
    if(outer&&t===983){if(!entrances.omit(i))crenelScenery.root(x,z,i);continue}
    if(t===374){registerSign(put('ObjSignboard',x,z,.93,1.32,.43));continue}
    if(t===1021){portalArt.stone(x,z);continue}

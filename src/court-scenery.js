@@ -85,6 +85,13 @@ function buildCourtScenery(){
  // between the standards, flush with the existing stair mesh.
  slab(31.5,1.85,2.66,1.54,.12,1,'footing');
  for(let i=-1;i<=1;i++)slab(31.5+1.14*i,3.31,1.18,1.44,.14,.981,'ashlar');
+ // The occupied garden seals all three threshold cells. Reuse those
+ // masks so the gate opens again for the Four Sword return.
+ const sealed=groundCodes[2*W+31]===15;
+ // The wing foundations occupy just the north half of row three.
+ // Interrupt the course at the fountain basins and hedge ends.
+ for(const [a,b] of [[9,12],[17,23],[40,46],[51,56],[57,59]])
+  wall(a,3.24,b,3.24,.49,1,.54);
  for(const side of [-1,1]){
   const X=d=>31.5+d*side;
   const joint=keep+19.7*side;
@@ -93,16 +100,20 @@ function buildCourtScenery(){
    if(side>0)wing.scale.x*=-1
   }
   wall(X(1.13),2.02,X(30),2.02,.85,.94,1.04);
-  // The door leaves fold against the pilasters so actors can disappear
-  // into the entrance itself without a closed portcullis across the lane.
+  // Fold the leaves against the pilasters on every open visit.
   const name=side<0?'GardenGateL':'GardenGateR';
   if(!library[name]){
    const [pieces,maps]=library.ObjKanaletCastleGate;
    library[name]=[[pieces[side<0?0:1]],maps]
   }
-  fit(name,X(1.81),2.82,1.71,.19,2.82,-.05,side*pi*.53);
+  if(sealed)fit(name,X(.74),2.86,1.49,.21,2.42,-.05);
+  else fit(name,X(1.81),2.82,1.71,.19,2.82,-.05,side*pi*.53);
   pier(X(2.2),3.12,.91,.94,2.67);
   pier(X(3.21),4.55,.59,.82,.76);
+  // The keep projects beyond the wings. Carry its footing to the two
+  // sides of the upper stair, leaving the full seven-tile flight open.
+  wall(X(3.5),3.49,X(8.5),3.49,1.02,.92,1.03);
+  wall(X(3.5),4.49,X(6.5),4.49,.97,.67,.85);
   // The two large fountains are centred on the water tiles at columns
   // 13–15 and 47–49. LA's pool surface sits 58% up the complete model.
   if(room==='castleGarden'&&townFusion.done(side>0?24:53)){
@@ -120,15 +131,21 @@ function buildCourtScenery(){
   const outer=X(30),turn=X(15.15);
   wall(outer,1.66,outer,26.5,2.53,.09,2.83);
   for(const z of [6.8,12.8,18.8,26.68])pier(outer,z,2.82,.12,3.21);
+  // The wall steps in one cell between the recesses. Stop at the
+  // original grass patches so the entire cuttable lane stays visible.
+  for(const [a,b] of [[3,5],[6,11],[12,17]])
+   wall(X(28.17),a,X(28.17),b,1.29,.49,1.12);
   // The patrol lane runs along row 24. Keep its near wall low and
   // recess the corner cap so it cannot hide a head at the 47° camera.
   wall(X(29),26.68,turn,26.68,2.38,.08,1.57);
   pier(turn,26.68,2.21,.08,1.7);
   wall(turn,27.7,turn,32.34,1.08,-.12,1.66);
-  wall(turn,32.49,X(5.15),32.49,.98,-.2,1.19);
+  wall(X(14.09),27.48,X(14.09),30,1.14,-.07,1.24);
+  wall(X(14.72),31.5,X(12.5),31.5,.98,-.12,1.02);
+  wall(X(17.5),32.49,X(5.15),32.49,.98,-.2,1.19);
   pier(turn,32.34,1.14,-.2,1.77);
   pier(X(5.15),32.38,1.18,-.2,1.37);
-  wall(X(4.7),31.97,X(1.52),31.97,1.73,-.19,.88);
+  wall(X(5.5),31.97,X(1.52),31.97,1.73,-.19,.88);
   for(const d of [2.91,4.21])pier(X(d),30.56,.6,.17,1.02);
   wall(X(2.58),16.17,X(8.06),16.17,.6,.57,.56);
   // The flanking crystal plinths are the paired 266–268 / 282–284
@@ -142,6 +159,16 @@ function buildCourtScenery(){
    fit('FieldFlower1',x,z+.2,1.43,1.36,.16,1.05,z)
   }
  }
+ // The south face of the rampart meets the moat. Keep the two
+ // chest shelves and all shallow and deep water cells unobstructed.
+ for(const [a,b] of [[0,16.3],[46.7,63]])wall(a,28.88,b,28.88,2.19,-.12,1.31);
+ for(const x of [1,5,9,13,50,54,58,62])wall(x,29.89,x,31,1.92,-.17,1.09);
+ for(const side of [-1,1]){
+  wall(31.5+17.5*side,30.49,31.5+15.2*side,30.49,1,-.14,.91);
+  wall(31.5+18.5*side,31.48,31.5+15.2*side,31.48,1,-.14,.97)
+ }
+ for(let i=30*W;i<landTypes.length;i++)if(landTypes[i]===112)
+  fit('ObjCaveRock',i%W+.5,(i/W|0)+.5,.91,.93,.61+.09*sin(i*7),-.16,i*2.39);
  // Each raised flower bed starts at a 1150/1067/1151 cap and ends at
  // the next 983 marker in the same column. The planters have two rows
  // across and step along the same 16-pixel pitch as the source blooms.

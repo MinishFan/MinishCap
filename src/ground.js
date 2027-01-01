@@ -3,7 +3,11 @@
 // hidden tunnel. Keep the two buildings and the tunnel on their own footing.
 function forestBankMask(types,tiles){
  return Uint8Array.from(types,(t,i)=>{
-  if(t!==427||groundCodes[i]!==15||tiles[i]===794)return 0;
+  if(groundCodes[i]!==15)return 0;
+  // The ledges above the ford and along the high eastern path use
+  // separate cliff faces and corners rather than the forest soil.
+  if(t>=428&&t<=431||t>=920&&t<=927)return 1;
+  if(t!==427||tiles[i]===794)return 0;
   const x=i%W,z=Math.floor(i/W);
   if(x>=25&&x<=31&&z>=34&&z<=37||x>=42&&x<=45&&z>=1&&z<=4)return 0;
   return 1
@@ -684,7 +688,17 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   }
   // Relieve the tile outline at the water's edge. Land, bank, water and
   // caustics all share the same points, so the contour never opens up.
-  const vertices=[];
+  const vertices=[],terraced=heights.some(h=>h!==0);
+  // Keep the shadows at the foot of a terrace on dry ground. Sample
+  // the existing height grid so stairs blend into both landings.
+  function terraceLight(q,i,j){
+   const h=heights[q];
+   if(id==='north')return .91+.29*clamp(h/.64);
+   const high=Math.max(h,i>=2?heights[q-2]:h,i+2<grid?heights[q+2]:h,
+    j>=2?heights[q-2*grid]:h,j+2<=2*H?heights[q+2*grid]:h);
+   const light=.92+.24*clamp(h/.75)+.09*clamp(h-.75)-.1*clamp(-h/.63);
+   return light*(1-.18*clamp(high-h))
+  }
   for(let j=0;j<=H*2;j++)for(let i=0;i<=W*2;i++){
    const x=i*.5,z=j*.5,u=Math.floor(x-.1),v=Math.floor(z-.1),r=Math.floor(x+.1),b=Math.floor(z+.1);
    const nw=wet(u,v),ne=wet(r,v),sw=wet(u,b),se=wet(r,b),n=nw+ne+sw+se;
@@ -692,10 +706,8 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    // Light pools span multiple tiles. The same world-space sample shades
    // both sides of each shared edge, even where the bank curves.
    const pool=Math.sin(x*.94+z*.44+Math.sin(z*1.27))+Math.cos(z*.69-x*.31+Math.sin(x*.84));
-   // Light the upper turf and darken the foot of the North Field banks.
-   // Only the material changes, including along the stair approaches.
    const q=vertices.length;
-   const elevation=id==='north'&&!n ? .91+.29*clamp(heights[q]/.64) : 1;
+   const elevation=terraced&&!n ? terraceLight(q,i,j) : 1;
    const light=shade*elevation*(dark ? .84+.50*clamp((pool+.32)*.87) : 1+.079*pool);
    // A river continuing into the next room has no dry edge at the seam.
    const bank=n>0&&n<(u<0||r>=W?1:2)*(v<0||b>=H?1:2);
@@ -726,7 +738,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    // The south lip of a bluff exposes rock, even where both sides of
    // the slope are solid. Leave the low rolling banks under trees green.
    const cell=Math.floor(u)+Math.floor(v)*W;
-   const face=!dark&&types[cell]!==427&&(cell+W>=banks.length||!banks[cell+W]);
+   const face=types[cell]!==427&&(cell+W>=banks.length||!banks[cell+W]);
    const crest=Math.floor(v);
    const f=[bankCorner(u,v),bankCorner(u,v+.5),bankCorner(u+.5,v+.5),bankCorner(u+.5,v)];
    const neighbors=f[0]+f[1]+f[2]+f[3];
@@ -750,6 +762,19 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     const rise=1-(1-r)**2.12;
     cols.push([x,y+rise*blend(...heights),z,rise,l])
    }
+   // At the map limit there is no neighbouring tile to bring the
+   // raised turf back down. Close the exposed side from the curved lip.
+   const edge=(start,stride)=>{
+    const vertex=k=>{
+     const [x,y,z]=cols[start+k*stride];
+     return [x,z,y]
+    };
+    for(let k=0;k<n;k++)bank(vertex(k),vertex(k+1),-1.6,natural,true)
+   };
+   if(u===0)edge(0,1);
+   if(v+.5===H)edge(n,n+1);
+   if(u+.5===W)edge(cols.length-1,-1);
+   if(v===0)edge(n*(n+1),-n-1);
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
     const at=i*(n+1)+j,s=[cols[at],cols[at+1],cols[at+n+2],cols[at+n+1]];
     const [a,b,c,d]=s.map(q=>q[3]);
@@ -943,7 +968,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     }
     // Sample exactly the same polyline for the dry lip and its skirt.
     function rim(side,other){
-     if(other&&other.k!=='shallows')return;
+     if(other?other.k!=='shallows':banks?.[i])return;
      const low=other?other.y:-1.6,line=curveSide(orig,arc,side);
      for(let k=1;k<line.length;k++){
       const A=line[k-1],B=line[k];

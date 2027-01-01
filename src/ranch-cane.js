@@ -7,13 +7,17 @@ const ranchCane=(()=>{
  const cell=(x,z)=>(z|0)*W+(x|0);
  const open=i=>!!sites[room]&&!tiny&&pits.has(i)&&landTypes[i]===113;
  function reset(){pits.clear()}
- function art({x,z,lip}){
-  const y=groundHeight(x,z);
+ // Early trips show the same uncharged hole in the static scenery.
+ // The road visit adds the ledge markings and enables Pacci separately.
+ function rim(x,z,y=0){
   asset('RanchFieldHole',active,x,z,-1.23,y+.016);
   for(let n=0;n<8;n++){
    const a=pi*n*.25;
    shrineModel('ObjCaveRock',active,x+.43*cos(a),z+.404*sin(a),.31,.10+.04*sin(n*4),.23,y-.018,a,0xba9363)
   }
+ }
+ function art({x,z,lip}){
+  rim(x,z,groundHeight(x,z));
   // Match the twin cream chevrons used over one-way Cave of Flames drops.
   for(const u of [-.195,.195])for(const s of [-1,1]){
    const a=x-s*.17,b=lip-.47-.9*u,h=groundHeight(a,b);
@@ -60,5 +64,5 @@ const ranchCane=(()=>{
   if(!sites[room])return false;
   return flames.outdoorPacci.update(dt)||tryDrop()
  }
- return {populate,reset,update,tryDrop,open}
+ return {populate,reset,update,tryDrop,open,rim}
 })();

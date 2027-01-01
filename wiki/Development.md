@@ -14,6 +14,8 @@
 
 [Terrain edges](TerrainEdges.md) covers path blending, rounded hills and drops, platform rims and the comparison across 540 playable rooms.
 
+[Outdoor boundaries and elevation](TerrainEdges.md#outdoor-boundaries-and-elevation) covers the 78-room visibility review, both walking layers and checks for entrances, temporary gates and removable obstacles.
+
 [Outdoor performance](Performance.md) explains the FPS counter and compares six routes, with [follow-up benchmarks for Hyrule Town and Veil Falls](Performance.md#hyrule-town-and-veil-falls) on desktop and in mobile emulation.
 
 [Hyrule Castle walls and entrances](Castle.md#castle-walls-and-entrances) covers the original drawbridge, garden, royal rooms and cellar, including the return visit.

@@ -133,6 +133,21 @@ const fortArt=(()=>{
    else trim(u,v,span-.028,.378,y+h+.006,turn,5,'cornice',.058)
   }
  }
+ // Fit the rooftop parapet to the blocked half tiles. The tablet
+ // approach, narrow side lanes and stair landing share these corners.
+ function roofEdge(x,z,mask){
+  const stone=(u,v,w,d)=>{
+   trim(u,v,w-.03,d-.03,-.05,0,6,'brass',.31);
+   trim(u,v,w-.012,d-.012,.24,0,0,'cornice',.11)
+  };
+  if(mask===10||mask===5){
+   stone(x+(mask===10?-.25:.25),z,.5,1);
+   return
+  }
+  for(const [row,dz] of [[mask>>2,-.25],[mask&3,.25]]){
+   if(row)stone(x+(row===3?0:row===2?-.25:.25),z+dz,row===3?1:.5,.5)
+  }
+ }
  const wedges=new WeakMap();
  function bevel(x,z,y,c){
   const dx=c===16||c===18?1:-1,dz=c<18?1:-1,turn=Math.atan2(dx,dz),h=dz>0?.53:.35;
@@ -177,6 +192,34 @@ const fortArt=(()=>{
   for(let i=0;i<landTypes.length;i++){
    const t=landTypes[i],x=i%W+.5,z=(i/W|0)+.5,y=height(x,z);
    if(id==='fort17'&&x>=5&&x<11&&z>=4&&z<11)continue;
+   if(sky&&groundCodes[i]>0&&groundCodes[i]<15){
+    roofEdge(x,z,groundCodes[i]);continue
+   }
+   if(sky&&groundCodes[i]===15){
+    // Reserve all four pillar bases before joining adjacent wall runs.
+    // A course starting to the west must not absorb a corner post.
+    const u=i%W,v=i/W|0;
+    if((u===3||u===4||u===15||u===16)&&[9,10,14,15].includes(v)){
+     if((u===3||u===15)&&(v===9||v===14)){
+      model('ObjPedestal',u+1,v+1,1.95,.32,1.95,0);
+      pier(u+1,v+1,1.43,v===9?1.34:1.87,.29)
+     }
+     continue
+    }
+    if(t===991&&u!==1&&u!==18){
+     // Overgrowth fills the broken stretches of the rooftop garden.
+     model('LACanopy',x,z,1.07,.59+.09*sin(i),1.07,-.055,i%4*pi/2,0xd1df87);
+     continue
+    }
+   }
+   // Unlike excavatable banks, the Minish return has a permanent sill.
+   // Keep the walk-up and arrival at (88,164) clear of the two jambs.
+   if(id==='fortOuter4'&&t===754&&[652,654].includes(landTypes[i+W])){
+    const opening=x===5.5;
+    trim(x,z+.25,.99,.47,-.04,0,opening?3:6,opening?'slate':'brass',opening?.1:.34);
+    if(!opening)trim(x,z+.25,.99,.48,.28,0,0,'cornice',.093);
+    continue
+   }
    if(id==='fort20'&&t===114){
     for(let n=0;n<8;n++){
      const a=pi*n/4;
@@ -246,17 +289,6 @@ const fortArt=(()=>{
   for(const i of wall){
    if(used.has(i)||!exposed(i))continue;
    const x=i%W,z=i/W|0,y=height(x+.5,z+.5);
-   if(sky){
-    if(z>=24&&x>=7&&x<=12||x>=7&&x<=12&&z<8)continue;
-    if((x===3||x===4||x===15||x===16)&&[9,10,14,15].includes(z)){
-     if((x===3||x===15)&&(z===9||z===14)){
-      model('ObjPedestal',x+1,z+1,1.95,.32,1.95,0);
-      pier(x+1,z+1,1.43,z===9?1.34:1.87,.29)
-     }
-     continue
-    }
-    if(landTypes[i]===991&&x!==1&&x!==18)continue
-   }
    const h=rise(i),run=d=>{
     let n=1;
     while(n<4&&(d!==1||x+n<W)&&exposed(i+n*d)&&rise(i+n*d)===h&&!used.has(i+n*d)&&height(x+.5+(d===1?n:0),z+.5+(d===W?n:0))===y)n++;

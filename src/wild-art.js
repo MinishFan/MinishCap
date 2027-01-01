@@ -424,6 +424,7 @@ const wildArt=(()=>{
   // The tangled logs form runs of two to eight metatiles. Type 1003
   // interrupts one run with a tunnel, so leave a gap between the ends.
   const log=i=>landTypes[i]===112&&tiles[i]>=688&&tiles[i]<=696;
+  const stile=i=>landTypes[i]===112&&(tiles[i]===82||tiles[i]===83);
   function timber(x,z,n,hollow){
    const radius=hollow?.47:.36;
    const o=post(x,z,n,2*radius,radius-.028);
@@ -443,7 +444,7 @@ const wildArt=(()=>{
    }
   }
   for(let i=0;i<landTypes.length;i++){
-   const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i],m=tiles[i];
+   const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i];
    if(log(i)){
     if(x>1&&log(i-1))continue;
     let n=1;while(x+n<W&&log(i+n))n++;
@@ -451,8 +452,14 @@ const wildArt=(()=>{
    }else if(t===126||t===1003){
     timber(x-.49,z,t===126?1.98:.98,true)
    }else if(t===1082)tunnelSide(x,z,i);
-   else if(t===112&&(m===82||m===83))posts(x,z);
-   else if(t===1085||t===1086||t===1095||t===1096){
+   else if(stile(i)){
+    // At the northwest drop the eastern posts start on the lower
+    // bank. Extend them to the lip without raising the floor below.
+    for(const dx of [-.3,.3])post(x+dx,z,deckHeight-groundBase(x+dx,z)+.74,.30);
+    // Join only contiguous solid cells. The gaps lead to drops,
+    // hanging bridges and the vines above the cave mouths.
+    rail(x-.35,z,x+(stile(i+1)?.7:.35),z,deckHeight+.48,.15).userData.bridge=true
+   }else if(t===1085||t===1086||t===1095||t===1096){
     // Low footings stay below the overhead deck. Leave the centre
     // of the size-dependent masks open under the plank ends.
     const s=t===1085||t===1095?1:-1;
@@ -478,6 +485,12 @@ const wildArt=(()=>{
   put('PanelDownstairs',3.5,45.46,1.81,.16,1.88);
   for(let i=0;i<landTypes.length;i++){
    const t=landTypes[i],x=i%W+.5,z=Math.floor(i/W)+.5;
+   // Each Wind Lock keeps a solid two-by-two footprint, even as the
+   // statue rises. Its native mesh stops a tile short of the south edge.
+   if(t===16418&&landTypes[i-1]!==t&&landTypes[i-W]!==t){
+    put('ObjHorseNeckPedestal',x+.5,z+.5,1.98,.36,1.98,-.12,0,0xaaa47b);
+    for(const dx of [-.21,1.21])put('ShrineIvy',x+dx,z+1.23,.54,.23,.49,.15,i+dx,0xb7d978)
+   }
    if(t===112&&!islands[i]&&[460,461,462,463,508,509,510,511].includes(tiles[i]))
     put('ObjCaveRock',x,z,.93,.69,.92,-.1,i,0xb6b46d);
    if(islands[i]&&t===112&&tiles[i]!==82&&tiles[i]!==83)put('ObjCaveRock',x,z,.88,.62,.86,-.1,i,0x927756);

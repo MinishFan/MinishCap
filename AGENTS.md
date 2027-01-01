@@ -177,6 +177,8 @@ Test the Pegasus Boots while walking through the 29 charging ticks. Leave plants
 
 In North Hyrule Field, show the blocked ground around the eastern Octoroks and west of the drawbridge on both visits. Keep upper terraces distinct from the lower paths. Preserve the Minish gap, bridge lever, bombable openings and USA walking heights.
 
+On every outdoor map, mark blocked ground and partial tiles with local banks, rails, rocks or masonry. Light the upper walk and shade the foot of the drop. Keep the USA masks and movement heights unchanged. Check both layers, Minish openings, temporary gates and removable obstacles at 47°.
+
 Round and fade the stone landing into the dirt inside both Rupee Caves. Keep the paved route through the south exit clear.
 
 Keep the Gust Jar’s suction and Link’s grip animated for the entire hold in every usable room, including late dungeons. Stop the effect when he releases the jar or the action is cancelled.

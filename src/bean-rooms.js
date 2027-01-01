@@ -96,12 +96,38 @@ const beanRooms=(()=>{
    const o=shrineModel('SkyBillow',active,u,v,d*2.15,d*.61,d*1.55,-5.69+.22*sin(i),i*.31,0xb4cdf5,0x2d6694);
    for(const p of o.children)p.castShadow=p.receiveShadow=false
   }
+  const cotton=new T.Color(1.21,1.74,2.64);
+  // Use one fold at a shared corner, including where two slopes meet.
+  const fold=([u,,v])=>{
+   let x=u,z=v;
+   for(const a of [-1,1])for(const b of [-1,1]){
+    if(groundCodes[Math.floor(u+a*.5)+Math.floor(v+b*.5)*W]!==15)continue;
+    x+=.10*a;z+=.10*b
+   }
+   return [x,-.32,z]
+  };
   for(let i=0;i<landTypes.length;i++){
-   const x=i%W,z=i/W|0,t=landTypes[i];
+   const x=i%W,z=i/W|0,t=landTypes[i],c=groundCodes[i];
    if(t===427||t===991)continue;
-   top('cloudCotton',x,z,x+1,z+1,0,new T.Color(1.21,1.74,2.64),1,uv);
-   if(!(x===5&&z===8)&&[1,-1,W,-W].some(d=>landTypes[i+d]===991))
-    shrineModel('SkyBillow',active,x+.5,z+.5,1.59,.68+.17*cos(i),1.52,-.53,i,0xdaefff,0x6982ba)
+   // The four diagonal masks leave a triangular walking surface.
+   // Follow its edge with a blue underside and seat the billows
+   // below the rim so they cannot suggest a wider landing.
+   const corners=[[x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z]];
+   if(c>=16&&c<=19){
+    corners.splice([2,1,3,0][c-16],1);
+    const row=[...corners,corners[0]];
+    api.quad('cloudCotton',...row,row.flatMap(([u,,v])=>[uv[u===x?0:2],uv[v===z?1:3]]),cotton)
+   }else top('cloudCotton',x,z,x+1,z+1,0,cotton,1,uv);
+   let rim=false;
+   for(let j=0;j<corners.length;j++){
+    const a=corners[j],b=corners[(j+1)%corners.length],dx=b[0]-a[0],dz=b[2]-a[2];
+    if((!dx||!dz)&&groundCodes[i-dz+W*dx]!==15)continue;
+    rim=true;
+    api.quad('cloudCotton',a,fold(a),fold(b),b,[uv[0],uv[1],uv[0],uv[3],uv[2],uv[3],uv[2],uv[1]],
+     cotton,[1.09,.61,.61,1.09])
+   }
+   if(rim&&!(x===5&&z===8))
+    shrineModel('SkyBillow',active,x+.5,z+.5,1.59,.68+.13*cos(i),1.52,corners.length===3?-.79:-.62,i,0xdaefff,0x6982ba)
   }
   return true
  }
@@ -128,6 +154,15 @@ const beanRooms=(()=>{
   if(id===shore){
    for(let i=0;i<landTypes.length;i++){
     const x=i%W,z=i/W|0,t=landTypes[i];
+    // The north edge blocks the grass in front of the forest. The
+    // beanstalk replaces its own column and must stay open to the warp.
+    if(z===0&&t===9&&groundCodes[i+W]===0||t===428||t===926){
+     roadModel('ObjCaveRock',x+.5,z+.5,1.03,.63+.12*sin(i),.98,-.12,i%4*pi/2,0xa9a584);
+     if(i%3===0)roadModel('ShrineIvy',x+.5,z+.46,.83,.33,.79,.32,i,0xadd579)
+    }
+    // The stair cheeks occupy the inner half of each side and the
+    // matching quarter of the next row. Leave the outside half walkable.
+    if(t===412||t===414)roadModel('StoneWall',x+(t===412?.75:.25),z+.75,1.48,.36,.46,-.08,pi/2,0xd1c4a4);
     if((t===427||t===991)&&(!(x%2)&&!(z%2)||[1,-1,W,-W].some(d=>groundCodes[i+d]===0))){
      const w=!(x%2)&&!(z%2)?2.23:1.55;
      asset('Tree2',active,x+.5,z+.5,-w,-.16).rotation.y=i*.81

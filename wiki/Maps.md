@@ -49,6 +49,8 @@ Each pair compares the static USA map on the left with the local game on the rig
 
 ## Outdoor borders
 
+See [outdoor boundaries and elevation](TerrainEdges.md#outdoor-boundaries-and-elevation) for the full outdoor review, including the Minish paths, mountain crossings, rooftops and cloud islands.
+
 Follow the stone caps, grass banks and timber rails to see where Link can walk. The table links to twenty side-by-side views. The left panels show the static USA map layers. The right panels show the local 3D game, including characters and changes made during play.
 
 | Area and comparison | What to look for | Replay sheet |

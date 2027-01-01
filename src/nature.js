@@ -195,10 +195,33 @@ function buildNature(id){
   }else if(kind===112&&rails.has(m)){
    put('WoodFence',x,z,.98,-.055,0,.88);
    timber(x-.51,z+.09,.48,.13,1.02,true)
-  }else if((kind===992||kind===993)&&posts.has(m)){
-   const px=x+(kind===992?.22:-.22);
+  }else if((kind===992||kind===993)&&posts.has(m)||woods&&(kind===1005||kind===1006)){
+   // The posts beside Syrup's garden continue along the cliff face.
+   const px=x+(kind===993?-.22:.22);
    put('WoodFenceSingle',px,z,.46,-.05,0,.91);
    timber(px,z-.5,.44,.13,1,false)
+  }else if(woods&&(kind>=1007&&kind<=1010||kind===972||kind===929)){
+   // The landing posts and west bridge ends fill just one quadrant.
+   // The two isolated corners farther north belong to the rocky bank.
+   const c=groundCodes[i],px=x+(c===1||c===4?.25:-.25),pz=z+(c<=2?.25:-.25);
+   if(m===210||m===226)put('ObjCaveRock',px,pz,.47,-.07,rot,.46);
+   else{
+    const bridge=m===885||m===917;
+    put('WoodFenceSingle',px,pz,bridge?.25:.38,-.1,0,.76);
+    if(bridge)timber(px,pz,.43,.14,.42,true)
+   }
+  }else if(woods&&kind===371){
+   // Low foliage covers Minish Village. Leave the west log opening
+   // and the north and south trail entrances outside the leaves.
+   if(entrances.cut(x,z)>.5)continue;
+   const bush=put('LACanopy',x,z,1.09,-.06,0,.59+.18*natureVariation(i));
+   bush.scale.z=1/cache.LACanopy.size.z
+  }else if(woods&&(kind===123||kind===124)){
+   // Only the middle eight pixels are open to Minish Link under the
+   // trees. Mark both mouths with low timbers on the outer strips.
+   const pz=z+(kind===123?-.24:.24);
+   for(const dx of [-.38,.38])put('WoodFenceSingle',x+dx,pz,.22,-.03,0,.58);
+   timber(x-.47,pz,.56,.19,.94,true)
   }else if(id==='north'&&kind===112&&castleRails.has(m)){
    // Two rails are replaced by registered bombable rocks on return.
    // Keep the fence only for visits with no ordinary field roster.

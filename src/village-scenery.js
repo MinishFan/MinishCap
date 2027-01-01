@@ -491,6 +491,44 @@ function buildVillageScenery(key){
    if([142,190].includes(t[i]))fit('FieldFlower1',x+.6,z+.6,2.64,.8,2.67,1.75,i*2.39)
   }
  }
+ function boardwalk(){
+  // Follow the blocked halves of the planks. Join consecutive rails but
+  // stop at the two ladders, water passages, switches and door thresholds.
+  const bank=key==='side';
+  for(let i=0;i<groundCodes.length;i++){
+   const x=i%W,z=Math.floor(i/W),t=landTypes[i],c=groundCodes[i];
+   const east=bank||x>=46&&z<12,barrel=!bank&&x>=42&&z>=28&&z<37;
+   // The rail turns around the mushroom on a single solid quarter.
+   if(bank&&t>=1007&&t<=1010&&(c===1||c===2||c===4||c===8)){
+    stem(x+(c===1||c===4?.75:.25),z+(c<4?.75:.25),.38,.58,-.05);
+    continue
+   }
+   // Mark only the blocked half beside each mushroom threshold and
+   // the outer top corners of the diagonal approach to the abbey.
+   if(!bank&&t===1091&&c===12&&x>=17&&x<=27&&z>=30&&z<=35)
+    fit('ObjCaveRock',x+.5,z+.25,.98,.37,.45,-.04);
+   if(!bank&&z===6&&(t===1166&&c===19||t===1167&&c===18))
+    fit('StonePillar',x+(c===19?.23:.77),z+.23,.45,.56,.45,-.13);
+   if(!east&&!barrel)continue;
+   const vertical=t===1054&&c===10||t===1006&&c===5;
+   if(!vertical&&!(t===1091&&c===12||t===1084&&c===3||t===364&&c===12||t===1164&&c===3))continue;
+   const stride=vertical?W:1,start=vertical?z:x,end=vertical?H:W;
+   const same=j=>landTypes[j]===t&&groundCodes[j]===c;
+   if(start&&same(i-stride))continue;
+   let n=1;
+   while(start+n<end&&same(i+n*stride))n++;
+   const u=vertical?0:1,v=1-u,px=x+v*(c===10?.25:.75),pz=z+u*(c===12?.25:.75);
+   const h=c===3?.24:.36,pieces=Math.ceil(n/3.5);
+   for(let j=0;j<=pieces;j++){
+    const d=.16+(n-.32)*j/pieces;
+    stem(px+u*d,pz+v*d,.29,h+.24,-.05);
+    if(j===pieces)break;
+    const rail=stem(px+u*d,pz+v*d,.19,(n-.32)/pieces,h);
+    if(vertical)rail.rotation.x=pi/2;
+    else rail.rotation.z=-pi/2
+   }
+  }
+ }
  if(key==='path'){
   for(let z=0;z<H;z++)for(const x of [.66,14.4]){
    const n=x*3+z;
@@ -501,16 +539,19 @@ function buildVillageScenery(key){
    if(e.kind!=='object')continue;
    const x=e.x/16,z=e.y/16,sign=e.type%2?-1:1;
    if(e.subtype===154){
-    const o=fit('ItemGuardianAcorn',x-sign*1.74,z+.25,2.98,3.98,2.95,1.31,-sign*.17);
+    const o=fit('ItemGuardianAcorn',x-sign*1.74,z+.5,2.98,3.98,2.95,1.31,-sign*.1);
     o.rotation.z=-sign*pi/2;
-    if(e.type>=2)fit('Leaf',x+sign*3.9,z-.51,2.49,.33,1.7,.02,sign*.67)
+    // The last two macroAcorn shapes have a separate, solid two-cell
+    // sprig. The loose leaf decal alone looks like walkable ground.
+    if(e.type>=2)fit('BushLeaves',x+sign*3.87,z-.53,1.79,.78,1.04,-.07,sign*.11)
    }
    if(e.subtype===63)fit('LotusLeaf',x,z,4.09,.49,3.76,.015,sign*.56)
   }
  }else if(key==='village'||key==='side'){
-  garden();
+  garden();boardwalk();
   if(key==='side'){
-   for(const a of [1,6,15,20,23])stem(a,a<9?8.78:9.78,.41,.38);
+   for(let i=0;i<groundCodes.length;i++)if(landTypes[i]===1068&&groundCodes[i]===15)
+    fit('WoodFenceSingle',i%W+.5,Math.floor(i/W)+.4,.95,.63,.88,-.43);
    cap(19.5,4.84,4.75,3.59,4.5,'1.2,.22,.71');arch(19.5,6.45);
    fit('ObjFootSwitch',7,6.71,1,.26);
    return
@@ -527,6 +568,10 @@ function buildVillageScenery(key){
   const yellow='1.38,.8,.015';
   cap(7.5,6.8,5.24,3.64,4.15,yellow);arch(7.5,8.36,1.6,1.28);
   fit('PanelUpstairs',7.5,9.12,1.72,.24,1.07);
+  // The platform at Gentari's house can be climbed only at the ladder.
+  for(let x=2;x<13;x++)if(landTypes[14*W+x]===428&&groundCodes[14*W+x]===15)
+   fit('ObjCaveRock',x+.5,14.5,1.07,.58+.09*sin(x*3),1,-.12);
+  for(let x=0;x<4;x++)if(groundCodes[5*W+x]===15)canopy(x+.5,5.48,1.16,.83,x,-.08);
   for(const [x,z,w] of [[4.76,7.24,2.52],[10.78,6.2,2.74],[4.54,10.6,1.43],[5.75,8.8,1.46],[9.1,9.4,1.44],[10.8,10.2,2.24],[5.58,12.5,2.05],[9.38,12.46,1.76],[11.4,13.21,1.31],[12.25,8,1.25],[3.3,9.3,.97]]){
    cap(x,z,w,w*.81,w,yellow)
   }
@@ -540,6 +585,14 @@ function buildVillageScenery(key){
    fit('ObjBlueQuartz',x,z,5.25,2.56,4.87,1.74)
   }
   fit('WoodsShrine',37.5,2.82,5.48,4.49,5.78,-.19);
+  // Plinths under the abbey crystals extend one row into the pond.
+  // Keep the side waterway and both angled entries to the pier open.
+  for(let z=1;z<=9;z++)for(let x=32;x<=44;x++){
+   const i=z*W+x;
+   if(groundCodes[i]!==15)continue;
+   if(landTypes[i]===1068||landTypes[i]===991||x===44&&landTypes[i]===427)
+    fit('StonePillar',x+.5,z+.5,1,.71,1,-.36)
+  }
   for(const x of [36.42,38.58]){
    for(const z of [9.6,11.9])stem(x,z,.47,.77);
    stem(x,9.52,.27,2.69,.55).rotation.x=pi/2
@@ -723,7 +776,7 @@ function buildVillageScenery(key){
    stone(x,8.51,.816,.846,.35,.54,3,0,'fern');
    for(let j=0;j<3;j++){
     const a=7.5+side*(4.82+j*1.07);
-    stone(a,7.9,1.068,1.18,-.045,.22,j===2?1:0);
+    stone(a,8.1,1.068,1.79,-.045,.26,j===2?1:0);
     canopy(a,7.08,1.61,.87,j+2)
    }
    for(const [dx,z,h] of [[.85,7.27,.78],[1.55,7.08,.8]]){

@@ -18,6 +18,12 @@ const skyArt=(()=>{
   const o=shrineModel(key,active,x,z,w,h,d,y,turn,tint,glow);
   o.userData.bridge=true;return o
  }
+ // Rectangular partial masks use NW, NE, SW, SE bits 8, 4, 2, 1.
+ // Keep the model centred on the solid half or quarter of the cell.
+ function footprint(x,z,c){
+  const west=!!(c&10),east=!!(c&5),north=!!(c&12),south=!!(c&3);
+  return {x:x+.5+(east-west)*.25,z:z+.5+(south-north)*.25,w:west===east?1:.5,d:north===south?1:.5}
+ }
  // The near walls share the bevel and masonry atlas of the original
  // shrine. Cache the tinted materials here so neither the shrine nor
  // the castles inherit the crypt and palace finishes.
@@ -81,9 +87,9 @@ const skyArt=(()=>{
   const g=group(active,x,y,z);g.scale.setScalar(size);
   flameProps.whirlwind(g);return g
  }
- function cloud(x,z,y=0,size=1){
+ function cloud(x,z,y=0,size=1,depth=.82*size){
   // A single draw per diggable cell, still individually removable.
-  return shrineModel('SkyCloud',active,x,z,1.195*size,.77*size,.82*size,y,0,0xdfedff,0x829dd0)
+  return shrineModel('SkyCloud',active,x,z,1.195*size,.77*size,depth,y,0,0xdfedff,0x829dd0)
  }
  // Keep all four colors on the original feather UVs and one shared material.
  const vaneShapes=new Map();
@@ -168,8 +174,8 @@ const skyArt=(()=>{
    while(type(x,z+d)===t)d++;
    while(type(x+w,z)===t)w++;
    const hi=height(x+.5,z+.005),lo=height(x+.5,z+d-.005);
-   // The two half-open cells beside the tomb stair share its slope.
-   const span=t===963?w+1:w+.015;
+   // The tomb and roof flights have another half-tread on either side.
+   const span=t===963||type(x-1,z)===1118&&type(x+w,z)===1119?w+1:w+.015;
    put('PanelUpstairs',x+w*.5,z+d*.5,span,Math.max(.29,hi-lo+.04),d,lo-.019,0,shades.pale,0x331e11)
   }
  }
@@ -503,7 +509,7 @@ const skyArt=(()=>{
   }
  }
  function valley(id,{top,skirt,quad}){
-  const maze=id==='h9_1',trees=new Set(),hedges=new Set();
+  const maze=id==='h9_1',trees=new Set(),hedges=new Set(),railHeights=[];
   const pave=(k,a,b,c,d,uv,col,shade)=>quad(k,a,b,c,d,uv,
    new T.Color(col).multiply(new T.Color(.73,.38,1.61)),shade);
   for(let i=0;i<W*H;i++){
@@ -525,7 +531,10 @@ const skyArt=(()=>{
    }
    if(t===427){
     if(woods)trees.add(i);
-    else if(!(x>=23&&z>=21&&z<=25)&&!(x>=12&&x<18&&z>=5&&z<=6))hedges.add(i)
+    // Continue the graveyard rail behind the hut and along its sides.
+    else if(!(x>=24&&x<28&&z>=22&&z<=25)&&!(x>=12&&x<18&&z>=5&&z<=6)){
+     hedges.add(i);railHeights[i]=y
+    }
    }else if(t===112){
     if(z<10||z===23){
      cap(u,v,.83,.44,y,shades.violet);lamp(u,v,y+.41)
@@ -533,14 +542,21 @@ const skyArt=(()=>{
      for(const off of [-.24,.24])put('StonePillar',u+off,v,.35,.56,.37,y-.032,0,shades.violet)
     }
    }else if(t===999)rail(u,z+.25,1,0,y,shades.dark);
-   else if(t>=428&&t<=431)put('ObjCaveRock',u,v,1.11,0,0,y-.22,i,shades.violet);
+   else if(t>=428&&t<=431||t>=920&&t<=927)put('ObjCaveRock',u,v,1.11,0,0,y-.22,i,shades.violet);
+   else if(t===991)put('StoneWall',u,v,1,.43,.98,y-.07,0,shades.violet);
+   else if([993,1006,1054,1009,1010,1084,1091].includes(t)){
+    const p=footprint(x,z,groundCodes[i]);
+    put('StoneWall',p.x,p.z,p.w-.015,t===993?.51:.27,p.d-.015,y-.045,0,shades.violet)
+   }
    else if(t>=994&&t<=997){
     const dx=t===994||t===996?.17:-.17,dz=t<996?.17:-.17;
     put('ObjCaveRock',u+dx,v+dz,.66,0,0,y-.063,i,shades.violet)
    }
    if(t===135||t===144)steps(x,z,t)
   }
-  courses(hedges,(x,z,w,turn)=>rail(x,z,w,turn,height(x,z),0x554569));
+  // Split a fence at the crypt steps. A single rail centred below
+  // the change in level disappears into the upper terrace.
+  courses(hedges,(x,z,w,turn,i)=>rail(x,z,w,turn,railHeights[i],0x554569),railHeights);
   const dead=(x,z,h)=>put('ObjTabahlTree',x,z,h*1.1,h,h*.91,height(x,z)-.06,x*.13,0xcfbdf8,0x130b21);
   if(!maze)for(const [x,z] of perches)dead(x/16,z/16,3.83);
   for(const i of trees){
@@ -559,6 +575,8 @@ const skyArt=(()=>{
    if(w>1||i%3===1)put('ShrineIvy',u,v+w*.31,w*.84,.51,w*.44,.027,i,0x8770b4)
   }
   if(!maze){
+   // Both side strips remain solid after Dampé opens the central gate.
+   for(const x of [14.25,15.75])put('StoneWall',x,23,.46,.74,1.93,-.03,0,shades.violet);
    for(const x of [13,17])put('StoneWall',x,6,2,.82,1.96,0,0,shades.violet);
    for(const x of [13.5,16.5])cap(x,6.42,.51,1.01,0,shades.violet)
   }
@@ -570,7 +588,7 @@ const skyArt=(()=>{
   // map exits. Only an actual land neighbour gets a bank.
   const pool=(x,z)=>!contains(x,z)||wet(type(x,z))||type(x,z)===141;
   const paths=skyROM.exits[id].filter(e=>e.rx&&e.x>0&&(e.x!==56||e.y!==40||townFusion.done(19)));
-  const nearDoor=(u,v)=>paths.some(e=>abs(u-e.x/16)<1.17&&abs(v-e.y/16)<1.37);
+  const nearDoor=(u,v)=>paths.some(e=>abs(u-e.x/16)<1.17&&abs(v-e.y/16)<(e.x===200&&e.y===116?1:1.37));
   for(let i=0;i<W*H;i++){
    const x=i%W,z=i/W|0,u=x+.5,v=z+.5,t=landTypes[i],c=groundCodes[i],y=height(u,v);
    if(!t||dig&&t===427&&!cardinal(x,z,k=>k>0&&k!==427))continue;
@@ -628,8 +646,16 @@ const skyArt=(()=>{
     crenelScenery.sand(quad,row);
     if(t===9)put('LAGrassSingle',u,v,.44,.17,.46,y-.046,i,0xdcbd57)
    }
+   // The stair at (200,116) faces north. Its side stones, the Source
+   // causeway and the small banks beside the fords occupy partial tiles.
+   if(t===976||t===977||t===412||t===414||t===415||t===417||t>=1007&&t<=1010){
+    const p=footprint(x,z,c);
+    if(t===976||t===977)put('StoneWall',p.x,p.z,.42,.41,1.01,y-.023,0,shades.pale);
+    else put('ObjCaveRock',p.x,p.z,p.w-.02,.35,p.d-.02,y-.065,0,0xf2bb81)
+   }else if(t>=994&&t<=997){
+    put('ObjCaveRock',u+(t%2?-.19:.19),v+(t<996?.19:-.19),.63,.43,.63,y-.07,i,0xeca671)
+   }
    if(nearDoor(u,v))continue;
-   if(t===976||t===977)put('StoneWall',t===976?u+.22:u-.22,v,.32,.41,1.01,y,0,shades.pale);
    if(t>=135&&t<=138)steps(x,z,t)
   }
   // Share the rounded LA sandstone profile across both areas. Isolated
@@ -650,7 +676,7 @@ const skyArt=(()=>{
   for(const e of paths){
    const x=e.x/16,z=e.y/16;
    if(e.to==='h51_9')continue; // Waterfalls place the opening at the split.
-   if(e.x===200&&e.y===116)put('PanelDownstairs',x,z,1.47,.49,1.25,height(x,z)-.19);
+   if(e.x===200&&e.y===116)put('PanelDownstairs',x,z-.32,1.18,.34,1.15,height(x,z)-.035,pi);
    else if(e.to==='h51_3')arch(x,z,height(x,z),.94); // Source of the Flow's sliding tablets
    else{
     // packScenery seats the arch at the transfer height. Follow the
@@ -739,17 +765,31 @@ const skyArt=(()=>{
      const h=(dark?.69:.36)+.11*sin(i*1.19);
      put('SkyBillow',u,v,1.36+.2*cos(i),h+.23,1.26,y-.23,i,0xbadfff,dark?0x2343a8:0x548cda)
     }
-    if(tower&&t===112)pinwheel(u,v,y,true)
+    if(tower&&t===112)pinwheel(u,v,y,true);
+    if(t===112||t===983||t===1067||t===1089||t===1124||t===1125||t===1130||t===1131){
+     // Carry the billows up to pinwheel bases and the sides of each
+     // fusion cloud without covering the open half of the approach.
+     const p=footprint(x,z,groundCodes[i]);
+     put('SkyBillow',p.x,p.z,p.w,.49,p.d,y-.16,0,0xc0e1ff,0x344989)
+    }
    }else{
-    const h=t===146?y-.67:t===135?-.02:y;
+    const flight=roof&&(t===135||t===1118||t===1119);
+    const h=t===146?y-.67:flight?-.02:y;
     top('paving',x,z,x+1,z+1,h,new T.Color(2.27,2.55,3.54),3);
     if(roof){
-     if(x>=6&&x<9&&z>=4&&z<10)for(const [dx,dz] of directions)if(height(u+dx,v+dz)<y-.06){
+     if(!flight&&x>=6&&x<9&&z>=4&&z<10)for(const [dx,dz] of directions)if(height(u+dx,v+dz)<y-.06){
       const a=u+dx*.5,b=v+dz*.5;
       skirt('paving',a+dz*.5,b-dx*.5,a-dz*.5,b+dx*.5,-.05,y,shades.gold)
      }
      if(t===427&&cardinal(x,z,k=>k>0&&k!==427))edge.add(i);
+     if(t===1118||t===1119||t===1089||t===1091||t===999){
+      const p=footprint(x,z,groundCodes[i]);
+      put('StoneWall',p.x,p.z,p.w-.015,y+.38,p.d-.015,-.03,0,shades.gold,0x61401a)
+     }
      steps(x,z,t)
+    }else if(t===1084){
+     const p=footprint(x,z,groundCodes[i]);
+     put('ObjPedestal',p.x,p.z,.87,.19,.48,y-.02,0,shades.gold,0x75511e)
     }else if(t===112){
      cap(u,v,.74,1.07,y,shades.gold);
      put('ObjPedestal',u,v,.78,.26,.78,1.044,0,0xffca4e,0x9b580b)

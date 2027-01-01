@@ -684,7 +684,10 @@ const skyCloud=(()=>{
   if(room===TOP)spawnWindCrest(objects(187)[0]);
   if(room===BOTTOM||room===MIDDLE){
    for(let i=0;i<landTypes.length;i++)if(soil(landTypes[i])){
-    digArt.set(i,skyArt.cloud(i%W+.5,(i/W|0)+.5,.04,1.04))
+    // The same shovel stroke clears the south half of the cell above
+    // a bank. Cover the whole footprint with one removable cloud.
+    const lip=landTypes[i-W]===754;
+    digArt.set(i,skyArt.cloud(i%W+.5,(i/W|0)+(lip?.25:.5),.04,1.04,lip?1.5:undefined))
    }
    for(const e of objects(94))draft(e);
    for(const e of objects(0))if(e.type===92)loose(e,e.pointer>>>16,e.type2&255)

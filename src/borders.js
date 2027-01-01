@@ -2,7 +2,7 @@
 // Visual layer only. Read the active collision layer *after* saved tile
 // changes, including the work sites, the hollow tree and the town fence.
 const outdoorBorders=(()=>{
- const areas=new Set(['south','center','east','field','north','town','returnTown','trilby','ranch','wilds','westernWood','woodSouth','woodCenter','lake']);
+ const areas=new Set(['woods','south','center','east','field','north','town','returnTown','trilby','ranch','wilds','westernWood','woodSouth','woodCenter','lake']);
  const inTown=id=>id==='town'||id==='returnTown';
  const cliff=t=>t>=428&&t<=431||t>=920&&t<=927||t>=171&&t<=176||
     t>=251&&t<=256||t>=614&&t<=619;
@@ -20,11 +20,14 @@ const outdoorBorders=(()=>{
   for(let i=0;i<types.length;i++){
    const x=i%W,z=Math.floor(i/W),t=types[i],m=tiles[i],c=groundCodes[i];
    if(!c)continue;
+   // The Woods use their own forest banks and log bridges. Only the
+   // shrine's two low planter bases need this half-tile stonework.
+   if(id==='woods'&&(t<999||t>1001))continue;
    // Both visits use the same North Field artwork. Only raise the solid
-   // banks and forest floor here. The castle, bridges, hollow trees and
-   // hidden stump have their own models over the remaining masks.
+   // banks and forest floor here. Follow the solid southern lip around
+   // the town exit and the river. Leave the hollow trees to their models.
    if(id==='north'){
-    if(c===15&&(cliff(t)||t===427&&m<180))banks[i]=1;
+    if(c===15&&(cliff(t)||t===427&&(m<180||z>=H-2)))banks[i]=1;
     continue
    }
    // The LA portal roots and the unrevealed Pegasus tree already span
@@ -200,6 +203,7 @@ const outdoorBorders=(()=>{
    const index=n=>along?(side==='N'?0:H-1)*W+n:n*W+(side==='W'?0:W-1);
    const p=n=>along?[n,side==='N'?.056:H-.056]:[side==='W'?.056:W-.056,n];
    const floor=n=>n>=from&&n<to&&([0,34].includes(groundCodes[index(n)])||
+    town&&!along&&[83,85,90,95].includes(groundCodes[index(n)])||
     id==='lake'&&side==='E'&&types[index(n)]===1070);
    for(let n=from;n<to;n++){
     if(!floor(n))continue;
@@ -220,7 +224,10 @@ const outdoorBorders=(()=>{
    case 'lake':boundary('E');break;
    case 'town':boundary('E');boundary('W');break;
    case 'returnTown':
-    boundary('E');if(!road)boundary('W');else boundary('N');break;
+    // The reunion opens the eastern road to Lon Lon Ranch. The west
+    // guard and his gate already own the route to Trilby on the return.
+    if(!dungeon.wild?.reunion)boundary('E');
+    if(!road)boundary('W');else boundary('N');break;
    case 'field':boundary('W');break;
    case 'east':if(!road)boundary('W');break;
    case 'center':boundary('E');break;
@@ -228,8 +235,10 @@ const outdoorBorders=(()=>{
   }
   for(let i=0;i<types.length;i++){
    const t=types[i],m=tiles[i],c=groundCodes[i],x=i%W+.5,z=Math.floor(i/W)+.5;
+   if(id==='woods'&&c!==41)continue;
    const moatCorner=id==='north'&&t>=1069&&t<=1076;
    if(id==='north'){
+    if(room==='north'&&t===113){ranchCane.rim(x,z);continue}
     // The tiny passage between the two east terraces occupies local
     // pixels 8–12. Mark the shoulders and keep the opening clear.
     if(t===1063){
@@ -245,7 +254,8 @@ const outdoorBorders=(()=>{
      fit('ObjCaveRock',x,z,.98,.91,.76+.12*Math.sin(i),-.38-groundBase(x,z),i*2.4);
      continue
     }
-    if(!(c>=16&&c<=19||t===427&&m<180||cliff(t)||t===965||t===973||moatCorner))continue
+    if(!(c>=16&&c<=19||t===427&&m<180||cliff(t)||t===965||t===973||t===1009||t===1010||moatCorner||
+     t===135&&c===41&&room==='north'))continue
    }
    // Keep the Eastern Hills stairs and ranch approach open before the
    // shrine. The remaining early maps still block collision 41.
@@ -324,7 +334,14 @@ const outdoorBorders=(()=>{
     put('LATrunk',x,z,.99,-.06,turn,.67);
     if(t===358)put('ItemSleepyMushroom',x,z,.8,.54,turn,.74);
     else put('LAGrassSingle',x,z,.9,.42,turn,.45)
-   }else if(t===113&&!['ranch','lake','westernWood','wilds','trilby','east'].includes(id)){
+   }else if(t===113&&(id==='east'||id==='field'||id==='ranch')){
+    // On the return trip the puzzle managers own the pits and remove
+    // filled boulder sockets. Only draw them here on the first visit.
+    if(!road){
+     if(id==='ranch'&&types[i-W]!==428)put('RanchFieldHole',x,z,1.23,.016);
+     else ranchCane.rim(x,z)
+    }
+   }else if(t===113&&!['lake','westernWood','wilds','trilby'].includes(id)){
     // On the Wilds route these cells have their own Pacci pits or boulder sockets.
     fit('PanelDownstairs',x,z,.95,.89,.085,.014)
    }else if(id==='field'&&z===34.5&&(t===1011||t===1012)){
