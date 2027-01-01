@@ -524,7 +524,7 @@ function startGust(){
 }
 function cancelGust(){
  if(!gust.active)return;
- gustShot.cancel();
+ gustShot.cancel();itemDrops.cancelPull();
  mushroomJar.detach();gust.active=false;gust.tool.visible=false;
  gust.pointerAim=gust.stickAim=null;
  gust.sound?.pause();

@@ -189,7 +189,13 @@ const itemDrops=(()=>{
  function trackPickup(actor,floor,claim,eligible=()=>true,shade=null){
   placed.set(actor,{actor,floor,claim,eligible,shade})
  }
- function carried(actor){return !!placed.get(actor)?.carried}
+ function carried(actor){
+  const d=placed.get(actor);
+  return !!(d?.carried||d?.origin)
+ }
+ function exposed(d){
+  return !d.carried&&d.actor.visible&&d.actor.parent===active&&d.eligible()
+ }
  function canCarry(id){
   return id===63||!!values[id]||id===92||id===93||id===94||id===95
  }
@@ -205,8 +211,7 @@ const itemDrops=(()=>{
    if(canCarry(d.id)&&d.age>=12&&boomerangContact(p,d.actor.position,d.floor))carry(i,loot)
   }
   for(const d of placed.values()){
-   if(d.carried||!d.actor.visible||d.actor.parent!==active||
-      !boomerangContact(p,d.actor.position,d.floor)||!d.eligible())continue;
+   if(d.origin||!exposed(d)||!boomerangContact(p,d.actor.position,d.floor))continue;
    d.carried=true;
    if(d.shade)d.shade.visible=false;
    loot.push(d)
@@ -230,7 +235,7 @@ const itemDrops=(()=>{
   for(const d of loot){
    if(d.claim){
     placed.delete(d.actor);
-    d.actor.scale.setScalar(d.size);
+    if(d.size!==undefined)d.actor.scale.setScalar(d.size);
     d.actor.position.copy(hero.position);
     const award=d.claim();
     if(award){d.actor.visible=false;awards.push(award)}
@@ -310,7 +315,7 @@ const itemDrops=(()=>{
   }else if(target?.equip)note(target.equip+' and press H.');
   else note(bootsQuest.waterIn(slot)?'Stand beside a matching bean or a fireplace.':'Stand beside the dog dish.')
  }
- // Walking and Boomerang catches share limits and fixed-piece claims.
+ // Walking, suction and Boomerang catches share limits and fixed-piece claims.
  // Save a mixed catch once, after all of its items have been credited.
  function take(drops){
   let hearts=0,shells=0,arrows=0,bombs=0,pieces=0,money=0;
@@ -356,6 +361,39 @@ const itemDrops=(()=>{
   if(stage>=28)journeyGoal(false);
   saveGame()
  }
+ // The stream has width even at the nozzle. Keep enough speed there to
+ // catch a pickup while strafing or walking backwards with the jar.
+ function pull(d,dt){
+  const p=hero.position,q=d.actor.position,dx=q.x-p.x,dz=q.z-p.z,dist=hypot(dx,dz);
+  const u=sin(hero.rotation.y),v=cos(hero.rotation.y),front=dx*u+dz*v;
+  // Exclude the exact one-tile edge on both sides, even at quarter turns.
+  const inStream=front>.83*dist||abs(dx*v-dz*u)<1-1e-8;
+  if(dist>gust.range||front<=1e-8||!inStream||!clearGustLine(q))return false;
+  if(d.claim)d.origin??=q.clone();
+  const f=Math.min(1,dt*Math.max(7,15/dist));
+  q.x-=dx*f;q.z-=dz*f;
+  if(d.shade){d.shade.position.x=q.x;d.shade.position.z=q.z}
+  return true
+ }
+ // Room scripts may test Link against the original tile. If the stream
+ // breaks before contact, put that pickup back without claiming its flag.
+ function putBack(d){
+  d.actor.position.copy(d.origin);
+  if(d.shade){d.shade.position.x=d.origin.x;d.shade.position.z=d.origin.z}
+  d.origin=null
+ }
+ function cancelPull(){
+  for(const d of placed.values())if(d.origin)putBack(d)
+ }
+ function pullPlaced(dt){
+  const caught=[];
+  for(const d of placed.values()){
+   if(exposed(d)&&onHeroLevel(d.floor)&&pull(d,dt)){
+    if(distance(d.actor.position)<.77)caught.push(d)
+   }else if(d.origin)putBack(d)
+  }
+  deliver(caught)
+ }
  function update(dt,sucking=false){
   stones=0;
   if(sequence||hp<=0)return;
@@ -365,7 +403,7 @@ const itemDrops=(()=>{
     delete dungeon.picolyte;delete dungeon.picolyteFrames
    }
   }
-  const p=hero.position;
+  let caught;
   for(let i=loose.length-1;i>=0;i--){
    const d=loose[i],{actor,shade}=d,q=actor.position;
    const age=d.age+=dt*60;
@@ -379,19 +417,20 @@ const itemDrops=(()=>{
    // ItemOnGround_Kind5 bounces like a normal drop but has no expiry.
    const permanent=!!d.fixedPiece,expires=d.scatter?132:612;
    actor.visible=shade.visible=permanent||age<expires-90||Math.floor(age/4)%2===0;
-   const dx=q.x-p.x,dz=q.z-p.z,dist=hypot(dx,dz);
    const level=onHeroLevel(d.floor);
-   if(level&&sucking&&dist<=gust.range&&dx*sin(hero.rotation.y)+dz*cos(hero.rotation.y)>.83*dist&&clearGustLine(q)){
-    const f=Math.min(1,dt*7);q.x-=dx*f;q.z-=dz*f;
-    shade.position.set(q.x,d.floor+.027,q.z)
-   }
+   if(level&&sucking)pull(d,dt);
    if(d.id===96&&action?.kind==='bottle'&&action.elapsed<4/60)continue;
-   const available=permanent||age<expires,collect=age>=12&&available&&level&&dist<.77;
+   const available=permanent||age<expires,collect=age>=12&&available&&level&&distance(q)<.77;
    if(!collect&&available)continue;
    actor.removeFromParent();shade.removeFromParent();loose.splice(i,1);
-   if(collect)take([d])
+   if(collect)(caught??=[]).push(d)
+  }
+  if(caught)take(caught);
+  if(placed.size){
+   if(sucking)pullPlaced(dt);
+   else cancelPull()
   }
  }
  return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,canBottle,useBottle,
-  trackPickup,carried,gather,deliver,random:()=>Math.floor(gameRandom()*0x80000000)}
+  trackPickup,carried,gather,deliver,cancelPull,random:()=>Math.floor(gameRandom()*0x80000000)}
 })();

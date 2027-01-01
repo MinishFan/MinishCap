@@ -4,9 +4,21 @@
 
 Defeat an enemy, break a small jar or cut foliage to roll for a pickup. Walk over the item or pull it in with the Gust Jar on the same level. A loose Mysterious Shell adds one shell and first becomes available after the Earth Element. Fixed treasures have their own rules.
 
+## Gust Jar pickups
+
+Hold **F**, **LT** or the equipped **X** button and [aim the jar](Mushrooms.md#walking-with-the-jar) at the items. You can draw several in at once from up to **nine tiles** away on the same floor. Keep the stream on them until they reach Link. A solid wall or an enemy stuck in the nozzle blocks suction.
+
+Try cutting leaves with the sword, then turning toward the drops and holding the jar. You can also start inhaling before a bomb clears the plants. The jar collects what falls without cutting intact plants or rolling a second reward.
+
+If you turn away or release early, loose drops stop moving toward Link. A room treasure, such as a Kinstone dug up in Melari’s Mines, returns to its original spot. You can try again or walk over it.
+
 ## Boomerang pickups
 
 Throw either [Boomerang](Controls.md#walking-while-using-items) through loose items on the same floor. It can carry several at once. Move sideways after throwing to sweep a different path on the way back. Link receives the items when he catches the Boomerang.
+
+The blades cut leaves, bushes and grass in both directions. Each plant gets its usual drop roll once. The Boomerang can catch that drop immediately, even on the return trip. Swamp mud stays in place. Fairies, Pieces of Heart, Heart Containers and keys still require their usual interactions.
+
+## Rewards for both tools
 
 | Pickup | What Link receives |
 |---|---|
@@ -15,8 +27,6 @@ Throw either [Boomerang](Controls.md#walking-while-using-items) through loose it
 | Mysterious Shell | One shell, up to 999 |
 | Rupee | Its usual value, up to the wallet limit |
 | Kinstone piece | The original half, including its shape and color |
-
-The blades cut leaves, bushes and grass in both directions. Each plant gets its usual drop roll once. The Boomerang can catch that drop immediately, even on the return trip. Swamp mud stays in place. Fairies, Pieces of Heart, Heart Containers and keys still require their usual interactions.
 
 Dig up buried halves first. In Cloud Tops, defeat the guards and wait for the cloud pile to clear before aiming at the golden half. In the Royal Crypt, the bomb pack must fall from its carrier and land first.
 
@@ -61,6 +71,8 @@ The 132 small jars (`proof/assets/GBA-assets/tmc-master/src/object/pot.c`) in th
 [Loose items](../src/drops.js) use the local LA assets. Following the ground item timing (`proof/assets/GBA-assets/tmc-master/src/object/itemOnGround.c`), ordinary drops become collectible after 12 frames. Items blink for the last 90 of 600 collectible frames. Inventory pauses the timer. A carried item stops blinking and cannot expire or be picked up twice. Collection saves the reward. Leaving a room clears uncollected temporary items.
 
 ## Verification
+
+At ×1 and ×5, `gust-leaves.cjs` used controlled foliage rolls for all six pickup types. `gust-haul-test.cjs` checked movement, aim, inventory limits, blocked suction and collecting alongside a Boomerang. `gust-fixed-pickups.cjs` checked the original room rewards, interrupted pulls and reloads. `gust-fixed-lanes.cjs` and `gust-coin-dungeons.cjs` covered range, walls, buried treasure and separate floors. In the matched Chrome views (`proof/src/gust-pickups-visual.png`), holding the jar in the Cave of Flames raised the wallet from 10 to 14. The Rupee outside the stream and the enemy’s bait stayed in place.
 
 Local checks at ×1 and ×5 used both Boomerangs. `boomerang-haul-test.cjs` covered mixed catches, inventory limits, a moving player, the Temple jar half and reloading during a throw. `boomerang-placed-test.cjs` checked the mine, Cloud Tops and Royal Crypt, including repeat visits. `boomerang-foliage.cjs --gather` checked grass, bushes, swamp flowers, cave plants and drops on both legs of a throw. The scripts and matched Chrome views are in `proof/src/`.
 

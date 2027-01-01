@@ -203,6 +203,8 @@ Play the supplied Ocarina sound whenever Link performs. Keep it audible at each 
 
 Let Link walk while holding the Gust Jar. Keep suction and the grip animated, support independent aim with the right stick or touch drag, and preserve mushroom launches and lily pad steering.
 
+Let the Gust Jar pull in Rupees, recovery hearts, bombs, arrows, Mysterious Shells and Kinstone pieces, including drops from cut leaves. Check the floor, line of sight and room reward conditions. Award each pickup once when it reaches Link.
+
 Let the Gust Jar reach nine tiles. On the Southern Path in Eastern Hills, let Link pull the opposite mushroom from either open row on both banks. Keep the nearby launches, block walking across the pit and return older saves over the pit to the closer bank.
 
 Check each solid copy of Link along its own path. If one touches blocked terrain, a solid character or a live enemy on its floor, dissolve the formation immediately. Preserve faded previews until the last panel and keep Link unharmed by a copy’s collision.

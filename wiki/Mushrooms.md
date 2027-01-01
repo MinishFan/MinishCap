@@ -19,6 +19,8 @@ You can still use the closer cap from farther back on the same bank. Walking sto
 
 Hold **F** and walk with **WASD** or the arrow keys. The nozzle follows your direction. To aim across your path, hold **LT** and use the right stick while walking with the left. On a touchscreen, keep one finger on the D-pad and drag the Jar button or the equipped **X** button with the other.
 
+Sweep the stream across [loose pickups](ItemDrops.md#gust-jar-pickups) to collect Rupees, recovery hearts, bombs, arrows, Mysterious Shells and Kinstone pieces. Keep the nozzle clear and aim at the drops as the leaves scatter.
+
 Link braces when a mushroom catches and can turn away to let it go. On a lily pad, turn the nozzle and release to propel the pad. On ice, Link keeps sliding while the jar draws air. A captured Rollobite moves with Link until he lets go.
 
 The local `proof/src/gust-walk-test.cjs` checks walking and turning at 1×, 2× and 5×, grip and leg animation, touch and dual-stick aim, walls, water, ice, mushroom pulls and cancellation on a Palace drop. The paired views in `proof/src/gust-walk-comparison.png` show the same half-second hold in Deepwood Shrine, the Temple of Droplets and the Royal Crypt. The Cave of Flames tests also cover both Rollobite landings and reloads.
