@@ -8,6 +8,10 @@ function guideChuchu(){
 function guideBossHint(){
  switch(room){
   case 'h136_18':return guideCastleFireRow()?.hint;
+  case 'h140_0':return guideTransfigured(dungeon.dark?.vaati?.body)?.hint;
+  case 'h136_6':
+   if(vaatiBoss.here())return vaatiBoss.objective();
+   break;
   case 'h139_0':
   case 'h138_0':
   case 'h138_1':
@@ -163,10 +167,17 @@ function drawGuide(){
  // actor height it appears a row above the required panel.
  // Gyorg's rotating panels live on its own upper layer. Before the
  // first selection the generic room tile can still be empty sky.
- const floor=sanctuary.clone?(room==='h136_18'||room==='h136_39'):(dungeon.sanctuary?.lit?.length||
+ // Transfigured's ring sits on layer 2, including before the first
+ // selection. Point down at the marked panel or formation's strike spot.
+ const vaati=room==='h140_0'&&dungeon.dark?.vaati?.body;
+ let floor;
+ if(vaati)floor=vaatiBoss.shocked()||!vaatiBoss.eyesClosed(vaati)&&
+  ((vaati.revealed&vaati.mask)===vaati.mask||guideEmptyQuiver());
+ else if(sanctuary.clone)floor=room==='h136_18'||room==='h136_39';
+ else floor=dungeon.sanctuary?.lit?.length||
   gyorg.panel(x,z)||
   landTypes?.[Math.floor(z)*W+Math.floor(x)]===789||
-  room==='sanctuary'&&(stage===72||stage===73));
+  room==='sanctuary'&&(stage===72||stage===73);
  // A standing Chuchu's vulnerable foot is well below its face.
  const chu=guideChuchu();
  const foot=chu&&!(chu.charge>0)&&['move','crouch','land'].includes(room==='dBoss'?chu.state:chu.mode);
@@ -176,7 +187,8 @@ function drawGuide(){
  const opening=room==='h139_0'&&tiny&&ground>0||
   (room==='h138_0'||room==='h138_1')&&dungeon.dark.vaati.body.inner?.won;
  const height=(floor||foot||opening) ? .22 : 1.85;
- const [sx,sy]=project(x,ground+height,z);
+ const aimHeight=!floor&&(vaati||room==='h136_6')?vaatiBoss.guideHeight(...target):undefined;
+ const [sx,sy]=project(x,ground+(aimHeight??height),z);
  const [px,py]=project(p.x,p.y+height,p.z);
  const [left,top,angle]=guidePlacement(sx,sy-22,px,py-22,innerWidth,innerHeight);
  const arrow=$('guideArrow');

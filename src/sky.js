@@ -279,7 +279,7 @@ const sky=(()=>{
   region.strike?.(x,z,radius,kind);skyActors.strike(x,z,radius,kind)
  }
  function arrow(x,z,dx,dz){return region.arrow?.(x,z,dx,dz)||skyActors.arrow(x,z)}
- function dash(contact){region.dash?.(contact);skyActors.dash(contact)}
+ function dash(contact,kind){region.dash?.(contact,kind);skyActors.dash(contact)}
  return {here,advice,apparition,outsideGoal,state,X,Y,index,layer,layerTo,type,code,ground,crosses,open,depth,splitRoom,busy,reset,
   prepare,populate,objective,nav,contact,prompt,tap,go,pass,milestone,say,update,animate,strike,arrow,dash}
 })();

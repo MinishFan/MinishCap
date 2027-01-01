@@ -397,11 +397,12 @@ function* roadPass(e){
  }
  journeyGoal()
 }
-function roadHurt(amount=1,duration=1.5){
+// Some projectiles apply a separate ModHealth after the guarded contact.
+function roadHurt(amount=1,duration=1.5,extra=0){
  if(flippers.diving)return;
  if(room==='h68_0')return townDream.hurt();
  if(sequence||hurt>0||rolling)return;
- roadItems.cancel();hurt=duration;takeHeartDamage(typeof townRent==='undefined'?amount:townRent.guard(amount));sound('linkHurt');cue(hero,'dmg_b');
+ roadItems.cancel();hurt=duration;takeHeartDamage((typeof townRent==='undefined'?amount:townRent.guard(amount))+extra);sound('linkHurt');cue(hero,'dmg_b');
  if(hp<=0){
   enemyLife.revive();
   const [x,y,plane]=roadStart;

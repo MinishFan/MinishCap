@@ -54,7 +54,7 @@ const swordSkills=(()=>{
   else if(flames.here())flameEnemies.dash(contact);
   else if(!mazaal.here()){
    roadEnemies.dash(contact);
-   if(sky.here())sky.dash(contact);
+   if(sky.here())sky.dash(contact,'beam');
    else if(temple.here())templeEnemies.dash(contact);
    else{
     if(windRoute.here()||fortRoute.here()||windCombat.lakeCave())windCombat.dash(contact);

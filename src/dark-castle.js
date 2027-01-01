@@ -92,7 +92,7 @@ const darkCastle=(()=>{
   return !pit(x,z)&&!sky.contact(16*x,16*z)
  }
  function pass(e){for(const a of actors){const gen=a.pass?.(e);if(gen)return gen}}
- const busy=()=>actors.some(a=>a.busy?.());
+ const busy=()=>actors.some(a=>a.busy?.()||a.shocked?.());
  const splitRoom=()=>actors.some(a=>a.splitRoom?.())||!arena&&!film&&landTypes.includes(789);
  function panel(x,z){return (arena?B.panel?.(x,z):P.panel?.(x,z))??type(x,z)===789}
  function* fall(h){
@@ -183,7 +183,7 @@ const darkCastle=(()=>{
   for(const a of actors)a.strike?.(x,z,radius,kind);
   darkItems.strike(x,z,radius,kind)
  }
- function dash(contact){for(const a of actors)a.dash?.(contact)}
+ function dash(contact,kind){for(const a of actors)a.dash?.(contact,kind)}
  function arrow(x,z,dx,dz){return actors.some(a=>a.arrow?.(x,z,dx,dz))}
  function cane(x,z){return actors.some(a=>a.cane?.(x,z))}
  function flame(x,z,r){for(const a of actors)a.flame?.(x,z,r)}

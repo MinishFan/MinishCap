@@ -14,6 +14,7 @@
 !/tests/boots-foliage.test.cjs
 !/tests/game-client.cjs
 !/tests/room-regressions.test.cjs
+!/tests/vaati-boss.test.cjs
 !/tests/pwa.test.cjs
 !/.github/
 !/src/

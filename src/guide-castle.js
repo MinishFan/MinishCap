@@ -6,6 +6,63 @@
 function guideRowOffset(){
  return 16*Math.max(0,...sanctuary.clones.map(c=>c.dx))
 }
+function guideEmptyQuiver(){
+ return dungeon.wind?.arrows===0&&!windCombat.arrows.length
+}
+// Eye hitboxes move with Vaati. The matching split panels always use the
+// original eight offsets, without the height adjustment used for shooting.
+function guideTransfigured(m){
+ if(!m||m.dead)return;
+ if(vaatiBoss.shocked())return {target:[sky.X(),sky.Y()],hint:'Wait for the shock to fade'};
+ if(m.stun)return {target:[m.x,m.y],hint:'Strike Vaati’s exposed eye'};
+ if(vaatiBoss.eyesClosed(m))return {target:[m.x,m.y],hint:'Wait for Vaati’s eyes to open'};
+ if((m.revealed&m.mask)!==m.mask&&guideEmptyQuiver()){
+  const x=sky.X(),y=sky.Y();
+  const arrows=itemDrops.loose.filter(p=>p.id===94).map(p=>[p.actor.position.x*16,p.actor.position.z*16]);
+  const targets=arrows.length?arrows:m.patches.map(p=>[p.x,p.y]);
+  if(!targets.length)return {target:[x,y],hint:'Dodge until dark patches land'};
+  const distance=([u,v])=>(x-u)**2+(y-v)**2;
+  const target=targets.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+  return {target,hint:arrows.length?'Pick up the arrows':'Slash dark patches to find arrows'}
+ }
+ const [first,dx,dy,facing]=({240:[4,0,1,'north'],195:[6,-1,0,'east'],15:[0,0,-1,'south'],60:[2,1,0,'west']})[m.mask];
+ const pads=[],snap=t=>Math.sign(t)*(abs(t)>20?24:8);
+ for(let j=0;j<4;j++){
+  const i=(first+j)%8;
+  if(!(m.revealed&(1<<i))){
+   const [u,v]=vaatiBoss.eyeOffset(i);
+   return {target:[m.x+u,m.y+v],hint:'Shoot the marked eye • V'}
+  }
+  const [a,b]=vaatiBossROM.transfigured.eyes[i];
+  pads.push([176+snap(a),160+snap(b)])
+ }
+ const tile=([u,v])=>(u>>4)+(v>>4)*W;
+ const required=pads.map(tile),copies=sanctuary.clones;
+ if(copies.length!==3){
+  const covered=m.patches.find(p=>required.includes(p.index));
+  if(covered)return {target:[covered.x,covered.y],hint:'Slash to uncover the panel'};
+  const lit=dungeon.sanctuary?.lit||[];
+  if(lit.some(i=>!required.includes(i)))return {target:pads[0],hint:'Release Space and start here'};
+  if(lit[0]===required.at(-1))pads.reverse();
+  return {target:pads.find(p=>!lit.includes(tile(p))),hint:roadItems.splitReady?
+   'Hold Space and follow the panels':'Hold Space to charge on the panel'}
+ }
+ // The last selected panel belongs to Link, including in reverse order.
+ const c=copies[0],last=required.indexOf(c.tile-c.dx-W*c.dz);
+ if(last<0||copies.some(p=>!required.includes(p.tile)))
+  return {target:pads[0],hint:'Roll to dismiss the copies'};
+ // On the southern leg a full sword's reach can push a copy outside
+ // the arena. Close the gap or hold formation until Vaati turns.
+ const [u,v]=vaatiBoss.eyeOffset((first+last)%8);
+ const fits=(x,y)=>x>=4&&y>=4&&x<=W*16-4&&y<=H*16-4;
+ for(let gap=24;gap>=8;gap-=4){
+  const x=m.x+u+gap*dx,y=m.y+v+gap*dy;
+  if(fits(x,y)&&copies.every(p=>fits(x+16*p.dx,y+16*p.dz)))
+   return {target:[x,y],hint:vaatiBoss.redReady(m)?
+    'Face '+facing+' and strike all four eyes':'Hold formation until the eyes open'}
+ }
+ return {target:[sky.X(),sky.Y()],hint:'Wait for Vaati to leave the wall'}
+}
 function guideCastleFireRow(){
  const s=dungeon.dark;
  if(!s||s.escape||stage>=186)return;
@@ -91,21 +148,8 @@ function guideCastle(){
    const dark=m.guards.filter(e=>e.dark);
    return closest(dark.length?dark:m.guards)||point(m)
   }
+  if(m.form===2)return guideTransfigured(m).target;
   if(m.stun)return point(m);
-  if(m.form===2){
-   // Follow each red eye as the boss moves. The same clockwise order
-   // defines its four corresponding panels around the central square.
-   const [first,dx,dy]=({240:[4,0,1],195:[6,-1,0],15:[0,0,-1],60:[2,1,0]})[m.mask];
-   const eyes=vaatiBossROM.transfigured.eyes,pads=[];
-   const snap=t=>Math.sign(t)*(abs(t)>20?24:8);
-   for(let j=0;j<4;j++){
-    const i=(first+j)%8,[a,b]=eyes[i];
-    if(!(m.revealed&(1<<i)))return [m.x+a,m.y+b];
-    pads.push([176+snap(a),160+snap(b)])
-   }
-   const [a,b]=eyes[(first+3)%8];
-   return split(pads,[m.x+a+24*dx,m.y+b+24*dy])
-  }
   if(r.area===138)return m.inner.won?[152,211]:point(m.inner.eyes[0]);
   const flipped=m.flipped.findIndex(Boolean);
   if(tiny&&flipped>=0)return [m.hands[flipped].x,m.hands[flipped].y+2];

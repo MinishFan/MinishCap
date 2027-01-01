@@ -210,7 +210,7 @@ const fortEnemies=(()=>{
  }
  function hitTarget(p,seen,plane){
   if(plane)return palacePuzzles.boomerang(p,seen)||palaceEnemies.boomerang(p,seen);
-  if(darkCastle.here())return darkEnemies.boomerang(p,seen);
+  if(darkCastle.here())return vaatiBoss.boomerang(p)||darkEnemies.boomerang(p,seen);
   if(stage===25&&boomerangRescue(p,seen)||room==='returnTown'&&townCucco.missile(p,seen))return true;
   // The Fortress, Temple and several overworld rooms mix local actors
   // with the shared road and wind combat rosters.
