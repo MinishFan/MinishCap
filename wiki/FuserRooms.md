@@ -40,8 +40,18 @@ The test starts at selected local positions with late equipment and story flags.
 
 The test also walks the three round trips, reloads the lamp reveal and the flipped jar, shrinks and grows, checks both bomb trades and leaves one Remote Bomb armed for 310 frames before detonation. Repeated interactions and reloads check for duplicate bottles, shells, Rupees and trophies.
 
+## Tingle Trophy
+
+After all 100 Kinstone fusions, ask Tingle, Ankle, Knuckle or David Jr. for a count. If you get a greeting first, talk again. Link raises a gold statuette with a pointed hood, spiral cheeks, a clock pendant and a **100** plaque. You can see it again under **Inventory → Story items**. The Kinstone Bag keeps its own icon and count.
+
+The [handoff](../src/fuser-rooms.js) and [Inventory](../src/inventory.js) use the same [Tingle Trophy model](../src/tingle-trophy-data.js). The figure follows the supplied raised-arm pose and balances on one foot. The base incorporates the chamfered top of `ObjHorseNeckPedestal` from Link’s Awakening. The mesh uses 1,984 triangles and one material. A reflection texture keeps the gold highlights visible at both sizes. The award sits clear of Ezlo’s beak at the 47° camera angle. Existing saves use the same `tingleTrophy` flag.
+
+The local checks used prepared fusion counts. `node proof/src/percy-play-quest.cjs` checked 99 and 100 matches, item message `5:149`, reload and repeat visits. `node proof/src/tingle-roster.cjs final` checked all four handoffs. `node proof/src/tingle-review.cjs after` compared the two Story item portraits at 1280 × 768 and 390 × 844 in a desktop browser.
+
+The local Blender generator is `proof/src/tingle-trophy.py`. The editable model and GLB stay in `proof/assets/BlenderModels/TingleTrophy/` and the matched views in `proof/src/tingle-review/`.
+
 ## Comparison
 
-`node src/fuser-rooms-review.cjs` pairs the original USA backgrounds with the game camera. The backgrounds supply the left panels only. Percy and the disguised resident use the existing Echoes of Wisdom festival models. The supplied banks lack dedicated Tingle and dog actors, so the siblings use the weighted Link’s Awakening quadruplet rig and clothing tints. The trophy uses a gold-tinted version of that rig. Stockwell’s dog uses the existing refitted Fox. The exposed Moblin uses the Moblin Spear model.
+`node src/fuser-rooms-review.cjs` pairs the original USA backgrounds with the game camera. The backgrounds supply the left panels only. Percy and the disguised resident use the existing Echoes of Wisdom festival models. The supplied banks lack dedicated Tingle and dog actors, so the siblings use the weighted Link’s Awakening quadruplet rig and clothing tints. Stockwell’s dog uses the existing refitted Fox. The exposed Moblin uses the Moblin Spear model.
 
 *Four houses and Tingle’s field position, USA backgrounds beside the rendered game* (`proof/src/fuser-rooms-comparison.png`)

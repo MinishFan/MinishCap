@@ -27,11 +27,15 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
  geo.setIndex(new T.BufferAttribute(new Uint16Array(raw64(idx)),1));geo.computeVertexNormals();
  if(animated)skinAttributes(key,name,geo);
  if(!materials[id]){
- // The mirror's albedo is black. LA supplies a separate sphere map
- // for the polished face, sampled in view space as the shield turns.
- materials[id]=id==='MI_shieldBMirror_alb'
-  ?new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
-  :new T.MeshStandardMaterial({map:albedoMap(maps[id]),alphaTest:.36,side:T.DoubleSide,roughness:.72});
+ if(id==='MI_shieldBMirror_alb'){
+  // LA supplies a sphere map for the mirror. Its albedo is black.
+  materials[id]=new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
+ }else if(id==='trophyGold'){
+  // Keep the engraved details under the same gold reflections in both views.
+  materials[id]=new T.MeshMatcapMaterial({map:albedoMap(maps[id]),matcap:albedoMap(maps.goldReflection),side:T.DoubleSide})
+ }else{
+  materials[id]=new T.MeshStandardMaterial({map:albedoMap(maps[id]),alphaTest:.36,side:T.DoubleSide,roughness:.72})
+ }
  if(typeof daylight!=='undefined')daylight.prop(materials[id],key,id)
  // Let the sculpted Elements keep their own colors in dark chambers.
  // The colored glaze and the cut crystal chips share the scene lights.

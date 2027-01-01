@@ -48,7 +48,7 @@ const backpack=(()=>{
    const hat=preview.ezlo.clone();hat.rotation.y=-.12;return hat
   }
   const itemModel=asset(item.model,new T.Group());
-  if(item.id==='piece'||isBottle(item.id))return itemModel;
+  if(item.id==='piece'||item.id==='tingleTrophy'||isBottle(item.id))return itemModel;
   itemModel.rotation.y=-.23;
   itemModel.rotation.z=['hilt','sword','cane'].includes(item.id)?-.78:-.18;
   return itemModel
@@ -410,7 +410,7 @@ const backpack=(()=>{
    items.push({id:'spin',owned:true,model:'TigerScroll',name:learned.length===1?'Tiger Scroll · Spin Attack':'Tiger Scrolls · '+learned.length,
     detail:learned.length===1?'Hold Space or Slash until the sword flashes, then release to strike in all directions.':learned.join(' · ')})
   }
-  if(r.tingleTrophy)items.push({id:'tingleTrophy',owned:true,model:'KinstoneBag',name:'Tingle Trophy',detail:'Awarded by Tingle for all 100 Kinstone fusions.'});
+  if(r.tingleTrophy)items.push({id:'tingleTrophy',owned:true,model:'TingleTrophy',name:'Tingle Trophy',detail:'Awarded by Tingle for all 100 Kinstone fusions.'});
   if(r.grip)items.push({id:'grip',owned:true,model:'GripRing',name:'Grip Ring',detail:'Walk onto the dotted climbing walls on Mt. Crenel.'});
   if(r.bean)items.push({id:'bean',owned:true,model:'LotusLeaf',name:'Green bean',detail:'Plant the bean in the hole on Mt. Crenel’s Base.'});
   for(const id of bootsQuest.bottles){

@@ -24,9 +24,9 @@ const fuserRooms=(()=>{
   face(p,hero);yield* townSpeech(p,id>>8,id&255,left);
   if(i===8&&!r.tingleTrophy){
    r.allFusions=r.tingleTrophy=true;
-   const trophy=asset(tingleModel,hero,0,.24,.92,1.8);
-   trophy.traverse(m=>{if(m.isMesh)shrineTint(m,0xffd66c,0x9c590a)});
-   yield* item(149,tingleModel,undefined,trophy)
+   // Project the whole plinth above Ezlo's beak during the item pose.
+   const trophy=asset('TingleTrophy',hero,0,-.91,1.33);
+   yield* item(149,trophy.name,undefined,trophy)
   }
   u.report=!u.report;r.tingleTalked=true;p.rotation.y=0;saveGame()
  }
