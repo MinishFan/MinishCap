@@ -286,3 +286,5 @@ After cutscenes, check scenery, trees, NPCs and living enemies at the first play
 In Vaati’s Wrath, keep the shrinking stone visible at the top left of the platform at (48,40) from the start. Use that position for collision, Shrink, Grow, the Easy arrow and the arm’s protected area. Mark the opening in each overturned palm and keep tiny Link visible as he enters. Check walking and tapping into both arms, the south exits and growth at the stone. Preserve the USA arm transfer offsets and timers.
 
 Keep the Great Fairy visible over the pool at Mt. Crenel, in Minish Woods and in Royal Valley. Check the entrance, dialogue and repeat healing on desktop and phones, including when Link backs away after throwing a bomb. Preserve the USA event at (120,72) and restore the normal camera and room title when she leaves.
+
+Show one Kinstone Bag for all unspent ordinary and golden halves. Track the Wind Ruins passage as a world event triggered by the three statue fusions. Keep the passage open and spent pieces out of the bag after reload.

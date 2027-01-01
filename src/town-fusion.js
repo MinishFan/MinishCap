@@ -33,6 +33,20 @@ const townFusion=(()=>{
   for(let id=1;id<=100;id++)if(done(id))n++;
   return n
  }
+ // The bag lists pieces still in hand. The tutorial and golden matches
+ // keep their own story records so they cannot spend ordinary halves.
+ function bag(){
+  const {road,flame,wind,sky}=dungeon;
+  const starter=!!road?.kinstone&&!road.fused;
+  const regular=(road?.cavePieces?.length||0)+(flame?.kinstones?.length||0)+Number(starter);
+  // Castor Wilds keeps the chest flags after the statues take the pieces.
+  // Cloud Tops removes each spent piece from its array immediately.
+  const wilds=wind?.opened?0:[6,7,8].filter(id=>wind?.pieces?.[windFusionData[id].piece]&&!done(id)).length;
+  const royal=!!sky?.gustaf&&!sky.source;
+  const clouds=sky?.cloud?.pieces?.length||0;
+  const golden=wilds+Number(royal)+clouds;
+  if(road?.kinstone||regular||golden)return {held:regular+golden,golden,starter,wilds,royal,clouds}
+ }
  function count(piece){
   return [dungeon.road?.cavePieces,dungeon.flame?.kinstones].reduce((n,b)=>n+(b?.filter(i=>i===piece).length||0),0)
  }
@@ -339,5 +353,5 @@ const townFusion=(()=>{
   townGolden.populate();townLilies.populate();townButterfly.populate()
  }
 
- return {identify,offer,match,count,give,award,chestPiece,done,total,claimed,claim,populate,tiles,tick,fuse,get target(){return target}}
+ return {identify,offer,match,count,give,award,chestPiece,done,total,bag,claimed,claim,populate,tiles,tick,fuse,get target(){return target}}
 })();

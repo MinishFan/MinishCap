@@ -329,3 +329,56 @@ test('Carlov’s No. 064 displays four siblings as a single collectible', () => 
   assert.deepEqual(outfit(live), fieldColors);
   assert.equal(townGames.pool().owned.size, count + 1);
 });
+
+test('One Kinstone Bag counts unspent halves separately from Wind Ruins progress', () => {
+  const {townFusion, placeAt, hero} = run('({townFusion, placeAt, hero})');
+  game.startChapter({room: 'wilds', x: 112, y: 890, stage: 88, dungeon: {
+    earth: true, fire: true, elderReported: true, jar: true,
+    road: {progress: 88, kinstone: true, fused: true, cavePieces: [110, 110]},
+    flame: {cane: true, kinstones: [114]},
+    wild: {reunion: true, takeover: true, boots: true, crossed: true},
+    wind: {bow: true, arrows: 30, pieces: {106: true, 107: true, 108: true}}
+  }});
+  function check(matched) {
+    const {held, golden} = townFusion.bag();
+    assert.deepEqual([held, golden], [6 - matched, 3 - matched]);
+    assert.equal(townFusion.total(), 1 + matched);
+    assert.equal(!!run('dungeon.wind.opened'), matched === 3);
+    assert.equal(townFusion.count(110), 2);
+    assert.equal(townFusion.count(114), 1);
+  }
+  // Cancel once, then match the middle, right and left statues in that order.
+  check(0);
+  for (const [x, cancel, matched] of [[112, true, 0], [112, false, 1], [160, false, 2], [64, false, 3]]) {
+    placeAt(hero, x, 890);
+    assert.equal(run('nearest(); near?.userData.name'), 'Fuse Kinstones');
+    press('e');
+    assert.equal(run('dialog?.id'), 'choice');
+    run('dialog').select(Number(cancel));
+    run('ack = true');
+    for (let i = 0; i < 900 && run('!!sequence'); i++) step(1);
+    assert.ok(!run('sequence'));
+    check(matched);
+  }
+  reload();
+  check(3);
+  assert.ok(run('windROM.changes.wilds.rock.every(({x,y}) => valid(x+.5,y+.5))'));
+});
+
+test('The Kinstone Bag also includes the starter, royal and Cloud Tops pieces', () => {
+  enter('field', 952, 298);
+  const {road, sky} = run('dungeon'), fusion = run('townFusion');
+  assert.equal(fusion.bag(), undefined);
+  road.kinstone = true;
+  assert.equal(fusion.bag().held, 1);
+  road.fused = true;
+  assert.equal(fusion.bag().held, 0);
+  sky.gustaf = true;
+  sky.source = false;
+  assert.equal(fusion.bag().golden, 1);
+  sky.source = true;
+  assert.equal(fusion.bag().held, 0);
+  sky.cloud = {pieces: [102, 103], flags: {pair1: true}};
+  assert.equal(fusion.bag().golden, 2);
+  assert.equal(fusion.bag().held, 2);
+});

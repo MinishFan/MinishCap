@@ -2,6 +2,12 @@
 
 [Town walkthrough](Town.md) · [Games and rewards](TownGames.md) · [All 100 fusion IDs and test coverage](OptionalFusions.md) · Town comparisons (`proof/src/town-fusion-comparison.png`) · Field comparisons (`proof/src/town-fusion-rewards.png`)
 
+## Kinstone Bag
+
+Open **Inventory → Story items** and select the **Kinstone Bag**. The number on the bag counts every unspent half, including the Hurdy-Gurdy Man’s first piece and all golden pieces. The heading tracks completed fusions out of 100. For example, **4 pieces (3 golden)** means you have one ordinary half and three golden halves.
+
+The bag points you to the matching [Castor Wilds statues](WindFusion.md#opening-the-southern-passage), the stone door in Veil Falls or the pinwheels in Cloud Tops. Each match uses only its own half. You keep the same bag when it’s empty.
+
 ## Finding partners
 
 Complete the Hurdy-Gurdy Man’s first match on the south bridge. When a resident shows a Kinstone half, stand near them and press **←** or tap **Fuse**. Use **Interact** for ordinary conversation. For animals and Minish partners, shrink first. The usual conversation choices are still available for the carpenter and the three Oracles at the inn.
@@ -27,13 +33,17 @@ After Stamp’s scene, the carpenter’s visit to Mutoh or Gorman’s postgame c
 
 The importer (`proof/src/town-fusion.py`) reads 109 actor records covering 59 town and connected-room partner IDs plus one ranch partner. It reads the 18 shared matches at `0xCA11C`, eight piece shapes, original halves and completed sprites, and 37 world-event records including the tutorial, rental events and Borlov’s external unlock. The [runtime](../src/town-fusion.js) uses the USA minimum progress, willingness percentage, offer sequence and three dialogue references for each partner. Groups 13 and 71 supply the conversations. Stamp and the merchant use group 14 in their arrival scenes. The extended importer (`proof/src/fuser.py`) supplies the full 119 partner rows, all 100 event headers and 51 further actor records, including delayed NPCs, walls and Scrubs. The matching code restores the original speaker after a remote scene rebuilds the room. The browser uses its own random stream.
 
-Both cave and Cave of Flames pieces count toward the bag. Opened chests and claimed rewards survive reloads. Marcy’s queue checks the eight skill slots at `0xD64F8` and delivers one available issue per visit. Spin Attack is the learned scroll on the current story route. Later issues were checked with additional skills set in the test.
+The inventory reads ordinary pieces from the road and Cave of Flames collections. It checks each Castor Wilds chest against its statue and counts King Gustaf’s piece until the Veil Falls door opens. Cloud Tops already removes each matched piece from its collection. Existing saves need no conversion.
+
+Marcy’s queue checks the eight skill slots at `0xD64F8` and delivers one available issue per visit. Spin Attack is the learned scroll on the current story route. Later issues were checked with additional skills set in the test.
 
 The game applies the recorded terrain changes at the ranch, South Hyrule Field, Trilby Highlands, Lake Hylia and Minish Woods. The thorn pairs use the two original partial collision tiles. Chests on connected maps use the USA reward and coordinates. See [Optional Kinstones](OptionalFusions.md) for all 100 IDs, the extra rooms and the scope of the destination checks.
 
 After match 15 the South Hyrule Field teleporter at (584,264) leads to [Wind Tribe Tower](CloudTops.md#wind-tribe-and-gregal) at (184,88). Visit before reaching the tower from Cloud Tops to help Gregal. For match 25, return to Nayru from global progress 7 after the rental match and bring piece 111. Her [Royal Valley butterfly](OptionalFusions.md#joy-butterfly-in-royal-valley) grants faster swimming.
 
 ## Verification
+
+Eleven checkpoints from a completed adventure were checked at 1280 × 768 and 390 × 844. Each showed one bag. Matching the three statues brought the count from four pieces down to one. The final save showed 96 pieces, 100 completed fusions and the Tingle Trophy.
 
 With `PICORI_RELEASE` pointing to `src`, the local `proof/src/fusion-cast-test.cjs` compared 25 returns with fresh room loads. The checks cover visible actors, solid objects, enemy records and scenery, allowing the scripted follow-up conversations for Percy, the carpenter and the Oracles. They include the seven Goron reveals and five beanstalks. The previews left the visit flags for Goron Cave and Veil Falls Top unset.
 

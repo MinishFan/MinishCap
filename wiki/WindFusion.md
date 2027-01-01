@@ -12,7 +12,7 @@ Find three golden Kinstones in Castor Wilds. Each fits one statue in the southwe
 | South | (120, 40) | 107 | Middle at (112, 852) | 7 |
 | Central cave through the Darknut hall | (136, 104) | 108 | Right at (160, 852) | 8 |
 
-Each successful fusion shakes the statue and cracks the barrier at (40, 936). The third opens the south exit to the Wind Ruins. A piece cannot be spent twice. Each chest and each statue keeps its own state through saves.
+Each successful fusion takes one golden half from the [Kinstone Bag](TownFusions.md#kinstone-bag), shakes the statue and cracks the barrier at (40, 936). The third opens the south exit to the Wind Ruins. Opening the passage is a world event. Only the three statue matches count toward the 100 fusions. The chests stay open after reload and their spent pieces stay out of the bag.
 
 ## The guardian’s chest
 
@@ -38,4 +38,6 @@ The save tracks acquired piece IDs in `dungeon.wind.pieces`, completed fusion ID
 
 ## Verification
 
-`node src/wind-fusion-test.cjs` checks travel both ways through the three cave entrances, both stair transfers, seven chest rewards, the Darknut introduction and fight, reloads during and after the fight, cancellation, out-of-order fusions, restored exit cells, the Forest Minish reply and all three Pieces of Heart.
+`node --run test` checks cancellation, then matches statues 7, 8 and 6 in that order. It verifies the bag count after each choice and checks that all three ordinary pieces remain and the exit stays walkable after reload.
+
+With `PICORI_RELEASE` set to the absolute path of `src`, `node proof/src/wind-fusion-test.cjs` checks travel both ways through the three cave entrances, both stair transfers, seven chest rewards, the Darknut introduction and fight, reloads during and after the fight, cancellation, out-of-order fusions, restored exit cells, the Forest Minish reply and all three Pieces of Heart.

@@ -326,6 +326,22 @@ const backpack=(()=>{
   counter.className='invStock';counter.textContent=amount;slot.append(counter)
  }
 
+ function bagDetail({held,golden,starter,wilds,royal,clouds},fusions){
+  const stock=held+(held&&golden===held?' golden':'')+(held===1?' piece':' pieces')+
+   (golden&&held!==golden?' ('+golden+' golden)':'')+'. ';
+  if(fusions===100)return stock+(dungeon.road.tingleTrophy?'You earned the Tingle Trophy.':'Ask Tingle or his brothers for a count to claim your trophy.');
+  if(starter)return stock+'Press ← or E beside the Hurdy-Gurdy Man to fuse.';
+  if(!held)return 'Your bag is empty. Find pieces in chests and by cutting grass.';
+  if(!golden)return stock+'Press ← or tap Fuse beside a partner showing a matching half.';
+  const places=[];
+  if(wilds)places.push('Castor Wilds');
+  if(royal)places.push('Veil Falls');
+  if(clouds)places.push('Cloud Tops');
+  if(places.length>1)return stock+'Fuse in '+places.join(' or ')+'.';
+  const target=wilds?'statues':royal?'stone door':'pinwheels';
+  return stock+'Press E at the '+places[0]+' '+target+'.'
+ }
+
  function showItems(){
   // The Scrub's apology starts stage 15. Potho takes the delivery
   // sword only at the garden ceremony, before USA message 16:54.
@@ -354,12 +370,7 @@ const backpack=(()=>{
    {id:'lantern',owned:dungeon.temple?.lantern,model:'FlameLantern',name:'Flame Lantern',detail:'Press L to light the lantern. Face ice, a wick or a web to set it alight.'},
    {id:'fire',owned:dungeon.fire,model:'FireElement',name:'Fire Element',detail:'The element recovered from the Cave of Flames.'}
   ];
-  const cloud=dungeon.sky?.cloud;
-  if(cloud?.pieces?.length)items.push({id:'cloudPieces',owned:true,model:'KinstoneBag',name:'Cloud Tops Kinstones × '+cloud.pieces.length,
-   detail:'Match these pieces at the pinwheels in Cloud Tops.'});
-  if(cloud?.arrow)items.push({id:'lightArrow',owned:true,model:'ItemArrow',name:'Light Arrow',detail:'A gift from Gregal of the Wind Tribe.'});
-  if(dungeon.sky?.gustaf&&!dungeon.sky.source)items.push({id:'royalPiece',owned:true,model:'KinstoneBag',name:'Golden Kinstone',
-   detail:'King Gustaf’s piece. Find its match at the source of the flow in Veil Falls.'});
+  if(dungeon.sky?.cloud?.arrow)items.push({id:'lightArrow',owned:true,model:'ItemArrow',name:'Light Arrow',detail:'A gift from Gregal of the Wind Tribe.'});
   if(dungeon.sky?.valley?.key===1)items.push({id:'graveKey',owned:true,model:'ItemSmallKey',name:'Graveyard Key',
    detail:'Take the key to Dampé at the graveyard gate.'});
   if(fire.cane)items.push({id:'cane',owned:true,model:'ItemMagicRod',name:'Cane of Pacci',
@@ -391,19 +402,17 @@ const backpack=(()=>{
    detail:'Equip the Ocarina and press H to play. Play outdoors at full size to call Zeffa and fly to an activated Wind Crest.'});
   if(wind?.bow)items.push({id:'bow',owned:true,model:'ItemBow',name:'Bow · '+wind.arrows+' / '+[30,50,70,99][wind.quiver||0],
    detail:'Face your target and press V to shoot. Aim for an Eyegore’s open eye.'});
-  const gold=[106,107,108].filter(k=>wind?.pieces?.[k]),matches=[6,7,8].filter(k=>wind?.fused?.[k]);
-  if(gold.length)items.push({id:'golden',owned:true,model:'KinstoneBag',name:'Golden Kinstones × '+(gold.length-matches.length),
-   detail:matches.length===3?'All three statues have been matched. The path to Wind Ruins is open.':
-   matches.length+' of 3 statues matched. Visit the guardians in southwest Castor Wilds and press E to fuse.'});
   if(w?.ranchKey)items.push({id:'ranchKey',owned:true,model:'ItemSmallKey',name:'Lon Lon Ranch Key',detail:'Return the lost key to Talon outside the ranch house.'});
   if(w?.mushroom)items.push({id:'wake',owned:true,model:'ItemSleepyMushroom',name:'Wake-up Mushroom',detail:'Take it to Rem in the shoe shop in Hyrule Town.'});
   if(w?.boots)items.push({id:'boots',owned:true,model:'ItemPegasusBoots',name:'Pegasus Boots',detail:'Hold Shift while moving to charge and dash. Start on dry ground before crossing the swamp.'});
   if(r.bag)items.push({id:'bombs',owned:true,model:'BombBag',name:(r.remoteBombs?'Remote Bombs':'Bomb Bag')+' · '+r.bombs+' / '+bombCapacity(r),
    detail:r.remoteBombs?'Set a bomb and press B again to detonate it. Visit Belari to change bomb types.':'Press B to carry a lit bomb, then B again to throw. Shift + B sets it down. Move away before it explodes.'});
-  const pieces=(fire.kinstones?.length||0)+(r.cavePieces?.length||0);
-  if(r.kinstone||pieces)items.push({id:'kinstones',owned:true,model:'KinstoneBag',name:'Kinstone Bag · '+townFusion.total()+'/100',
-   detail:pieces?'Your bag holds '+pieces+' Kinstone '+(pieces===1?'piece.':'pieces.')+' Press ← or tap Fuse beside a partner showing a matching half.':
-    r.fused?'Your first match opened the tree in South Hyrule Field.':'Stand by the Hurdy-Gurdy Man and press ← or E to fuse your pieces.'});
+  const bag=townFusion.bag();
+  if(bag){
+   const fusions=townFusion.total();
+   items.push({id:'kinstones',owned:true,model:'KinstoneBag',name:'Kinstone Bag · '+fusions+'/100 fusions',
+    detail:bagDetail(bag,fusions)})
+  }
   if(r.spin){
    const names=['Spin Attack','Rock Breaker','Dash Attack','Down Thrust','Roll Attack','Sword Beam','Peril Beam','Great Spin','Fast Spin','Fast Split','Long Spin'];
    const learned=names.filter((name,i)=>!i||r.skills?.[i]);
@@ -467,6 +476,7 @@ const backpack=(()=>{
     }else if(id==='bow')badge(slot,wind.arrows);
     else if(id==='bombs')badge(slot,r.bombs);
     else if(id==='shell')badge(slot,dungeon.shells);
+    else if(id==='kinstones'&&bag.held)badge(slot,bag.held);
     else if(isBottle(id)&&wildTown.milkCount(id))badge(slot,wildTown.milkCount(id));
     else if(isBottle(id)&&townRent.bottled(id))badge(slot,'✦');
     slot.onfocus=()=>describe(item);
