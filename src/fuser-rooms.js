@@ -2,8 +2,10 @@
 const fuserRooms=(()=>{
  const R=fuserRoomsROM;
  const names=['Tingle','Ankle','Knuckle','David Jr.'];
- const hues=[0x88fa71,0xd18aff,0x71bfff,0xffffff];
- const tingleModel='NpcQuadrupletGreen';
+ // Suit and shorts use the USA palette order 71, 74, 73, 72. Shade the
+ // shared cloth separately from the face, hands and blue clock pendant.
+ const colors=[[0x43c540,0xde2929],[0xde5aef,0xbd00c5],[0x42b5ff,0x1839da],[0xf5f3ed,0xad820f]];
+ const outfits=[];
  const percy=()=>dungeon.road.percy??={};
  const siblings=new Set(['field','ranch','trilby','lake']);
  const intro=new Set([0xf2ec4,0xda5c4,0xf618c,0xf62a4,0xf6304,0xf63e4,0xf6504,0xf6564,0xf6584]);
@@ -28,15 +30,31 @@ const fuserRooms=(()=>{
    const trophy=asset('TingleTrophy',hero,0,-.91,1.33);
    yield* item(149,trophy.name,undefined,trophy)
   }
-  u.report=!u.report;r.tingleTalked=true;p.rotation.y=0;saveGame()
+  u.report=!u.report;r.tingleTalked=true;saveGame()
+ }
+ function siblingRecord(id){
+  if(!siblings.has(id))return;
+  const e=R.roster[id][0],progress=townRoute.progress();
+  if(progress<=3||e.type&&!dungeon.road.tingleTalked||e.flags&&!(e.flags&(1<<progress)))return;
+  return e
  }
  function sibling(){
-  const e=R.roster[room][0],t=e.type,progress=townRoute.progress();
-  if(progress<=3||t&&!dungeon.road.tingleTalked||e.flags&&!(e.flags&(1<<progress)))return;
-  // No Tingle rig in the supplied banks. Use LA's weighted quadruplet
-  // and its own motion. Tint only the clothing, never the eyes or face.
-  const p=bind(roadActor(names[t],tingleModel,e,1.39,tingle),e,59+t);
-  p.traverse(m=>{if(m.isMesh&&m.name.startsWith('body_'))shrineTint(m,hues[t],0x080808)})
+  const e=siblingRecord(room);
+  if(!e)return;
+  const t=e.type;
+  const p=bind(roadActor(names[t],'TingleSibling',e,1.39,tingle),e,59+t);
+  // AddInteractableWhenBigFuser gates both talking and matching.
+  p.userData.approach=()=>!tiny;
+  const outfit=outfits[t]??=new Map();
+  for(const part of p.children){
+   if(part.name!=='suit'&&part.name!=='shorts')continue;
+   if(!outfit.has(part.name)){
+    const material=part.material.clone();
+    material.color.setHex(colors[t][part.name==='suit'?0:1]);
+    outfit.set(part.name,material)
+   }
+   part.material=outfit.get(part.name)
+  }
  }
  function* trade(p){
   const r=dungeon.road,remote=!!r.remoteBombs;
@@ -154,7 +172,7 @@ const fuserRooms=(()=>{
    const addr=p.userData.rom;
    if(intro.has(addr))p.userData.fuser=addr===0xda5c4?72:addr===0xf2ec4?1:townFusion.identify({addr})
   }
-  if(siblings.has(room))sibling();
+  sibling();
   if(room==='belari'&&townFusion.done(28)){
    const p=people.find(o=>o.userData.rom===0xdb3a0);
    if(p)npc(p,()=>trade(p))
@@ -343,5 +361,5 @@ const fuserRooms=(()=>{
  heartRooms.register({...R,hosts:['trilby','lake','woodCenter','westernWood'],transfer,update,prepare,floor,art,objective,
   labels:{h36_17:['Percy’s Treehouse','TRILBY HIGHLANDS',7],h34_8:['Percy’s House','WESTERN WOOD',7],
    h34_20:['Stockwell’s House','LAKE HYLIA',7]}});
- return {populate,cutaway}
+ return {populate,cutaway,siblingRecord}
 })();

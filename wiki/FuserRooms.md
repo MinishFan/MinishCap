@@ -40,6 +40,30 @@ The test starts at selected local positions with late equipment and story flags.
 
 The test also walks the three round trips, reloads the lamp reveal and the flipped jar, shrinks and grows, checks both bomb trades and leaves one Remote Bomb armed for 310 frames before detonation. Repeated interactions and reloads check for duplicate bottles, shells, Rupees and trophies.
 
+## Tingle and his brothers
+
+Approach at normal size to talk or fuse. To see the entire dance, leave the Kinstone choice open. Tingle throws confetti from each hand, spins, then flips through a larger burst. Ankle, Knuckle and David Jr. crouch and sway. You can choose immediately. Cancelling leaves the offer and the matching piece available.
+
+| Brother | Suit and shorts | USA position in pixels | First match | With Magical Boomerang |
+|---|---|---|---|---|
+| Tingle | Green and red | South Hyrule Field (952, 280) | 89 | 13 |
+| Ankle | Purple and magenta | Lon Lon Ranch (184, 264) | 64 | — |
+| Knuckle | Light blue and deep blue | Trilby Highlands (184, 120) | 77 | — |
+| David Jr. | White and golden brown | Lake Hylia (328, 264) | 90 | 69 |
+
+The [shared model](../src/tingle-siblings-data.js) uses the trophy’s pointed hood, ears, spiral cheeks, nose, goatee and clock. The supplied banks lack a dedicated Tingle model. The torso, hands, legs, skin weights and 36-bone skeleton come from the Link’s Awakening quadruplet. Each sibling uses 1,974 triangles and three materials. Only the suit and shorts change color. The eyelids and mouth move independently during greetings and reports.
+
+The [room code](../src/fuser-rooms.js) reads each original actor record. The siblings start facing south and check for normal-size Link every 16 ticks within 40 pixels on each axis. That distance controls facing. The usual close-range check still controls interaction. Where decorative rocks covered a sibling, the scenery now uses the low cut stump from Ankle’s ledge while the sibling is present. The USA ground and collision data stay in place.
+
+The [fusion poses](../src/tingle-fusion.js) follow USA animation 10 for Tingle and animation 6 for his brothers. The former runs for 313 ticks with confetti cues at 31, 94 and 213. The latter repeats every 56 ticks. The poses move the skeleton and leave the interaction point fixed. The dance ends when the pair disappears.
+
+### Verification
+
+* `node proof/src/tingle-siblings-rom.cjs` checked the four actor records, palette assignments, 36 message references and both animation sequences against the supplied USA cartridge image.
+* The [room regression](../tests/room-regressions.test.cjs) checks the first greeting, facing, collision, ground underfoot, size restriction and cancellation for all four. It then starts at 99 matches and completes David Jr.’s fusion to check the one-time award across reloads.
+* The 47° browser comparisons used prepared story states. Across all four locations, 12,996 sampled positions gave the same collision and contact results before and after the change. The local comparison sheets are in `proof/src/tingle-siblings-review/`. The rig check in `proof/src/tingle-siblings-rig/` covered two complete loops, cancellation and restoring the normal pose.
+* The local Blender generator is `proof/src/tingle-siblings.py`. The client loads the generated model directly and shares the existing motion tracks. To rebuild the editable lineup, run `tracks.cjs` with Node and then `lineup.py` with Blender from `proof/src/tingle-siblings-rig/`. Open `proof/assets/BlenderModels/TingleSiblings/TingleSiblings.blend` for idle poses at frame 1, speech at 161 and pairing at 231. The game times mouth movement to each line and draws the confetti and turn trail separately.
+
 ## Tingle Trophy
 
 After all 100 Kinstone fusions, ask Tingle, Ankle, Knuckle or David Jr. for a count. If you get a greeting first, talk again. Link raises a gold statuette with a pointed hood, spiral cheeks, a clock pendant and a **100** plaque. You can see it again under **Inventory → Story items**. The Kinstone Bag keeps its own icon and count.
@@ -52,6 +76,6 @@ The local Blender generator is `proof/src/tingle-trophy.py`. The editable model 
 
 ## Comparison
 
-`node src/fuser-rooms-review.cjs` pairs the original USA backgrounds with the game camera. The backgrounds supply the left panels only. Percy and the disguised resident use the existing Echoes of Wisdom festival models. The supplied banks lack dedicated Tingle and dog actors, so the siblings use the weighted Link’s Awakening quadruplet rig and clothing tints. Stockwell’s dog uses the existing refitted Fox. The exposed Moblin uses the Moblin Spear model.
+`node proof/src/fuser-rooms-review.cjs` pairs the original USA backgrounds with the game camera. The backgrounds supply the left panels only. Percy and the disguised resident use the existing Echoes of Wisdom festival models. Stockwell’s dog uses the existing refitted Fox. The exposed Moblin uses the Moblin Spear model.
 
 *Four houses and Tingle’s field position, USA backgrounds beside the rendered game* (`proof/src/fuser-rooms-comparison.png`)

@@ -10,6 +10,7 @@ The paired views (`proof/src/town-cast-motion.png`) show version 34 on the left 
 | Town and houses | Nearby residents look toward Link on the same level. Children greet him at different times. Expressions and gestures settle between speakers. |
 | Dojos and Wind Tribe | Trainers acknowledge Link before their scripted demonstrations. The tower residents use their own clothing shades, listening and speaking motions. Gregal keeps his resting pose. |
 | Minish routes | Colored leaf coats distinguish homes. The inhabitants still stand on their original worktops and paths. |
+| [Tingle and his brothers](FuserRooms.md#tingle-and-his-brothers) | Each turns toward nearby full-size Link and gestures while speaking. During Kinstone pairing, Tingle throws confetti, spins and flips. His brothers crouch and sway. |
 | Ranch and workshops | Malon uses a second speaking motion. Epona turns her head and swishes her tail. Cows chew and flick their ears. Syrup looks down while mixing. Rem keeps his sleep, wake and work sequences. |
 | Pets and poultry | Dogs wag faster as Link approaches. Cats have a slower tail sweep. Ears twitch independently. Chicks and Cuccos dip their heads when idle. Lift, flight, landing and attack cues take priority. |
 

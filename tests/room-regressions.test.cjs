@@ -175,3 +175,105 @@ test('An aimed Boomerang defeats the Red Wisp before it can curse Link', () => {
   reload();
   assert.ok(!game.skyActors.foes.some(a => a.id === 52));
 });
+
+test('Tingle and his siblings animate at their USA positions and share one trophy', t => {
+  const {sceneFor, populateJourney, townFusion, valid, T} = run('({sceneFor, populateJourney, townFusion, valid, T})');
+  // The headless client omits Inventory, which draws the fusion reveal map.
+  run('globalThis.mapGraphic = () => ""');
+  t.after(() => run('delete globalThis.mapGraphic'));
+  function interact(key = 'e', onChoice) {
+    press(key);
+    const pages = new Set();
+    for (let i = 0; i < 1500 && run('!!sequence'); i++) {
+      const id = run('dialog?.id');
+      if (id) {
+        pages.add(id);
+        if (id === 'choice' && onChoice) onChoice(run('dialog'));
+        run('ack = true');
+      }
+      step(1);
+    }
+    assert.ok(!run('sequence'), 'interaction timed out');
+    return [...pages];
+  }
+
+  game.startChapter({room: 'ranch', x: 184, y: 285, stage: 114, dungeon: {
+    elderReported: true, jar: true, earth: true, fire: true,
+    road: {progress: 114, kinstone: true, fused: true}, wild: {takeover: true, reunion: true, boots: true},
+    town: {globalProgress: 7, flippers: true, eastHouse: true, carpenterFused: true},
+    sky: {source: true, cloud: {flags: {pair1: true, pair2: true, pair3: true, pair4: true, pair5: true}}}
+  }});
+  assert.ok(!run('people.some(p => p.userData.fuser === 60)'), 'Ankle waits for the Tingle greeting');
+  for (const [room, name, x, y, rom, partner, offer, greeting] of [
+    ['field', 'Tingle', 952, 280, 0xf7088, 59, 89, '63:1'],
+    ['ranch', 'Ankle', 184, 264, 0xf78c0, 60, 64, '63:5'],
+    ['trilby', 'Knuckle', 184, 120, 0xf806c, 61, 77, '63:8'],
+    ['lake', 'David Jr.', 328, 264, 0xf3c44, 62, 90, '63:10']
+  ]) {
+    sceneFor(room, x, y + 18);
+    populateJourney();
+    step(1);
+    const actor = run('nearest(); near');
+    assert.equal(actor?.userData.name, name);
+    assert.equal(actor.userData.rom, rom);
+    const pose = () => actor.animation.bones.flatMap(bone => [...bone.quaternion]);
+    const start = pose();
+    assert.equal(actor.rotation.y, 0, name);
+    run('hero.position.x += 12 / 16');
+    step(16);
+    assert.equal(actor.rotation.y, Math.PI / 4, name);
+    run('hero.position.x -= 12 / 16');
+    assert.notDeepEqual(pose(), start, name);
+    assert.deepEqual([actor.position.x * 16, actor.position.z * 16], [x, y]);
+    assert.ok(!valid(x / 16, y / 16) && valid(x / 16, (y + 18) / 16), name);
+    // The highest scenery under the NPC must meet its feet without burying them.
+    const active = run('active'), scenery = [];
+    active.updateMatrixWorld(true);
+    active.traverseVisible(o => { if (o.isMesh && !o.isSkinnedMesh) scenery.push(o); });
+    const ray = new T.Raycaster(actor.position.clone().add(new T.Vector3(0, 1.1, 0)), new T.Vector3(0, -1, 0));
+    assert.ok(Math.abs(ray.intersectObjects(scenery, false)[0]?.distance - 1.1) < .006, name);
+    assert.ok(townFusion.target === actor, name);
+    assert.equal(actor.userData.fuser, partner);
+    assert.equal(townFusion.offer(actor), offer);
+    // The USA interaction applies to normal-size Link only.
+    run('tiny = true; nearest()');
+    assert.ok(run('near') !== actor, name);
+    assert.equal(townFusion.offer(actor), undefined);
+    run('tiny = false');
+    assert.deepEqual(interact(), [greeting]);
+
+    // Let the Kinstone dance play, then cancel while the pose is active.
+    const piece = run('townFusionData.events[' + offer + '].piece');
+    assert.ok(townFusion.give(piece));
+    const count = townFusion.count(piece), anchor = actor.position.clone();
+    const pages = interact('arrowleft', choice => {
+      const hips = actor.animation.bones[1], rest = hips.position.y;
+      step(14);
+      const first = pose();
+      step(28);
+      assert.notDeepEqual(pose(), first, name);
+      if (name === 'Tingle') step(177);
+      assert.equal(hips.position.y - rest > .5, name === 'Tingle', name);
+      assert.ok(actor.position.equals(anchor), name);
+      choice.select(1);
+    });
+    assert.ok(pages.includes('choice') && !pages.includes('fusionMap'), name);
+    assert.equal(townFusion.count(piece), count, name);
+    assert.equal(townFusion.offer(actor), offer, name);
+  }
+
+  // Leave David Jr.'s tree for last, then fuse using the normal controls.
+  const {done} = run('dungeon.town.fusions');
+  for (let i = 1; i <= 100; i++) done[i] = i !== 90;
+  assert.equal(townFusion.total(), 99);
+  assert.deepEqual(interact(), ['63:45']);
+  assert.ok(!run('dungeon.road.tingleTrophy'));
+  assert.ok(interact('arrowleft').includes('fusionMap'));
+  assert.equal(townFusion.total(), 100);
+  assert.deepEqual(interact(), ['63:11']);
+  assert.deepEqual(interact(), ['63:46', '5:149']);
+  reload();
+  assert.ok(run('dungeon.road.tingleTrophy'));
+  assert.deepEqual(interact(), ['63:11']);
+  assert.deepEqual(interact(), ['63:46']);
+});

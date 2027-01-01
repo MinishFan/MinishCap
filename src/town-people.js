@@ -8,7 +8,7 @@ const townCastMotion=(()=>{
   if(room==='town'||!o.userData.character||!o.animation)return false;
   const {key}=o.animation;
   if(key==='CastleGuard'||key==='Zelda'||key==='BusinessScrub'||key==='Vaati')return false;
-  return town.test(room)||visitors.test(o.userData.script)||key==='NpcQuadrupletGreen'||
+  return town.test(room)||visitors.test(o.userData.script)||key==='NpcQuadrupletGreen'||key==='TingleSibling'||
    key==='NpcFox'||key==='TownDog'||key.startsWith('TownCat')||
    key==='NpcGhost'||key==='NpcDanpei'||key==='NpcGreatFairy'
  }
@@ -51,7 +51,7 @@ const townCastMotion=(()=>{
   const joints=Object.fromEntries(a.bones.map(b=>[b.name,b]));
   const seed=(o.userData.rom||Math.round(o.position.x*116+o.position.z*207))%179;
   const s=a.townPose={joints,seed,time:seed,look:0,nod:0,gesture:0,elapsed:0};
-  const spec=townCastClips[a.key];
+  const spec=townCastClips[a.key==='TingleSibling'?'NpcQuadrupletGreen':a.key];
   if(spec){
    if(!decoded.has(spec)){
     const clip={...spec};decodeMotion(clip);decoded.set(spec,clip)
@@ -89,6 +89,20 @@ const townCastMotion=(()=>{
   if(!applies(o))return;
   const s=a.townPose||prepare(o,a),b=s.joints;
   s.time+=dt*60;
+  const sibling=a.key==='TingleSibling';
+  if(sibling){
+   if(tingleFusion.pose(o,a,dt))return;
+   // script_TingleSiblings polls a 40-pixel square every 16 ticks.
+   s.poll=(s.poll||0)-dt*60;
+   if(!sequence&&s.poll<=0){
+    s.poll=16;
+    const x=Math.floor(hero.position.x*16)-o.position.x*16;
+    const z=Math.floor(hero.position.z*16)-o.position.z*16;
+    if(hero.visible&&!tiny&&onHeroLevel(o.position.y)&&abs(x)<=40&&abs(z)<=40&&(x||z)){
+     o.rotation.y=Math.round(Math.atan2(x,z)*4/pi)*pi/4
+    }
+   }
+  }
   // Do not play over the sleeping pose, trainer demonstrations, cat
   // swipes, Cucco flights or cutscene cues. The mixing loop keeps its
   // own arm timing while Syrup looks down into the cauldron.
@@ -100,7 +114,7 @@ const townCastMotion=(()=>{
   const localX=dx*cos(o.rotation.y)-dz*sin(o.rotation.y);
   const localZ=dx*sin(o.rotation.y)+dz*cos(o.rotation.y);
   const range=dx*dx+dz*dz;
-  const close=hero.visible&&range<13&&range>.008&&localZ>-.1&&
+  const close=hero.visible&&(!sibling||!tiny)&&range<13&&range>.008&&localZ>-.1&&
    abs(hero.position.y-o.position.y)<.48;
   s.near=close;
   const yaw=close?Math.max(-.55,Math.min(.55,Math.atan2(localX,localZ))):0;

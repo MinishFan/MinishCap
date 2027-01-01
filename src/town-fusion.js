@@ -176,6 +176,7 @@ const townFusion=(()=>{
   yield* say(p,lines[0]);
   const data=R.shapes[e.piece],bag=townRent.bagFor(e.piece);
   const pair=group(active,p.position.x,p.position.y+2.35,p.position.z);
+  if(p.animation?.key==='TingleSibling')tingleFusion.start(p,pair);
   const a=townRent.stone(data,0,pair,2.25),b=townRent.stone(data,1,pair,2.25);
   a.position.x=-1.12;b.position.x=1.12;
   if(!bag){

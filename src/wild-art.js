@@ -428,9 +428,16 @@ const wildArt=(()=>{
  }
  function shoreline(){
   const tiles=new Uint16Array(raw64(terrain.bottom.tiles));
+  const david=onCrenelRoad('lake')&&typeof fuserRooms!=='undefined'&&fuserRooms.siblingRecord('lake');
   for(let i=0;i<tiles.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i],m=tiles[i];
    if(t===112&&[115,973,974,989,990].includes(m)){
+    // Match the others' stump at David Jr.'s feet. Both decorative
+    // shoreline rocks would otherwise project through his legs.
+    if(david&&david.x===x*16&&david.y===z*16){
+     put('WoodFenceSingle',x,z,.95,.17,.95,-.13);
+     continue
+    }
     put('ObjCaveRock',x,z,.88,.68,.85,-.22,i,0x829694);
     put('ObjCaveRock',x+.27,z+.21,.46,.39,.45,-.21,i+.6,0xb4bd90)
    }

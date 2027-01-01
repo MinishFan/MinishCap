@@ -198,6 +198,7 @@ const outdoorBorders=(()=>{
   // A clipped edge can end in an open floor tile. Put its rail in
   // the outer .15 margin tested by valid(), clear of all map transfers.
   const road=typeof onCrenelRoad==='function'&&onCrenelRoad(id);
+  const sibling=road&&typeof fuserRooms!=='undefined'&&fuserRooms.siblingRecord(id);
   function boundary(side,from=0,to=side==='W'||side==='E'?H:W){
    const along=side==='N'||side==='S';
    const index=n=>along?(side==='N'?0:H-1)*W+n:n*W+(side==='W'?0:W-1);
@@ -317,9 +318,9 @@ const outdoorBorders=(()=>{
     for(const y of [.28,.61])timber(x-.42,z,y,.14,.84,true)
    }else if(t===112){
     if(m===98||m===1152||m===1154)rail(x,z);
-    // Ankle's tile is the low, round wooden stump on the ranch ledge.
-    // The top of the LA post has the visible growth rings at his feet.
-    else if(id==='ranch'&&m===82&&x===11.5&&z===16.5)
+    // Keep the ranch stump, and use the same low cut surface under
+    // Tingle and Knuckle while they occupy a solid rock tile.
+    else if(m===82&&(id==='ranch'&&x===11.5&&z===16.5||sibling&&sibling.x===x*16&&sibling.y===z*16))
      fit('WoodFenceSingle',x,z,.95,.95,.17,-.13);
     else if(m===82&&id!=='wilds'||m===128||m===911||m>=474&&m<=491){
      fit('ObjCaveRock',x,z,.98,.89,.73+.14*Math.sin(i),m>=474&&m<=491?-.37:-.07,turn);
