@@ -47,7 +47,7 @@ The thin line of foam marks contact with land. A change in water colour marks a 
 
 ### Coverage and verification
 
-The audit compared 79 water records with the supplied USA cartridge across 154 layers and 133,316 layer cells. All 78 playable rooms had shoreline geometry and no missing water at reachable sample points. Deepwood Shrine room `d19` has cartridge data but no playable room binding. It received a data check only.
+The audit compared 79 water records with the supplied USA cartridge across 154 layers and 133,316 layer cells. All 78 playable rooms had shoreline geometry and no missing water at reachable sample points. The remaining record is [Deepwood Shrine room `d19`](Deepwood.md#room-d19-in-the-usa-rom). Its 12 water tiles match the cartridge. No original route reaches the room, so the shoreline review covers its data only.
 
 Across the water rooms, 13 alternate states and the additional scenery found in the other 462 room records, 1,942,060 gameplay samples matched `c34034a`. The checks covered tile centres and quarter points on both floors, with and without Flippers. They compared walkability, water depth, swimming and ground height independently of the visible banks.
 

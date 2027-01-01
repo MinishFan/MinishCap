@@ -62,7 +62,7 @@ The [unused map survey by Dark Linkaël](https://www.triforce-legend.com/v6/tmc-
 - [ ] **The Four Sword proving ground.** Let Swiftblade the First open the three chambers of test area `0x47`. Form four Links to push the large block and stand together on the giant switch. Offer a retry when a clone breaks formation and record a best time separately from the main run.
 - [ ] **Melari’s lost rail line.** Turn the lava, cart and tunnel in area `0x57` into a rescue run. Find a stranded miner, switch the rails and bring the cart back to the depot. Test falling into lava and reloading on both sides of the tunnel.
 - [ ] **Smith’s old armoury.** Area `0x40` contains equipment racks, barrels and movable blocks. Have Smith lend Link a key to retrieve an old tournament shield. Reset stranded blocks on request and display the shield in the workshop without changing the equipped shield.
-- [ ] **A seed for Deepwood.** [Deepwood Shrine room 19](Deepwood.md#data-and-fidelity) is excluded from [the playable route](../src/shrine.js). Let Festari send Link through a temporary Minish passage. Use the Gust Jar to guide a seed to a planter and grow a flower in the village. Leave the shrine’s keys and boss state untouched.
+- [ ] **A seed for Deepwood.** [Deepwood Shrine room 19](Deepwood.md#room-d19-in-the-usa-rom) has no entrance in the USA game. For a postgame quest, let Festari open a temporary Minish passage with a return route. Use the Gust Jar to guide a seed to a planter and grow a flower in the village. Leave the shrine’s keys and boss state untouched.
 
 ### Mysteries to explore
 

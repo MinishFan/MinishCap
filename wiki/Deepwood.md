@@ -125,7 +125,7 @@ The [shrine combat checks](BigGreenChuchu.md#local-verification) compare the car
 
 USA room atlas (`proof/src/shrine-reference.png`) · Live comparison (`proof/src/shrine-comparison.html`) · Extraction (`proof/src/shrine_rom.py`) · [Movement and transitions](../src/shrine.js) · [Puzzles](../src/shrine-puzzles.js) · [Combat](../src/shrine-fight.js) · [Floor map](../src/shrine-map.js)
 
-The USA ROM supplies the two map layers, tile types and collision grids, actor positions, item records, triggers, exits and floor-map pixels. The room export has 7,128 cells per layer across 21 decoded rooms. Twenty rooms are reachable. Room 19 is unused and slot 22 only has dimensions. The barrel interior has no independent floor-map grid and uses its parent room on the map.
+The USA ROM supplies the two map layers, tile types and collision grids, actor positions, item records, triggers, exits and floor-map pixels. The room export has 7,128 cells per layer across 21 decoded rooms. Twenty rooms are reachable. [Room 19](#room-d19-in-the-usa-rom) is unused and slot 22 only has dimensions. The barrel interior uses its parent room on the map.
 
 | Floor | Area and decimal room numbers |
 | --- | --- |
@@ -138,6 +138,27 @@ The extraction contains 251 entity records, 33 tile entities including 12 chests
 The USA translation (`proof/assets/GBA-assets/tmc-master/translations/USA.json`) supplies item messages in group 5, hints in group 11 and the exit conversation in group 28. The hint manager (`proof/assets/GBA-assets/tmc-master/src/manager/ezloHintManager.c`) supplies the hint regions and conditions. The barrel manager (`proof/assets/GBA-assets/tmc-master/src/manager/rollingBarrelManager.c`), bridge manager (`proof/assets/GBA-assets/tmc-master/src/manager/bridgeManager.c`), boss code (`proof/assets/GBA-assets/tmc-master/src/enemy/chuchuBoss.c`) and element sequence (`proof/assets/GBA-assets/tmc-master/src/object/fourElements.c`) guide the 3D events.
 
 The original messages retain GBA button references. The desktop controls use E, Shift + E and F. Link uses a point sample of the ROM collision masks with additional rules for objects, water, ramps and ledge jumps. Pull distances, launch targets, pressure-switch retention, barrel alignment assistance, enemy AI, damage, camera movement, particle effects and cutscene timing are Three.js adaptations. The comparison images place the original tile layers beside 3D scenes that also include objects. The playable scenes use 3D meshes. Frame-for-frame parity with the cartridge has not been established.
+
+## Room d19 in the USA ROM
+
+**Room 19 is unreachable in normal play.** Clearing the web in the rolling barrel drops Link into the underground river (`d20`) at (232, 200) on layer 2. There is no hidden detour or extra chest to find in `d19`.
+
+The USA room ID is area `0x48`, slot `0x13` (decimal 19). Its header at file offset `0x11D57C` places a 272 × 192 pixel room at (0, 0), apart from the rest of the shrine. Follow the slot’s map pointer to `0x10553C`. The numbered map labels in `tmc-master/data/map/map_headers.s` use a different sequence from the room IDs.
+
+| Route checked | USA cartridge result |
+| --- | --- |
+| North and east doors | The doorway tiles at (5, 0) and (16, 4) have no adjoining rooms. Applying the scrolling checks in `playerUtils.c` at each pixel along all four sides of every nonempty area header gave 24,544 probes. None led into or out of `d19`. |
+| Explicit exits | The slot points to the empty list at `0x133FC8`. Across 732 distinct entries from `gExitLists` and 10 alternate transitions, only rooms 2, 11, 18, 23 and 32 are destinations in area `0x48`. |
+| Special transfers | The four barrel hatches return to room 6. The barrel drop is the only one of 61 hole records that lands in the shrine. The blue and red portals link rooms 1 and 17 to the entrance hall. The boss warp leads outside. The Wallmaster fallback points to room 11. |
+| Room events and map | The room has a door at (232, 72) and a pullable mushroom at (120, 104), with no enemies, warp object or scripted transfer. Its map graphic is unused on all three floors. The barrel interior also lacks its own floor entry, so the map alone cannot establish access. |
+
+Both layers in [the room data](../src/shrine-rom-data.js) match the supplied USA image across 408 cells, including tile IDs, types and collision codes. A two-tile-wide water channel runs through columns 9–10 and rows 3–8, counting from zero (type 57, collision 48). The [playable shrine](../src/shrine.js) keeps the original connections. The [seed quest](TODO.md#unused-rooms-and-trials) remains a postgame proposal.
+
+### Verification
+
+* Run `node --run test` to check the [room connections](../tests/room-regressions.test.cjs) in both directions. The test starts with all 21 records, treats every gate as open and checks which rooms have a route from the entrance and back. Only `d19` is isolated.
+* The local check `node proof/src/shrine-d19-rom.cjs` verifies the supplied image against `tmc.sha1` before reading the room headers, transitions and both layers.
+* With `PICORI_RELEASE` set to the absolute path of `src/`, `node proof/src/deepwood-walkthrough-test.cjs` passed on Easy ×5. The run started a new game, visited all 20 playable rooms, opened all 12 chests, collected the Earth Element and took the exit warp.
 
 ## Rebuilding and tests
 

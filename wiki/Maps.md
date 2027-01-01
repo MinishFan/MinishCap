@@ -97,7 +97,7 @@ Run `python src/crenel_rom.py` after rebuilding the base maps. Then run `python 
 
 [Floor and room index](Deepwood.md#data-and-fidelity) · USA tile atlas (`proof/src/shrine-reference.png`) · 3D comparisons (`proof/src/shrine-comparison.png`) · Dungeon map (`proof/src/shrine-map.png`)
 
-`proof/src/shrine_rom.py` adds the two tile and collision layers for area 0x48 and the separate boss area 0x49. The [game](../src/shrine.js) samples the normal player masks, switches layers on stairs and elevated crossings, and checks puzzle objects before accepting motion. [shrine-art.js](../src/shrine-art.js) uses the same room origins for the surfaces and props. The inventory reads the separate two-bit floor map pixels. Room 19 is decoded for inspection and excluded from play.
+`proof/src/shrine_rom.py` adds the two tile and collision layers for area 0x48 and the separate boss area 0x49. The [game](../src/shrine.js) samples the normal player masks, switches layers on stairs and elevated crossings, and checks puzzle objects before accepting motion. [shrine-art.js](../src/shrine-art.js) uses the same room origins for the surfaces and props. The inventory reads the separate two-bit floor map pixels. [Room 19 (slot 0x13)](Deepwood.md#room-d19-in-the-usa-rom) has two doorway tiles but no adjoining room or transfer into it.
 
 ## Room selection
 

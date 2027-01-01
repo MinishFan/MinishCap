@@ -61,7 +61,7 @@ After editing, run `npm run lint` or `node --run lint`. ESLint checks JavaScript
 
 Run `npm test` from the repository root with Node.js 24. The [Pegasus Boots test](tests/boots-foliage.test.cjs) sends movement and Dash inputs to the game without opening a browser. It checks which plants survive the charge and which break on the first dash step in South Hyrule Field and Castor Wilds.
 
-The [room tests](tests/room-regressions.test.cjs) check the café bucket and host, Royal Valley’s foam shader and the Red Wisp in Veil Falls. They use the same local game client and require no downloaded saves.
+The [room tests](tests/room-regressions.test.cjs) check [Deepwood Shrine’s room connections](wiki/Deepwood.md#room-d19-in-the-usa-rom), the café bucket and host, Royal Valley’s foam shader and the Red Wisp in Veil Falls. They use the same local game client and require no downloaded saves.
 
 ## License and Nintendo rights
 

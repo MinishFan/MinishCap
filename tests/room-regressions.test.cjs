@@ -35,6 +35,45 @@ function reload() {
   game.restore(game.saveFiles.decode(game.saveFiles.encode()).checkpoint);
 }
 
+test('Deepwood Shrine connects every playable room and leaves USA slot 0x13 isolated', () => {
+  const {shrineRooms, rooms, isShrineRoom} = run('({shrineRooms, rooms, isShrineRoom})');
+  assert.equal(shrineRooms.d19.index, 0x13);
+  const drop = shrineRooms.d32.hole;
+  assert.deepEqual([drop.to, drop.tx, drop.ty, drop.layer], ['d20', 232, 200, 2]);
+
+  // Start with all records, including the barrel and d19. Both lack a floor entry.
+  const ids = Object.keys(shrineRooms);
+  const forward = new Map(ids.map(id => [id, new Set()]));
+  const reverse = new Map(ids.map(id => [id, new Set()]));
+  for (const [id, r] of Object.entries(shrineRooms)) {
+    const portals = r.entities.filter(e => e.to);
+    const links = [...r.edges, ...r.exits, ...portals, ...(r.barrelExits ?? [])];
+    if (r.hole) links.push(r.hole);
+    if (id === 'd19') assert.equal(links.length, 0);
+    for (const {to} of links) {
+      if (to === 'shrineEntry') continue; // Outside the dungeon.
+      assert.ok(reverse.has(to), `Unknown destination from ${id} to ${to}`);
+      forward.get(id).add(to);
+      reverse.get(to).add(id);
+    }
+  }
+  function traverse(graph) {
+    const reached = new Set(['shrine']);
+    for (const id of reached) {
+      for (const to of graph.get(id)) reached.add(to);
+    }
+    return reached;
+  }
+  const reached = traverse(forward);
+  assert.equal(reached.size, 20);
+  assert.deepEqual(ids.filter(id => !reached.has(id)), ['d19']);
+  assert.deepEqual(traverse(reverse), reached, 'every reachable room has a route back');
+  for (const id of ids) {
+    assert.equal(Object.hasOwn(rooms, id), reached.has(id), id);
+    assert.equal(isShrineRoom(id), reached.has(id), id);
+  }
+});
+
 test('Café rafters keep the bucket off the walking lane and the host in reach', () => {
   enter('h46_0', 216, 81, true);
   assert.equal(run('nearest(); near?.userData.rom'), 0xd9440);
