@@ -570,6 +570,24 @@ const backpack=(()=>{
   setGameOptions(mode?mode==='easy':easyMode,speed?Number(speed):gameSpeed);
   settings()
  };
+ const fullscreenToggle=$('fullscreenToggle');
+ const canFullscreen=()=>Boolean(document.fullscreenEnabled&&document.documentElement?.requestFullscreen&&document.exitFullscreen);
+ const updateFullscreen=()=>{
+  if(!fullscreenToggle)return;
+  fullscreenToggle.hidden=!canFullscreen();
+  fullscreenToggle.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)))
+ };
+ if(fullscreenToggle){
+  fullscreenToggle.onclick=async()=>{
+   if(!canFullscreen())return;
+   try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen()
+   }catch{}
+   updateFullscreen()
+  };
+  document.addEventListener('fullscreenchange',updateFullscreen)
+ }
  function settings(){
   for(const button of gameOptions){
    const {mode,speed}=button.dataset;
@@ -577,6 +595,7 @@ const backpack=(()=>{
    button.setAttribute('aria-checked',selected);
    button.tabIndex=selected?0:-1
   }
+  updateFullscreen();
   $('audio').setAttribute('aria-pressed',!muted);
   $('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14');
   $('invMuted').textContent=muted?'Off':'On';
