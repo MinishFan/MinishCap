@@ -551,8 +551,7 @@ const sanctuaryArt=(()=>{
   }
  }
  function bridge(){
-  const lever=shrineProp('lever',3.5,28.5,{w:.91,d:.73,h:.87});
-  lever.rotation.y=pi/2;
+  const lever=things.fieldLever;
   for(let i=0;i<3;i++){
    const board=dynamic('ObjHookBridge',10.5+i,38,2.02,.3,1.043,-.21,null,0,pi/2);
    anim.push(s=>{board.visible=!!s.bridge||s.bridgeProgress>i})

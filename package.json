@@ -2,6 +2,7 @@
   "name": "minish-cap",
   "private": true,
   "scripts": {
+    "test": "node --test tests/boots-foliage.test.cjs",
     "lint": "eslint src eslint.config.mjs stylelint.config.mjs --max-warnings 0 && stylelint \"src/**/*.css\" --max-warnings 0"
   },
   "devDependencies": {

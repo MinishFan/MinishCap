@@ -45,7 +45,9 @@ The swamp comparison (`proof/src/boots-swamp-comparison.png`) shows the first cr
 
 The matched views (`proof/src/boots-foliage-comparison.png`) show the same two South Hyrule Field runs at ×5 in v21 and v22. The first dash cleared seven grass tufts. The second cleared two shrubs and left the row above untouched. Run `node src/boots-foliage-review.cjs` to repeat the comparison from the earned `fieldView1` save. Unpack the version 21 ZIP (`proof/release/The-Minish-Road-v21.zip`) separately and set `PICORI_RELEASE` to that folder before running the script.
 
-The older `boots-impact-test.cjs` and `boots-foliage-test.cjs` checks assumed Link stood still while charging. The walking checks in `proof/src/walk-items-boots.cjs` allow room for the approach and verify the first damaging step, enemy knockback, foliage drops at ×1, ×2 and ×5, tap movement, a cancelled charge, solid obstacles and swamp plants. Grass Link has already walked past when the dash begins stays intact.
+Run `npm test` for the [walking charge regression test](../tests/boots-foliage.test.cjs). In South Hyrule Field, start at (488,600) and hold Dash and Right. Link walks past the tuft at (520,600) during the first 29 ticks. That tuft stays intact. The dash starts on tick 30, cuts the tuft at (536,600) and checks for a drop once. The test also covers a solid shrub and a clump in swamp mud.
+
+The local `proof/src/boots-foliage-test.cjs` now allows for walking during the charge. The field checks passed at ×1, ×2 and ×5. At ×1 and ×5 in Castor Wilds, releasing on tick 29 left the clump and flowers intact. Starting at (888,536) and holding Left through tick 30 cleared both in one burst. Starting farther away at (920,536) delayed contact until tick 34. The separate `proof/src/walk-items-boots.cjs` checks cover enemy knockback, taps and solid obstacles.
 
 ## USA quest records
 

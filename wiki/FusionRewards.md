@@ -31,6 +31,8 @@ After all four switches, use the stairs at (504,340) between the trees. Walk aro
 | 13 | Mt. Crenel, near the Cave of Flames (216,456) | Take the Magical Boomerang, then fuse a second time with Tingle. Defeat the Golden Tektite and pick up the gold Rupee worth 200. Leave enough room in your wallet. |
 | 59, 60, 61, 73, 74, 84, 85, 86 | Other golden enemies | Each drops a silver Rupee worth 100. The two other Golden Tektites are at (504,280) on Mt. Crenel and (344,232) in Veil Falls. |
 
+In both Rupee Caves, follow the stone paving south between the rocks to leave. The landing has rounded corners that fade into the dirt and a narrow paved strip through the exit. The checks for fusions 63 and 88 verified entry and return, both USA collision layers and all 15 blue Rupee positions in each cave.
+
 See also the [five beanstalks](Beanstalks.md), [Blade Brothers](DojoRooms.md), [Goron Cave and Biggoron](GoronCave.md) and [partner side quests](FuserRooms.md).
 
 ## Fighting golden enemies

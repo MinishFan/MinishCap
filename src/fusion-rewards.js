@@ -57,12 +57,36 @@ const fusionRewards=(()=>{
   // corner ladders available for return trips after the last switch.
   if(center())groundCodes[index(10.5,7.5)]=15
  }
+ // In both Rupee Caves the stone landing meets the one-tile walk-out.
+ // Fade only its exposed edges, keeping the cave's UVs and corner light.
+ const paved=t=>t===786||t===157;
+ function landing(quad,x,z,light){
+  const joins=(u,v)=>paved(landTypes[v*W+u]);
+  const point=(u,v)=>[x+u,.005,z+v],center=point(.5,.5);
+  const rim=crenelScenery.contour(x,z,joins,point,.49);
+  const shade=townArt.caveShadeAt(x,z,light),tint=new T.Color(2.1,1.93,1.58);
+  const band=(row,alpha)=>quad('path_altarStone',...row,row.flatMap(([u,,v])=>[u/3.8,v/3.8]),
+   tint,row.map(shade),alpha);
+  let prev=rim.at(-1);
+  for(const p of rim){
+   const a=prev.vertex([.38]),b=p.vertex([.38]);
+   band([center,b,a,center],[1,1,1,1]);
+   if(p.face)band([a,b,p.vertex([0]),prev.vertex([0])],[1,1,0,0]);
+   prev=p
+  }
+ }
  function floor(id,tools){
   if(trees(id))return roadSurfaces('heartTree',tools,id);
   const {top}=tools,shade=townArt.caveLight(),spring=id==='h66_1'||id==='h50_22';
+  const rupeeCave=id==='h50_16'||id==='h50_17';
   for(let i=0;i<groundCodes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i],pool=t===56||t===57||groundCodes[i]===48;
    const light=shade(x,z);
+   if(rupeeCave&&paved(t)){
+    top('dirt',x,z,x+1,z+1,0,0xddad81,3.8,null,light);
+    landing(tools.quad,x,z,light);
+    continue
+   }
    const tint=pool?0x91f8ff:t===786?new T.Color(2.1,1.93,1.58):
     spring?new T.Color(.94,1.32,1.41):id==='h50_0'?0xc7a3a8:0xddad81;
    top(pool?'shallows':t===786?'altarStone':spring?'forest':'dirt',x,z,x+1,z+1,pool?-.09:0,tint,3.8,null,light);

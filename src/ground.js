@@ -614,7 +614,7 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
     const road=tp===1081;
     return {k:road?'paving':id==='north'?'stone':'paving',col:road?0xffdebe:0xfffcf0,y:0}
    }
-   if(!town&&tp===427&&tile>1290&&tile<1500)return {k:'paving',col:0xb6b8bf,y:0};
+   if(!town&&tp===427&&tile>1290&&tile<1500&&!(id==='north'&&z>=9))return {k:'paving',col:0xb6b8bf,y:0};
    return {k:dark?'forest':'grass',col:dark?0xc1fffd:tp===353?0xbfde91:0xffffff,y:0}
   });
   const cell=(x,z)=>x<0||x>=W||z<0||z>=H?null:cells[z*W+x];
@@ -692,10 +692,13 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    // Light pools span multiple tiles. The same world-space sample shades
    // both sides of each shared edge, even where the bank curves.
    const pool=Math.sin(x*.94+z*.44+Math.sin(z*1.27))+Math.cos(z*.69-x*.31+Math.sin(x*.84));
-   const light=shade*(dark ? .84+.50*clamp((pool+.32)*.87) : 1+.079*pool);
+   // Light the upper turf and darken the foot of the North Field banks.
+   // Only the material changes, including along the stair approaches.
+   const q=vertices.length;
+   const elevation=id==='north'&&!n ? .91+.29*clamp(heights[q]/.64) : 1;
+   const light=shade*elevation*(dark ? .84+.50*clamp((pool+.32)*.87) : 1+.079*pool);
    // A river continuing into the next room has no dry edge at the seam.
    const bank=n>0&&n<(u<0||r>=W?1:2)*(v<0||b>=H?1:2);
-   const q=vertices.length;
    let px=x,pz=z;
    // Break up straight silhouettes across unwalkable cliff faces only.
    if(!bank&&!town&&j&&i&&i<2*W&&j<2*H&&

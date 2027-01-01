@@ -43,7 +43,7 @@ function buildNature(id){
  const planters=new Set([1694,1709,1710,1940,1941,1956,1957,1972,1973,1988,1989,708,709,710,724,725,726]);
  const rails=new Set([132,148,149,150]);
  const posts=new Set([117,118,165,166,853,869,885,832,836]);
- const castleRails=new Set([963,964,965,968,969,972,973,974,975]);
+ const castleRails=new Set([949,963,964,965,968,969,972,973,974,975]);
  const castlePosts=new Set([970,971,967,951,962]);
  // A few cuttable ranch tiles share their centres with actors. The grass
  // remains part of the same metatile when the guard leaves or the cows turn.
@@ -160,6 +160,12 @@ function buildNature(id){
    if(id!=='north'||room==='castleNorth')portalArt.hidePortal(tree)
    continue
   }
+  if(id==='north'&&kind===888){
+   // The socket is solid even on the first trip, before the lever works.
+   const lever=things.fieldLever=shrineProp('lever',x,z,{w:.91,d:.73,h:.87,turn:pi/2});
+   lever.userData.animatedPanel=lever.userData.bridge=true;
+   continue
+  }
   if(kind===374){registerSign(put('ObjSignboard',x,z,1.02,-.05));continue}
   if(kind===353){
    const offset=offsets.get(i);
@@ -194,9 +200,16 @@ function buildNature(id){
    put('WoodFenceSingle',px,z,.46,-.05,0,.91);
    timber(px,z-.5,.44,.13,1,false)
   }else if(id==='north'&&kind===112&&castleRails.has(m)){
-   put('WoodFence',x,z,.97,-.04,0,.97)
+   // Two rails are replaced by registered bombable rocks on return.
+   // Keep the fence only for visits with no ordinary field roster.
+   if(room==='castleNorth'&&dungeon.jar&&(!dungeon.sanctuary?.door||dungeon.wild?.reunion)&&
+      z===17.5&&(x===16.5||x===17.5))continue;
+   put('WoodFence',x,z,.97,-.04,0,.97);
+   timber(x-.49,z,.55,.13,.98,true)
   }else if(id==='north'&&castlePosts.has(m)&&(kind===992||kind===993)){
-   put('WoodFenceSingle',x+(kind===992?.22:-.22),z,.46,-.04,0,.97)
+   const px=x+(kind===992?.22:-.22);
+   put('WoodFenceSingle',px,z,.46,-.04,0,.97);
+   timber(px,z-.5,.55,.13,1,false)
   }else if(!woods&&kind===9&&flowers.has(m)){
    meadow(x,z,.81,i)
   }else if(id==='field'&&kind===9&&[740,755,756,854,855,856,870,871,872,886,887,888].includes(m)){

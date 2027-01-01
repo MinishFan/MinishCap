@@ -57,6 +57,10 @@ npm run lint
 
 After editing, run `npm run lint` or `node --run lint`. ESLint checks JavaScript and HTML, and Stylelint checks CSS. The [Lint workflow](.github/workflows/lint.yml) runs the two npm commands above on pull requests and merge queue entries. Warnings and errors fail the check. See [lint coverage](wiki/Development.md#lint-coverage) for the shared browser scripts and generated assets.
 
+## Gameplay tests
+
+Run `npm test` from the repository root with Node.js 24. The [Pegasus Boots test](tests/boots-foliage.test.cjs) sends movement and Dash inputs to the game without opening a browser. It checks which plants survive the charge and which break on the first dash step in South Hyrule Field and Castor Wilds.
+
 ## License and Nintendo rights
 
 **Personal play and contributions are welcome. No commercial use or independent redistribution.** The [MinishCap Fan Project License](LICENSE) makes the project's original work available for personal use, local modifications and contributions here. Share a link to this repository instead of uploading copies, distributing builds or hosting another playable site. GitHub's [public repository and fork permissions](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content) remain in effect.

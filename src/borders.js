@@ -2,7 +2,7 @@
 // Visual layer only. Read the active collision layer *after* saved tile
 // changes, including the work sites, the hollow tree and the town fence.
 const outdoorBorders=(()=>{
- const areas=new Set(['south','center','east','field','town','returnTown','trilby','ranch','wilds','westernWood','woodSouth','woodCenter','lake']);
+ const areas=new Set(['south','center','east','field','north','town','returnTown','trilby','ranch','wilds','westernWood','woodSouth','woodCenter','lake']);
  const inTown=id=>id==='town'||id==='returnTown';
  const cliff=t=>t>=428&&t<=431||t>=920&&t<=927||t>=171&&t<=176||
     t>=251&&t<=256||t>=614&&t<=619;
@@ -20,6 +20,13 @@ const outdoorBorders=(()=>{
   for(let i=0;i<types.length;i++){
    const x=i%W,z=Math.floor(i/W),t=types[i],m=tiles[i],c=groundCodes[i];
    if(!c)continue;
+   // Both visits use the same North Field artwork. Only raise the solid
+   // banks and forest floor here. The castle, bridges, hollow trees and
+   // hidden stump have their own models over the remaining masks.
+   if(id==='north'){
+    if(c===15&&(cliff(t)||t===427&&m<180))banks[i]=1;
+    continue
+   }
    // The LA portal roots and the unrevealed Pegasus tree already span
    // these corner cells. Extra masonry would seal the Minish opening.
    if(!town&&t>=395&&t<=402||treeCell(tree,x,z))continue;
@@ -221,6 +228,25 @@ const outdoorBorders=(()=>{
   }
   for(let i=0;i<types.length;i++){
    const t=types[i],m=tiles[i],c=groundCodes[i],x=i%W+.5,z=Math.floor(i/W)+.5;
+   const moatCorner=id==='north'&&t>=1069&&t<=1076;
+   if(id==='north'){
+    // The tiny passage between the two east terraces occupies local
+    // pixels 8–12. Mark the shoulders and keep the opening clear.
+    if(t===1063){
+     for(const [dx,w] of [[-.29,.54],[.46,.27]]){
+      fit('ObjCaveRock',x+dx,z,w,1.04,.69,-.046);
+      fit('LACanopy',x+dx,z,w,.98,.28,.49)
+     }
+     continue
+    }
+    // Swimmers can see these obstacles above the moat. Anchor them to
+    // the waterline even below the sloped shoulders of the upper field.
+    if(t===112&&m>=474&&m<=491){
+     fit('ObjCaveRock',x,z,.98,.91,.76+.12*Math.sin(i),-.38-groundBase(x,z),i*2.4);
+     continue
+    }
+    if(!(c>=16&&c<=19||t===427&&m<180||cliff(t)||t===965||t===973||moatCorner))continue
+   }
    // Keep the Eastern Hills stairs and ranch approach open before the
    // shrine. The remaining early maps still block collision 41.
    if(c===41&&!['center','east','ranch'].includes(id)&&typeof stage!=='undefined'&&stage<28){
@@ -306,12 +332,14 @@ const outdoorBorders=(()=>{
     if(!road)put('LATrunk',x+(c===5?.25:-.25),z,.54,-.05,turn,.85)
    }else if(t===1009||t===1010){
     put('WoodFenceSingle',x+(c===1?.25:-.25),z+.25,.38,-.1,turn,.76)
-   }else if(c&&c<15&&[929,965,968,969,972,973,1069,1070,1075,1076].includes(t)&&
+   }else if(c&&c<15&&(moatCorner||[929,965,968,969,972,973,1069,1070,1075,1076].includes(t))&&
      !(m>=368&&m<=452)){
     // Pebbles soften isolated shoreline corners without extending a
     // raised ledge over the walkable portions of the same metatile.
     for(let n=0;n<4;n++)if(c&(8>>n)){
-     fit('ObjCaveRock',x+(n%2-.5)*.5,z+((n>>1)-.5)*.5,.51,.51,.39,.18,i)
+     const px=x+(n%2-.5)*.5,pz=z+((n>>1)-.5)*.5;
+     const rise=moatCorner ? -.38-groundBase(px,pz) : id==='north' ? -.046 : .18;
+     fit('ObjCaveRock',px,pz,.51,.51,.39,rise,i)
     }
    }else if(t===1014&&treeCell(tree,x,z)){
     // Part of the standing portal tree.

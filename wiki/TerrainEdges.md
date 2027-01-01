@@ -19,6 +19,12 @@ The USA room data still determines where Link can walk, jump, fall and swim. A c
 
 Keep foam on the water side of a shoreline. At a junction of hills, paths and water, use the shoreline contour first so the bank, reflections and foam still line up.
 
+## North Hyrule Field
+
+East of the drawbridge, raised grassy banks trace the trees by both pairs of Octoroks. Lighter turf marks the upper terrace and the exposed rock face shows the drop to the lower path. Two pairs of rocks flank the narrow Minish passage. West of the drawbridge, timber rails, river rocks and the bridge lever show where the path ends. The cracked stones replace their section of fence when they appear. Blasting them leaves a clear opening.
+
+Compared eight views at 47° and checked the field before and after Ezlo’s story and on reload. The eastern checks covered 287 raised bank cells, 28 clipped corners and all 160 open pixel centres of the Minish passage. The western checks covered the bridge before and after extension, the Cane launch and the drop back down. All 41,952 eastern movement and height checks and 9,968 western collision checks passed. The local checks are `proof/src/north-east-collision.cjs --banks` and `proof/src/north-west-collision.cjs`.
+
 ## Verification
 
 The comparison used [87bee7f](https://github.com/MinishFan/MinishCap/commit/87bee7f07854af10135605dd30a59e47b38b9a66) as the baseline. The automated scan covered 540 playable rooms. It found terrain changes in 251, including 226 with changes to vertex positions or how the faces connect. The unused Deepwood room `d19` received a cartridge check only. Ezlo’s memory scene received a geometry check only.

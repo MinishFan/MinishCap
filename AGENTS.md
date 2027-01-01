@@ -173,6 +173,12 @@ Animate the on-screen B button when Link rolls. Keep it visually steady when ano
 
 When the Pegasus Boots finish charging, clear ground leaves and cuttable grass in Link’s path. Keep the leaf burst and award each plant’s normal drop only once.
 
+Test the Pegasus Boots while walking through the 29 charging ticks. Leave plants behind Link intact and start cutting on tick 30. Check a cancelled charge and the first dash contact in Castor Wilds mud.
+
+In North Hyrule Field, show the blocked ground around the eastern Octoroks and west of the drawbridge on both visits. Keep upper terraces distinct from the lower paths. Preserve the Minish gap, bridge lever, bombable openings and USA walking heights.
+
+Round and fade the stone landing into the dirt inside both Rupee Caves. Keep the paved route through the south exit clear.
+
 Keep the Gust Jar’s suction and Link’s grip animated for the entire hold in every usable room, including late dungeons. Stop the effect when he releases the jar or the action is cancelled.
 
 Let Link walk through small shallow ponds before he gets the Flippers. Entering deep water without them makes him fall in, lose a quarter heart and return to the last safe bank. Check walking, rolling, dashing, deliberate taps, saved positions, caves and both map layers. Keep real bridges, dry paths, ice and occupied lily pads usable.
