@@ -609,17 +609,30 @@ const skyVeil=(()=>{
   yield motion(hero,[456,984],1,.16);
   flippers.sync(true);roadStart=[456,984];journeyGoal()
  }
- // Wisp_OnCollision disables item use for 600 play ticks. The red
- // Wisp itself remains absent another 36 ticks in this room.
+ // Veil Falls has one Red Wisp. Derive its 636-tick return from the
+ // saved curse, storing only the final 36 ticks after item use resumes.
+ const curseDuration=600,returnDelay=0x27c-curseDuration;
+ function wispTicks(){
+  const s=state();
+  return s.curse>0?s.curse+returnDelay:s.wispReturn||0
+ }
  function curse(){
-  state().curse=600;
+  state().curse=curseDuration;
+  keys.g=false;
   cancelGust();roadItems.cancel();sanctuary.dispel()
  }
  const cursed=()=>here()&&!!dungeon.sky?.veil?.curse;
  function update(dt){
+  const s=state();
   if(cursed()){
-   state().curse-=dt*60;
-   if(state().curse<1e-8)delete state().curse
+   s.curse-=dt*60;
+   if(s.curse<1e-8){
+    s.wispReturn=returnDelay+s.curse;
+    delete s.curse
+   }
+  }else if(s.wispReturn){
+   s.wispReturn-=dt*60;
+   if(s.wispReturn<1e-8)delete s.wispReturn
   }
   if(landing){begin(arriveFromRanch());return true}
   if(room===falls&&dropletsLedges.update(dt))return true;
@@ -632,5 +645,5 @@ const skyVeil=(()=>{
   if(lastObjective!==label){lastObjective=label;journeyGoal(false)}
  }
  return {here,reset,prepare,populate,update,animate,objective,fallsHeart,ranchSide,ground,open,depth,deep,climbing,contact,exit,digMouth,
-  splitRoom,strike,canDig,dig,curse,cursed,detour,tap,backdrop,tryLift}
+  splitRoom,strike,canDig,dig,curse,cursed,wispTicks,detour,tap,backdrop,tryLift}
 })();

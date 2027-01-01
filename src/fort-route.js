@@ -232,7 +232,7 @@ const fortRoute=(()=>{
  const canDig=()=>toolsAvailable()&&(!!skyDig()||!!heartRooms.dig()||!!townRoute.dig()||!!ascentLoot.dig()||
   !!dungeon.fort?.mitts&&(!tiny||room.startsWith('mazaal')));
  function dig(){
-  if(!canDig()||sequence||movingTool||!$('shade').hidden||heldStone||rockBusy()||rolling||slash||windCombat.aiming||
+  if(!canDig()||darkEnemies.cursed()||sequence||movingTool||!$('shade').hidden||heldStone||rockBusy()||rolling||slash||windCombat.aiming||
      gust.active||roadItems.holding||roadItems.spinning||roadItems.charging||flames.casting)return;
   hero.rotation.y=toolHeading();
   const skyArea=skyDig();

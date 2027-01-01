@@ -178,6 +178,7 @@ const townArt=(()=>{
   const portal=townRoute.portals(),exits=townRoomsData.exits[id]||[];
   const oak=a===34||a===40,stone=a===33||a===65,shop=a===35,house=oak||a===33||shop;
   const tinyHouse=a===32||a===45,beam=a===46;
+  const braceTop=.212;
   const lower=new Uint8Array(raw64(r.bottom.collision)),types=landTypes;
   const upper=r.top&&new Uint8Array(raw64(r.top.collision));
   const topTiles=r.top&&new Uint16Array(raw64(r.top.tiles));
@@ -1102,7 +1103,7 @@ const townArt=(()=>{
     // Keep the end boards flush beneath their animated feet.
     if(n===0&&(z===10||z===11)&&(x===18||x===21))return 0;
     return lower[i]
-   },.008,.204,0xc58254);
+   },.008,braceTop-.008,0xc58254);
    const shade=(x,z)=>{
     let light=1.02+.14*cos(.6*x+.44*z)+.12*sin(.57*z-.27*x);
     for(let v=Math.max(0,z-1);v<=z&&v<H;v++)for(let u=Math.max(0,x-1);u<=x&&u<W;u++){
@@ -1369,7 +1370,12 @@ const townArt=(()=>{
     case 41:
      for(const s of [-1,1])put('ObjAppleRed',x+s*.43,z,.96,.96,.96,.015,.25*s);break;
     case 42:put('ObjHorseNeckPedestal',x,z,1.37,beam?1.24:1.8,.93);break;
-    case 44:put('HomeBucket',x,z,w*.73,1.72,d*.9);break;
+    case 44:
+     // The café bucket is decorative. Its sprite anchor falls on the
+     // open bend, so seat the mesh on the solid brace west of the apples.
+     if(id==='h46_0')put('HomeBucket',1.5,13.5,.92,0,0,braceTop);
+     else put('HomeBucket',x,z,w*.73,1.72,d*.9);
+     break;
     case 45:case 46:
      board(x,z,w,d);put('TownLedger',x,z,w*.8,.32,d*.71,.88);break;
     case 48:put('ShrineDrum',x,z,1.81,.77,1.79);break;

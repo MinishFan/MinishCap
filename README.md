@@ -61,6 +61,8 @@ After editing, run `npm run lint` or `node --run lint`. ESLint checks JavaScript
 
 Run `npm test` from the repository root with Node.js 24. The [Pegasus Boots test](tests/boots-foliage.test.cjs) sends movement and Dash inputs to the game without opening a browser. It checks which plants survive the charge and which break on the first dash step in South Hyrule Field and Castor Wilds.
 
+The [room tests](tests/room-regressions.test.cjs) check the café bucket and host, Royal Valley’s foam shader and the Red Wisp in Veil Falls. They use the same local game client and require no downloaded saves.
+
 ## License and Nintendo rights
 
 **Personal play and contributions are welcome. No commercial use or independent redistribution.** The [MinishCap Fan Project License](LICENSE) makes the project's original work available for personal use, local modifications and contributions here. Share a link to this repository instead of uploading copies, distributing builds or hosting another playable site. GitHub's [public repository and fork permissions](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content) remain in effect.

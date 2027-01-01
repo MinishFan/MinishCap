@@ -897,6 +897,14 @@ const townPeople=(()=>{
    const counter=['Pita','Stockwell','Emma','Stamp','Marcy','LibrarianRight','LibrarianLeft','LibrarianLeftWithQuest','Wheaton',
     'Mama','Simon','Carlov2','DrLeft','Mayor'].includes(key);
    p.userData.reach=counter?2.45:key==='SmallTownMinish'?.88:1.76;
+   if(id==='h46_0'&&key==='TownMinish2'){
+    // The café host stands two tiles behind the south edge of the
+    // counter. Extend Talk only along its centre, clear of the aisles.
+    const close=p.userData.reach;
+    p.userData.reach=2.45;
+    p.userData.approach=()=>distance(p.position)<close||
+     hero.position.z>=p.position.z+2&&abs(hero.position.x-p.position.x)<=.5
+   }
    const small=key==='SmallTownMinish';
    // The four-pixel resident beside the north crack stands two pixels
    // from the Minish arrival in each axis. Leave its exact landing free.

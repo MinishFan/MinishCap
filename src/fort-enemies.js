@@ -166,7 +166,7 @@ const fortEnemies=(()=>{
   else itemDrops.enemy(a.e,p)
  }
  function throwBoomerang(){
-  if(!canThrow()||boomerang||sequence||slash||rolling||windCap.active||gust.active||
+  if(!canThrow()||darkEnemies.cursed()||boomerang||sequence||slash||rolling||windCap.active||gust.active||
      heldStone||rockBusy()||roadItems.holding||roadItems.charging||roadItems.spinning||
      windCombat.aiming||flames.casting||!$('shade').hidden)return;
   const p=hero.position,angle=toolHeading(),magic=dungeon.town.magicBoomerang;

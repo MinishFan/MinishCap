@@ -490,7 +490,7 @@ const wildRoute=(()=>{
  }
  // The game charges for 0x1e ticks and uses surface 19 (tile 62) for mud.
  function speed(dt,moving){
-  if(!dungeon.wild?.boots||!moving||!(keys.shift||press)||rolling||hurt||slash||holding||keys.g||blocking||
+  if(!dungeon.wild?.boots||!moving||!(keys.shift||press)||darkEnemies.cursed()||rolling||hurt||slash||holding||keys.g||blocking||
     roadItems.holding||roadItems.charging||gust.active||heldStone||rockBusy()||movingTool||windCombat.aiming){
    if(running)bootsImpact.end();
    charging=0;running=false;return null

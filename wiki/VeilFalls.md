@@ -69,9 +69,17 @@ The USA importer (`proof/src/sky_rom.py`) reads areas 10, 22, 26 and 51 from the
 
 The scene uses the project’s extracted LA stone tablets, rocks, quartz, cave masonry, stairs, lamps, pots, chests and animated enemies. The 47° camera, climb grades and moving 3D models are adaptations. The reference images (`proof/src/sprite_refs/sky-10-0.png`) are comparison material only.
 
+## Red Wisp and reloading
+
+In the dark stair room, line up with the Wisp before throwing the Boomerang. From (72,40), face south and throw while it is still in that lane. If it has turned, follow its new position. You can also walk past it to either exit.
+
+Contact blocks new equipment actions for **600 game ticks**. You can keep walking. The Wisp returns to (72,72), becomes visible at tick 624 and can touch Link again after tick 636. Move away during the warning. Reloading or returning to the room during the curse now preserves that timing. A defeated Wisp stays gone until Link dies.
+
+The old walkthrough test always stepped east before throwing, even if the Wisp moved north. Aiming at its actual position worked in all four directions. The check also exposed two separate issues. Reloading could immediately renew the curse, and the Boomerang, Lantern, Mole Mitts, Ocarina, Cape, Boots and Shield could start during it. The [room tests](../tests/room-regressions.test.cjs) cover the timing, item restrictions and aimed throw.
+
 ## Verification and limits
 
-The current local walkthrough uses `node proof/src/sky-moving-tool-test.cjs veil-walkthrough` with `PICORI_RELEASE` set to the absolute path of `src`. It waits for walking item actions to finish and follows the eastbound Wisp before throwing. The original stationary aim now misses. All detour assertions remain in place. The [enemy guide](EnemyGuide.md) also covers the isolated shell, Fairy and curse checks.
+The local walkthrough uses `node proof/src/sky-moving-tool-test.cjs veil-walkthrough` with `PICORI_RELEASE` set to the absolute path of `src`. It waits for walking item actions to finish and aims at the moving Wisp. All seven sections passed. Checks at Easy ×1 and ×5 included saves, the return warning and permanent defeat for the current life. Eight reload points matched uninterrupted play through the next possible contact. All 13 equipment actions tested worked before and after the curse and stayed blocked during it. The [enemy guide](EnemyGuide.md) also covers the isolated shell, Fairy and curse checks.
 
 In Hallway 2F (`h51_0`), the low divider follows nine blocked tiles to its east wall junction. The [room renderer](../src/sky-art.js) seats the cave rocks on the stonework and leaves both south openings clear. The geometry test (`proof/src/veil-hallway-geometry-test.cjs`) checked all 420 cells across both USA layers, the rocks, pots, chest, stairs and both exits on first entry and with a completed save. The side-by-side views (`proof/src/veil-hall-comparison.png`) show the chest closed and open from the same camera angle.
 

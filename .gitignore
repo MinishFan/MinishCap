@@ -12,6 +12,8 @@
 !/tests/
 /tests/*
 !/tests/boots-foliage.test.cjs
+!/tests/game-client.cjs
+!/tests/room-regressions.test.cjs
 !/.github/
 !/src/
 !/wiki/

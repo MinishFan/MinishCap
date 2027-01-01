@@ -1255,6 +1255,7 @@ function gameKeyDown(e){
  if(dialog?.select&&['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].includes(k))return dialog.select(['a','w','arrowleft','arrowup'].includes(k),k,e.shiftKey);
  if(flippers.key(k))return;
  if(k==='arrowleft'&&townFusion.fuse())return;
+ if(k==='g'&&darkEnemies.cursed())return;
  if(portalFilm.state&&(k==='b'||k==='r'))return portalFilm.skip();
  if(k==='j'){if(canUseCape()&&!sequence){keys.j=true;palaceMotion.jump()}return}
  if(!sequence&&palaceMotion.fieldJump()){

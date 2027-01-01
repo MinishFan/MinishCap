@@ -115,7 +115,7 @@ const fortTravel=(()=>{
   journeyGoal()
  }
  function use(){
-  if(!toolsAvailable()||room==='h68_0')return false;
+  if(!toolsAvailable()||darkEnemies.cursed()||room==='h68_0')return false;
   if(!dungeon.fort?.ocarina||sequence||movingTool||dialog||rolling||windCap.active||hp<=0)return false;
   if(tiny){note('Play the Ocarina at full size.');return false}
   if(ride||heldStone||rockBusy()||gust.active||roadItems.holding||flippers.falling||

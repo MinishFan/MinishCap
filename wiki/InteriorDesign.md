@@ -20,6 +20,14 @@ Look for a shaded foot where furniture meets the floor and a light strip along t
 | [Smith’s home](../src/interiors.js) and [Hyrule Castle](../src/sanctuary-art.js) | Light falls across the stair landings. Lamps and the guest seat sit back from the walking lanes. Pillar bases, gallery edges and doorway returns follow the opening and return layouts. |
 | [Sword schools](../src/dojo-rooms.js) and [Wind Tribe Tower](../src/sky-art.js) | Low banks leave the submerged returns open. Warm stair treads rise, cool treads descend. The reception dresser occupies the blocked floor west of the chests. The wall shelves leave a walking lane below them. |
 
+### Café rafters
+
+The bucket now sits on the low timber brace west of the apples. Its original sprite anchor at (44,248) is on an isolated piece of floor. The USA record marks the bucket as decoration. The mesh previously covered Link there. The 47° camera check now finds no blocked head views in 835 samples, down from 12. The comparison includes that isolated floor.
+
+To speak to the host, follow the main beam north and approach the middle of the counter near (216,81). Previously the prompt appeared only in the recess behind the counter. The new approach adds 126 reachable pixels along the south side. The host stays at (216,48). All six residents can be reached from the café route.
+
+Keyboard and tap checks covered both entrances, the roof crossing, saves and reloads. The host gave the expected dialogue before and after the Flippers. All 253,952 pixel checks across the two layers matched for movement and height. The [room tests](../tests/room-regressions.test.cjs) check the bucket’s final bounds and the host’s prompt. Five paired views are in `proof/src/bucket-review/cafe.jpg`.
+
 ### Interior checks
 
 Compared with [6ab35e0](https://github.com/MinishFan/MinishCap/commit/6ab35e063d0d7770ceecedaed9280155991f5c9c), 86 of 118 furnished rooms changed their terrain or static scenery. That count excludes lighting changes such as the ones on Smith’s stairs. The separate workshop flashback kept its scenery. The local gallery at `proof/src/house-levels/index.html` contains 92 matched views at 47°. The checks used restored states and targeted walks.
@@ -29,14 +37,14 @@ Compared with [6ab35e0](https://github.com/MinishFan/MinishCap/commit/6ab35e063d
 | Maps and movement | Checked 45,153 cells on 202 USA layers. All 265,470 samples of passability, directional steps, walking height and water behavior matched. The comparison across 540 playable rooms also matched at all 2,520,060 samples. |
 | Blocked edges | The scan checked 7,545 tiles next to open ground. Flat-looking candidates fell from 578 to 198. These flags include exits, ladder holes, the map border and spaces beside moving animals. Adding permanent scenery to those spaces could hide a usable route. |
 | Raised paths | Repeated 818,240 samples in 48 town interiors with each size, each active layer and two book and shelf states. The results matched the baseline. Forced size and layer combinations include states outside normal play. |
-| Player clearance | At 49,661 walkable positions, intersections with scenery fell from 279 to 111. Obstructed head-to-camera sightlines fell from 707 to 498. No new intersections appeared in either test. These counts include usable stairs, ladders, overhangs and floor fragments behind walls. The decorative bucket on the lower café rafter can still obscure Link. |
+| Player clearance | At 49,661 walkable positions, intersections with scenery fell from 279 to 111. Obstructed head-to-camera sightlines fell from 707 to 498 in the original pass. The [café follow-up](#café-rafters) cleared 12 more. These counts include usable stairs, ladders, overhangs and floor fragments behind walls. |
 | Residents | All 184 distinct positions matched across 626 room states. The USA actor records confirm 173 positions. Four use scripted moves and seven use scene or workbench placements. All 773 posed actors were clear of scenery and each other. |
 | Interactions and scenes | All 96,003 proximity checks matched and all 224 targets remained in range. Across 15 story frames, 223 actor placements and 5,575 collision probes matched. Some idle animations started at a different frame because the renderer staggers them by object creation order. |
 | Transfers | Checked 179 arrival records and 24 directional seams. The school exit and four Minish openings retain their short arrival adjustments. The Woods digging entrance also settles, at the original pixel. |
 
 The route tests included Smith’s chest, castle visits, both sides of the laundry lines, all three library books, Rem asleep and awake, Percy’s treehouse, Carlov’s collection, Librari’s reward, the submerged schools and the tower chests and warps. The comparison scripts, saves and images stay under `proof/`. Use `house-levels.cjs` for the map comparison, `house-coverage.cjs` for player clearance and `house-cast-check.cjs` for residents and interactions.
 
-Several archived scripts assume earlier controls, waypoints or arrival behavior. The local checks waited for the Ocarina to finish, used the equipped bottle for the fireplaces and checked Grimblade’s current ladder target. The older Royal Valley bitmap check and the Veil Falls Red Wisp combat check still fail on both builds. Those failures occur outside the furnished rooms.
+Several archived scripts assume earlier controls, waypoints or arrival behavior. The local checks waited for the Ocarina to finish, used the equipped bottle for the fireplaces and checked Grimblade’s current ladder target. The follow-up checks for [Royal Valley’s shoreline](RoyalValley.md#shoreline-check) and [the Veil Falls Red Wisp](VeilFalls.md#red-wisp-and-reloading) now pass.
 
 ## Wall visibility
 

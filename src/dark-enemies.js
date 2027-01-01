@@ -537,6 +537,7 @@ const darkEnemies=(()=>{
   a.air=.29+.13*sin(time*6);
   if(!overlaps(a,hero.position.x,hero.position.z)||hurt||rolling||C().airborne()||abs(hero.position.y-ground(a.p.x,a.p.z))>.6)return;
   state().curse=600;
+  keys.g=false;
   burst('chip',a.p.x,a.p.y+.31,a.p.z,.75);sound('linkHurt');
   a.o.visible=a.shade.visible=false;
   if(a.e.type){a.hp=0;enemyLife.kill(a.e)}

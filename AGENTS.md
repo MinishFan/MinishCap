@@ -54,6 +54,8 @@ In houses, shops and other furnished interiors, distinguish the wall tops from t
 
 Mark blocked half-tiles beside indoor counters, furniture and stairwells with visible scenery. Give raised shelves, rafters and workbenches a clear lip at each drop. Keep the ladder openings and lower paths clear in each quest state. Compare walking heights, both USA collision layers and NPC positions before and after the change.
 
+Keep the café bucket on the solid brace west of the apples and the host reachable from the south side of the counter. Check conversations from floor connected to an entrance. Preserve the USA furniture masks and NPC positions.
+
 Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
 
 Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.

@@ -317,7 +317,7 @@ const palaceMotion=(()=>{
   }
  }
  function jump(){
-  if(!canUseCape()||rolling||sequence||movingTool||heldStone||rockBusy()||slash||windCombat.aiming||
+  if(!canUseCape()||darkEnemies.cursed()||rolling||sequence||movingTool||heldStone||rockBusy()||slash||windCombat.aiming||
    roadItems.holding||roadItems.charging||roadItems.spinning||gust.active||!$('shade').hidden)return false;
   if(air){if(gliding())land();return true}
   // Only the Palace and Castle have dedicated airborne collision tables.

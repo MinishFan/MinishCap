@@ -56,7 +56,21 @@ const skyActors=(()=>{
    a.shot.visible=false
   }
   a.shade.position.y=y+.036;
+  if(id===52&&skyVeil.wispTicks()>0)wispReturn(a,true);
   cue(actor,idle);lateFoeMotion.init(a,actor);foes.push(a);return a
+ }
+ // sub_080336DC. Show the Wisp for the last twelve ticks before it
+ // can touch Link. Restoring a room must not replay the return burst.
+ function wispReturn(a,restoring=false){
+  const ticks=skyVeil.wispTicks(),p=a.actor.position;
+  a.phase=ticks>0?'gone':'idle';
+  a.actor.visible=a.shade.visible=ticks<=12;
+  if(ticks<=36){
+   p.set(a.x,a.y+.17,a.z);a.shade.position.set(a.x,a.y+.035,a.z)
+  }
+  if(ticks<=24&&!restoring&&!a.returnFx)burst('chip',p.x,p.y,p.z,.46);
+  a.returnFx=ticks>0&&ticks<=24;
+  if(!ticks)a.turn=0
  }
  function signal(a){
   const c=a.stun>0?0x185599:a.phase==='hurt'?0xa71e06:a.phase==='wind'?
@@ -389,20 +403,11 @@ const skyActors=(()=>{
    const airborne=[27,69,78].includes(id);
    a.age+=dt;a.timer-=dt;
    if(id===63){piranha(a,dt,d);lateFoeMotion.sky(a);continue}
-   if(id===52&&a.phase==='gone'){
-    // sub_080336DC. Visible for twelve ticks before collision resumes.
-    if(a.timer<=36/60){
-     p.set(a.x,a.y+.17,a.z);a.shade.position.set(a.x,a.y+.035,a.z)
-    }
-    if(a.timer<=24/60&&!a.returnFx){burst('chip',p.x,p.y,p.z,.46);a.returnFx=true}
-    if(a.timer<=12/60)a.actor.visible=a.shade.visible=true;
-    if(a.timer<=1e-8){a.phase='idle';a.turn=0;a.returnFx=false}
-    continue
-   }
+   if(id===52&&a.phase==='gone'){wispReturn(a);continue}
    if((id===52||id===69||id===78)&&drawIn(a,dt))continue;
    if(id===52&&d<.71&&!hurt&&!rolling&&abs(sky.ground(p.x,p.z)-h.y)<.55){
     skyVeil.curse();burst('chip',p.x,p.y+.31,p.z,.75);sound('linkHurt');
-    a.actor.visible=a.shade.visible=false;a.phase='gone';a.timer=0x27c/60;
+    wispReturn(a);
     continue
    }
    if(id===28||id===52){patrol(a,dt);continue}
