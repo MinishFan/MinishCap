@@ -134,25 +134,34 @@ const wildArt=(()=>{
  function frame(id){
   const shop=id==='shoeShop',east=id==='ranchEast';
   const right=id==='ranchHouse'?11.42:13.33;
-  const color=shop?0xf9bc69:0xe9a35d;
-  for(let i=2;i<right;i+=1.36){
-   put('HomeWall',i+.51,1.32,1.42,1.43,.57,-.06,0,color);
-   if(shop||i+1<5||i>8)put('HomeWall',i+.51,8.45,1.42,.63,.54,-.05,0,color)
-  }
-  for(const x of [1.67,right]){
-   for(let z=1.88;z<8;z+=1.18){
-    if(abs(z-5.5)<1.02&&(x===right&&!east||x!==right&&east))continue;
-    put('HomeWall',x,z,1.29,1.13,.53,-.04,pi/2,color)
-   }
-   for(const z of [1.24,4.54,6.44,8.43])post(x,z,1.49,.43);
+  const left=1.67,back=1.39,front=8.43,high=shop?1.82:east?1.29:1.53;
+  const color=shop?0xfbc478:east?0xd5935d:0xefad66;
+  // Fit each LA panel between its posts. Repeating fixed-length panels
+  // left false doorways beside the stairs and overran the shop corner.
+  const wall=(x,z,w,h,turn=0)=>finishHomeWall(put('HomeWall',x,z,w,h,.49,-.05,turn,color));
+  const sill=(a,b)=>wall((a+b)/2,front,b-a,.48,pi);
+  wall((left+right)/2,back,right-left,high);
+  for(const x of [left,right]){
+   const span=(a,b)=>wall(x,(a+b)/2,b-a,1.17,x===left?pi/2:-pi/2);
+   if(x===(east?left:right)){
+    span(back,4.61);span(6.39,front)
+   }else span(back,front);
+   for(const z of [back,4.54,6.44,front])shadeCavernWall(post(x,z,z===back?high+.09:z===front?.84:1.49,.46));
    shrineBeacon(x,4.54,1.45)
   }
-  if(!shop){
-   const x=east?7.5:6.5;
+  if(shop)sill(left,right);
+  else{
+   // The two small passages are centred at (56,128) and (200,128).
+   // Recess the dark opening behind the sill so tiny Link stays visible.
+   const x=east?7.5:6.5,v=east?12.5:3.5;
+   if(east){
+    sill(left,x-.82);sill(x+.82,v-.4);sill(v+.4,right)
+   }else{
+    sill(left,v-.4);sill(v+.4,x-.82);sill(x+.82,right)
+   }
    for(const n of [-1,1])post(x+n*.82,8.43,1.16,.41);
    put('PanelUpstairs',x,8.87,1.55,.09,1.79,-.025);
-   const v=east?12.5:3.5;
-   put('ObjCaveRock',v,8.13,1.05,.42,.55,-.03,0,0x291e21)
+   put('ObjCaveRock',v,8.51,.94,.18,.67,-.03,0,0x291e21)
   }
   if(!east){
    const z=shop?46/16:6,width=shop?1.35:1;
@@ -193,14 +202,20 @@ const wildArt=(()=>{
    put('ObjWoodenBox',1.22,5.21,1.3,1.11,1.3);
    put('TownLedger',1.22,5.21,1.19,.25,.89,1.11,-.16);
    put('TownEnvelope',3.04,8.84,.93,.057,.59,.22,-.15);
-   rail(.4,16.9,16.39,16.9,.05,.22);put('PanelDownstairs',17.5,18.48,1.43,.16,2.8,.019);return
+   // The edge of the workbench stops on the two blocked quarters
+   // beside the ladder. Keep the centre slot and helpers unobstructed.
+   rail(.4,17.1,16.67,17.1,.09,.24);rail(18.33,17.1,19.65,17.1,.09,.24);
+   for(const x of [16.67,18.33])shadeCavernWall(post(x,17.1,.36,.29));
+   put('PanelDownstairs',17.5,18.48,1.43,.16,2.8,.019);return
   }
   if(id==='syrup'){
    for(let i=0;i<30;i++){
-    const a=2*pi*i/30,x=7.5+5*cos(a),z=5+3.99*sin(a);
+    // Keep the side logs behind the torch bases and out of the
+    // half-tile lanes immediately north of them.
+    const a=2*pi*i/30,x=7.5+5.22*cos(a),z=5+3.99*sin(a);
     if(z>7.72&&abs(x-7.5)<1.3||z<2&&abs(x-7.5)<2)continue;
-    const h=1.3+.38*cos(i);
-    post(x,z,h,1.47);
+    const h=(z>7.5?.68:z>6?.96:z>4?1.23:1.53)+.13*cos(i);
+    shadeCavernWall(put('WoodFenceSingle',x,z,1.43,h,1.43,-.04,0,0xe9d2b4));
     if(i%3===0)put('ShrineIvy',x,z,1.29,.57,1.17,h-.19,i,0x92e4b7)
    }
    for(const x of [3.5,11.5])lamp(x,5.5);

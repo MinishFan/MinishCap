@@ -298,11 +298,17 @@ const fuserRooms=(()=>{
    }
    return
   }
-  const wall=(x,z,w,h,angle=0)=>put('HomeWall',x,z,w,h,.55,-.05,angle,0xffdfa6);
-  wall(7.5,1.53,11.92,2.38);
+  // A deep oak back rail frames Percy's books. Stockwell's lake house
+  // has a lighter finish. Short posts mark the single south doorway.
+  const timber=id==='h34_8'?0xecab76:0xf9e4b7;
+  const wall=(x,z,w,h,angle=0)=>finishHomeWall(put('HomeWall',x,z,w,h,.5,-.05,angle,timber));
+  const post=(x,z,h)=>shadeCavernWall(put('WoodFenceSingle',x,z,.49,h,.49,-.04,0,timber));
+  wall(7.5,1.53,11.54,2.38);
   for(const s of [-1,1]){
-   wall(7.5+s*5.73,H/2-.23,H-3.1,1.28,-s*pi/2);
-   wall(7.5+s*3.48,H-1.64,4.98,.61,pi)
+   const x=7.5+s*5.79;
+   wall(x,H/2-.055,H-3.17,1.28,-s*pi/2);
+   wall(7.5+s*3.34,H-1.64,4.9,.54,pi);
+   post(x,1.53,2.51);post(x,H-1.64,1.33);post(7.5+s*.89,H-1.64,.72)
   }
   put('Drawer',12,2.34,1.93,1.26,.79);
   shrineBeacon(12.49,2.34,1.3);

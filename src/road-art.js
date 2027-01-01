@@ -179,6 +179,16 @@ function roadSurfaces(id,{top,skirt,block,quad},interior=id){
 function roadModel(key,x,z,w,h,d,y=0,turn=0,tint=0){
  return shrineModel(key,active,x,z,w,h,d,y,turn,tint)
 }
+// Swiftblade and his brothers share lacquered woodwork. The short
+// entry panels sit below the sword racks, including at the water gates.
+function dojoPanel(x,z,w,h,angle=0,depth=.36,y=-.06){
+ return finishHomeWall(roadModel('HomeWall',x,z,w,h,depth,y,angle,h<1?0xe6a45d:0xffd88f))
+}
+function dojoPost(x,z,h,d=.37){
+ roadModel('WoodFenceSingle',x,z,d,h,d,-.048,0,0x995430);
+ const cap=roadModel('ObjDungeonCollapseTileLv01',x,z,d+.045,.108,d+.045,h-.079);
+ entranceStone(cap,3);stoneFinish(cap.children[0],'brass')
+}
 // Light only the fixed wall courses. Loose stones, cracked seals and
 // outdoor boulders share these LA meshes, so leave their source untouched.
 const cavernFacets=new WeakMap(),cavernFinishes=new WeakMap();
@@ -254,7 +264,6 @@ function buildRoadArt(id){
  if(typeof bombCaves!=='undefined'&&bombCaves.interior(id))return bombCaves.art();
  const put=roadModel;
  const post=(x,z,w,h)=>put('WoodFenceSingle',x,z,w,h,w,-.03);
- const slab=(x,z,w,h,angle=0)=>put('HomeWall',x,z,w,h,.58,-.06,angle,0xffdb96);
  if(id==='trilby'){
   buildNature(id);buildArchitecture(id);
   for(const [x,z,d] of [[2.5,20,7.88],[22.5,16.9,7.86]]){
@@ -272,7 +281,7 @@ function buildRoadArt(id){
    const a=2*pi*i/26,x=7.5+rx*cos(a),z=5+rz*sin(a);
    if(z>7.5&&abs(x-7.5)<1.17)continue;
    const height=z>6?.65:z>4?1.33:2.06;
-   if(lab)slab(x,z,1.16,height,Math.atan2(-rz*cos(a),-rx*sin(a)));
+   if(lab)finishHomeWall(put('HomeWall',x,z,1.16,height,.58,-.06,Math.atan2(-rz*cos(a),-rx*sin(a)),0xffcf92));
    else{
     shadeCavernWall(put('WoodFenceSingle',x,z,1.46,height+.19*cos(i*13),1.46,-.03,0,0xf3cb9b));
     if(i%4===0)put('ShrineIvy',x,z,1.27,.53,.9,height-.14,i)
@@ -280,7 +289,12 @@ function buildRoadArt(id){
   }
   if(lab){
    for(const sign of [-1,1]){
-    post(7.5+sign*1.46,1.47,.38,2.03);
+    // Close the rail at the two height changes and the doorway.
+    for(const [joint,h] of [[-1.5,2.12],[1.5,1.4],[5.5,.75]]){
+     const a=joint*pi/13;
+     shadeCavernWall(post(7.5+sign*rx*cos(a),5+rz*sin(a),.44,h))
+    }
+    shadeCavernWall(post(7.5+sign*1.46,1.47,.38,2.17));
     put('WallSconce',7.5+sign*2.89,2.65,.65,.83,.56,1.16)
    }
    put('Drawer',7.5,1.67,2.79,1.13,.67);
@@ -299,17 +313,18 @@ function buildRoadArt(id){
   // One inward-facing LA panel per span. The glass in adjacent HomeWall
   // copies is coplanar when panels overlap, even behind a timber post.
   const entities=crenelROM.entities.dojo,door=entities.find(e=>e.subtype===79);
-  const wall=(x,z,w,h,angle=0)=>put('HomeWall',x,z,w,h,.36,-.06,angle,0xffdb96);
-  wall(7.5,1.38,11.98,2.46);
+  dojoPanel(7.5,1.38,11.98,2.46);
   put('ItemShield',7.5,1.75,1.18,1.32,.39,1.19);
   put('WoodFenceSingle',2,1.87,.24,11,.24,.1).rotation.z=-pi/2;
   for(const side of [-1,1]){
    const x=7.5+side*5.99,yaw=-side*pi/2,jamb=door.x/16+side*.75;
-   wall(x,5.84,8.86,1.86,yaw);
-   wall(7.5+side*3.36,10.23,5.31,.79,pi);
-   wall(jamb,10.9,1.24,.58,yaw);
-   for(const z of [1.42,5.5,10.23])post(x-side*.1,z,.55,z>10?1.03:2.08);
-   for(const z of [10.26,door.y/16])post(jamb,z,.5,.98);
+   dojoPanel(x,5.84,8.86,1.86,yaw);
+   dojoPanel(7.5+side*3.36,10.23,5.31,.79,pi);
+   dojoPanel(jamb,10.9,1.24,.58,yaw);
+   dojoPost(x,1.38,2.52,.47);
+   dojoPost(x,5.5,1.89,.47);
+   dojoPost(x,10.23,1.83,.47);
+   for(const z of [10.26,door.y/16])dojoPost(jamb,z,.86,.43);
    put('WoodFenceSingle',7.5+side*5.63,2,.24,8,.24,.1).rotation.x=pi/2;
    lightSconce(put('WallSconce',7.5+side*4.68,1.73,.79,.8,.5,1.38))
   }

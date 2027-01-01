@@ -55,11 +55,14 @@ const ascentArt=(()=>{
   }
   const cool=spring||id==='pm1'||id==='cc14',glow=outer?null:cavernLight(id,shelves);
   const stone=mine?0xf9a970:path?0xb39784:hot?0xae5b43:outer?0xffdbbe:0xcf986c;
-  const cap=outer?null:{key:hot||spring?'masonry':'rock',color:cool?0x559fcc:mine?0xce8461:hot?0x8c5847:path?0xa38d85:0x8f7990};
+  // The workshop, dining room and dormitory pick up the forge's copper
+  // light. Keep the exposed quartz and the existing rounded seam profile.
+  const quarters=id==='mine16'||id==='mine17'||id==='mine18';
+  const cap=outer?null:{key:hot||spring?'masonry':'rock',color:cool?0x559fcc:mine?0xce8461:quarters?0xa38799:hot?0x8c5847:path?0xa38d85:0x8f7990};
   // Keep the rounded shelf profile. Change the colour along the existing
   // height bands, with a bright lip above a darker mineral seam.
   const seams=cool?[0x36538e,0x4487cd,0x526ead,0x65cfff]:
-   mine?[0x6a364b,0xdb895f,0x933f42,0xffdc87]:[0x483451,0x97718a,0x633f5a,0xf3c89d];
+   mine?[0x6a364b,0xdb895f,0x933f42,0xffdc87]:quarters?[0x382746,0xce7d66,0x622e48,0xffe6a2]:[0x483451,0x97718a,0x633f5a,0xf3c89d];
   function strata(key,a,b,c,d,uv,tint,light){
    if(key==='crenelStrata'){
     const level=uv[3];

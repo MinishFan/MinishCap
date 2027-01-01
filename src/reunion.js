@@ -55,9 +55,10 @@ const reunion=(()=>{
   }
  }
  function build(){
-  for(const z of [.62,19.44])for(const x of [2.5,7.5,12.5])roadModel('HomeWall',x,z,5.08,z<1?1.98:.78,.88);
+  const panel=(x,z,w,h,turn=0)=>finishHomeWall(roadModel('HomeWall',x,z,w,h,.88,0,turn,0xf5c289));
+  for(const z of [.62,19.44])for(const x of [2.5,7.5,12.5])panel(x,z,5.08,z<1?1.98:.78);
   for(const x of [.64,14.36]){
-   for(let z=2.5;z<H;z+=5)roadModel('HomeWall',x,z,5.07,1.24,.88,0,pi/2);
+   for(let z=2.5;z<H;z+=5)panel(x,z,5.07,1.24,pi/2);
    for(const z of [.6,6.45,12.5,19.38])roadModel('WoodFenceSingle',x,z,1.08,1.71,1.08);
    for(const z of [9.5,14.5]){
     const l=x<7?1.38:13.62;

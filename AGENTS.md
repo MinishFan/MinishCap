@@ -48,6 +48,8 @@ In Dark Hyrule Castle, distinguish blue-violet wall caps from walkable floors. K
 
 Throughout the other dungeons and caves, give solid walls a distinct top and a shaded base using each area's own stone, timber or ice. Keep paths, stair treads, Minish gaps and breakable seals visible at 47°. Compare matched views and check both USA layers, walking heights, puzzles and room transfers.
 
+In houses, shops and other furnished interiors, distinguish the wall tops from the floor with the local timber or stone finish. Keep the near doorposts low enough to see Link at 47°. Check the stairs, counters, ladders and Minish openings at their playable scales. Preserve the USA layers, furniture masks and each resident’s position and interaction across story states.
+
 Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
 
 Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.

@@ -81,7 +81,52 @@ const minishHomeArt=(()=>{
    }
   }
  }
- return {finish}
+ // Blue masonry follows the abbey's facets and the Pot House rim. The
+ // LA coping is slightly proud of its shaft. Stagger the corner heights
+ // to keep the overhanging bevels from sharing a plane on the bends.
+ function crystalWall(x,z,u,v,h,d,i){
+  const {slab}=shrineMasonry(),length=hypot(u-x,v-z),n=Math.ceil(length/1.58);
+  const turn=-Math.atan2(v-z,u-x),rise=h+.018*(i%2),cap=Math.min(.21,h*.28);
+  for(let j=0;j<n;j++){
+   const joint=d>.8?.18:.048,left=j===0?joint:0,right=j===n-1?joint:0;
+   const f=(j+.5)/n+(right-left)/(2*length),X=x+(u-x)*f,Z=z+(v-z)*f,w=length/n+left+right;
+   slab(X,Z,w+.012,d*.91,-.06,rise-cap+.07,6,'slate',turn);
+   slab(X,Z,w-.006,d,rise-cap,cap,0,'jade',turn);
+   const tile=roadModel('ObjDungeonCollapseTileLv01',X,Z,w-.048,.084,d*.68,rise-.045,turn);
+   entranceStone(tile,0);
+   villageDye(tile,'CrystalRim')
+  }
+ }
+ function timberPanel(x,z,w,h,d,turn,fusion=false){
+  finishHomeWall(roadModel('HomeWall',x,z,w,h,d,-.05,turn,fusion?0xffe6c6:0xf5c489))
+ }
+ function ring(x,z,rx,rz,{gapSouth=1.16,gapLeft=false,gapRight=false,stone=false,fusion=false}={}){
+  // Place one inward-facing panel along each chord. Keep the end posts
+  // within the panel so the south and side openings stay clear.
+  const arcs=[];
+  for(let i=0;i<24;i++){
+   const a=pi*(i-.5)/12,b=pi*(i+.5)/12;
+   const X=x+rx*cos(a),Z=z+rz*sin(a),U=x+rx*cos(b),V=z+rz*sin(b);
+   const cx=(X+U)/2-x,cz=(Z+V)/2-z;
+   if(cz>0&&abs(cx)<gapSouth||abs(cz)<1.07&&(cx<0?gapLeft:gapRight))continue;
+   const rise=cz/rz,h=rise>.45?.52:rise>.04?1.06:fusion?2.08:1.88;
+   if(stone){crystalWall(X,Z,U,V,h,.66,i);continue}
+   timberPanel(x+cx,z+cz,hypot(U-X,V-Z)+.08,h,.69,-Math.atan2(V-Z,U-X),fusion);
+   arcs[i]={X,Z,U,V,h}
+  }
+  for(const [i,p] of arcs.entries())if(p){
+   const prev=arcs[(i+23)%24],next=arcs[(i+1)%24];
+   if(!prev||prev.h!==p.h||i%3===0){
+    const t=prev?0:.2;
+    timberPost(p.X+(p.U-p.X)*t,p.Z+(p.V-p.Z)*t,Math.max(prev?.h||0,p.h))
+   }
+   if(!next)timberPost(p.U+(p.X-p.U)*.2,p.V+(p.Z-p.V)*.2,p.h)
+  }
+ }
+ function timberPost(x,z,h){
+  shadeCavernWall(roadModel('WoodFenceSingle',x,z,.48,h+.09,.48,-.04,0,0xffd294))
+ }
+ return {finish,ring,crystalWall,timberPost,timberPanel}
 })();
 // The seven passable columns in the shrine approach span x = 4..11.
 // Use the same tread heights for the visible stones and Link's feet.
@@ -314,7 +359,7 @@ function villageDye(o,key){
  // Vertex colors use linear light. Warm timber rims and blue stonework
  // take their albedos from the same LA walls, pillars and crystals.
  const tones={
-  ObjBlueQuartz:[.42,3.7,1.24],StoneWall:[.73,1.54,2.32],StonePillar:[2.13,5.34,7.92],
+  ObjBlueQuartz:[.42,3.7,1.24],CrystalRim:[.71,1.93,7.46],StonePillar:[2.13,5.34,7.92],
   HomeWall:[1.83,1.29,.49],FieldFlower1:[1.34,1.4,1.45],BushLeaves:[1.62,1.54,1.35],
   LACanopy:[2.65,1.89,1.48],WoodsShrine:[.67,1.37,2.89],ObjBigPot:[.32,.93,6.52]
  };
@@ -401,10 +446,11 @@ function buildVillageScenery(key){
   o.scale.set(w/s.x,h/s.y,d/s.z);o.rotation.y=turn;villageDye(o,k);return o
  }
  function run(k,x,z,u,v,height=1.84,depth=.68){
-  const length=hypot(u-x,v-z),pieces=Math.ceil(length/(k==='StoneWall'?3.57:5.25));
+  const length=hypot(u-x,v-z),pieces=Math.ceil(length/5.25);
   for(let i=0;i<pieces;i++){
-   const f=(i+.5)/pieces;
-   fit(k,x+(u-x)*f,z+(v-z)*f,length/pieces+(k==='StoneWall'?.29:.025),height,depth,-.05,-Math.atan2(v-z,u-x))
+   const f=(i+.5)/pieces,X=x+(u-x)*f,Z=z+(v-z)*f,turn=-Math.atan2(v-z,u-x);
+   if(key==='barrel')minishHomeArt.timberPanel(X,Z,length/pieces-.008,height,depth,turn);
+   else fit(k,X,Z,length/pieces+.025,height,depth,-.05,turn)
   }
  }
  function stem(x,z,w,h,y=0){return fit('WoodFenceSingle',x,z,w,h,w,y)}
@@ -425,18 +471,6 @@ function buildVillageScenery(key){
   const mushroom=fit('ItemSleepyMushroom',x,z,w,h,d,y);
   villageCap(mushroom,color);
   return mushroom
- }
- function roundHouse(x,z,rx,rz,{gapSouth=1.16,gapLeft=false,gapRight=false,wall='HomeWall',n=24}={}){
-  for(let i=0;i<n;i++){
-   const a=pi*2*(i-.5)/n,b=pi*2*(i+.5)/n;
-   const X=x+rx*cos(a),Z=z+rz*sin(a),U=x+rx*cos(b),V=z+rz*sin(b);
-   const cx=(X+U)/2-x,cz=(Z+V)/2-z;
-   if(cz>0&&abs(cx)<gapSouth)continue;
-   if(abs(cz)<1.07&&(cx<0?gapLeft:gapRight))continue;
-   const rise=cz/rz;
-   run(wall,X,Z,U,V,rise>.45?.58:rise>.04?1.12:1.88,.75);
-   if(wall==='HomeWall'&&i%3===0)stem(X,Z,.51,rise>.45?.65:rise>.04?1.22:2.03)
-  }
  }
  function garden(){
   const b=new Uint16Array(raw64(terrain.bottom.tiles)),t=new Uint16Array(raw64(terrain.top.tiles));
@@ -563,10 +597,10 @@ function buildVillageScenery(key){
  }else if(key==='abbey'){
   for(const s of [-1,1]){
    const X=x=>14.5+s*x;
-   const outer=[[1.17,3.45],[4.14,3.45],[5.63,1.59],[9.62,1.59],[11.42,4.44],[11.42,5.22],[9.63,8],[11.42,10.78],[11.42,11.56],[9.62,14.41],[5.63,14.41],[4.14,12.55],[1.17,12.55]];
+   const outer=[[1.17,3.45],[4.14,3.45],[5.63,1.59],[9.62,1.59],[11.68,4.44],[11.68,5.22],[10.02,8],[11.68,10.78],[11.68,11.56],[9.62,14.41],[5.63,14.41],[4.14,12.55],[1.17,12.55]];
    for(let j=1;j<outer.length;j++){
     const [x,z]=outer[j-1],[u,v]=outer[j];
-    run('StoneWall',X(x),z,X(u),v,z<8?1.93:z>=12?.74:1.17,1.35)
+    minishHomeArt.crystalWall(X(x),z,X(u),v,z<5?1.91:z>=12?.62:.96,1.05,j)
    }
    for(const z of [4.1,7,10]){
     const h=z===4.1?1.55:1.1;
@@ -581,7 +615,7 @@ function buildVillageScenery(key){
   }
  }else if(key==='elder'||key==='elderExit'||['red','green','blue','sideHouse'].includes(key)){
   const exit=key==='elderExit',main=key==='elder',x=exit?9:main?7.5:8;
-  roundHouse(x,5,main?5.95:3.86,3.77,{gapLeft:exit||main,gapRight:exit,gapSouth:exit?0:1.3});
+  minishHomeArt.ring(x,5,main?6.1:3.86,main?3.96:3.77,{gapLeft:exit||main,gapRight:exit,gapSouth:exit?0:1.3});
   for(const side of [-1,1]){
    const span=main?2.78:1.46;
    fit('WallSconce',x+side*span,1.99,.89,.83,.57,1.04,-side*.37)
@@ -619,19 +653,19 @@ function buildVillageScenery(key){
    fit('HomeSeat',8-2.31*left,5.22,.96,.53,.9)
   }
  }else if(key==='shoe'){
-  roundHouse(7.5,5,6.18,3.92);
+  minishHomeArt.ring(7.5,5,6.18,3.92);
   for(let n=0;n<18;n++){
    const a=n*pi/9;
    if(sin(a)>.85)continue;
-   const x=7.5+5.62*cos(a),z=5+3.46*sin(a);
-   const front=sin(a)>.2;
-   canopy(x,z,2.49,front?.94:1.75,n);
-   fit('FieldFlower3',x,z,1.84,.85,1.79,front?.63:1.37,a)
+   const x=7.5+5.91*cos(a),z=5+3.64*sin(a);
+   const h=sin(a)>.45?.62:sin(a)>.04?.98:1.65;
+   canopy(x,z,1.84,h,n);
+   fit('FieldFlower3',x,z,1.45,.88,1.43,h-.18,a)
   }
   fit('Drawer',7.5,2.05,2,.81,1);
   plant(10.43,4.74,.94);fit('HomeTable',2.92,4.8,1.99,.9,1.74)
  }else if(key==='pot'){
-  roundHouse(7.5,7.48,6.1,6.58,{wall:'StoneWall'});
+  minishHomeArt.ring(7.5,7.48,6.1,6.58,{stone:true});
   fit('Drawer',4.3,2.53,2.34,1.48,1);
   fit('MarketTable',3.65,4.26,1.93,1.05,1.71);
   fit('ObjBook',3.65,4.26,.97,.18,.84,1.06);
@@ -641,8 +675,9 @@ function buildVillageScenery(key){
  }else if(key==='barrel'){
   for(const x of [1.36,13.64]){
    run('HomeWall',x,1.45,x,18.3,1.89,1.03);
-   run('HomeWall',x,18.3,x<7?5.9:9.1,20.23,.86);
-   for(const z of [2,6,10,14,18])stem(x,z,.75,2)
+   run('HomeWall',x,18.3,x<7?5.9:9.1,20.23,.63);
+   minishHomeArt.timberPost(x<7?5.69:9.31,20.14,.63);
+   for(const z of [2,6,10,14,18])shadeCavernWall(stem(x,z,.75,2))
   }
   run('HomeWall',1.31,1.49,13.69,1.49,2.02,1.16);
   // Harvest rows are separate object lists in the ROM. Deduplicate their

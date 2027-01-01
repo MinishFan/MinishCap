@@ -6,6 +6,37 @@ Version 34 has new furnishings, floor finishes and lighting in **118 interiors**
 
 *Stockwell’s shop in version 33 and the local game* (`proof/src/interior-design-preview.png`) · Comparison (`proof/src/interior-design-comparison.html#14`)
 
+## Wall visibility
+
+The top of each wall catches more light than the floor. Look for low posts on the near side of a doorway and a break in the trim at a small passage. At Lon Lon Ranch, the gap left of the locked door marks the route for Minish Link. The opening on the east side of the ranch sits to the right of the main door.
+
+| Area | Details to check at 47° |
+| --- | --- |
+| [Smith’s home](../src/interiors.js) | Pale timber frames the north stairs. The warmer workshop beams have dark metal bindings. The short posts between the hall and forge leave Link visible in both directions. |
+| [Hyrule Town](../src/town-art.js) | The inn has warm clay stonework, the library has jade trim and the school has cool stone. The café, shops and homes keep their own wood colours. Follow the upper lanes past the ladders and look for the open drops between rafters. |
+| [Ranch, Rem and Syrup](../src/wild-art.js) | Timber runs to the ranch doorposts without extra gaps. Check both small openings at (56,128) and (200,128), the ladder to Rem’s workbench and the counters before and after the Red Potion unlock. |
+| [Country homes](../src/fuser-rooms.js) and [Belari’s lab](../src/road-art.js) | Deep oak frames Percy’s books, lighter timber surrounds Stockwell’s lake house and posts meet the curved panels in the lab. |
+| [Minish Village](../src/village-scenery.js) and [fusion homes](../src/fuser-minish.js) | Timber follows the curves of the small houses. Blue-green stone frames the abbey crystals and Pot House. The west passage and barrel crates remain accessible. |
+| [Sword schools](../src/dojo-rooms.js) | Brass-topped posts frame the mats. Low rails leave the southern exits and submerged approaches in view. Grimblade’s unlit puzzle torches stay distinct. |
+| [Wind Tribe and Dampé](../src/sky-art.js) | Pale blue caps and bronze seams mark the tower stairs. Warm ochre marks the hut. Check the narrow passages on the four inhabited floors. |
+| [Melari’s quarters](../src/ascent-art.js) and [Ezlo’s memory](../src/reunion.js) | Warm stone edges distinguish the workshop, dining room and dormitory. The cutscene workshop uses the same timber lighting as the houses. |
+
+### Verification
+
+The local gallery (`proof/src/interior-wall-gallery.html`) has 143 paired views of all 118 furnished rooms and the separate workshop flashback. Use the arrow keys to browse. Each pair uses the same viewpoint as [the previous build](https://github.com/MinishFan/MinishCap/commit/1a24daf397c316f5dbbfbb511c91c75ac97aaa16). Scenery changed in 94 rooms and the flashback. The other 24 rooms retain earlier castle, hollow-tree, cave and dungeon treatments or have no wall, as in Librari’s open book.
+
+| Check | Result |
+| --- | --- |
+| USA maps and movement | 202 layers and 45,153 cells across the furnished rooms. All 265,470 samples of movement, water and height matched. Across the game, all 2,520,060 samples in 540 playable rooms matched. |
+| Visibility | At 49,661 sampled floor positions, scenery intersections with the player’s body fell from 291 to 279. Sightlines obstructed between head and camera fell from 775 to 707. No new intersections appeared in this pass. Counts include furniture and overhead floors. |
+| Residents | All 184 distinct positions matched across 626 room states. The USA actor records directly confirm 173 positions. Four use scripted moves and seven use scene or workbench placement. No overlaps or blocked head views appeared in 773 posed actor checks. |
+| Interactions | 96,003 proximity samples matched. All 224 active targets appeared in range. Checks included all three Oracle leases, sleeping and awake Rem, the shop helpers and Anju’s chicks. |
+| Story scenes | 15 paired frames matched for 223 actor placements and 5,575 collision probes. Four miners started the same idle animation at different frames because the renderer uses object creation order to stagger their motion. |
+
+A separate stress test forced Minish size in 40 rooms. The only added obstruction was at (84,124) in Dampé’s hut. The [entrance script](../src/sky.js) restores full size there and the hut has no shrinking portal. At the playable size, its sightlines stayed clear.
+
+The checks used the local `homeframe`, `castframe` and regional review scripts under `proof/src`. Older test scripts needed current save paths, menu actions, movement timing and rendering expectations. A Veil Falls dive test collected 80 Rupees on both builds, then lost 20 to the same enemy on the test route. These checks did not change gameplay or the saved game format.
+
 ## Furniture collisions and old saves
 
 In [Percy’s Treehouse](FuserRooms.md#verification), the floor was walkable all the way through the desk. The room stores the desk, seats and lamp bases on its upper layer. The bookcase comes from a separate furniture record. Both sources now contribute to movement checks, even after Percy leaves.

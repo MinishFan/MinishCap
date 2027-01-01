@@ -57,6 +57,33 @@ const townArt=(()=>{
   return o
  };
  const post=(x,z,r,h,y=0,tint=0)=>put('WoodFenceSingle',x,z,r,h,r,y,0,tint);
+ // In the public buildings, cut the same bevelled LA stone as the
+ // castle. The inn has warm clay, the school slate and the library jade.
+ // A recessed continuous course backs the joints between the blocks.
+ const townGlazes=new Map();
+ function civicWall(n,x,z,w,h,d,turn){
+  const glaze=n>=11?[.46,1.31,2.38]:n>=4?[1.32,.93,.91]:
+   n>=2?[.39,1.42,1.56]:n===1?[.64,.95,2.27]:[1.16,1.26,1.26];
+  const count=Math.ceil(w/1.49),step=w/count,cap=h<.9?.12:.17,base=h<.9?.11:.26;
+  function block(offset,length,y,height,depth,pattern,light){
+   const o=put('ObjDungeonCollapseTileLv01',x+offset*cos(turn),z-offset*sin(turn),length,height,depth,y,turn);
+   entranceStone(o,pattern);
+   const tile=o.children[0],key=glaze.join('/')+'/'+light;
+   if(!townGlazes.has(key)){
+    const material=tile.material.clone();
+    material.color.setRGB(...glaze).multiplyScalar(light);
+    townGlazes.set(key,material)
+   }
+   tile.material=townGlazes.get(key)
+  }
+  block(0,w,-.05,h-.03,d-.17,0,.4);
+  block(0,w,-.04,base+.04,d-.025,0,.4);
+  for(let i=0;i<count;i++){
+   const k=(i+.5)*step-w/2;
+   block(k,step-.008,base-.018,h-cap-base,d-.083,6,1);
+   block(k,step-.009,h-cap-.022,cap,d,0,1.73)
+  }
+ }
  // The town well and its tunnels share weathered limestone. Keep the
  // green stone of the original lining under the lighter coping.
  let limestone;
@@ -230,13 +257,13 @@ const townArt=(()=>{
    planks(x-.66,8.6,x+.66,10);
    carlovRunner(x,lip+.06,5);
    // Keep the 0.65-radius logs outside the open halves of the edge tiles.
-   post(x,1.34,1.3,1.56,-.05);
+   shadeCavernWall(post(x,1.34,1.3,1.56,-.05));
    for(const side of [-1,1]){
     for(const [offset,v] of [[1.2,1.34],[2.4,1.34],[3.36,1.91],[4.15,2.7],[4.91,3.45],[5.16,4.48]]){
      const u=x+side*offset;
      for(const w of [v,10-v]){
       const h=w<3.35?1.56:w>6.5?.56:1.16;
-      post(u,w,1.3,h,-.05);
+      shadeCavernWall(post(u,w,1.3,h,-.05));
       if(offset===4.91||w>8&&offset===2.4)put('ShrineIvy',u,w,1.03,.47,.79,h-.29,side*.67)
      }
     }
@@ -310,7 +337,9 @@ const townArt=(()=>{
   // The same LA wall and pillar models as the opening, seated just
   // outside walkable cells. The short south face leaves Link visible.
   function walls(open,cabinet=false){
-   const paint=a===65?0x85d7df:stone?0xa9d7e6:shop?(n===3?0xffcd8d:n===4?0x887acf:n>=5?0x975670:0xb66b46):cabinet?0xf9d187:0xffe0b4;
+   const paint=a===65?0x85d7df:shop?(n===3?0xffcd8d:n===4?0xa487f3:n>=5?0xc57989:0xe69767):
+    a===40&&n===5?0xc7d7e1:cabinet?0xf9d187:0xffdba4;
+   const domestic=house||a===45;
    // The west teacher and the hurdy-gurdy player are only eight
    // pixels from the wall. Recess the trim into its blocked tile.
    const trim=id==='h33_12'||id==='h35_1'?.14:0;
@@ -318,9 +347,16 @@ const townArt=(()=>{
    function run(start,v,end,sign,vertical){
     if(!vertical&&end===2)end-=trim;
     const outside=sign>0?1:0,edge=v+outside-(vertical&&v===2&&sign<0?trim:0),reach=end-start;
-    const south=!vertical&&sign>0,h=south?.54:vertical?1.56:high?1.86:2.08;
+    const south=!vertical&&sign>0,door=domestic&&vertical&&v>=H-2&&reach<=2;
+    const h=south?.54:door?.73:vertical?1.56:high?1.86:2.08;
     const thick=stone?.65:.59,center=edge+sign*(thick/2+.009);
     const count=Math.ceil(reach/4.7);
+    const turn=vertical?-sign*pi/2:sign>0?pi:0;
+    if(a===33){
+     // Keep the side of the classroom's west transfer clear at 47°.
+     const depth=vertical&&v===2&&sign<0?thick-trim:thick;
+     civicWall(n,vertical?center:(start+end)/2,vertical?(start+end)/2:center,reach,h,depth,turn)
+    }
     for(let j=0;j<count;j++){
      const pos=start+reach*(j+.5)/count;
      // Recess the two wall cases behind Carlov's counter. Keep the
@@ -332,9 +368,11 @@ const townArt=(()=>{
      const joint=stone&&cabinet?.062*reach/count:0;
      const left=j?joint:0,right=j<count-1?joint:0;
      const along=pos+(right-left)/2,inset=joint&&j%2?.014:0;
-     put(stone?'StoneWall':'HomeWall',vertical?center:along,vertical?along:center-recess,
-          reach/count-.012+left+right,h-recess-inset,thick-inset,-.027,
-          vertical?-sign*pi/2:sign>0?pi:0,paint);
+     if(a!==33){
+      const panel=put(stone?'StoneWall':'HomeWall',vertical?center:along,vertical?along:center-recess,
+           reach/count-.012+left+right,h-recess-inset,thick-inset,-.027,turn,paint);
+      if(domestic)finishHomeWall(panel)
+     }
      if(a===17){
       // The schoolyard and cabin passages retain their timber lining.
       // Short boards make the edge visible even over the water route.
@@ -347,13 +385,27 @@ const townArt=(()=>{
       lightSconce(put('WallSconce',pos,edge-.033,.86,.72,.55,h-.81,0,0xffedc0,0x271201),cabinet?.47:.36)
     }
     for(const k of [start,end]){
-     // Keep the entire post in its wall segment, including door jambs.
-     const along=k===start?k+.21:k-.21;
+     // Close a corner only if both adjoining tiles are solid. Where
+     // either tile is open, pull the jamb into its own wall instead.
+     const side=k===start?-1:1,at=k+(side<0?-1:0);
+     const solid=t=>vertical?inRange(t,at)&&!open(t,at):inRange(at,t)&&!open(at,t);
+     // The top of a ladder has an upper lane behind its north posts.
+     const atLadder=high&&(vertical?k:v)<=2;
+     const corner=domestic&&!trim&&!atLadder&&solid(v)&&solid(v+sign);
+     const along=k+side*(corner?thick/2+.009:-.21);
      const x=vertical?center:along,z=vertical?along:center;
      const k2=x+'_'+z;
      if(endPosts.has(k2))continue;endPosts.add(k2);
-     if(stone)put('StonePillar',x,z,.47,h+.17,.47,-.058,0,0xb6cfdf);
-     else post(x,z,.48,h+.19,-.061,shop?0xe6964f:0xd9a67c)
+     const size=corner?thick+.032:.47;
+     const top=corner&&vertical?(side<0?high?1.86:2.08:.54):h;
+     if(stone){
+      const pillar=put('StonePillar',x,z,size,top+.17,size,-.058,0,0xb6cfdf);
+      if(domestic)shadeCavernWall(pillar)
+     }
+     else{
+      const upright=post(x,z,corner?size:.48,top+.19,-.061,shop?0xe6964f:0xd9a67c);
+      if(domestic)shadeCavernWall(upright)
+     }
     }
    }
    for(const sign of [-1,1]){
@@ -798,7 +850,7 @@ const townArt=(()=>{
       const leather=[0x21300a,0x561914,0x0b243c,0x4e2a04][(j+z/2)%4];
       put('TownBook',j+.97,(z+1+end-endGap)/2,1.56,.94,end-z-1.08-endGap,.82,0,tint,leather).rotation.z=pi/2
      }
-     top('wood',0,z+6.9,W,z+7.65,.022,0xffd797,4,null,[.71,1.55,1.55,.71]);
+     top('wood',0,z+6.9,W,z+7.65,.022,0xffd797,4,null,[.39,2.24,2.24,.39]);
      // Gilt band on the shelf face. A direct quad leaves the five
      // ladder placements and their walking height samples unchanged.
      for(let j=0;j<W;j+=3){
@@ -816,7 +868,10 @@ const townArt=(()=>{
      skirt('wood',0,z+7.65,W,z+7.65,-.82,0,0x613720)
     }
     // townPeople attaches the moving shelf ladders after instancing.
-    for(const x of [3,7,11,15,19])put('TownLibrary',x,.46,3.98,2.4,.91);
+    for(const x of [3,7,11,15,19]){
+     put('TownLibrary',x,.46,3.98,2.4,.91);
+     put('ShrineBoard',x,.46,3.97,.145,.92,2.32,0,0xffd28a)
+    }
     return
    }
    if(id==='h45_17'){
@@ -835,7 +890,7 @@ const townArt=(()=>{
      loop.push([x,0,z]);
      if(z>8&&abs(x-7.5)<1.17)continue;
      const h=z>7.45?.52:1.55+.25*cos(t*4);
-     post(x,z,1.26,h,-.09,0xffde9d);
+     shadeCavernWall(post(x,z,1.26,h,-.09,0xffde9d));
      if(j%5===0)put('ShrineIvy',x,z,.83,.31,.88,h-.16,t)
     }
     const center=[7.5,0,5];
@@ -904,6 +959,20 @@ const townArt=(()=>{
    // An inset on the exposed grain highlights the usable side of the
    // beam. Do not span gaps, face a stairwell or register floor heights.
    const wood=[0xffbd81,0xdb9d71,0xe6b78b,0xffcd86][n];
+   // Only the blocked outer timbers rise. Tile 427 also occurs under
+   // furniture in the middle of the rafters and must stay flat there.
+   const frame=(x,z)=>inRange(x,z)&&lower[x+z*W]===15&&types[x+z*W]===427;
+   const border=(x,z,r,side)=>{
+    const count=Math.ceil((r-x)/3.2),span=(r-x)/count;
+    for(let i=0;i<count;i++){
+     const k=x+(i+.5)*span;
+     finishHomeWall(put('HomeWall',side?z+.5:k,side?k:z+.5,span-.012,side?.61:1.09,.98,
+      -.06,side?pi/2:0,wood))
+    }
+   };
+   horizontalRuns(W,1,(x,z)=>frame(x,z)?1:0,(x,z,r)=>border(x,z,r,false));
+   const sideBeam=(x,z)=>z>0&&(x===0||x===W-1)&&frame(x,z)&&frame(x===0?1:W-2,z);
+   horizontalRuns(H,W,(z,x)=>sideBeam(x,z)?1:0,(l,v,r)=>border(l,v,r,true));
    const shade=(x,z)=>1.02+.14*cos(.6*x+.44*z)+.12*sin(.57*z-.27*x);
    horizontalRuns(W,H,(x,z)=>solid(x,z)?1:0,(x,z,r)=>{
     for(let i=x;i<r;i++){
@@ -931,7 +1000,7 @@ const townArt=(()=>{
      put('ShrineDust',x+.5,z+.5,.98,.17,.97,.014,.3*(i%3),0xffead0);
     // Keep the boards flush with the walking surface under the café
     // resident and beside Dr. Left's helper.
-    if(types[i]===427)put('ShrineBoard',x+.5,z+.5,.98,.35,.98,-.324,0,0x9c5e40)
+    if(types[i]===427&&!sideBeam(x,z)&&!(z===0&&frame(x,z)))put('ShrineBoard',x+.5,z+.5,.98,.35,.98,-.324,0,0x9c5e40)
    }
    if(n===2)put('TownLedger',10,5.6,7.88,.17,4.84,.01);
    if(n===0)for(const [x,z] of [[3,11.8],[20,10.64],[10.61,12.19],[23.25,6.22]]){

@@ -24,7 +24,8 @@ const skyArt=(()=>{
  const finishes={
   glaze:[.28,1.08,5.25],bronze:[1.95,1.1,.59],indigo:[.28,.53,2.77],
   jade:[.21,1.47,3.8],lilac:[.56,1,5.56],patina:[.25,.78,2.86],
-  ochre:[1.08,.88,.84],shale:[.65,.53,1.17],lichen:[.39,.79,1.62],sienna:[.62,.49,.59]
+  ochre:[1.08,.88,.84],shale:[.65,.53,1.17],lichen:[.39,.79,1.62],sienna:[.62,.49,.59],
+  cloud:[.65,1.59,4.19],honey:[1.53,1.26,.94]
  };
  const stones=new Map();
  function slab(x,z,w,h,d,y,tone,turn=0){
@@ -179,6 +180,19 @@ const skyArt=(()=>{
   top('paving',x,z,x+w,z+d,y,shades.gold,2);
   top('carpet',x+.075,z+.075,x+w-.075,z+d-.075,y+.009,color,3,null,[2,2,2,2])
  }
+ // Keep the frame of the LA house panel, with a low cut stone sill
+ // facing the camera. The two stair beacons sit at 1.99 on this cap.
+ function houseWall(x,z,w,turn,y,h,tower){
+  const tone=tower?'cloud':'honey',base=tower?'patina':'sienna';
+  finishHomeWall(put('HomeWall',x,z,w-.003,h-.078,.939,y-.054,turn,tower?0xd4e8ff:0xffd185));
+  slab(x,z,w-.002,.054+Math.min(.22,h*.29),.984,y-.054,base,turn);
+  slab(x,z,w-.003,.098,.986,y+h-.177,tower?'bronze':'sienna',turn);
+  const count=Math.ceil(w/1.53),step=w/count;
+  for(let j=0;j<count;j++){
+   const offset=(j+.5)*step-w/2;
+   slab(x+offset*cos(turn),z+offset*sin(turn),step-.008,.151,.998,y+h-.101,tone,turn)
+  }
+ }
  function house(id,{top}){
   const hut=id==='h34_18',n=terrain.no;
   // The four floors share a stair layout. The weaving and wind vanes
@@ -317,13 +331,24 @@ const skyArt=(()=>{
    if(wall(x,z)){
     if(hall||id==='h104_0'&&z===7||cardinal(x,z,k=>k!==427&&k!==784&&k>0&&(k<916||k>956))||
      !houseRoom&&c===15&&[-1,1].some(a=>lane(x+a,z-1)||lane(x+a,z+1)))walls.add(i);
-    else if(houseRoom)continue;
-    levels[i]=t===949||hall&&z>=H-2||id==='h104_4'&&z>=22?.27:
-     id==='h104_0'&&z>=7&&z<9&&x>10&&x<25?.87:
-     lane(x,z-1)||cave&&sky.type(u,v,2)===19?.54:cave?1.15:1.42
+    else if(houseRoom){
+     // Close the four diagonal joins without adding a floor to the void.
+     if(c===15&&[-1,1].some(a=>type(x+a,z-1)===11||type(x+a,z+1)===11))walls.add(i);
+     else continue
+    }
+    if(houseRoom){
+     // Continue the low front beam over the door mat (127). Keep both
+     // returns beside the one-tile corridor below the upper wall.
+     const front=type(x,z-1)===11||type(x,z-1)===127;
+     levels[i]=front?.49:cardinal(x,z,k=>k===157||k===158||k===162)?.91:1.94
+    }else{
+     levels[i]=t===949||hall&&z>=H-2||id==='h104_4'&&z>=22?.27:
+      id==='h104_0'&&z>=7&&z<9&&x>10&&x<25?.87:
+      lane(x,z-1)||cave&&sky.type(u,v,2)===19?.54:cave?1.15:1.42
+    }
    }
    const h=t===146||t===144?y-.54:t===963?-.01:y;
-   if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,[1.34,1.34,1.34,1.34]);
+   if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,cornerShade(x,z,wall).map(a=>a*1.34));
    else if(cave){
     const col=m===50?0xb2dea6:m===52?0x96e8e2:hall&&t===157?new T.Color(.84,1.04,1.74):0xe9bc93;
     const glow=1.77+.22*sin(.79*u+.34*v)+.14*cos(.48*u-.82*v);
@@ -376,7 +401,7 @@ const skyArt=(()=>{
    steps(x,z,t)
   }
   courses(walls,(x,z,w,turn,i)=>{
-   const h=houseRoom?landTypes[i]===949?.27:!turn&&type(x,z-1)===11?.59:1.94:levels[i];
+   const h=levels[i];
    const y=height(x,z);
    if(cave){
     const damp=m===50||m===52;
@@ -407,8 +432,7 @@ const skyArt=(()=>{
      else if(vein<-.65)put('ShrineIvy',u,v,.66,.33,.62,ridge+.57,k,damp?0x8cdf99:0x9ecfaf)
     }
    }else if(houseRoom){
-    put('HomeWall',x,z,w+.01,h,1,y-.08,turn,masonry);
-    put('StoneWall',x,z,w+.018,.16,1.02,y+h-.095,turn,masonry);
+    houseWall(x,z,w,turn,y,h,m===48)
    }else{
     course(x,z,w,turn,y,h,finish);
     if(w>2&&!(id==='h104_0'&&z===7.5)){
@@ -417,7 +441,7 @@ const skyArt=(()=>{
       put('ObjDungeonFaceLamp',x,z,.62,.52,.62,y+h+.117,turn,0xffdc9e,0x57351a)
     }
    }
-  },houseRoom?null:levels);
+  },levels);
   courses(trim,(x,z,w,turn,i)=>{
    if(hall){
     const inset=landTypes[i]===900?.48:0;

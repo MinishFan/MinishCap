@@ -1,6 +1,33 @@
 'use strict';
 // Coordinates are in ROM tiles. Scale the model, never the room or its collision grid.
 const hallMaterials=new WeakMap();
+// The LA house panel has a top beam, a middle rail and a window backing.
+// Light the upper bevel and shade the foot in model space. Keeping the
+// colours on copies preserves the original wall for outdoor scenery.
+const panelGeometry=new WeakMap(),panelFinishes=new WeakMap();
+function finishHomeWall(panel){
+ const height=cache.HomeWall.size.y;
+ for(const mesh of panel.children){
+  const {geometry,material}=mesh;
+  if(!panelGeometry.has(geometry)){
+   const g=geometry.clone(),{position,normal}=g.attributes,colors=[];
+   for(let i=0;i<position.count;i++){
+    const y=position.getY(i)/height,up=Math.max(0,normal.getY(i));
+    const beam=y>.88,light=beam?1.06+up*2.15:.42+y*.63+up*.48;
+    colors.push(light*(beam?1.18:1),light,light*(beam?.81:.93))
+   }
+   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   panelGeometry.set(geometry,g)
+  }
+  if(!panelFinishes.has(material)){
+   const m=material.clone();m.vertexColors=true;
+   panelFinishes.set(material,m)
+  }
+  mesh.geometry=panelGeometry.get(geometry);
+  mesh.material=panelFinishes.get(material)
+ }
+ return panel
+}
 // The castle uses the beveled slab and masonry atlas from the shrine.
 // Keep its finishes on separate materials so other rooms retain their tint.
 const royalFinishes={
@@ -119,10 +146,19 @@ function buildInterior(id){
   if(fort)return royalWall(active,x,z,endX,endZ,h,h<.9?.68:.86);
   const dx=endX-x,dz=endZ-z,len=Math.hypot(dx,dz),turn=-Math.atan2(dz,dx);
   const cx=x+dx/2,cz=z+dz/2;
-  return put('HomeWall',cx,cz,len+.01,h,.64,-.03,turn)
+  const wall=put('HomeWall',cx,cz,len+.01,h,.64,-.03,turn);
+  for(const mesh of wall.children)shrineTint(mesh,id==='smith'?0xffbb8f:0xffe6ba);
+  return finishHomeWall(wall)
  }
  function pillar(x,z,h,w=1.12){
-  if(!fort)return put('WoodFenceSingle',x,z,.77,h,.77,-.085);
+  if(!fort){
+   // Fit the binding inside the blocked timber. The stair jambs leave
+   // just one tile between them and the side doors have half-tile ends.
+   const d=Math.min(w,.77);
+   put('WoodFenceSingle',x,z,d-.064,h,d-.064,-.085);
+   shrineModel('WoodFenceSingle',active,x,z,d,.126,d,h-.31,0,id==='smith'?0x58638d:0x9b5938);
+   return
+  }
   put('StonePillar',x,z,w,h-.075,w,-.085);
   royalSlab(active,x,z,w,.16,w,h-.225);
   royalSlab(active,x,z,w*.67,.052,w*.67,h-.082,0,'base');
@@ -142,7 +178,7 @@ function buildInterior(id){
    lights.push([a,z+.8,3.54,1.19])
   }
   for(const [a,door] of [[x,left],[X,right]]){
-   const side=(u,v)=>run(a,a===x?v:u,a,a===x?u:v,high*.82);
+   const side=(u,v,h=high*.82)=>run(a,a===x?v:u,a,a===x?u:v,h);
    if(door&&fort){
     // Both side transfers occupy a two-tile strip. The south jamb and
     // the front corner share one short pier so Link stays in view.
@@ -154,15 +190,18 @@ function buildInterior(id){
     pillar(a,z,high+.35);
     continue
    }else if(door){
-    side(z,door-.89);side(door+.89,Z);
-    for(const b of [door-.89,door+.89])pillar(a,b,1.86)
+    // At 47° the near jamb used to conceal Link during the transfer.
+    side(z,door-.89);side(door+.89,Z,.74);
+    pillar(a,door-.89,2.08);pillar(a,door+.89,.94)
    }else side(z,Z);
-   pillar(a,z,high+.35);pillar(a,Z,fort?2.24:.97)
+   pillar(a,z,high+.35);pillar(a,Z,fort?2.24:door?.97:2.06)
   }
   // Low front cutaway keeps the inside visible from the game camera.
   if(bottom){
    const radius=fort?1.5:.51;
-   run(X,Z,bottom+radius,Z,.52);run(bottom-radius,Z,x,Z,.52)
+   const end=radius+(fort?0:.24);
+   run(X,Z,bottom+end,Z,.52);run(bottom-end,Z,x,Z,.52);
+   if(!fort)for(const s of [-1,1])pillar(bottom+s*end,Z,.79,.48)
   }
   else run(X,Z,x,Z,.52)
  }

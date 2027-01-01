@@ -159,11 +159,7 @@ const fuserMinish=(()=>{
    return
   }
   if(houses(id)){
-   for(let i=0;i<24;i++){
-    const a=pi*i/12,x=7.5+3.83*cos(a),z=5+3.69*sin(a);
-    if(z>7.5&&abs(x-7.5)<1.17)continue;
-    put('HomeWall',x,z,1.03,z>6?.57:z>4?1.27:2.1,.48,-.06,pi/2-a,0xffdb96)
-   }
+   minishHomeArt.ring(7.5,5,4.36,3.89,{fusion:true});
    put('Drawer',7.5,1.89,2.38,1.19,.84);
    put('ObjBook',7.26,1.88,.8,.24,.63,1.17,.25);
    for(const side of [-1,1]){
