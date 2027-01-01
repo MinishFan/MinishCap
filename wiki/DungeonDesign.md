@@ -4,6 +4,45 @@
 
 Follow the warm lamps to a doorway, the change in stone colour to an upper path and the darker water to a swimming channel. Each region uses its own materials. In the volcanic caves the light comes from the lava. In the ice halls, blue quartz catches the light above pale walking surfaces. In the castle, the green fire picks out the edges of the stone around it.
 
+## Wall visibility
+
+Follow the top of a wall to see where it ends. The visible edge drops in front of low passages and stairs so the 47° camera can see the approach. The renderer reads the room layers when placing scenery. The USA masks, height calculations, door scripts and puzzle state still determine movement.
+
+| Area | How to read the walls |
+| --- | --- |
+| [Deepwood Shrine](../src/shrine-art.js) | Jade caps and gold braid stand out from the pale floor. Shorter foreground stones leave the statue lane and west stairs in view. |
+| [Cave of Flames](../src/flame-art.js) | Copper highlights follow the volcanic stone. Timber braces frame the minecart tracks, with lower sections in front of the rails and Minish tunnel. |
+| [Fortress of Winds](../src/fort-art.js) | Sandstone, gold braid and turquoise seams frame the doors. The sides step down at small openings. Diagonal blocks follow the clipped corners. |
+| [Temple of Droplets](../src/temple-art.js) | Blue faces and frosted turquoise caps separate solid ice from the channels. In room 48, the removable bomb seal occupies its own opening. |
+| [Palace of Winds](../src/palace-art.js) | Blue glazed stone and gold seams distinguish the walls from the pale walkways. The stairs below the whirlwind remain visible. |
+| [Royal Crypt and Veil Falls](../src/sky-art.js) | Teal and violet stone line the tombs. In the caves, ochre seams and lower rock crests mark the walking lanes. |
+| [Elemental Sanctuary](../src/sanctuary-art.js) | Pale marble over lapis and gold follows the crystal hall and altar. The south exit in the stained-glass gallery cuts through the central wall tile. |
+| [Mt. Crenel and Melari’s Mines](../src/crenel-scenery.js) | A darker band below the stone lip distinguishes the shelves from the ground. Mine, spring and dry cave walls retain their different colours. |
+| [Trilby Passage](../src/road-art.js), [bomb openings](../src/bomb-caves.js), [Goron Cave](../src/goron-rooms.js) and [fusion rewards](../src/fusion-rewards.js) | Light catches the upper rock faces. Lower stones leave ladders and chest approaches visible. Split rocks and movable stones keep their own appearance. |
+| [Hyrule Town](../src/town-art.js) and [underground schools](../src/dojo-rooms.js) | Stonework lines the well and underground rooms. Timber posts with brass caps mark the doors into the training halls. |
+| [Castor Wilds, Wind Ruins and Minish passages](../src/wind-art.js) | Raised stone edges follow the blocked corners. Small passage mouths stay open, and the copper trim inside an Armos stands apart from the switch. |
+
+The [original castle](Castle.md#castle-walls-and-entrances) and [Dark Hyrule Castle](DarkArt.md#wall-visibility) retain their separate finishes. The carved stone uses the existing Link’s Awakening dungeon slab and Armos Shrine textures. The natural wall treatment shades copies of the original rock meshes by height and face direction, so outdoor rocks and loose items keep their original materials. Simon’s Simulation shares the shrine stone, and Percy’s Treehouse shares the hollow-tree timber. Furniture and collision masks stay in place.
+
+### Wall checks at 47°
+
+The local gallery (`proof/src/dungeon-wall-gallery.html`) contains 172 matched views against [the previous build](https://github.com/MinishFan/MinishCap/commit/3d299e3cef239fa4d766832010638f760f459434). Start with the Fortress gallery gap. Minish Link was hidden behind the foreground wall before the change. Use the arrow keys to compare other rooms. The captures and test tools stay in the local proof folder.
+
+The visibility check sampled 243,743 walkable positions across 331 room and passage records. Scenery changed in 327. Librari’s House served as a control, and three open-air Palace rooms had no walls to adjust.
+
+| Geometry check | Before | After | Newly obstructed positions |
+| --- | ---: | ---: | ---: |
+| Scenery intersecting the player’s body | 1,738 | 1,195 | 0 |
+| Scenery between the player’s head and the camera | 3,447 | 1,413 | 0 |
+
+These counts include props, overhangs and raised floors. A sightline can cross scenery even when the path is usable. The counts measure visibility separately from movement.
+
+The USA data check covered 541 room records, 1,023 layers and 483,747 cells, including unused Deepwood room `d19`. The 540 playable records matched the previous build across 2,520,060 movement and terrain samples on both layers, including passability, directional steps, water and walking heights. Ezlo’s memory scene received a separate scenery check. The existing upper-layer fallback in `h19_3` still reads tile 647 at index 2077 as zero outside the loaded table.
+
+Route checks included the Deepwood barrel, statue passage and stairs, the Cave of Flames minecart and Minish tunnel, Fortress ledges and tiny openings, the lower passage in Droplets room 36 and the bombed exit in room 48. Checks also covered Palace stairs and falls, the Royal Crypt, Veil Falls, the sanctuary ritual and reload, wells, mines, digging caves, fusion passages and dojos. Older local test scripts needed updated paths around solid objects, action timing and current rendering assumptions. Those changes stayed in the proof folder.
+
+Across the 331 records in the visibility check, terrain and packed scenery dropped from 21,631,417 to 16,077,180 triangles. Render batches rose from 7,271 to 8,499. These totals span separate rooms and do not measure frame rate.
+
 ## Before and after
 
 Open the local comparison viewer (`proof/src/dungeon-design-comparison.html`) and select a room or press ← and →. The eight sheets below show version 32 on the left and the local scene on the right, with matching camera and player positions. The viewer stacks the pair on a narrow screen. All 72 rows were checked in Edge at widths of 1,234 and 492 CSS pixels.

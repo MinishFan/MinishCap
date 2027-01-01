@@ -46,6 +46,8 @@ In the original Hyrule Castle, give the walls continuous blue-gray stonework, li
 
 In Dark Hyrule Castle, distinguish blue-violet wall caps from walkable floors. Keep the eye frieze, green flames and purple shadows. At 47°, leave the basement stairs, Minish prison passage, grates, tower doorways and sanctuary exit visible. Preserve both USA collision layers and all transfers.
 
+Throughout the other dungeons and caves, give solid walls a distinct top and a shaded base using each area's own stone, timber or ice. Keep paths, stair treads, Minish gaps and breakable seals visible at 47°. Compare matched views and check both USA layers, walking heights, puzzles and room transfers.
+
 Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
 
 Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.

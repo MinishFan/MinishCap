@@ -96,8 +96,8 @@ const fusionRewards=(()=>{
    if(id==='h50_0'&&i===index(10.5,7.5))continue;
    const x=i%W,z=i/W|0;
    if(x&&x<W-1&&z&&z<H-1&&[i-1,i+1,i-W,i+W].every(j=>groundCodes[j]===15))continue;
-   const spring=id==='h66_1'||id==='h50_22',h=(z>H/2?.69:1.42)+.12*sin(1.47*i);
-   roadModel('ObjCaveRock',x+.5,z+.5,1.14,h,1.18,-.07,i*1.22,spring?0x72bca7:0xbda597);
+   const spring=id==='h66_1'||id==='h50_22',h=cavernRidgeHeight(i,(z>H/2?.69:1.42)+.12*sin(1.47*i));
+   cavernWallRock('ObjCaveRock',x+.5,z+.5,1.14,h,1.18,-.07,i*1.22,spring?0x72bca7:0xbda597);
    if(landTypes[i]===916&&groundCodes[i+W]===0&&x%3===0)
     townArt.caveCrest(x+.5,z+.5,h-.16,spring?(x%2?'ivy':'blue'):x%2?'amber':'lamp')
    else if(id==='h50_0'&&[912,904].includes(landTypes[i])&&(z===8||z===12))

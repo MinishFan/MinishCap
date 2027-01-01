@@ -35,8 +35,10 @@ const ascentRain=(()=>{
   }
   for(const z of [.43,H-.43]){
    for(let x=.17;x<W+1;x+=3.8){
-    shrineModel('ObjCaveRock',active,x,z,4.85,1.52+.22*sin(x),3.12,-.32,
-     .15*cos(z*x),0x7d638b,0x130c20)
+    // Keep the near bank below tiny Link at the edge of the wash.
+    // The projected shelter and submerged stones are independent.
+    const h=z<1?1.52+.22*sin(x):.84+.13*sin(x);
+    cavernWallRock('ObjCaveRock',x,z,4.85,h,3.12,-.32,.15*cos(z*x),0x9176ae)
    }
   }
   quad('caustic',[0,.006,2],[0,.006,H-2],[W,.006,H-2],[W,.006,2],

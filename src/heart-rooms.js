@@ -391,21 +391,21 @@ heartRooms.register((()=>{
   for(let i=0;i<landTypes.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i],c=groundCodes[i];
    if(digging(id)&&backdrop(i)&&t!==11&&[i-1,i+1,i-W,i+W].some(j=>landTypes[j]===11)){
-    put('ObjCaveRock',x,z,1.22,.84,1.17,-.11,i*.91,0xd9ac76);
+    cavernWallRock('ObjCaveRock',x,z,1.22,passageArt.rise(i,.84),1.17,-.11,i*.91,0xd9ac76);
     continue
    }
    if(c===15&&t!==115&&t!==155&&t!==618&&!soilType(t)){
     if(id===garden){
-     put('StoneWall',x,z,1.05,z>8?.57:.95,1.04,-.05,0,0x829ed0)
+     passageArt.masonry(i,z>8?.57:.95,'fountain')
     }else if(id===ranch){
      if(x===1.5||x===13.5||z===1.5){
-      put('ObjCaveRock',x,z,1.38,.84,1.26,-.1,i*.91,0x95b77a);
+      cavernWallRock('ObjCaveRock',x,z,1.38,.84,1.26,-.1,i*.91,0x95b77a);
       if(i%3)put('LAGrassSingle',x,z,1.17,.92,1.17,.46,i,0x92e354)
      }
     }else{
      const edge=landTypes[i+W]===786||landTypes[i+W]===115;
-     const h=edge?.58:1+.16*sin(i*3);
-     put('ObjCaveRock',x,z,1.32,h,1.28,-.11,i*.91,digging(id)?0xd9ac76:0x92ba9d);
+     const h=passageArt.rise(i,edge?.58:1+.16*sin(i*3));
+     cavernWallRock('ObjCaveRock',x,z,1.23,h,1.22,-.11,i*.91,digging(id)?0xd9ac76:0x92ba9d);
      if(!edge&&i%8===1)put('ShrineIvy',x,z,1.08,.44,1.12,h-.31,i,0x9be870)
     }
    }

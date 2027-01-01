@@ -27,6 +27,49 @@ const templeArt=(()=>{
  function ice(top,x,z,y,codes){
   top('dropletsIce',x,z,x+1,z+1,y,frost,1,[...iceUV(x,z),...iceUV(x+1,z+1)],shade(x,z,codes))
  }
+ // The carved LA dungeon tile has a bevel on all four sides. Keep the
+ // Armos Shrine's surface maps, with a colder finish only on this stone.
+ const finishes={base:[.08,.32,1.58],face:[.37,1.51,5.27],cap:[.38,1.86,5.49]};
+ const tints=new Map();
+ function block(put,x,z,w,d,y,h,key){
+  const o=put('ObjDungeonCollapseTileLv01',x,z,w,h,d,y);
+  entranceStone(o,key==='face'?6:0);
+  const mesh=o.children[0];
+  if(!tints.has(key)){
+   const m=mesh.material.clone();
+   m.color.setRGB(...finishes[key]);m.emissiveMap=m.map;
+   m.emissive.copy(m.color).multiplyScalar(key==='cap'?.31:.11);
+   tints.set(key,m)
+  }
+  mesh.material=tints.get(key)
+ }
+ function course(put,x,z,length,side,width,y,h){
+  const bar=(offset,len,depth,bottom,height,key)=>
+   block(put,x+(side?0:offset),z+(side?offset:0),side?depth:len,side?len:depth,y+bottom,height,key);
+  // Recess the continuous bedding behind the dressed face. Face the
+  // brick texture south even where the course turns an inside corner.
+  bar(0,length-.048,width-.074,-.13,h+.04,'base');
+  bar(0,length-.022,width-.028,-.136,.235,'base');
+  const count=Math.ceil(length/1.49),span=length/count;
+  for(let j=0;j<count;j++){
+   const along=(j+.5)*span-length/2;
+   bar(along,span-.018,width-.039,.062,h-.196,'face');
+   bar(along,span-.009,width-.006,h-.16,.16,'cap')
+  }
+ }
+ function rail(put,x,z,c,y){
+  // The mask, including its half-open corners, owns the whole footprint.
+  // Join paired quadrants into a single low rail instead of two posts.
+  const part=(u,v,w,d)=>{
+   block(put,x+u,z+v,w-.035,d-.035,y-.043,.253,'base');
+   block(put,x+u,z+v,w-.01,d-.01,y+.18,.105,'cap')
+  };
+  for(const [bits,u,v,w,d] of [[12,.5,.25,1,.5],[3,.5,.75,1,.5],[10,.25,.5,.5,1],[5,.75,.5,.5,1]]){
+   if((c&bits)!==bits)continue;
+   part(u,v,w,d);c&=~bits
+  }
+  for(let j=0;j<4;j++)if(c&(8>>j))part(.25+.5*(j%2),.25+.5*(j>>1),.5,.5)
+ }
  function reset(){
   if(veil){veil.material.dispose();veil.geometry.dispose()}
   if(water){water.material.dispose();water.geometry.dispose()}
@@ -53,8 +96,15 @@ const templeArt=(()=>{
    if(n===13&&x===11&&z>=5&&z<12&&l===1){
     tile(x,z,0,stone);tile(x,z,shrineStep,deck);continue
    }
-   if(n===36&&l===2&&(k===19&&!(x<2&&z>=17&&z<20)||k===942))continue;
+   // The prepared upper plane clears both sides of the breakable
+   // wall. Only the removable cracked rock should close the passage.
+   if(l===2&&c===15&&temple.type(u,v,l)===157){tile(x,z,y,deck);continue}
+   // Keep the side transfer open beneath the east return of the bridge.
+   // Its south edge already has a parapet on the lower plane.
+   if(n===36&&l===2&&(k===19&&!(x<2&&z>=17&&z<20)||k===942||
+    c===15&&(groundCodes[i]===35||groundCodes[i-W]===35)))continue;
    if(n===37&&l===2&&(x<6||z>=7||k===942))continue;
+   if(l===2&&k===942&&landTypes[i]>=135&&landTypes[i]<=137)continue;
    if(n===37&&l===1&&k===112&&x>=6&&z<6)continue;
    rendered.add(i);
    if(k===61){
@@ -86,8 +136,15 @@ const templeArt=(()=>{
     continue
    }
    if(k===135||k===136||k===137){
-    if(k===137?landTypes[i-1]!==k:landTypes[i-W]!==k)
-     put('PanelUpstairs',k===137?x+1:u,k===137?v:z+1,k===137?1:1.04,shrineStep+.04,2,-.05,k===135?0:k===136?pi:pi/2,0xdbe5ff);
+    if(k===137?landTypes[i-1]!==k:landTypes[i-W]!==k){
+     const a=k===137?x+1:u,b=k===137?v:z+1,turn=k===135?0:k===136?pi:pi/2;
+     put('PanelUpstairs',a,b,k===137?1:1.04,shrineStep+.04,2,-.05,turn,0xdbe5ff);
+     for(let j=0;j<4;j++){
+      const step=.822-.442*j;
+      block(put,a+sin(turn)*step,b+cos(turn)*step,k===137?.09:.96,k===137?.96:.09,
+       (j+1)*(shrineStep+.04)/4-.082,.047,'cap')
+     }
+    }
     continue
    }
    tile(x,z,y,c===15&&k>=897?edge:l===2?deck:stone);
@@ -114,38 +171,42 @@ const templeArt=(()=>{
    }
    // The edge of the bridge is not a continuous wall. Sample the active
    // quadrants separately, keeping all uncovered half tiles walkable.
-   if(c>0&&c<15){
-    for(let j=0;j<4;j++)if(c&(8>>j))
-     put('StonePillar',x+.25+.5*(j%2),z+.25+.5*(j>>1),.47,.37,.47,y-.018,0,0xbdc7ee)
-   }else if(c===38||c===24){
-    put('StoneWall',u,v,1.005,.34,.92,y-.09,0,0x93a4de)
+   if(c>0&&c<15)rail(put,x,z,c,y);
+   else if(c===38||c===24){
+    course(put,u,v,1,false,.92,y,.29)
    }else if(c===15&&k>=897||c===15&&k>=160&&k<=250||k===112&&!actors.some(e=>[123,131].includes(e.subtype)&&e.x>>4===x&&e.y>>4===z)){
     walls[l-1].add(i)
    }
   }
   for(const [which,wall] of walls.entries()){
-   const used=new Set(),y=which*shrineStep;
-   const visible=i=>wall.has(i)&&[-1,1,-W,W].some(d=>rendered.has(i+d)&&!wall.has(i+d));
+   const spans=new Map(),y=which*shrineStep;
+   const open=i=>rendered.has(i)&&!wall.has(i);
    for(const i of wall){
-    if(used.has(i)||!visible(i))continue;
+    const x=i%W,z=i/W|0;
+    // Include the corner where two walls meet diagonally. Never look
+    // through the map boundary into the opposite end of the next row.
+    const returns=dx=>open(i+dx)||wall.has(i+dx)&&(open(i+dx-W)||open(i+dx+W));
+    if(!open(i-W)&&!open(i+W)&&!(x&&returns(-1))&&!(x+1<W&&returns(1)))continue;
+    const low=open(i-W)||z>=H-3;
+    spans.set(i,(n===36||n===37)&&!which?.51:low?.46:n===38?.86:1.39)
+   }
+   for(const [i,height] of spans){
     const x=i%W,z=Math.floor(i/W);
     function run(d){
      let len=1;
-     while(len<7&&visible(i+len*d)&&!used.has(i+len*d)&&(d!==1||x+len<W))len++;
+     while(len<7&&spans.get(i+len*d)===height&&(d!==1||x+len<W))len++;
      return len
     }
-    const a=run(1),b=run(W),side=b>a,len=Math.max(a,b),turn=side?pi/2:0;
+    const a=run(1),b=run(W),side=b>a,len=Math.max(a,b);
     const X=x+(side?.5:len/2),Z=z+(side?len/2:.5);
-    const height=(n===36||n===37)&&!which?.56:z>=H-3||!side&&wall.has(i+W)&&!wall.has(i-W)?.72:n===38?.93:1.46;
-    for(let j=0;j<len;j++)used.add(i+j*(side?W:1));
-    put('StoneWall',X,Z,len+.008,height,1.01,y-.055,turn,0x597fc9,0x041333);
-    put('StoneWall',X,Z,len+.017,.17,1.035,y+height-.09,turn,0xaff4ff,0x1e4b74);
-    if((n!==36&&n!==37||which)&&(len>=3||i%4===0)){
+    for(let j=0;j<len;j++)spans.delete(i+j*(side?W:1));
+    course(put,X,Z,len,side,1,y,height);
+    if(height>.6&&(len>=3||i%4===0)){
      for(let j=0;j<3;j++){
       const d=(j-1)*.21;
       const tall=j===1;
       put('ObjBlueQuartz',X+(side?0:d),Z+(side?d:0),.32,(tall?.58:.31)+.12*sin(14*i+j),.39,
-       y+height+.03,i+j,0xbeffff,tall?0x1680bc:0x0d4895)
+       y+height-.032,i+j,0xbeffff,tall?0x1680bc:0x0d4895)
      }
     }
    }
@@ -230,5 +291,5 @@ const templeArt=(()=>{
   if(veil)veil.visible=number!==14||templeBoss.dark();
   if(water)water.visible=!!templeBoss.battle?.frozen
  }
- return {build,populate,darkness,lantern,animate,reset,iceUV,marble,ice}
+ return {build,populate,darkness,lantern,animate,reset,iceUV,marble,ice,course,rail}
 })();

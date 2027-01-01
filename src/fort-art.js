@@ -62,7 +62,9 @@ const fortArt=(()=>{
     }
    }else{
     tone=y>.31||boss?ochre:moss;
-    const l=t===990?.74:1.24;
+    // Keep the fill behind a solid return in shadow. Otherwise a wide
+    // wall has a strip of apparently walkable gold paving down its centre.
+    const l=groundCodes[i]===15&&(t>=916&&t<=927||t===949||t===953||t===956||t===982)?.46:t===990?.74:1.24;
     shrinePaving(pave,x,z,y,t===786?330:t===990?24:0,false,[l,l,l,l],at)
    }
    // Each exposed side gets its own vertical return. Never span a tile
@@ -109,9 +111,41 @@ const fortArt=(()=>{
   if(landTypes[i-W]===754)shrineModel('StoneWall',o,0,-.7,.98,h*.93,.53,-.075,0,0xe29b62,0x623319);
   return o
  }
- function trim(x,z,w,d,y,rot,pattern,finish){
-  const o=model('ObjDungeonCollapseTileLv01',x,z,w,.087,d,y,rot);
-  entranceStone(o,pattern);stoneFinish(o.children[0],finish)
+ function trim(x,z,w,d,y,rot,pattern,finish,h=.087){
+  const o=model('ObjDungeonCollapseTileLv01',x,z,w,h,d,y,rot);
+  entranceStone(o,pattern);stoneFinish(o.children[0],finish);
+  return o.children[0]
+ }
+ // Keep the carved braid on the top of the sandstone, with a turquoise
+ // seam and an inset plinth behind the joins between the facing stones.
+ function course(x,z,n,side,y,h){
+  const turn=side?pi/2:0;
+  const bed=(depth,bottom,rise,finish)=>trim(x,z,side?depth:n,side?n-1+depth:depth,y+bottom,0,0,finish,rise);
+  bed(.89,-.105,h-.04,'slate');
+  bed(.981,-.07,Math.min(.24,h*.38),'brass');
+  bed(.988,h-.208,.102,'turquoise');
+  const count=Math.ceil(n/1.6),span=n/count;
+  for(let j=0;j<count;j++){
+   const offset=(j+.5)*span-n/2,u=x+(side?0:offset),v=z+(side?offset:0);
+   trim(u,v,side?.945:span-.012,side?span-.055:.945,y+.031,0,6,'brass',h-.193);
+   trim(u,v,span-.009,1,y+h-.131,turn,0,'cornice',.152);
+   if(n===1)trim(u,v,.62,.62,y+h+.006,0,3,'turquoise');
+   else trim(u,v,span-.028,.378,y+h+.006,turn,5,'cornice',.058)
+  }
+ }
+ const wedges=new WeakMap();
+ function bevel(x,z,y,c){
+  const dx=c===16||c===18?1:-1,dz=c<18?1:-1,turn=Math.atan2(dx,dz),h=dz>0?.53:.35;
+  // The bevel faces the open side of the diagonal collision mask.
+  for(const [bottom,rise,pattern,tone] of [[-.055,h+.05,6,'brass'],[h-.024,.125,0,'cornice']]){
+   const part=trim(x+dx*.25,z+dz*.25,1.368,.684,y+bottom,turn,pattern,tone,rise);
+   if(!wedges.has(part.geometry)){
+    const g=part.geometry.clone(),p=g.attributes.position,depth=cache.ObjDungeonCollapseTileLv01.size.z;
+    for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*Math.max(.018,.5-p.getZ(i)/depth));
+    g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();wedges.set(part.geometry,g)
+   }
+   part.geometry=wedges.get(part.geometry)
+  }
  }
  function pier(x,z,w,h,y){
   model('StonePillar',x,z,w,h,w,y-.08,0,bronze,0x542a15);
@@ -125,8 +159,10 @@ const fortArt=(()=>{
    pier(u,z,.42,1.52,y);
    shrineBeacon(u,z,y+1.86-height(u,z),false)
   }
-  model('StoneWall',x,z,w*1.5,.47,.74,y+1.39);
-  model('ObjPedestal',x,z+.4,.51,.18,.51,y+1.58,pi/2,0xffad39).rotation.x=pi/2
+  trim(x,z,w*1.49,.62,y+1.39,0,6,'brass',.264);
+  trim(x,z,w*1.54,.72,y+1.625,0,0,'cornice',.114);
+  trim(x,z,w*1.47,.31,y+1.726,0,5,'turquoise',.05);
+  model('ObjPedestal',x,z+.35,.43,.128,.43,y+1.51,pi/2,0xffad39).rotation.x=pi/2
  }
  function build(id){
   if(id.startsWith('armos'))return windArt.build(id);
@@ -172,17 +208,26 @@ const fortArt=(()=>{
    }
    if(t===115||t===116||t===144||t===159||t>=16384||fortRoute.soil(t)||t===652||t===654)continue;
    if(id==='fort24'&&Math.abs(x-8.5)<2&&z<2||id==='fort26'&&x===7.5&&z<2)continue;
-   if(t===1239||t===125||t===126||t===1236||t===918||t===919){
-    model('StoneWall',x,z,1.01,.54,1,y+.63,0,limestone);
-    for(const d of [-1,1])model('StonePillar',x,z+d*.42,.18,.7,.2,y);
+   if(groundCodes[i]===20||t===1239){
+    // The tiny lane occupies pixels 4–11. Keep its near sill low
+    // enough to see the player between the two runs of carved stone.
+    for(const d of [-1,1]){
+     const v=z+d*.38,h=d<0?.42:.134;
+     trim(x,v,1,.21,y-.051,0,6,'brass',h+.047);
+     trim(x,v,1,.23,y+h-.017,0,0,'turquoise',.07)
+    }
     continue
    }
    if((t===975||t===976||t===977||t===969||t===968)&&!sand){
     const side=t!==968&&t!==969;
-    model('StoneWall',x+(t===976?-.3:t===977?.3:0),z+(t===969?.31:t===968?-.31:0),1,.38,.31,y-.026,side?pi/2:0,bronze);
+    const u=x+(t===976?-.334:t===977?.334:0),v=z+(t===969?.334:t===968?-.334:0),turn=side?pi/2:0;
+    trim(u,v,1,.274,y-.036,turn,6,'brass',.284);
+    trim(u,v,1,.304,y+.216,turn,0,'cornice',.09);
+    trim(u,v,.98,.109,y+.299,turn,0,'turquoise',.032);
     continue
    }
-   if(groundCodes[i]===15||groundCodes[i]===16||groundCodes[i]===17||groundCodes[i]===18||groundCodes[i]===19)wall.add(i)
+   if(groundCodes[i]>=16&&groundCodes[i]<=19)bevel(x,z,y,groundCodes[i]);
+   else if(groundCodes[i]===15)wall.add(i)
   }
   // Expose only wall faces next to a lane. Split long runs at changes
   // of floor level, so the parapets follow the steps.
@@ -190,6 +235,14 @@ const fortArt=(()=>{
   // first visit so a freshly dug tunnel has the same edge as a reload.
   const exposed=i=>wall.has(i)&&[-W,W,-1,1].some(d=>i+d>=0&&i+d<W*H&&
    (abs(d)===W||Math.floor((i+d)/W)===Math.floor(i/W))&&!wall.has(i+d));
+  const rise=i=>{
+   const north=i-W;
+   if(groundCodes[north]===20||landTypes[north]===1239)return .35;
+   if(sky)return .63;
+   if(north>=0&&!wall.has(north)&&!pit(north))return .51;
+   if(groundCodes[north-W]===20||landTypes[north-W]===1239)return 1.08;
+   return sand?.94:i>=W*(H-2)?.64:1.34
+  };
   for(const i of wall){
    if(used.has(i)||!exposed(i))continue;
    const x=i%W,z=i/W|0,y=height(x+.5,z+.5);
@@ -204,22 +257,16 @@ const fortArt=(()=>{
     }
     if(landTypes[i]===991&&x!==1&&x!==18)continue
    }
-   const run=d=>{
+   const h=rise(i),run=d=>{
     let n=1;
-    while(n<4&&(d!==1||x+n<W)&&exposed(i+n*d)&&!used.has(i+n*d)&&height(x+.5+(d===1?n:0),z+.5+(d===W?n:0))===y)n++;
+    while(n<4&&(d!==1||x+n<W)&&exposed(i+n*d)&&rise(i+n*d)===h&&!used.has(i+n*d)&&height(x+.5+(d===1?n:0),z+.5+(d===W?n:0))===y)n++;
     return n
    };
    const a=run(1),b=run(W),side=a<b,n=Math.max(a,b);
    for(let j=0;j<n;j++)used.add(i+j*(side?W:1));
-   const u=x+(side?.5:n/2),v=z+(side?n/2:.5),rot=side?pi/2:0;
-   const h=sky?.67:sand?.93:z>H-3||wall.has(i+W)&&!wall.has(i-W)?.78:1.42;
-   if(n===1){pier(u,v,.97,h,y);continue}
-   model('StoneWall',u,v,n+.008,h,1,y-.075,rot,0xf2bc85,0x2d1f1b);
-   model('StoneWall',u,v,n+.015,.22,1.03,y+h-.11,rot,0xffda93,0x935520);
-   // Follow each exposed course. The inlaid band ends before a break in
-   // the wall, including the openings in front of the loose earth.
-   trim(u,v,n-.08,.34,y+h+.061,rot,5,'cornice');
-   if(i%4===0)model('ShrineIvy',u,v,.92,.4,.94,y+h-.05,i,0x98b966)
+   const u=x+(side?.5:n/2),v=z+(side?n/2:.5);
+   course(u,v,n,side,y,h);
+   if(n>1&&i%4===0&&h>.8)model('ShrineIvy',u,v,.78,.34,.8,y+h-.089,i,0x98b966)
   }
   if(id==='fort26'){
    arch(7.5,1.79,.61,.7);

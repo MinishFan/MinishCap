@@ -85,10 +85,11 @@ heartRooms.register((()=>{
   for(let i=0;i<groundCodes.length;i++){
    const x=i%W,z=i/W|0;
    if(landTypes[i]===113)asset('RanchFieldHole',active,x+.5,z+.5,-.88,.022);
+   if(groundCodes[i]>=16&&groundCodes[i]<=19)passageArt.corner(i,id===crack?0xf6c288:0x78bfc1);
    if(groundCodes[i]!==15||landTypes[i]===115||landTypes[i]===116)continue;
    if(![i-1,i+1,i-W,i+W].some(j=>j>=0&&j<groundCodes.length&&groundCodes[j]!==15))continue;
-   const h=z>6?.5:1.04+.18*cos(i);
-   roadModel('ObjCaveRock',x+.5,z+.5,1.14,h,1.13,-.1,i*.93,id===crack?0xf6c288:0x78bfc1);
+   const h=passageArt.rise(i,z>6?.5:1.04+.18*cos(i));
+   cavernWallRock('ObjCaveRock',x+.5,z+.5,1.14,h,1.13,-.1,i*.93,id===crack?0xf6c288:0x78bfc1);
    if(landTypes[i]===916&&x%4===0&&groundCodes[i+W]===0)
     townArt.caveCrest(x+.5,z+.5,h-.17,id===crack?'ivy':'blue')
   }

@@ -28,6 +28,9 @@ const sanctuaryArt=(()=>{
   open=Uint8Array.from(landTypes,(t,i)=>{
    const z=i/W|0,x=i%W;
    if(court&&x===8&&z===3||hall&&z>30&&z<=33&&x>=11&&x<=13)return 1;
+   // The south transfer crosses the centre of the type 949 wall.
+   // Match sanctuary.valid without raising the lower landing.
+   if(id==='stainedGlass'&&x===9&&z>=19)return 1;
    if(id==='castleCellar'&&z===28&&x===17)return 1;
    if(wallTypes.has(t)||t===991)return 0;
    if(t===784)return +(altar&&upper[i]!==0);
@@ -195,7 +198,8 @@ const sanctuaryArt=(()=>{
   cool:[.97,4.0,6.6],blue:[.26,1.56,3.7],shadow:[.22,.47,.82],
   green:[.16,1.27,1.8],light:[2.5,5.8,8.5],bronze:[2.19,1.35,.76],
   stairs:[.4,2.26,5.2],limestone:[1.5,1.56,1.82],silk:[.91,.54,.96],
-  red:[2.48,.67,.5],glass:[1.14,3.15,3.42]
+  red:[2.48,.67,.5],glass:[1.14,3.15,3.42],
+  marble:[.73,1.8,4.91],lapis:[.14,.86,3.82],gilt:[1.95,1.46,.83]
  };
  function finish(o,tone,glow=0){
   if(!tone)return o;
@@ -239,7 +243,7 @@ const sanctuaryArt=(()=>{
     if(x+dx<0||x+dx>=W||z+dz<0||z+dz>=H||open[j])continue;
     if(!wallTypes.has(landTypes[j])&&landTypes[j]!==991)continue;
     if(idDoor(x,z,dx,dz))continue;
-    const axis=dx?1:0,depth=castle?1:.75,c=axis?x+.5+depth*dx:z+.5+depth*dz;
+    const axis=dx?1:0,c=axis?x+.5+dx:z+.5+dz;
     const y=raised[i]?deck:0,key=[axis,c,dx,dz,y].join(',');
     if(!runs.has(key))runs.set(key,[]);
     runs.get(key).push(axis?z:x)
@@ -247,7 +251,7 @@ const sanctuaryArt=(()=>{
   }
   for(const [type,span] of runs){
    const [axis,c,dx,dz,y]=type.split(',').map(Number);
-   const h=dz>0?.69:axis?1.27:1.88;
+   const h=dz>0?.69:axis?(castle?1.27:.98):1.88;
    for(let p=0;p<span.length;){
     const a=span[p++];
     while(p<span.length&&span[p]===span[p-1]+1)p++;
@@ -298,23 +302,33 @@ const sanctuaryArt=(()=>{
    }
   }
  }
+ // Match the ivory and gold of the altar, with blue stone underneath.
+ // Use the Armos Shrine bevels on the blocked side of the floor edge.
+ function coping(x,z,w,d,y,h,tone,turn=0,pattern=0){
+  const o=fit('ObjDungeonCollapseTileLv01',x,z,w,h,d,y,null,turn);
+  entranceStone(o,pattern);finish(o,tone)
+ }
  function walls(){
   if(castle){wallSpans.forEach(castleWall);return}
-  for(const {axis,c,y,h,a,b} of wallSpans){
-    const n=Math.max(1,Math.ceil((b-a)/3.45));
+  for(const {axis,c,y,h,a,b,dz} of wallSpans){
+    const turn=axis?pi/2:0,len=b-a,n=Math.ceil(len/1.53);
+    const v=(a+b)/2,x=axis?c:v,z=axis?v:c;
+    coping(x,z,len,.93,y+h-.23,.27,'lapis',turn);
+    coping(x,z,len,.97,y+h-.044,.09,'gilt',turn);
     for(let k=0;k<n;k++){
-     const v=a+(k+.5)*(b-a)/n,x=axis?c:v,z=axis?v:c;
-     fit('StoneWall',x,z,(b-a)/n+.09,.29,.85,y+h-.078,stone,axis?pi/2:0)
+     const v=a+(k+.5)*len/n;
+     coping(axis?c:v,axis?v:c,len/n-.009,.94,y+h+.031,.147,'marble',turn)
     }
-    const marks=Math.ceil((b-a)/5.5);
-    if(b-a<1.6)continue;
+    const marks=Math.ceil(len/5.5);
+    if(len<2.1)continue;
     for(let k=0;k<=marks;k++){
-     const v=a+.19+(b-a-.38)*k/marks;
+     const v=a+.48+(len-.96)*k/marks;
      const x=axis?c:v,z=axis?v:c;
      if(court&&abs(x-8.5)<2.08&&(z<5||z>23))continue;
-     pillar(x,z,y-.08,h+.47,.93,'cool');
-     if((altar||hall||court)&&b-a>=5&&k>0&&k<marks)
-      fit('ObjPedestal',x,z,.73,.11,.73,y+h+.35,'bronze',0,0x452a0b)
+     const head=y+h+(dz>0||axis&&k===0?.19:.36);
+     pillar(x,z,y-.08,head-y+.058,.95,'cool');
+     coping(x,z,.99,.99,head-.063,.098,'lapis');
+     coping(x,z,.63,.63,head+.019,.084,'gilt',0,3)
     }
   }
  }

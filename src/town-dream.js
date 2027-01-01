@@ -24,7 +24,7 @@ const townDream=(()=>{
    const carved=tile===1901,split=tile>=1837&&tile<=1871&&tile%16>=13;
    top('shrinePaving',x,z,x+1,z+1,0,carved?relief:split?worn:plain,1,carved?inset:split?cracks:slab)
   }
-  const masonry=shrineMasonry();
+  const masonry=shrineMasonry(true);
   for(const z of [1,14]){
    const h=z===1?1.86:.76;
    masonry.wall(9.5,z,15,2,0,h,0,z===1?1:-1,false,3);

@@ -179,7 +179,66 @@ const passageArt=(()=>{
    if(s.some(e=>e.alpha))quad('path_earth',...s.map(e=>e.p),s.flatMap(({p})=>[p[0]/3,p[2]/3]),tint,undefined,s.map(e=>e.alpha))
   }
  }
- return {finish,wallDust}
+ // A wall one tile south of an open lane can cover the player at 47°.
+ // Include freshly dug lanes, since the buried soil clears in place.
+ function rise(i,h){
+  if(i<W)return h;
+  const c=groundCodes[i-W],t=landTypes[i-W];
+  if(c!==15&&c!==33||t===115||t===116||t>=663&&t<=677)return Math.min(h,.57);
+  return h
+ }
+ // The same LA slab has two cuts in the Armos Shrine atlas. Show
+ // masonry on the long face and the lighter bevel on the crown.
+ const colors={
+  fountain:[[.31,.71,2.1],[.44,1.23,4.42]],
+  ruins:[[.36,.62,.48],[.48,1.17,1.53]],
+  hall:[[1.02,.52,.33],[1.13,.77,.44]],
+  copper:[[.83,.24,.21],[.98,.43,.38]]
+ };
+ const stones=new Map(),wedges=new WeakMap();
+ function masonry(i,height,style){
+  const c=groundCodes[i],slant=c>=16&&c<=19;
+  const dx=c===16||c===18?1:-1,dz=c<18?1:-1;
+  const x=i%W+.5+(slant?.245*dx:0),z=(i/W|0)+.5+(slant?.245*dz:0),h=rise(i,height);
+  const leaf=style==='copper'&&!slant&&[i-1,i+1,i-W,i+W].some(j=>groundCodes[j]===0);
+  function course(cap,w,y,d){
+   const o=slant?roadModel('ObjDungeonCollapseTileLv01',x,z,1.32*w,d,.66*w,y,Math.atan2(dx,dz)):
+    roadModel('ObjDungeonCollapseTileLv01',x,z,w,d,w,y);
+   entranceStone(o,cap?(leaf?3:0):6);
+   const tile=o.children[0],key=colors[style][cap];
+   // Keep the bevel along the diagonal. Only narrow the far edge of
+   // this copy, so trimmed corners never fill the open half of a tile.
+   if(slant){
+    const source=tile.geometry;
+    if(!wedges.has(source)){
+     const g=source.clone(),p=g.attributes.position,depth=cache.ObjDungeonCollapseTileLv01.size.z;
+     for(let j=0;j<p.count;j++)p.setX(j,p.getX(j)*Math.max(.015,.5-p.getZ(j)/depth));
+     g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+     wedges.set(source,g)
+    }
+    tile.geometry=wedges.get(source)
+   }
+   if(!stones.has(key)){
+    const m=tile.material.clone();
+    m.color.setRGB(...key);
+    m.emissiveMap=m.map;
+    m.emissive.copy(m.color).multiplyScalar(cap?.23:.12);
+    stones.set(key,m)
+   }
+   tile.material=stones.get(key);
+   o.userData.passageTrim=true
+  }
+  course(0,.977,-.09,h-.055);
+  course(1,1,h-.166,.166)
+ }
+ // The four diagonal masks leave half the square open. Fit the
+ // rock's entire footprint within the solid quarter at that corner.
+ function corner(i,tint){
+  const c=groundCodes[i],dx=c===16||c===18?1:-1,dz=c<18?1:-1;
+  const x=i%W+.5+dx*.25,z=(i/W|0)+.5+dz*.25;
+  cavernWallRock('ObjCaveRock',x,z,.49,c<18?.48:.35,.49,-.058,0,tint)
+ }
+ return {finish,wallDust,rise,masonry,corner}
 })();
 
 // Visuals are keyed by metatile and source position. The collision array
@@ -213,7 +272,7 @@ const windArt=(()=>{
     if(!armor)top('caustic',x,z,x+1,z+1,-.048,0xadecdc);
     continue
    }
-   if((c===79||c===15||c===16||c===17)&&![115,116,118,112,145,146].includes(t)&&
+   if((c===79||c===15)&&![115,116,118,112,145,146].includes(t)&&
       !(armor&&t!==916)&&!(den&&t!==427)&&!(t>=16384&&id==='bowCave'))continue;
    if(id==='fieldMinishHeart'){
     top(t===786?'altarStone':'earth',x,z,x+1,z+1,0,t===786?0xffefb5:0xbce29c,2);
@@ -390,33 +449,30 @@ const windArt=(()=>{
     continue
    }
    if(den&&z<2&&Math.abs(x-slitX)<1)continue;
-   if(c===15||c===79||c===16||c===17){
+   if(c>=16&&c<=19){
+    if(marble||metal)passageArt.masonry(i,c<18?.67:.43,metal?'copper':'ruins');
+    else passageArt.corner(i,den?0xffdd94:0xbba67b)
+   }
+   else if(c===15||c===79){
     if(marble||metal){
      if(hall&&t===427&&z>6&&[i-1,i+1,i-W,i+W].every(k=>!landTypes[k]||landTypes[k]===427))continue;
      if(hall&&fortRoute.soil(t))continue;
      if(hall&&t>=663&&t<=676){
-      put('ObjCaveRock',x,z,1.23,.6,1.24,-.14,i*.87,0xffd690)
+      cavernWallRock('ObjCaveRock',x,z,1.23,.6,1.24,-.14,i*.87,0xffd690)
      }else{
       const h=t===427?hall&&z>=7?.67:1.26:metal?.93:1.29;
-      put('StoneWall',x,z,t===427?1.028:1.03,h,.98,-.056,0,metal?0xac6155:hall?0xd7af71:0x9a927a);
-      // Cap the exposed wall faces only. Leave the gate cuts and all
-      // moving mechanisms in the wall and floor records unobstructed.
-      if(c===15&&[i-1,i+1,i-W,i+W].some(k=>groundCodes[k]===0)){
-       const cap=put('ObjDungeonCollapseTileLv01',x,z,.98,.14,.98,h-.071);
-       entranceStone(cap,i%11===0?2:metal?3:0);
-       shrineTint(cap.children[0],metal?0xef8b64:hall?0xefbc7c:0x98b795);
-       cap.userData.passageTrim=true
-      }
+      passageArt.masonry(i,h,metal?'copper':hall?'hall':'ruins')
      }
     }else if(id==='fieldMinishHeart'){
      // Keep the north ledge and south water passage clear of overhanging ivy.
      const edge=z===2.5&&x>=6&&x<9||z>=12&&Math.abs(x-7.5)<=1;
-     const h=edge?.68:.95+.21*sin(i*3);
-     put('ObjCaveRock',x,z,edge?1.07:1.32,h,edge?1.04:1.29,-.13,i*.91,0x92ba9d);
+     const h=passageArt.rise(i,edge?.68:.95+.21*sin(i*3));
+     cavernWallRock('ObjCaveRock',x,z,edge?1.07:1.23,h,edge?1.04:1.2,-.13,i*.91,0x92ba9d);
      if(!edge&&i%7===1)ivy(x,z,h-.31,i,1.08)
     }else{
-     put('ObjCaveRock',x,z,1.38,1.06+.23*sin(i*3),1.32,-.13,i*.91,den?0xffdd94:0xbba67b);
-     if(!den&&i%3!==0||den&&i%7===1)ivy(x,z,.58,i,1.15)
+     const h=passageArt.rise(i,1.06+.23*sin(i*3));
+     cavernWallRock('ObjCaveRock',x,z,1.24,h,1.23,-.13,i*.91,den?0xffdd94:0xbba67b);
+     if(!den&&i%3!==0||den&&i%7===1)ivy(x,z,h-.31,i,1.05)
     }
    }
   }

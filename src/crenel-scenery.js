@@ -7,6 +7,9 @@ const crenelScenery=(()=>{
  const ledgeHeights=new Map();
  const profile=[[.004,0,.40],[.023,.085,.74],[.061,.19,1.08],[.096,.55,.92],
   [.108,.72,.72],[.087,.785,.99],[.107,.89,1.29],[.161,.967,2.25],[.254,1,2.68]];
+ // A deeper seam under the light-catching lip separates cave walls
+ // from walkable paths, including the near side facing away from view.
+ const caveLight=[.26,.48,1.24,1.14,.46,.63,1.64,3.52,3.28];
  const exposed=new WeakSet();
  const corners=[[0,0,1,0,0,1],[1,0,0,1,-1,0],[1,1,-1,0,0,-1],[0,1,0,-1,1,0]];
  function relief(x,z,t){
@@ -194,7 +197,9 @@ const crenelScenery=(()=>{
    const i=x+z*W,t=landTypes[i];
    if(!solid[i])continue;
    const green=!cap&&(t===1058||t===427&&z===11&&x>50&&x<58);
-   const key=cap?.key||'crenelOchre';
+   // Keep the banded rock on the vertical face. The fine-grained LA
+   // sandstone across the crown reads differently from the floor.
+   const key=cap?.key==='rock'?'crenelOchre':cap?.key||'crenelOchre';
    const col=cap?.color||(mountain?0xeeb4ba:0xffc49a);
    const tile=[[x,heightAt(x,z),z],[x,heightAt(x,z+1),z+1],
     [x+1,heightAt(x+1,z+1),z+1],[x+1,heightAt(x+1,z),z]];
@@ -235,10 +240,10 @@ const crenelScenery=(()=>{
     if(cap)quad(cap.key,...tile,[0,0,0,.33,.33,.33,.33,0],cap.color,[.76,.76,.76,.76]);
     else sand(quad,tile,false,mountain?solid:null)
    }
-   const uv=([u,,v])=>[u/3.5,v/3.5];
+   const uv=([u,,v])=>cap?[(u+.4*v)/3.2,(v-.4*u)/3.2]:[u/3.5,v/3.5];
    const shade=([u,,v])=>mountain?
     1.72+.36*cos(.72*u+.95*v)+.27*sin(1.48*v-.57*u)+.21*cos(3.21*u-1.6*v):
-    (cap?1.08:1.55)+.095*cos(.91*u+.77*v);
+    cap?1.39+.22*cos(.91*u+.77*v)+.14*sin(1.54*v-.45*u):1.55+.095*cos(.91*u+.77*v);
    // The narrow bean-cave channel runs north to south through three
    // otherwise solid cells. Continue each quarter-tile sample along its
    // length so the side slopes never pinch together at a fan centre.
@@ -271,7 +276,7 @@ const crenelScenery=(()=>{
      for(let j=1;j<profile.length;j++){
       const c=previous.vertex(profile[j]),d=p.vertex(profile[j]);
       const wallUV=([u,,v],level)=>[(u+.82*v)/3.48,.06+profile[level][1]*.83];
-      const lower=profile[j-1][2],upper=profile[j][2];
+      const lower=cap?caveLight[j-1]:profile[j-1][2],upper=cap?caveLight[j]:profile[j][2];
       quad('crenelStrata',a,c,d,b,[...wallUV(a,j-1),...wallUV(c,j),...wallUV(d,j),...wallUV(b,j-1)],
        mountain?strata[j]:!cap&&j>=7?0xffefb8:tint,[lower,upper,upper,lower]);
       a=c;b=d

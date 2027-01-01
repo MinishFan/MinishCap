@@ -140,9 +140,14 @@ const dojoRooms=(()=>{
   }
   if(!R.rooms[id])return;
   if(id==='dojoTree'){
+   // Fit the ring to the outside of the clipped corners and the two
+   // dry exit tiles. Each log lies along the tangent of the ellipse.
+   const rx=5.44,rz=3.82;
    for(let j=0;j<24;j++){
     const a=pi*j/12;if(abs(cos(a))<.23&&sin(a)>0)continue;
-    roadModel('WoodFenceSingle',7.5+cos(a)*4.44,5+sin(a)*3.27,1.32,1.65,.78,-.16,-a,0xb8773c)
+    const x=7.5+cos(a)*rx,z=5+sin(a)*rz;
+    const dx=-rx*sin(a),dz=rz*cos(a),w=.289*hypot(dx,dz);
+    shadeCavernWall(roadModel('WoodFenceSingle',x,z,w,z>6?.79:1.65,.78,-.16,Math.atan2(-dz,dx),0xe3aa64))
    }
    const e=R.exits[id][0];stair(e);return
   }
@@ -155,6 +160,13 @@ const dojoRooms=(()=>{
    palaceArt.lampRim(x,z,y,1.23);
    shrineFire(active,x,y+.91,z,.89).userData.bridge=true
   }
+  // The posts sit in the existing wall panels. Leave the gap to the
+  // next room clear, including the submerged approach to the mat.
+  function timber(x,z,h){
+   roadModel('WoodFenceSingle',x,z,.37,h,.37,-.048,0,0x995430);
+   const cap=roadModel('ObjDungeonCollapseTileLv01',x,z,.415,.108,.415,h-.079);
+   entranceStone(cap,3);stoneFinish(cap.children[0],'brass')
+  }
   if(brother(id)){
    // Use the same extracted dojo wall and weapon rack models as the town.
    const wall=(x,z,w,h,yaw=0)=>roadModel('HomeWall',x,z,w,h,.36,-.06,yaw,0xffdb96);
@@ -163,7 +175,10 @@ const dojoRooms=(()=>{
    for(const sign of [-1,1]){
     wall(7.5+sign*5.99,5.84,8.86,1.86,-sign*pi/2);
     wall(7.5+sign*3.36,10.23,5.31,.79,pi);
-    wall(7.5+sign*.75,10.9,1.24,.58,-sign*pi/2)
+    wall(7.5+sign*.75,10.9,1.24,.58,-sign*pi/2);
+    timber(7.5+sign*5.99,1.44,2.52);
+    timber(7.5+sign*5.99,10.23,1.83);
+    timber(7.5+sign*.75,10.23,.81)
    }
    for(const e of R.entities[id].filter(e=>e.subtype===77)){
     const rack=group(active,e.x/16,0,e.y/16),north=e.y===24;
@@ -176,6 +191,9 @@ const dojoRooms=(()=>{
    for(const s of [-1,1]){
     roadModel('HomeWall',7.5+s*5.82,5,7.3,1.84,.39,0,-s*pi/2,0xdfb777);
     roadModel('HomeWall',7.5+s*3.25,1.61,5.12,2.22,.42,0,0,0xdfb777);
+    timber(7.5+s*.69,1.61,2.29);
+    timber(7.5+s*5.82,1.61,2.29);
+    timber(7.5+s*5.82,8.35,1.92);
    }
   }
  }

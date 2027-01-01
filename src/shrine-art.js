@@ -153,7 +153,7 @@ function shrineSurfaces(id,{top,skirt,quad}){
   if(id==='d32'){style='barrelFloor';color=0xffd692;scale=4}
   else if(wet||damp){style='shallows';color=damp?shelf:t===60?0xbbf8ff:0x4caafa;scale=5}
   else if(t===991){style='rock';color=0x1d333e}
-  else if(outside){style=tile===30?'grass':'forest';color=0xa7dd72;scale=5}
+  else if(outside){style=tile===30?'grass':'forest';color=0x456751;scale=5}
   else if([54,55].includes(t)){style='step';color=0xd7d3a9;scale=2}
   else if(ramp||[145,146,157,961,979,980,981].includes(t)){style='shrineStone';color=0x516960;scale=2}
   else if(t>=916&&t<=960){style='abbeyFloor';color=0x8199a7}
@@ -419,7 +419,8 @@ function stoneFinish(mesh,finish){
    slate:[.24,.79,2.14],jade:[.38,1.15,2.42],leaf:[.72,1.68,3.08],
    braid:[1.22,1.58,1.51],shaft:[2.18,4.71,5.23],steps:[1.55,1.72,1.37],
    grille:[1.33,2.38,2.53],brass:[2.66,1.92,.93],
-   cornice:[2.61,1.94,.94],turquoise:[.29,1.64,3.54]
+   cornice:[2.61,1.94,.94],turquoise:[.29,1.64,3.54],
+   moss:[.17,1.63,2.52],root:[.093,.39,.83],fern:[.72,2.04,2.44],weave:[2.41,2.32,1.37]
   };
   mat.color.setRGB(...colors[finish]);shrineFinishes.set(key,mat)
  }
@@ -427,7 +428,7 @@ function stoneFinish(mesh,finish){
 }
 // Positions here are absolute heights. packScenery adds the height of the
 // deck below each part, which can differ even within one stair or parapet.
-function shrineMasonry(){
+function shrineMasonry(deepwood=false){
  function slab(x,z,w,d,y,h,pattern,finish,turn=0,drop=0){
   const o=shrineModel('ObjDungeonCollapseTileLv01',active,x,z,w,h,d,y-groundBase(x,z),turn);
   entranceStone(o,pattern,drop/h);
@@ -437,20 +438,22 @@ function shrineMasonry(){
   const foot=Math.min(.18,h*.16),cap=Math.min(.24,h*.23);
   const shaft=shrineModel('StonePillar',active,x,z,w*.94,h-foot-cap+.03,d*.94,y+foot-.02-groundBase(x,z));
   stoneFinish(shaft.children[0],'shaft');
-  slab(x,z,w,d,y,foot,0,'jade');
+  slab(x,z,w,d,y,foot,0,deepwood?'root':'jade');
   const badge=Math.min(w,d);
   if(badge<=.55)slab(x,z,w,d,y+h-cap,cap,pattern,'leaf');
   else{
-   slab(x,z,w,d,y+h-cap,cap,0,'jade');
+   slab(x,z,w,d,y+h-cap,cap,0,deepwood?'moss':'jade');
    const side=badge*(badge>1.5?.73:.86);
-   slab(x,z,side,side,y+h-cap*.08,cap*.42,pattern,'leaf')
+   slab(x,z,side,side,y+h-cap*.08,cap*.42,pattern,deepwood?'fern':'leaf')
   }
  }
- function wall(x,z,length,width,y,h,turn,side,thin,seed){
+ function wall(x,z,length,width,y,h,turn,side,thin,seed,braid=true){
   const count=Math.ceil(length/(thin?1.26:1.55)),span=length/count;
   const cap=thin?.13:.245;
+  const crown=deepwood?'moss':'jade';
   // A recessed bed darkens the seams between adjacent stones.
-  if(count>1)slab(x,z,length-.04,width*.88,y-.02,h-.04,6,'slate',turn);
+  if(count>1)slab(x,z,length-.04,width*.88,y-.02,h-.04,6,deepwood?'root':'slate',turn);
+  if(deepwood&&!thin)slab(x,z,length,width*.988,y+h-cap-.076,.095,0,'root',turn);
   for(let i=0;i<count;i++){
    const shift=span*((i+.5)-count/2);
    const u=x+cos(turn)*shift,v=z-sin(turn)*shift;
@@ -458,11 +461,11 @@ function shrineMasonry(){
    // Recess the courses beneath an overhanging rim. The woven strip
    // faces the walking surface, including along the two diagonal cuts.
    slab(u,v,span-.008,width*.95,y-.045,h-cap+.065,6,'slate',turn);
-   if(!thin)slab(u,v,span-.013,width-.014,y-.016,Math.min(.2,h*.2),0,'jade',turn);
-   slab(u,v,span-.006,width,y+h-cap,cap,pattern,'jade',turn);
-   if(!thin&&width>=.85){
+   if(!thin)slab(u,v,span-.013,width-.014,y-.016,Math.min(.2,h*.2),0,deepwood?'root':'jade',turn);
+   slab(u,v,span-.006,width,y+h-cap,cap,pattern,crown,turn);
+   if(!thin&&width>=.85&&braid){
     const shift=side*(width*.5-.19);
-    slab(u+sin(turn)*shift,v+cos(turn)*shift,span-.012,.245,y+h-.037,.105,5,'braid',turn)
+    slab(u+sin(turn)*shift,v+cos(turn)*shift,span-.012,.245,y+h-.037,.105,5,deepwood?'weave':'braid',turn)
    }
   }
  }
@@ -514,12 +517,16 @@ function buildShrineScenery(id){
   }
   for(const z of [.35,9.65]){
    model('ShrineBoard',7.5,z,11,.42,.76,0,0,0x754a39);
-   model('ShrineBoard',7.5,z,11,.12,.43,.4,0,0x899aa4)
+   const band=model('ShrineBoard',7.5,z,11,.12,.43,.4,0,0x899aa4);
+   stoneFinish(band.children[0],'shaft');
+   // Rivets stay on the fixed hoops as the floor rolls under Link.
+   for(const x of [2.28,4.89,7.5,10.11,12.72])
+    model('ObjPedestal',x,z,.24,.082,.24,.502,0,0xffd697,0x743506)
   }
   return
  }
  const busy=new Uint8Array(W*H);
- const {slab,pillar,wall,stairs}=shrineMasonry();
+ const {slab,pillar,wall,stairs}=shrineMasonry(true);
  function classify(x,z){
   const t=shrineCell(x,z);
   if(!t)return 0;
@@ -534,6 +541,13 @@ function buildShrineScenery(id){
   if(t>=900&&t<=911||t===914||t===915)return 9;
   return 0
  }
+ // Only cut down the row in front of a lane. Keep the lamp supports
+ // and the walls behind elevated decks at their full height.
+ const foreground=(x,z)=>{
+  if(z<=0||shrineCell(x,z)===1174||shrineDeck(id,x,z-1)&&!shrineDeck(id,x,z))return false;
+  const t=shrineCell(x,z-1);
+  return t&&t!==784&&t!==991&&!classify(x,z-1)&&groundCodes[(z-1)*W+x]!==15
+ };
  const ivy=(x,z,y,size,rot=0)=>model('ShrineIvy',x,z,size,size*.37,size,y,rot,0x99ec9b);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
   const t=shrineCell(x,z),cx=x+.5,cz=z+.5,index=z*W+x,n=variation(x,z);
@@ -616,7 +630,9 @@ function buildShrineScenery(id){
   if(!k||busy[index])continue;
   // Keep the side stair visible above its southern wall in the west gallery.
   const stairEnd=(i,j)=>id==='d5'&&shrineRamp(id,i+.5,j-.5)!==null;
-  const same=(i,j)=>classify(i,j)===k&&!busy[j*W+i]&&stairEnd(i,j)===stairEnd(x,z);
+  const low=k<=4&&foreground(x,z);
+  const same=(i,j)=>classify(i,j)===k&&!busy[j*W+i]&&stairEnd(i,j)===stairEnd(x,z)&&
+   (k>4||low===foreground(i,j));
   let w=1,d=1;
   while(x+w<W&&same(x+w,z))w++;
   next:while(z+d<H){
@@ -646,14 +662,15 @@ function buildShrineScenery(id){
   }
   const thin=k>5;
   const deckWall=k===1&&shrineDeck(id,x,z-1)&&!shrineDeck(id,x,z);
-  const height=divider?.39:thin?(k>7?.63:.36):deckWall?.97:stairEnd(x,z)?.66:k===1?1.73:k===2?.94:1.55;
+  const height=divider?.39:thin?(k>7?.63:.36):deckWall?.97:low?.53:stairEnd(x,z)?.66:k===1?1.73:k===2?.94:1.55;
   const width=thin?(k>7?.62:.53):breadth;
   const side=k===2||k===4?-1:1;
   // Recess the cut ends over the blocked cells to receive the stair rails.
   const rail=(i,j)=>id!=='d20'&&shrineRamp(id,i+.5,j+.5)!==null?shrineRailWidth:0;
   const a=vertical?rail(x,z-1):rail(x-1,z),b=vertical?rail(x,z+d):rail(x+w,z);
   const offset=(a-b)/2;
-  wall(mx+(vertical?0:offset),mz+(vertical?offset:0),length-a-b,width,groundBase(mx,mz),height,vertical?pi/2:0,side,thin,x+z);
+  const braid=k!==2||classify(x,z-1)!==k;
+  wall(mx+(vertical?0:offset),mz+(vertical?offset:0),length-a-b,width,groundBase(mx,mz),height,vertical?pi/2:0,side,thin,x+z,braid);
   // Clusters grow along the outside edge, leaving the carved trim visible.
   if(!thin&&!divider&&length>2){
    const patches=Math.ceil(length/4.5);
@@ -661,9 +678,9 @@ function buildShrineScenery(id){
     const t=variation(mx+i*2,mz+i);
     const along=length*((i+.35+.3*t)/patches-.5);
     const u=mx+(vertical?-side*width*.3:along),v=mz+(vertical?along:-side*width*.3);
-    const extent=.82+t*.71;
+    const extent=low?.63+t*.27:.82+t*.71;
     ivy(u,v,height-.08,extent,t*5);
-    if(width>1&&t>.32){
+    if(width>1&&t>.32&&!low){
      const u1=u+(vertical?-.31*side:.64),v1=v+(vertical?.64:-.31*side);
      const leaves=model('BushLeaves',u1,v1,1.25,.57,1.22,height-.17,t*5);
      villageDye(leaves,'BushLeaves');

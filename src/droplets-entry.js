@@ -67,19 +67,19 @@ const dropletsEntry=(()=>{
   stone.stairs(16.5,18,false);
   // Keep the entrance deck high enough to meet the two-cell stair slope.
   function wall(x,z,n,vertical,h,seed){
-   const turn=vertical?pi/2:0;
+   const half=(n-1)/2;
+   templeArt.course(put,x+(vertical?0:half),z+(vertical?half:0),n,vertical,2,0,h);
    for(let j=0;j<n;j++){
     const u=x+(vertical?0:j),v=z+(vertical?j:0);
-    put('StoneWall',u,v,1.05,h,2,-.08,turn,0x597fc9,0x041333);
-    if((j+seed)%3===1)put('ObjBlueQuartz',u,v,.56,.68+.23*sin(j+seed),.58,h-.31,j,0xbeffff,0x1680bc)
+    if(h>1&&(j+seed)%3===1)put('ObjBlueQuartz',u,v,.56,.58+.13*sin(j+seed),.58,h-.051,j,0xbeffff,0x1680bc)
    }
   }
   for(const x of [4,29])wall(x,3.5,20,true,1.8,x);
   for(const x of [3.5,18.5]){
    wall(x,2,12,false,2.07,x-.5);
-   wall(x,24,12,false,.94,x-.5)
+   wall(x,24,12,false,.48,x-.5)
   }
-  wall(10.5,9,13,false,1.99,2);
+  wall(10.5,9,13,false,1.14,2);
   for(const x of [11,22])wall(x,10.5,7,true,1.66,x);
   for(const x of [10.5,17.5])wall(x,18,6,false,shrineStep+.08,1);
   for(const x of [13,20])for(const z of [11,16]){
@@ -90,10 +90,7 @@ const dropletsEntry=(()=>{
   for(let i=0;i<topCodes.length;i++){
    const code=topCodes[i],x=i%33,z=Math.floor(i/33);
    if(!deck(x,z)||![3,5,10,12].includes(code))continue;
-   for(let j=0;j<2;j++){
-    const u=x+(code===5?.75:code===10?.25:.25+.5*j),v=z+(code===3?.75:code===12?.25:.25+.5*j);
-    put('StonePillar',u,v,.44,.28,.44,shrineStep-.01,0,0xbad0eb)
-   }
+   templeArt.rail(put,x,z,code,shrineStep)
   }
   const flower=R.actors.find(e=>e.kind==='object'&&e.subtype===49);
   put('FieldFlower1',flower.x/16,flower.y/16,.67,.24,.64,.007,0,0xb7daff);

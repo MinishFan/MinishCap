@@ -189,7 +189,8 @@ const fuserMinish=(()=>{
     if(walls[i]!==15)continue;
     const x=i%W,z=i/W|0;
     if(![i-1,i+1,i-W,i+W].some(j=>walls[j]!==undefined&&walls[j]!==15))continue;
-    put('ObjCaveRock',x+.5,z+.5,1.07,z>=7?.46:1.04+.34*cos(i),1.01,-.11,i*.2,0xe7bd85)
+    const h=passageArt.rise(i,z>=7?.46:1.04+.34*cos(i));
+    cavernWallRock('ObjCaveRock',x+.5,z+.5,1.07,h,1.01,-.11,i*.2,0xe7bd85)
    }
    if(crack(id))furnishings(R.entities[id]);
    return

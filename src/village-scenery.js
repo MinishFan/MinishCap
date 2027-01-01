@@ -460,7 +460,7 @@ function buildVillageScenery(key){
  if(key==='path'){
   for(let z=0;z<H;z++)for(const x of [.66,14.4]){
    const n=x*3+z;
-   fit('ObjRock',x,z+.45,2.78,1.9+.38*sin(n),2.02,-.26,n);
+   cavernWallRock('ObjRock',x,z+.45,2.78,1.9+.38*sin(n),2.02,-.26,n,0xb3c5a1);
    if(z%5===1)canopy(x,z+.6,2.4,.9,z,1.5)
   }
   for(const e of terrain.entities){
@@ -664,9 +664,11 @@ function buildVillageScenery(key){
    canopy(x,4.88,4.52,2.58,5);
    for(let n=0;n<3;n++)vine(x+.51*cos(n*2.1),4.6+.77*sin(n*2.1),2.27,.97,2.11,n)
   }
-  function stone(x,z,w,d,bottom,top,pattern=0,drop=0){
+  function stone(x,z,w,d,bottom,top,pattern=0,drop=0,finish){
    const h=top-bottom;
-   entranceStone(fit('ObjDungeonCollapseTileLv01',x,z,w,h,d,bottom),pattern,drop/h)
+   const o=fit('ObjDungeonCollapseTileLv01',x,z,w,h,d,bottom);
+   entranceStone(o,pattern,drop/h);
+   if(finish)stoneFinish(o.children[0],finish)
   }
   // Join the lowest original doorway tread to the exterior landing.
   stone(7.5,5.615,1.54,.73,-.025,.439);
@@ -680,10 +682,10 @@ function buildVillageScenery(key){
   for(const side of [-1,1]){
    const x=7.5+side*3.91;
    // Low stone sides on the blocked strips, with a matching floral end.
-   stone(x,7.43,.74,2.61,-.18,.47,0,.34);
-   stone(x,7.07,.812,2.06,.477,.686,1,.32);
-   stone(x,8.51,.79,.84,-.035,.365);
-   stone(x,8.51,.816,.846,.35,.54,3);
+   stone(x,7.43,.74,2.61,-.18,.47,6,.34,'root');
+   stone(x,7.07,.812,2.06,.477,.686,1,.32,'moss');
+   stone(x,8.51,.79,.84,-.035,.365,6,0,'root');
+   stone(x,8.51,.816,.846,.35,.54,3,0,'fern');
    for(let j=0;j<3;j++){
     const a=7.5+side*(4.82+j*1.07);
     stone(a,7.9,1.068,1.18,-.045,.22,j===2?1:0);

@@ -386,10 +386,10 @@ const bombCaves=(()=>{
    if(t===112){cavernLamp(x,z);continue}
    if(t===115||t===116)continue;
    if(c===15){
-    const h=(z>7.5?.6:z>3?1.12:1.55)+.18*sin(a);
+    const h=cavernRidgeHeight(i,(z>7.5?.6:z>3?1.12:1.55)+.18*sin(a));
     const lamp=!spring&&z===1.5&&abs(x-7.5)===2;
     const rock=spring?0x5691a5:lamp?0xd09062:z<3?0x9d7063:0x72597a;
-    roadModel('ObjCaveRock',x,z,1.67,h,1.56,-.1,a,rock);
+    cavernWallRock('ObjCaveRock',x,z,1.39,h,1.34,-.1,a,rock);
     if(lamp){
      // Mount the LA lamp with its EOW brass loop above the rear shelf.
      // Keep the treasure and the approach completely free until pickup.
@@ -401,7 +401,7 @@ const bombCaves=(()=>{
      shrineFire(active,x,h+.35,z+.04,.77)
     }else if(i%4===0)roadModel('ShrineIvy',x,z,.91,.32,.78,h-.19,a,spring?0x9dfff0:0xcfe095)
    }else if(c>=16&&c<=19){
-    roadModel('ObjCaveRock',x+(c%2?-.23:.23),z+(c<18?.23:-.23),.85,.56,.78,-.08,a,0xb07c60)
+    cavernWallRock('ObjCaveRock',x+(c%2?-.23:.23),z+(c<18?.23:-.23),.78,.53,.74,-.08,a,0xb07c60)
    }else if(t===1346)roadModel('ObjCaveRock',x,z+.27,.86,.37,.49,-.07,0,0xcca778);
    else if(t===1345&&i%2===0)roadModel('LAGrassSingle',x,z-.32,.45,.32,.25,-.06,a,0xaec580)
   }

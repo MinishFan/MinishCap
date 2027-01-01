@@ -117,11 +117,11 @@ const woodsIce=(()=>{
    if(groundCodes[i]>0&&groundCodes[i]<15){
     // The ledge around the chest blocks only some tile quarters.
     for(let n=0;n<4;n++)if(groundCodes[i]&(8>>n))
-     roadModel('ObjCaveRock',x+((n&1) ? .25 : -.25),z+((n&2) ? .25 : -.25),.49,.33+.04*sin(i+n),.49,-.035,i+n,0xb7d781)
+     cavernWallRock('ObjCaveRock',x+((n&1) ? .25 : -.25),z+((n&2) ? .25 : -.25),.49,.33+.04*sin(i+n),.49,-.035,i+n,0xb7d781)
    }else if(groundCodes[i]===15&&t!==115&&t!==116){
     const edge=[i-W,i+W,i-1,i+1].some(j=>j>=0&&j<groundCodes.length&&groundCodes[j]!==15);
-    const h=(edge?1.06:1.28)+.15*cos(i*.83);
-    roadModel('ObjCaveRock',x,z,1.25,h,1.21,-.11,i*.91,edge?0xa9d9f9:0x7796cf);
+    const h=passageArt.rise(i,(edge?1.06:1.28)+.15*cos(i*.83));
+    cavernWallRock('ObjCaveRock',x,z,1.25,h,1.21,-.11,i*.91,edge?0xa9d9f9:0x7796cf);
     if(edge&&i%4===0)roadModel('ShrineIvy',x,z,1.08,.44,1.12,h-.31,i,0x76cecc)
    }else if(groundCodes[i]===33&&landTypes[i-W]===61){
     for(let n=-1;n<=1;n++){

@@ -145,9 +145,21 @@ const palaceArt=(()=>{
   lamps.push([x,z,y+.7])
  }
  function arch(x,z,y){
-  for(const a of [-1,1])post(x+1.05*a,z,y,1.67,.43);
-  put('StoneWall',x,z,2.69,.34,.65,y+1.6,0,gold,0x715127);
-  put('ObjPedestal',x,z+.32,.53,.126,.52,y+1.74,0,cream,0xc48311).rotation.x=pi/2
+  // The Big Key shutter occupies all three doorway tiles. Keep the
+  // moving panels visible between the piers, including the south return.
+  const wide=landTypes[(z|0)*W+(x|0)]===980,near=z>H-3;
+  const overhead=upper[((z|0)-1)*W+(x|0)]===19;
+  const piers=near||wide||overhead,span=wide?1.72:overhead?.81:1.04,h=near?.68:1.47;
+  if(!piers)z-=.54;
+  for(const a of [-1,1]){
+   post(x+span*a,z,y,h,.37);
+   if(piers)skyArt.slab(x+span*a,z,.24,.084,.24,y+h+.031,'glaze',pi/4)
+  }
+  if(piers)return;
+  skyArt.slab(x,z,2*span+.42,.215,.49,y+h-.041,'indigo');
+  skyArt.slab(x,z,2*span+.5,.094,.55,y+h+.152,'bronze');
+  skyArt.slab(x,z,2*span+.56,.118,.63,y+h+.23,'glaze');
+  put('ObjPedestal',x,z+.3,.46,.126,.41,y+h+.116,0,cream,0xc48311).rotation.x=pi/2
  }
  function vignette(){
   const points=Array.from({length:lamps.length+1},()=>new V());
@@ -175,8 +187,13 @@ const palaceArt=(()=>{
   const angle=[0,pi,pi/2,-pi/2][t-135];
   const y=terrain.no===0&&z===14?shrineStep:0;
   top('palaceStone',x,z,x+(vertical?1:2),z+(vertical?2:1),y-.045,0xffdb9f,2);
-  put('PanelUpstairs',x+(vertical?.5:1),z+(vertical?1:.5),1.07,shrineStep+.051,2.116,
-    y-.043,angle,cream,0x86501c)
+  const u=x+(vertical?.5:1),v=z+(vertical?1:.5);
+  put('PanelUpstairs',u,v,1.07,shrineStep+.051,2.116,y-.043,angle,cream,0x86501c);
+  for(let j=0;j<4;j++){
+   const offset=.872-.468*j;
+   skyArt.slab(u+sin(angle)*offset,v+cos(angle)*offset,.963,.046,.123,
+    y+(shrineStep+.051)*(j+1)/4-.071,'bronze',angle)
+  }
  }
  function border(x,z,c,y,grate){
   if(!c||c>=15)return;
@@ -184,16 +201,44 @@ const palaceArt=(()=>{
   let rest=c;
   for(const [bits,dx,dz] of edges)if((c&bits)===bits){
    const span=grate?1.015:.96;
-   put(grate?'WoodFenceSingle':'StoneWall',x+.5+dx*.33,z+.5+dz*.33,
-    span,grate?.14:.24,grate?.131:.327,y-.049,dx?pi/2:0,gold,grate?0x945636:0x9b6224);
+   if(grate)put('WoodFenceSingle',x+.5+dx*.33,z+.5+dz*.33,span,.14,.131,y-.049,dx?pi/2:0,gold,0x945636);
+   else{
+    skyArt.slab(x+.5+dx*.33,z+.5+dz*.33,span,.185,.294,y-.049,'indigo',dx?pi/2:0);
+    skyArt.slab(x+.5+dx*.33,z+.5+dz*.33,span,.068,.327,y+.123,'bronze',dx?pi/2:0)
+   }
    rest&=~bits
   }
   for(let j=0;j<4;j++)if(rest&(8>>j))
    put('ObjPedestal',x+.25+.5*(j%2),z+.25+.5*(j>>1),.406,.24,.406,y-.05,0,gold,0xa96c27)
  }
- function courses(cells,top){
+ const diagonals=new WeakMap();
+ function corner(x,z,c){
+  // Taper both bevels into the blocked triangle on diagonal stair runs.
+  const dx=c===16||c===18?1:-1,dz=c<18?1:-1,turn=Math.atan2(dx,dz),h=c<18?.66:.36;
+  for(const [tone,bottom,rise] of [['indigo',-.037,h+.032],['glaze',h-.025,.12]]){
+   const mesh=skyArt.slab(x+.25*dx,z+.25*dz,1.35,rise,.675,bottom,tone,turn);
+   const g=mesh.geometry;
+   if(!diagonals.has(g)){
+    const shape=g.clone(),p=shape.attributes.position,depth=cache.ObjDungeonCollapseTileLv01.size.z;
+    for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*Math.max(.018,.5-p.getZ(i)/depth));
+    shape.computeVertexNormals();shape.computeBoundingBox();shape.computeBoundingSphere();
+    diagonals.set(g,shape)
+   }
+   mesh.geometry=diagonals.get(g)
+  }
+ }
+ function courses(cells){
   // Group adjacent cells into sections. This keeps the coping continuous
   // without spanning gaps, doors or a different walking plane.
+  for(const [i,level] of cells){
+   const n=i-W,t=landTypes[n],c=groundCodes[n];
+   // Lower the front row, except where its top is the walkable landing
+   // between the two stair flights below the whirlwind.
+   if(level===2||level===3){
+    if(t&&t!==784&&t!==8&&!(t>=803&&t<=826)&&!cells.has(n)&&c!==15&&c!==24&&c!==38)
+     cells.set(i,1)
+   }
+  }
   for(const [i,level] of cells){
    const x=i%W,z=i/W|0;
    let a=1,b=1;
@@ -204,14 +249,7 @@ const palaceArt=(()=>{
    const u=x+(vertical?.5:len*.5),v=z+(vertical?len*.5:.5);
    const h=level===0?.34:level===1?.71:level===2?1.32:level===4?shrineStep*2+.21:
     level===5?shrineStep-.055:shrineStep+.35;
-   const w=len+.062;
-   put('StoneWall',u,v,w,h,1.038,-.065,turn,0x997f9e,0x322153);
-   put('PalacePlate',u,v,w,.19,1.054,h-.14,turn,gold,0xc17a1b);
-   for(let j=0;j<len;j++){
-    const a=x+(vertical?0:j),b=z+(vertical?j:0);
-    top('palaceStone',a+.041,b+.041,a+.959,b+.959,h+.055,
-     new T.Color(5.43,3.37,1.55),1,[.002,.002,.498,.498],[1.04,.81,.81,1.04])
-   }
+   skyArt.course(u,v,len,turn,0,h+.055,level===5?'bronze':'glaze')
   }
  }
  function scenery(n){
@@ -344,8 +382,7 @@ const palaceArt=(()=>{
    if(t>=897&&t<=915){
     surface(i,x,z,y,l,l?high:plain);
     const side=t<=899||t===909||t===911;
-    put('StoneWall',u,v,1.02,.37,.73,y-.04,side?pi/2:0,bronze,0x8d5728);
-    put('PalacePlate',u,v,1.023,.098,.585,y+.29,side?pi/2:0,cream,0xc17124);continue
+    skyArt.course(u,v,1,side?pi/2:0,y,.392,'glaze',t>=903&&t<=911?1:.73);continue
    }
    const underGrate=!l&&grate(i);
    if(!l&&(wall(t)||t>=225&&t<=247&&c===15)){
@@ -353,9 +390,8 @@ const palaceArt=(()=>{
      surface(i,x,z,0,0,plain);continue
     }
     if(c>=16&&c<=19){
-     const angle=c===16||c===19?pi/4:-pi/4;
      surface(i,x,z,y,l,plain);
-     put('StoneWall',u,v,1.46,c<18?.83:.44,.31,-.034,angle,gold,0x77411e)
+     corner(u,v,c)
     }else if(c===15){
      if(upper[i]===19&&!underGrate)surface(i,x,z,shrineStep,1,high);
      else{
@@ -396,7 +432,7 @@ const palaceArt=(()=>{
    }
    if(t!==1084&&t!==1141&&t!==1145&&t!==1213)border(x,z,c,y,false)
   }
-  courses(walls,top);scenery(n)
+  courses(walls);scenery(n)
  }
  function populate(){
   for(const mesh of land.children){

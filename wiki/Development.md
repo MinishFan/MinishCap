@@ -18,6 +18,8 @@
 
 [Dark Hyrule Castle walls](DarkArt.md#wall-visibility) covers the prison passage, basement stairs, grates, towers and sanctuary doorway, with checks against both USA collision layers.
 
+[Dungeon and cave walls](DungeonDesign.md#wall-visibility) covers the other dungeons, the Elemental Sanctuary, tunnels and side caves, with matched views and USA collision checks.
+
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
 
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.

@@ -407,9 +407,13 @@ const goronRooms=(()=>{
    }
    // The flat cracked-wall decal leaves the top of a three-row barrier
    // blank. Use the same split rock as the ranch seal on each exposed cell.
-   const h=1.07+.13*sin(i)+(breakable?.18*cos(.57*i):0);
-   put(breakable?'ObjSplitCaveRock':'ObjCaveRock',x,z,breakable?1.06:1.29,h,breakable?1.06:1.25,-.11,
-    breakable?.14*sin(i):i*.91,breakable?0xffc580:0xc3916b);
+   const rise=1.07+.13*sin(i);
+   if(breakable){
+    put('ObjSplitCaveRock',x,z,1.06,rise+.18*cos(.57*i),1.06,-.11,.14*sin(i),0xffc580);
+    continue
+   }
+   const h=cavernRidgeHeight(i,rise);
+   cavernWallRock('ObjCaveRock',x,z,1.22,h,1.2,-.11,i*.91,0xbf8e6e);
    if(t===916&&groundCodes[i+W]===0&&i%5===1)townArt.caveCrest(x,z,h-.19,'amber')
   }
  }

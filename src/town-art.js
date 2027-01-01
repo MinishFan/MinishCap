@@ -57,6 +57,31 @@ const townArt=(()=>{
   return o
  };
  const post=(x,z,r,h,y=0,tint=0)=>put('WoodFenceSingle',x,z,r,h,r,y,0,tint);
+ // The town well and its tunnels share weathered limestone. Keep the
+ // green stone of the original lining under the lighter coping.
+ let limestone;
+ const wellStones=new Map();
+ function coping(x,z,w,d,y,angle=0,radius=0){
+  const o=put('ObjDungeonCollapseTileLv01',x,z,w,.135,d,y,angle);
+  entranceStone(o,0);
+  const mesh=o.children[0];
+  if(!limestone){
+   limestone=mesh.material.clone();
+   limestone.color.setRGB(.51,.98,1.71)
+  }
+  mesh.material=limestone
+  if(radius){
+   // Fit the ring with wedge-shaped blocks. Only the private copy of
+   // the LA tile tapers, with the wider edge facing away from the pool.
+   if(!wellStones.has(radius)){
+    const g=mesh.geometry.clone(),p=g.attributes.position,size=cache.ObjDungeonCollapseTileLv01.size;
+    for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*(1+d*p.getZ(i)/(radius*size.z)));
+    g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+    wellStones.set(radius,g)
+   }
+   mesh.geometry=wellStones.get(radius)
+  }
+ }
  const lamp=(x,z,size=1,y=0)=>{
   put('StonePillar',x,z,.6*size,.59*size,.59*size,y);
   const cup=put('ObjDungeonStandLamp',x,z,.68*size,1.02*size,.67*size,y+.56*size);
@@ -310,6 +335,14 @@ const townArt=(()=>{
      put(stone?'StoneWall':'HomeWall',vertical?center:along,vertical?along:center-recess,
           reach/count-.012+left+right,h-recess-inset,thick-inset,-.027,
           vertical?-sign*pi/2:sign>0?pi:0,paint);
+     if(a===17){
+      // The schoolyard and cabin passages retain their timber lining.
+      // Short boards make the edge visible even over the water route.
+      put('ShrineBoard',vertical?center:pos,vertical?pos:center,reach/count-.024,.122,thick,
+       h-.096,vertical?pi/2:0,0xffd69a);
+      if(j)post(vertical?center:start+reach*j/count,vertical?start+reach*j/count:center,
+       .376,h+.128,-.045,0xc1926f)
+     }
      if(!niche&&!vertical&&sign<0&&reach/count>=2.95&&!high)
       lightSconce(put('WallSconce',pos,edge-.033,.86,.72,.55,h-.81,0,0xffedc0,0x271201),cabinet?.47:.36)
     }
@@ -905,6 +938,36 @@ const townArt=(()=>{
     put('ShrineBoard',x,z,2.5,.08,1.37,.011,.15);put('TownCandy',x,z,1.1,.71,.99,.1)
    }
   }
+  function undergroundWalls(rock){
+   // A narrow divider can have open floor on all four sides. Fit just
+   // one course to its solid cells, with no overlapping corner posts.
+   const runs=new Map();
+   for(let i=0;i<rock.length;i++)if(rock[i]){
+    const x=i%W,z=i/W|0,front=z>0&&!rock[i-W],back=z+1<H&&!rock[i+W];
+    const edge=j=>!rock[j]||z>0&&!rock[j-W]||z+1<H&&!rock[j+W];
+    if(!front&&!back&&!(x&&edge(i-1))&&!(x+1<W&&edge(i+1)))continue;
+    runs.set(i,front?.48:back?1.67:1.03)
+   }
+   for(const [i,h] of runs){
+    const x=i%W,z=i/W|0;
+    let length=1;
+    while(x+length<W&&runs.get(i+length)===h)length++;
+    const count=Math.ceil(length/1.53),step=length/count;
+    for(let j=0;j<count;j++){
+     const u=x+(j+.5)*step;
+     put('StoneWall',u,z+.5,step-.005,h-.018,.977,-.067,0,0x85d7df);
+     coping(u,z+.5,step-.011,.993,h-.133)
+    }
+    if(h>1.5&&length>=3){
+     const lamps=Math.ceil(length/5);
+     for(let j=0;j<lamps;j++)
+      lightSconce(put('WallSconce',x+(j+.5)*length/lamps,z+.945,.86,.72,.55,h-.81,0,0xffedc0,0x271201),.47)
+    }else if(h<1&&length>=3&&z+1<H&&!rock[i+W+(length>>1)]){
+     lightSconce(put('WallSconce',x+length/2,z+.56,.54,.426,.32,h-.036,0,0xffedc0,0x271201),.29)
+    }
+    for(let j=0;j<length;j++)runs.delete(i+j)
+   }
+  }
   function cavern(){
    const rock=new Uint8Array(W*H),natural=a!==65,digging=a===15||a===12;
    const shade=caveLight(),frost=a===98&&n>=16;
@@ -990,10 +1053,14 @@ const townArt=(()=>{
      const theta=(j+ring*.5)*2*pi/17;
      const r=2.58+.57*ring,x=7.54+r*cos(theta),z=5+r*sin(theta);
      if(z<4&&abs(x-7.5)<.63||x>9&&abs(z-5)<.57)continue;
-     put('StoneWall',x,z,r*.38,1.04+ring*.51,.6,-.24,pi/2-theta,0x84a8ab)
-     if(ring&&[2,6,9,11,15].includes(j))caveCrest(x,z,1.24,j===11?'lamp':'ivy')
+     const h=.8+ring*.51-.48*Math.max(0,sin(theta));
+     put('StoneWall',x,z,r*.38,h+.161,.6,-.24,pi/2-theta,0x84a8ab);
+     coping(x,z,2*r*Math.tan(pi/17)-.011,.568,h-.118,pi/2-theta,r);
+     if(ring&&[2,6,9,11,15].includes(j))caveCrest(x,z,h+.016,j===11?'lamp':'ivy')
     }
-   }else if(a===17||a===65){
+   }else if(a===65){
+    undergroundWalls(rock)
+   }else if(a===17){
     walls((x,z)=>!rock[ix(x,z)],true);
    }else{
     // Use the rounded cliff profile on both sides of the actual drop.
@@ -1007,7 +1074,10 @@ const townArt=(()=>{
     }
    }
    if(id==='h98_1'){
-    for(const z of [7.77,9.23])for(let q=0;q<5;q++)post(19.2+.4*q,z,.38,.53,.012);
+    for(const z of [7.77,9.23]){
+     for(let q=0;q<5;q++)post(19.2+.4*q,z,.38,.53,.012);
+     put('ShrineBoard',20,z,1.985,.128,.372,.472,0,0xffd69a)
+    }
     skirt('rock',19,7,19,10,-.04,1.18,0x668779)
    }
    if(id==='h98_2')skirt('rock',6,4,11,4,-.04,1.18,0x668779);

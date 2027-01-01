@@ -8,7 +8,7 @@ const flameArt=(()=>{
  const fenceTypes=new Set([929,965,966,967,968,969,972,973,975,976,977]);
  const deckTypes=new Set([19,...fenceTypes]);
  const clamp=x=>Math.min(1,Math.max(0,x));
- let bottom,upper,tiles1,tiles2,plate,wall,gaps,cartJoints,molten,rails;
+ let bottom,upper,tiles1,tiles2,plate,wall,gaps,cartJoints,molten,rails,caps;
  const cell=(x,z)=>Math.floor(x)+W*Math.floor(z);
  const inside=(x,z)=>x>=0&&z>=0&&x<W&&z<H;
  const lava=(x,z)=>inside(x,z)&&!!molten?.[cell(x,z)];
@@ -23,6 +23,17 @@ const flameArt=(()=>{
   if(upper[i]===990)return deck-.72*clamp((z-9)/2);
   if(room==='flames'&&z>=11&&x>=7&&x<=10)return deck-.72;
   return plate[i]?deck:0
+ }
+ // Keep foreground masonry below the line of sight to the floor
+ // immediately north of it. Slot mouths need the extra Minish clearance.
+ // This height is visual only, separate from the minecart deck.
+ function crown(i){
+  const hi=(plate[i]?deck:0)+ceil,n=i-W;
+  if(n<0||wall[n])return hi;
+  const t=topAt(n);
+  if(!t||t===784||t===793||t>=803&&t<=811)return hi;
+  const floor=height(i%W+.5,Math.floor(i/W)-.5);
+  return Math.min(hi,floor+(gaps[n]?.23:.47))
  }
  function prepare(id){
   bottom=flames.layers[1].types;upper=flames.layers[2].types;
@@ -53,6 +64,10 @@ const flameArt=(()=>{
    molten[i]=b===793||id==='gleerok'&&t===793;
    rails[i]=stops.has(v)||m>=1381&&m<=1386||m>=1397&&m<=1402
   }
+  caps=Float32Array.from(wall,(solid,i)=>solid?crown(i):0);
+  // Step the next course up gradually. A full-height second row
+  // otherwise hides the rail at the mouth of a narrow cart tunnel.
+  for(let i=W;i<size;i++)if(wall[i]&&wall[i-W])caps[i]=Math.min(caps[i],caps[i-W]+.46)
  }
  // Area 81 has an 8 × 8 hazard over a continuous lower floor. Keep the
  // bright seam at the limit of that footprint and curl the cooled lip over
@@ -140,7 +155,7 @@ const flameArt=(()=>{
   const boss=id==='gleerok';
   if(boss)basin(quad);
   for(let i=0;i<W*H;i++){
-   const x=i%W,z=Math.floor(i/W),b=bottom[i],t=upper[i],v=topAt(i),y=plate[i]?deck:0;
+   const x=i%W,z=Math.floor(i/W),b=bottom[i],t=upper[i],v=topAt(i);
    if(molten[i]&&!boss){
     // Animate the actual Lv08TurtleRock lava albedo over the USA cells.
     const corners=[[0,0],[0,1],[1,1],[1,0]];
@@ -174,11 +189,13 @@ const flameArt=(()=>{
      }
      continue
     }
-    const cap=boss?1.27:y+ceil;
-    top('flameFloor',x,z,x+1,z+1,cap,0x966d9c,5,null,[1.67,1.41,1.41,1.67]);
+    const cap=caps[i];
+    top('flameFloor',x,z,x+1,z+1,cap,0xb78d9e,5,null,[1.67,1.41,1.41,1.67]);
     for(const [j,a,c,r,d] of [[i-W,1,0,0,0],[i+1,1,1,1,0],[i+W,0,1,1,1],[i-1,0,0,0,1]]){
-     if(wall[j]&&plate[j]===plate[i])continue;
-     skirt('flameBlocks',x+a,z+c,x+r,z+d,-.35,cap,0xf5c8b1,2.1)
+     const joint=wall[j]&&Math.abs(j%W-x)<=1;
+     if(joint&&caps[j]>=cap)continue;
+     const floor=joint?caps[j]:-.35;
+     skirt('flameBlocks',x+a,z+c,x+r,z+d,floor,cap,stoneFace,2.1)
     }
     continue
    }
@@ -243,8 +260,26 @@ const flameArt=(()=>{
   }
   wood(x,z,y+.74,1.08,turn,.18,0xedbc83,.145)
  }
+ // Use the chipped Turtle Rock slab with its own pebble pattern, lit
+ // like cooled basalt rather than the glowing sand of the cart tracks.
+ const stoneFace=new T.Color(2.62,1.58,1.42);
+ const basalt=new WeakMap();
+ function coping(x,z,cap,turn=0,d=1){
+  const o=put('ObjDungeonCollapseTileLv08',x,z,.997,.25,d,cap-.177,turn);
+  for(const part of o.children){
+   const source=part.material;
+   if(!basalt.has(source)){
+    const m=source.clone();
+    m.color.setRGB(3.95,2.52,1.67);
+    m.emissiveMap=m.map;
+    m.emissive.setRGB(1.71,.89,.41);
+    basalt.set(source,m)
+   }
+   part.material=basalt.get(source)
+  }
+ }
  function edges(i,x,z){
-  const y=plate[i]?deck:0,cap=y+ceil;
+  const cap=caps[i];
   const boss=room==='gleerok';
   // Only the room-facing ends of the lintel carry lamps. Leave bomb
   // seams, cart tunnels, Minish slots and all arrow tips unobstructed.
@@ -252,10 +287,11 @@ const flameArt=(()=>{
    (i%W>0&&[157,981].includes(topAt(i-1))||i%W<W-1&&[157,979].includes(topAt(i+1)));
   let edge=false;
   for(const [j,dx,dz,turn] of [[i-W,0,-1,0],[i+W,0,1,0],[i+1,1,0,pi/2],[i-1,-1,0,pi/2]]){
-   if(j<0||j>=W*H||wall[j]||gaps[j]||Math.abs((j%W)-(i%W))>1)continue;
+   if(j<0||j>=W*H||wall[j]||Math.abs((j%W)-(i%W))>1)continue;
    edge=true;
+   if(gaps[j])continue;
    const level=plate[j]?deck:0;
-   const u=x+dx*.42,v=z+dz*.42;
+   const u=x+dx*.425,v=z+dz*.425;
    if(!boss){
     // Keep the near edge of a marked drop clear of tall wall braces.
     // Their tops otherwise cover the tips of the arrows from above.
@@ -263,25 +299,27 @@ const flameArt=(()=>{
      wood(u,v,level-.035,1.005,turn,.14,0xffdb94,.095);
      continue
     }
-    wood(u,v,cap+.038,1.001,turn,.19,0xeab580,.14,0x55220e);
-    const stamp=dx?Math.floor(z):Math.floor(x);
-    if(stamp%3===0)brace(u,v,turn,level);
-    if(stamp%4===0&&!lamp){
-     const sign=i%3?1:-1;
-     wood(x,z,cap+.022,1.21,pi*.25*sign,.20,0xffd096,.11,0x4c200b)
-    }
-    if(stamp%3===1)post(u-dz*.43,v+dx*.43,level,.30,cap-level+.29);
-    wood(u,v,cap-.27,1.005,turn,.245,0xb27351,.16)
-   }else stone(u,v,.82,1.42,.85,-.13,i*.33,0xea7840)
+    // Timber rim along the blocked side. Stop its braces at
+    // the deck and leave the sightline across short returns open.
+    const stamp=dx?Math.floor(z):Math.floor(x),rise=cap-level;
+    wood(u,v,cap+.023,1.001,turn,.166,0xffc880,.118,0x734311);
+    if(rise>.97&&stamp%3===0)brace(x+dx*.479,z+dz*.479,turn,level);
+    if(rise>.4&&stamp%3===1)post(u-dz*.37,v+dx*.37,level,.236,rise+.208);
+    if(rise>.35)wood(u,v,cap-.252,1.005,turn,.196,0xb27351,.122)
+   }else{
+    const reach=.26+.031*cos(i*1.73);
+    stone(x+dx*reach,z+dz*reach,.839,cap+.127+.105*sin(i*1.52),.806,-.13,i*.33,0xea7840)
+   }
   }
-  if(!edge)return;
-  // Indigenous Turtle Rock collapse slabs have chipped sides around the lid.
-  put('ObjDungeonCollapseTileLv08',x,z,1.05,.36,1.05,cap-.27,(i%4)*pi/2,0xac9fbb,0x301c30);
+  // Close the square left between two chipped courses at an inside turn.
+  if(!edge&&![-1,1].some(dx=>[-1,1].some(dz=>
+    inside(x+dx,z+dz)&&!wall[i+dx+dz*W])))return;
+  coping(x,z,cap,(i%4)*pi/2);
   if(lamp){
    // The wall cap already includes any upper-deck height.
    put('FlameLantern',x,z,.56,.83,.56,cap+.08,0,0xffca71,0x43170b);
    shrineFire(active,x,cap+.54,z+.04,.7).userData.bridge=true
-  }else if(i%11===3)stone(x,z,.56,.27,.54,cap+.03,i*.19,0xcb7857)
+  }
  }
  function pit(x,z,y){
 
@@ -347,7 +385,7 @@ const flameArt=(()=>{
   const {edge,from:north,to:south}=flames.caneDrop;
   const mid=(north+south)/2,len=south-north;
   for(const dx of [.5,1.5])
-   put('ObjDungeonCollapseTileLv08',edge-dx,north-.25,1.04,.36,.53,ceil-.27,0,0xac9fbb,0x301c30);
+   coping(edge-dx,north-.25,ceil,0,.5);
   for(const z of [north,south]){
    wood(edge-1,z,ceil-.04,2.06,0,.15,0xe7b384,.11);
    post(edge-1.92,z,.03,.24,ceil+.08)

@@ -179,6 +179,45 @@ function roadSurfaces(id,{top,skirt,block,quad},interior=id){
 function roadModel(key,x,z,w,h,d,y=0,turn=0,tint=0){
  return shrineModel(key,active,x,z,w,h,d,y,turn,tint)
 }
+// Light only the fixed wall courses. Loose stones, cracked seals and
+// outdoor boulders share these LA meshes, so leave their source untouched.
+const cavernFacets=new WeakMap(),cavernFinishes=new WeakMap();
+function cavernRidgeHeight(i,h){
+ // The north side faces away from the camera. Leave a low sill where
+ // there is a path directly behind this particular rock.
+ const t=landTypes[i-W];
+ return t&&t!==784&&t!==991&&groundCodes[i-W]!==15?Math.min(h,.62):h
+}
+function cavernWallRock(name,x,z,w,h,d,y=0,turn=0,tint=0){
+ return shadeCavernWall(roadModel(name,x,z,w,h,d,y,turn,tint))
+}
+function shadeCavernWall(o){
+ const name=o.name;
+ for(const mesh of o.children){
+  if(!mesh.isMesh)continue;
+  const {geometry,material}=mesh;
+  if(!cavernFacets.has(geometry)){
+   const g=geometry.clone(),{position,normal}=g.attributes,colors=[];
+   for(let j=0;j<position.count;j++){
+    const height=position.getY(j)/cache[name].size.y;
+    const up=Math.max(0,normal.getY(j));
+    // Let the high facets catch the light while the joint at the foot
+    // stays in shadow even in a brightly lit spring or torch chamber.
+    const light=name==='WoodFenceSingle'?.46+height*.8+up*.48:.37+height*height*1.65+up*1.18;
+    colors.push(light,light*(.91+.14*height),light*(.94+.17*height))
+   }
+   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   cavernFacets.set(geometry,g)
+  }
+  if(!cavernFinishes.has(material)){
+   const m=material.clone();m.vertexColors=true;
+   cavernFinishes.set(material,m)
+  }
+  mesh.geometry=cavernFacets.get(geometry);
+  mesh.material=cavernFinishes.get(material)
+ }
+ return o
+}
 function cavernLamp(x,z){
  roadModel('StonePillar',x,z,.71,.75,.71,-.06);
  lightSconce(roadModel('WallSconce',x,z,.71,1,.65,.66),.48)
@@ -235,7 +274,7 @@ function buildRoadArt(id){
    const height=z>6?.65:z>4?1.33:2.06;
    if(lab)slab(x,z,1.16,height,Math.atan2(-rz*cos(a),-rx*sin(a)));
    else{
-    post(x,z,1.46,height+.19*cos(i*13));
+    shadeCavernWall(put('WoodFenceSingle',x,z,1.46,height+.19*cos(i*13),1.46,-.03,0,0xf3cb9b));
     if(i%4===0)put('ShrineIvy',x,z,1.27,.53,.9,height-.14,i)
    }
   }
@@ -347,10 +386,10 @@ function buildRoadArt(id){
   else if(t===112)put('ObjRock',x,z,.84,.83,.8,-.03,i*.12);
   else if(tunnel&&t>=876&&t<=881)continue; // moving two-Link block
   else if(groundCodes[i]===15&&!(tunnel&&x>=24&&Math.floor(z)===5)){
-   const h=z>6.9?.64:z>3?1.13:1.55;
+   const h=cavernRidgeHeight(i,(z>6.9?.64:z>3?1.13:1.55)+.21*sin(i*7));
    const nearTorch=tunnel&&x>20&&abs(z-5.5)<3;
-   put('ObjRock',x,z,1.57,h+.26*sin(i*7),1.5,-.06,i*.49,nearTorch?0xe7a56b:z<3?0x827997:0x9a8897);
-   if(i%4===0)put('ShrineIvy',x,z,1.21,.34,.86,h-.15,i,0xacefc7)
+   cavernWallRock('ObjRock',x,z,1.42,h,1.34,-.06,i*.49,nearTorch?0xe7a56b:z<3?0x8e87b1:0x9a8897);
+   if(i%4===0)put('ShrineIvy',x,z,1.01,.31,.8,h-.15,i,0xacefc7)
   }
  }
  if(tunnel)for(const e of crenelROM.entities.tunnel)if(e.subtype===65)ladder(e.x/16,3.54,1.02,1.16,1.48)

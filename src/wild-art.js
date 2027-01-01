@@ -162,14 +162,23 @@ const wildArt=(()=>{
  }
  function indoors(id){
   if(id==='ranchCave'){
+   // Keep the natural rock crowns and the lanterns over the upper stair.
+   // A narrow sandstone foot closes the dark gaps under the boulders.
+   const solid=i=>groundCodes[i]===15&&!(landTypes[i]>=874&&landTypes[i]<=881)&&
+    ![115,116,784].includes(landTypes[i])&&!(i%W===3&&i<2*W);
    for(let z=0;z<H;z++)for(let x=0;x<W;x++){
-    const i=z*W+x,t=landTypes[i];if(groundCodes[i]!==15||t>=874&&t<=881||t===784||t===115||t===116)continue;
-    if(x===3&&z<=1)continue;
-    put('ObjCaveRock',x+.48,z+.53,1.36,.94+.15*sin(i),1.31,-.17,i*.43,0xc48e66)
+    const i=z*W+x;if(!solid(i))continue;
+    const back=z>0&&!solid(i-W),front=z+1<H&&!solid(i+W);
+    const side=x>0&&!solid(i-1)||x+1<W&&!solid(i+1);
+    const torch=z===1&&(x===2||x===4),rise=torch?.53:back?.45:front?.98:side?.76:.59;
+    const lip=put('ObjDungeonCollapseTileLv01',x+.5,z+.5,.964,rise*.49+.07,.964,-.093);
+    entranceStone(lip,6);stoneFinish(lip.children[0],'slate');
+    const tint=back?0xd39b69:front||side?0xffbf89:0xb57d4f;
+    cavernWallRock('ObjCaveRock',x+.5,z+.5,1.24,rise*.77+.079*cos(i*2.7),1.24,rise*.21,i*.43,tint)
    }
-   put('PanelUpstairs',3.5,1.32,1.35,.2,2,-.12);
-   for(const x of [2.4,4.63])put('StonePillar',x,1.73,.54,.73,.54);
-   put('PanelDownstairs',10.5,14.8,1.55,.15,1.57,-.09);
+   put('PanelUpstairs',3.5,1.32,1.16,.327,1.92,-.077);
+   for(const x of [2.4,4.63])put('StonePillar',x,1.73,.54,.71,.54);
+   put('PanelDownstairs',10.5,14.8,1.06,.31,1.57,-.09);
    return
   }
   if(id==='shoeBench'){
