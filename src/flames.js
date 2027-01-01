@@ -376,7 +376,7 @@ const flames=(()=>{
   const timings=ops('PlayerGetElement','Wait').flat();
   const speeds=ops('PlayerGetElement','SetEntitySpeed').map(a=>a[0]/256);
   const frames=ops('PlayerGetElement','WalkNorth')[0][0];
-  yield wait(timings[0]);
+  soundtrack.cue(null);yield wait(timings[0]);soundtrack.cue(soundtrack.element);
   yield motion(hero,[e.x,e.y+24],speeds[0]);
   hero.rotation.y=pi;yield wait(timings[1]);
   const el=drop(e,'element','FireElement'),q=el.position;

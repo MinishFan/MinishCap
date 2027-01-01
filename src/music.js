@@ -1,73 +1,73 @@
 'use strict';
-// USA BGM number or local role, exclusive end frame, integrated LUFS, LA stem and
-// optional loop start. Both markers are in the source's 48 kHz sample clock.
-// A missing start means play once. A literal zero loops the whole recording.
+// USA BGM role, exclusive loop end, integrated LUFS and Minish Cap OST file.
+// Repeat points measured on the decoded MP3s use a 48 kHz clock.
+// Omit the loop range for one-shots.
 const musicLibrary=(()=>{
  const tune=(name,start=null)=>({name,start});
  const rows=[
-  [1,2677209,-16.4,tune('09_Field_Normal_Intro',673792)],
-  [3,1635703,-14.4,tune('84_Title_NoIntro')],
-  [4,319973,-15.2,tune('08_Fanfare_Sword')],
-  [5,202663,-9.4,tune('05_BigItemGetFanfare')],
-  [6,541642,-19.8,tune('16_Fairy',157696)],
-  [9,14098269,-11.5,tune('82_Ending')],
-  [10,937547,-18.9,tune('83_GameOver',114688)],
-  [11,2082736,-9.9,tune('20_MarineSing',372736)],
-  [12,125228,-8.8,tune('21_ItemGetFanfare')],
-  [13,2908478,-11.9,tune('77_LastBoss_DemoText',1261568)],
-  [14,1452779,-19.4,tune('07_Owl',301056)],
-  [15,1701888,-17.3,tune('04_House_First',473088)],
-  [16,3668553,-15.7,tune('06_Field_First',157696)],
-  [17,1316137,-26.1,tune('79_LastBossWin',587776)],
-  [19,307201,-11.8,tune('65_ResuscitationOfChiken',0)],
-  [20,1610218,-12.7,tune('19_House',28672)],
-  [21,1730337,-12.5,tune('66_ChikenHut',186368)],
-  [22,1421056,-14.8,tune('15_Shop',301056)],
-  [23,3043214,-18.4,tune('34_Dangeon2_PotCave',86016)],
-  [24,1684287,-13.9,tune('46_DreamShrine',0)],
-  [25,2662899,-15.1,tune('10_Field_Normal',659456)],
-  [26,1339228,-13.2,tune('38_Dangeon_Castle',516096)],
-  [28,750824,-14.4,tune('42_AnimalVillage',215040)],
-  [29,2544722,-18.8,tune('12_StrangeForest',487424)],
-  [30,5105753,-16.2,tune('RecorderField_TaruTaru',931840)],
-  [31,2802845,-17.0,tune('RecorderField_FushigiNoMori',745472)],
-  [32,7064347,-15.0,tune('11_Meve',114688)],
-  [33,3037697,-14.9,tune('55_GhostHouse',157696)],
-  [34,13906107,-13.7,tune('50_TaruTaru_AfterRescue',6924288)],
-  [35,4621312,-17.4,tune('76_Dangeon_HolyEgg',243712)],
-  [36,445953,-24.1,tune('44_DreamShrine_Entrance',215040)],
-  [37,4451039,-18.5,tune('23_Dangeon1_TailCave',0)],
-  [38,3932582,-17.9,tune('72_Dangeon7_TurtleRock',229376)],
-  [39,10086295,-14.2,tune('67_Dangeon7_TowerOfEagle',5046272)],
-  [40,4885329,-15.7,tune('52_Dangeon4_BasinAngler',258048)],
-  [41,3099017,-17.1,tune('57_Dangeon5_CatFish',129024)],
-  [42,1347073,-19.1,tune('07_OwlLast',387072)],
-  [43,2046429,-19.1,tune('24_Dangeon_2DCave',1017856)],
-  [44,2658467,-19.0,tune('ShellHouse',0)],
-  [45,1101410,-11.9,tune('25_Dangeon_BossMiddle',587776)],
-  [46,3958600,-11.4,tune('26_Dangeon_Boss',831488)],
-  [47,4919073,-11.9,tune('69_Dangeon7_Boss_event',1792000)],
-  [48,5223168,-11.9,tune('78_LastBoss_Appear-Battle',903168)],
-  [49,734126,-11.6,tune('58_DefeatLoop',487424)],
-  [50,2759460,-12.1,tune('LastBossFinal',1376256)],
-  [51,2269276,-11.4,tune('71_Dangeon7_EntranceBattle',989184)],
-  [52,3240612,-18.5,tune('22_Cave',0)],
-  [53,1080876,-15.9,tune('PanelShadowLink',258048)],
-  [54,2367487,-15.6,tune('03_NameInput',831488)],
-  [55,13177420,-13.4,tune('50_TaruTaru',6594560)],
-  [56,847254,-15.0,tune('18_GameShop',0)],
-  [58,1234286,-13.5,tune('32_Wright',0)],
-  [59,9467319,-16.1,tune('62_Dangeon6_TempleOfFace',4530176)],
-  ['stable',1699886,-14.5,tune('43_GoatHouse',157696)],
-  ['wish',1155062,-26.9,tune('80_Demo_AfterLastBoss',602112)],
-  ['ocarina',220393,-7.7,tune('Ocarina_Sakana')],
-  ['borlov',891919,-13.7,tune('15_Shop_Fast',186368)]
+  [1,706055,-18.2,tune('TMC_07_King_Daltus',448887)],
+  [3,null,-15.8,tune('TMC_01_Title_Screen')],
+  [4,null,-19,tune('TMC_64_Dark_Hyrule_Castle_Intro_Unused')],
+  [5,null,-16.1,tune('TMC_23_Element_Received')],
+  [6,3258862,-16.8,tune('TMC_31_Great_Fairy_Fountain',757100)],
+  [8,7358146,-17,tune('TMC_57_A_Kingdom_Restored',2465525)],
+  [9,null,-16.8,tune('TMC_58_Credits')],
+  [10,2977559,-26.2,tune('TMC_34_Game_Over',1434552)],
+  [11,1587773,-20.6,tune('TMC_55_Zelda_Awakens',430517)],
+  [12,null,-18.3,tune('TMC_66_Link_to_the_Past_Title_Unused')],
+  [13,2039883,-19.9,tune('TMC_08_Vaatis_Theme',754043)],
+  [14,1100190,-19.7,tune('TMC_14_The_Minish_Cap',318661)],
+  [15,null,-16.3,tune('TMC_03_Introduction')],
+  [16,1661855,-31.4,tune('TMC_05_Festival_Outskirts',273148)],
+  [17,4148543,-19,tune('TMC_56_The_Journey_Ends',1978688)],
+  [19,1881305,-19.4,tune('TMC_44_Into_the_Skies',285256)],
+  [20,1970242,-19.5,tune('TMC_18_Inside_the_House',684402)],
+  [21,1154181,-20.7,tune('TMC_26_Cucco_Chase',575558)],
+  [22,1026471,-24.2,tune('TMC_40_Syrup_the_Witch',512124)],
+  [23,1785763,-22.7,tune('TMC_30_Cave',523272)],
+  [24,1086937,-25.4,tune('TMC_22_Element_Appears',818547)],
+  [25,2740319,-18.5,tune('TMC_12_Hyrule_Field',1038188)],
+  [26,2638456,-18.2,tune('TMC_10_Hyrule_Castle_w_Intro',1328507)],
+  [27,2508440,-18.4,tune('TMC_11_Hyrule_Castle',1198491)],
+  [28,3835972,-19,tune('TMC_17_Minish_Village',1851761)],
+  [29,2985149,-19.2,tune('TMC_13_Minish_Woods',1491968)],
+  [30,4354780,-18.9,tune('TMC_32_Mt_Crenel_Summit',2218679)],
+  [31,3585435,-20.8,tune('TMC_38_Castor_Wilds',1769990)],
+  [32,2389690,-16.6,tune('TMC_25_Hyrule_Town',596747)],
+  [33,4800868,-19.9,tune('TMC_47_Royal_Valley',2020239)],
+  [34,4641292,-17.5,tune('TMC_49_Cloud_Tops',1237835)],
+  [35,4222874,-17.2,tune('TMC_52_Dark_Hyrule_Castle',493938)],
+  [36,1314922,-20.9,tune('TMC_46_Secret_Tunnel',167310)],
+  [37,3018631,-22.7,tune('TMC_19_Deepwood_Shrine',1404098)],
+  [38,2741276,-19.3,tune('TMC_33_Cave_of_Flames',1113885)],
+  [39,3215337,-19.2,tune('TMC_42_Fortress_of_Winds',129322)],
+  [40,5474630,-21.8,tune('TMC_45_Temple_of_Droplets',1658097)],
+  [41,6603121,-16.9,tune('TMC_50_Palace_of_Winds',4751512)],
+  [42,2195117,-19.8,tune('TMC_36_Flashback',1095724)],
+  [43,2746943,-19.2,tune('TMC_48_Royal_Crypt',796485)],
+  [44,2740868,-24,tune('TMC_35_Elemental_Sanctuary',1126335)],
+  [45,1743459,-17.4,tune('TMC_20_Mini_Boss',714787)],
+  [46,2091808,-15.9,tune('TMC_21_Boss',826060)],
+  [47,1834910,-16.5,tune('TMC_09_Vaati_Attacks',539426)],
+  [48,1731767,-17.1,tune('TMC_53_Vaati_Battle',403334)],
+  [49,1378598,-19,tune('TMC_51_Hurry',551642)],
+  [50,3768431,-16.6,tune('TMC_54_Vaatis_Wrath',2128985)],
+  [51,396251,-19.6,tune('TMC_15_Danger',106521)],
+  [52,1595437,-21.8,tune('TMC_37_Royal_Orders_Cave_2',797413)],
+  [53,547093,-16.5,tune('TMC_27_Training',161341)],
+  [54,9777556,-17.1,tune('TMC_04_Princess_Zelda',4884935)],
+  [55,3120172,-16.6,tune('TMC_29_Mt_Crenel',1428489)],
+  [56,1619616,-19.1,tune('TMC_06_Picori_Festival',230909)],
+  [58,1373116,-15.5,tune('TMC_24_Fairy_Fountain',215860)],
+  [59,4556811,-18.5,tune('TMC_41_Wind_Ruins',2287304)],
+  [94,759110,-16.8,tune('TMC_28_Training_Complete',373358)],
+  [95,null,-17.1,tune('TMC_16_The_Journey_Begins')],
+  ['ocarina',null,-15.1,tune('TMC_43_Ocarina_of_Wind')]
  ];
  const ids={},clips=[];
  for(const [role,end,lufs,record] of rows){
   ids[role]=clips.length;
-  // Keep the original dynamics. Trim only outside the four-LU window
-  // around the catalog median. Limit the lift on intentionally quiet scenes.
+  // Keep the mix steady and limit the lift on intentionally quiet scenes.
   const trim=Math.max(-4,Math.min(6,Math.max(-17,Math.min(-13,lufs))-lufs));
   const gain=role==='ocarina'?1:10**(trim/20);
   clips.push({...record,end,gain})
@@ -77,8 +77,8 @@ const musicLibrary=(()=>{
 const songs=musicLibrary.clips.map(c=>c.name);
 
 // Loop on the audio thread, independently of drawing, simulation speed or
-// timer throttling. Keep just the current decoded song. A streamed one-shot
-// avoids allocating a full stereo PCM buffer for the five-minute credits.
+// timer throttling. Stream full recordings such as the credits to avoid
+// allocating a full stereo PCM buffer for them.
 const musicPlayer=(()=>{
  let context;
  function unlock(){
@@ -90,11 +90,16 @@ const musicPlayer=(()=>{
   }
   if(context.state==='suspended'||context.state==='interrupted')context.resume().catch(()=>{})
  }
- function stream(track,done){
+ function stream(track,{done,loop=false}={}){
   const clip=musicLibrary.clips[track],a=new Audio('audio/music/'+clip.name+'.mp3');
   a.track=track;
+  a.loop=loop;
   // Direct file:// launches cannot fetch local files for decodeAudioData.
-  a.loop=clip.start===0;
+  if(clip.start!==null)a.ontimeupdate=()=>{
+   if(music!==a||zone!==track||a.paused||a.seeking||muted)return;
+   const end=clip.end/48000,start=clip.start/48000;
+   if(a.currentTime>=end)a.currentTime=start+(a.currentTime-end)%(end-start)
+  };
   a.onended=()=>{
    if(music!==a||zone!==track||muted)return;
    if(clip.start===null){done?.();return}
@@ -102,9 +107,9 @@ const musicPlayer=(()=>{
   };
   return a
  }
- function create(track,done){
+ function create(track,options){
   const clip=musicLibrary.clips[track];
-  if(!context||clip.start===null)return stream(track,done);
+  if(!context||clip.start===null)return stream(track,options);
   const start=clip.start/48000,end=clip.end/48000;
   let buffer,source,level,loading,origin=0,offset=0,volume=0;
   const controller=new AbortController();
@@ -128,12 +133,28 @@ const musicPlayer=(()=>{
      loading??=fetch(this.src,{signal:controller.signal}).then(response=>{
       if(!response.ok)throw Error('Music HTTP '+response.status);
       return response.arrayBuffer()
-     }).then(bytes=>context.decodeAudioData(bytes));
+     }).then(bytes=>context.decodeAudioData(bytes)).then(decoded=>{
+      // The OST includes a second pass and a fade. Keep just the first
+      // pass and blend the last 4 ms into the lead-in to the repeat.
+      const rate=decoded.sampleRate,first=Math.round(start*rate),last=Math.round(end*rate);
+      if(last>decoded.length)throw Error('Incomplete music loop');
+      const loop=context.createBuffer(decoded.numberOfChannels,last,rate);
+      const fade=Math.min(first,Math.round(.004*rate));
+      for(let i=0;i<decoded.numberOfChannels;i++){
+       const channel=loop.getChannelData(i);
+       channel.set(decoded.getChannelData(i).subarray(0,last));
+       for(let j=fade;j>0;j--){
+        const weight=(j-1)/fade;
+        channel[last-j]=channel[last-j]*weight+channel[first-j]*(1-weight)
+       }
+      }
+      return loop
+     });
      try{buffer=await loading}
      catch{
       // The media decoder can still stream some files Web Audio rejects.
       if(music!==this||this.paused||controller.signal.aborted)return;
-      music=stream(track,done);music.volume=volume;
+      music=stream(track,options);music.volume=volume;
       return music.play()
      }
     }

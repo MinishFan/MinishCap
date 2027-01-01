@@ -347,11 +347,13 @@ const dojoRooms=(()=>{
   const l=R.lessons[i];
   if(l.macro.length){
    if(l.wait)yield wait(l.wait);
-   sound(7);yield wait(60);
+   soundtrack.cue(null);sound(7);yield wait(60);
   }
+  soundtrack.cue(soundtrack.trained);
   face(master,hero);face(hero,master);
   yield* townSpeech(master,...l.messages.success);
   yield* item(l.item,'TigerScroll');
+  soundtrack.cue(soundtrack.track(room));
   (road().skills??={})[i]=true;
   delete road().practice;master.rotation.y=0;journeyGoal()
  }

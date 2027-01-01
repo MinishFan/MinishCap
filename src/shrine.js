@@ -353,11 +353,12 @@ function* shrineSequence(name,actor){
   yield* shrineFight.defeat();dungeon.boss=true;
   yield wait(60);
   const el=fixtures.find(o=>o.kind==='element');
-  el.visible=true;el.float=0;aim=el;
+  soundtrack.cue(soundtrack.element);el.visible=true;el.float=0;aim=el;
   yield {duration:184/60,step(t){el.position.y=12-11.5*t;el.rotation.y=t*4*pi}};
   el.float=.5;aim=null;syncFixtures()
  }else if(name==='element'){
-  actor.visible=false;yield* item(64,'EarthElement');dungeon.earth=true;setFlag(16386);syncFixtures()
+  actor.visible=false;yield* item(64,'EarthElement');dungeon.earth=true;setFlag(16386);syncFixtures();
+  soundtrack.cue(soundtrack.track(room))
  }
  dungeonGoal()
 }

@@ -35,11 +35,9 @@ The music starts with the legend when the browser allows it. If **Enable sound**
 
 The [reference video](https://www.youtube.com/watch?v=jS1ZPgjOiYc) ends with the blade being enshrined. The five [stained-glass illustrations](../src/intro-glass.svg) follow that sequence. The two upright scenes put the text alongside the glass on wide screens and below it on phones in portrait.
 
-The [intro player](../src/intro.js) uses USA `TEXT_PICORI` entries 1–5 and the fade and hold times in `tmc-master/src/cutscene.c`. The sixth window belongs to the later Sanctuary scene. The artwork was drawn as vectors with the supplied USA windows as comparison references. The soundtrack uses the game’s existing local mapping for `BGM_STORY` (15). Playback works offline.
+The [intro player](../src/intro.js) uses USA `TEXT_PICORI` entries 1–5 and the fade and hold times in `tmc-master/src/cutscene.c`. The sixth window belongs to the later Sanctuary scene. The artwork was drawn as vectors with the supplied USA windows as comparison references. The [soundtrack](Music.md) plays **03 Introduction** once for `BGM_STORY` (15). Playback works offline.
 
-On HTTP and GitHub Pages, the [music player](../src/music.js) queues the supplied track on the audio thread. It loops from 35.456 seconds back to 9.856 seconds. Opening `index.html` directly uses the browser’s media player. When the scene finishes or you skip it, Chapter 01 takes over. Rewatching the intro from Chapters restores the previous room’s music instead.
-
-The local Chrome checks in `proof/src/intro/music-browser.cjs` and `proof/src/intro/audio-finish.cjs` covered allowed and blocked autoplay, touch and keyboard activation, mute, saved volume, pause, skip, the loop point, the transition to Chapter 01 and loading an existing save. The narrowest tested layout was 320 pixels wide.
+When the scene finishes or you skip it, **04 Princess Zelda** accompanies Zelda’s walk and continues through Smith’s workshop, the bedroom and the hall. Rewatching the intro from Chapters restores the previous room’s music instead.
 
 Loading a save, selecting a chapter and watching Replay ×5 all bypass automatic playback. The game checks both the active checkpoint and the furthest archived progress because selecting Chapter 01 temporarily clears the active slot. Confirming **Start over** clears both, so the legend plays again.
 

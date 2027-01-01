@@ -497,12 +497,12 @@ const townGames=(()=>{
     else{
      playing=playing===p.track?0:p.track;
      if(!playing){soundtrack.cue(null);continue}
-     const [id,frames]=db.tracks[playing],index=soundtrack.records[id];
-     // Keep the source duration for the five one-shot selections.
-     soundtrack.cue(index,{done:frames>0?()=>{
+     const [id]=db.tracks[playing],index=soundtrack.records[id];
+     // Use the recording's natural end, including the non-looping story.
+     soundtrack.cue(index,{done:()=>{
       playing=0;soundtrack.cue(null);
       if(dialog?.id==='51:2')dialog.select(0)
-     }:undefined})
+     }})
     }
    }
   }finally{soundtrack.cue(soundtrack.track(room))}

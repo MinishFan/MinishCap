@@ -10,7 +10,33 @@
 
 [Location music and loop points](Music.md) · [Ranch fences, logs and bridge supports](WildBorders.md)
 
-[Wiki](README.md) · Source model inventory (`proof/assets/LA-Assets/models.csv`) · Sound effects (`proof/assets/LA-Assets/SFX/Samples.csv`) · Music (`proof/assets/LA-Assets/music/Tracks.csv`)
+[Wiki](README.md) · Source model inventory (`proof/assets/LA-Assets/models.csv`) · Sound effects (`proof/assets/LA-Assets/SFX/Samples.csv`) · [Minish Cap soundtrack](Music.md)
+
+## Local media inventory
+
+Open `proof/assets/Asset-Browser.html` to search by game, file name, category or path, preview images and play individual WAV files. The full list in `proof/assets/Asset-Inventory.md` links to the source files and the exports under `proof/assets/Recovered/`. These files stay local and are excluded from Git.
+
+The inventory below predates the selective EOW extractions. At that time the two NSP packages had not been extracted and 33 EOW actor files were available. That library lacked world maps, dedicated collisions and audio. The master Zelda model references 19 unavailable costume textures. The separate `ZeldaClothes01` model has its own textures. The later Biggoron and six worker BFRES sources are recorded in [Goron Cave](GoronCave.md#eow-goron-cave-workers); the dog, cats and three Hyrule town facades are recorded in [Cast Motion](CastMotion.md) and [Town Design](TownDesign.md#native-hyrule-town-facades-in-the-working-game).
+
+| Media | Link’s Awakening | Echoes of Wisdom |
+| --- | ---: | ---: |
+| Rigged GLB models | 2,340 | 33 |
+| Native CIDB collisions with OBJ previews | 1,174 | 0 |
+| Full-resolution PNGs, counting each cube face | 22,643 | 1,023 |
+| Skeletal motions with JSON curves | 2,398 | 832 |
+| Material, shape and scene animations located by BFRES offset | 594 | 86 |
+| Music tracks with BFSTM and WAV files | 117 | 0 |
+| Sound and voice samples | 3,138 | 0 |
+
+Keep the native files for material settings, mip levels and exact collision parameters. GLBs can show several equipment variants at once. The collision previews reproduce the indexed geometry and approximate analytic shapes. Capsule orientation and rotation order in the previews are inferred. Of the 2,748 sound events, 64 identify a sequence without a specific sample.
+
+The local tools in `proof/src/` read the existing libraries. Run `recover_native.py`, `recover_textures.py`, `recover_models.py` and `recover_collisions.py` before `asset_inventory.py`. The converters use Python, NumPy and Pillow. The model converter reads the texture manifest. In each skeletal motion, the base pose stores scale XYZ, rotation XYZW and translation XYZ. Curves store four coefficients per key in ascending order. The frame values use native frame units. Apply the stored scale and bias after evaluating the cubic, as in `clips.py`.
+
+### Inventory verification
+
+The local check reconciled 43,053 entries with 39,742 distinct source and export files. All 1,636 LA source hashes matched the existing inventory. All PNGs, GLBs and collision OBJs passed readback checks. The 4,657 indexed collision meshes retained their source vertices and indices. All 3,230 exported skeletal motions matched the source curves. Sampling 500 motions across all 262 source files reproduced 1,757,538 bone poses at float32 precision. All 3,255 WAV headers matched the audio tables.
+
+`node proof/src/asset-browser-test.cjs` checked the Markdown links and exercised search, paging, sound references and local PNG previews in headless Chrome at 1370 × 860 and 390 × 844. Audio remained paused.
 
 ## Temple of Droplets
 
@@ -61,7 +87,8 @@ Open [src/index.html](../src/index.html) directly to play. The portable client r
 
 | Folder under `assets/` | Contents and use |
 | --- | --- |
-| `proof/assets/LA-Assets` | Extracted meshes, textures, motions and audio. The local player reads WAVs from `music/WAV/` and `SFX/WAV/`. |
+| `proof/assets/LA-Assets` | Extracted meshes, textures, motions and action effects. |
+| `proof/assets/The Legend of Zelda - The Minish Cap OST` | Source MP3s for the [soundtrack](Music.md) and Ocarina. |
 | `proof/assets/EOW-Assets` | Character meshes and animation sources for the three Echoes of Wisdom bundles in `src/`. |
 | `proof/assets/GBA-assets` | The USA `.gba` and `proof/assets/GBA-assets/tmc-master` supply the room data, collision grids, actor positions, scripts and dialogue. Background images serve as comparison references. |
 | `proof/assets/BlenderModels` | Blender scenes, MinishCast exports (`proof/assets/BlenderModels/MinishCast`) and the Exelo viewer (`proof/assets/BlenderModels/Exelo-ThreeJS`). The game loads the viewer’s Three.js bundle and Ezlo model directly. |
@@ -230,7 +257,7 @@ The Three.js bundle and GLTFLoader come from the supplied Exelo viewer. The game
 
 [Rocks](../src/rocks.js) use the supplied SE_PLAYER item lift, carry and throw effects. [Destruction effects](../src/effects.js) use SE_MAP_CUT_GRASS and SE_ENE_ANGLER_ROCK_CRASH. Outdoor bridges combine the intact ObjHookBridge deck with WoodFenceSingle posts. The same wood mesh supplies the staves and hoops on the curved village barrel.
 
-The reflected nut plays the stun sound (`proof/assets/LA-Assets/SFX/WAV/SE_ENE_COMMON/034_0015_SE_ENE_ALL_STUN.wav`) when it hits the Business Scrub. The Octoroks use the supplied attack, damage, death and crack effects (`proof/assets/LA-Assets/SFX/WAV/SE_ENE_OCTA`), the shield impact (`proof/assets/LA-Assets/SFX/WAV/SE_PLAYER/005_0010_SE_PL_SHIELD_ROCK.wav`) and Link’s damage voice (`proof/assets/LA-Assets/SFX/WAV/LINK_VOICE/001_0117_SE_LINK_PV034_DAMAGE_S.wav`). The development game plays WAV files directly. The [release](Release.md) keeps the 38 effects as WAV and encodes the ten music tracks as 160 kbps MP3. Minish Village uses 42_AnimalVillage, its interiors use 43_GoatHouse and the shrine uses 23_Dangeon1_TailCave, 25_Dangeon_BossMiddle and 26_Dangeon_Boss. The inventory renders thumbnails from the same models used for play. The runtime does not need the NSP or keys.
+The reflected nut plays the stun sound (`proof/assets/LA-Assets/SFX/WAV/SE_ENE_COMMON/034_0015_SE_ENE_ALL_STUN.wav`) when it hits the Business Scrub. The Octoroks use the supplied attack, damage, death and crack effects (`proof/assets/LA-Assets/SFX/WAV/SE_ENE_OCTA`), the shield impact (`proof/assets/LA-Assets/SFX/WAV/SE_PLAYER/005_0010_SE_PL_SHIELD_ROCK.wav`) and Link’s damage voice (`proof/assets/LA-Assets/SFX/WAV/LINK_VOICE/001_0117_SE_LINK_PV034_DAMAGE_S.wav`). The playable client uses WAV effects alongside the [Minish Cap OST](Music.md). The inventory renders thumbnails from the same models used for play. The runtime does not need the NSP or keys.
 
 ## Deepwood Shrine
 
@@ -270,6 +297,6 @@ The [outdoor borders](Maps.md#outdoor-borders) reuse Field wall and grass textur
 
 The exporter checks the 2,000-triangle and three-material prop limits, including the Moblin's spear and falling rocks. Skinned actors retain their supplied skeletons and native vertices. The [road enemies](../src/road-enemies.js) use EnemyOctorok, EnemyTektight, EnemyPeahat and EnemyMoblinSpear. Chuchus use EnemyZolGreen and EnemyZolRed. Spiny Beetles use EnemyHidy. Small Pestos use the shrine’s existing EnemyCreepee adaptation. ObjMoblinSpearWeapon and ObjFallingRock are separate props.
 
-`proof/src/road_terrain.py` exports three more LA props to [road-terrain-data.js](../src/road-terrain-data.js). ObjCaveRock has 416 triangles, ObjSplitCaveRock has 462 and ObjDungeonCrackedWall has two. The mountain uses the supplied Field.bntx sand and cliff textures `MI_f_sand_y_01_alb` and `MI_f_wall_y_01_alb`. [The scene builder](../src/road-art.js) uses the same slope for the growing vine, Link’s feet and the camera. The mushroom house uses ItemSleepyMushroom and the village cap material. The [new route](MountCrenel.md) uses existing LA music and sound files.
+`proof/src/road_terrain.py` exports three more LA props to [road-terrain-data.js](../src/road-terrain-data.js). ObjCaveRock has 416 triangles, ObjSplitCaveRock has 462 and ObjDungeonCrackedWall has two. The mountain uses the supplied Field.bntx sand and cliff textures `MI_f_sand_y_01_alb` and `MI_f_wall_y_01_alb`. [The scene builder](../src/road-art.js) uses the same slope for the growing vine, Link’s feet and the camera. The mushroom house uses ItemSleepyMushroom and the village cap material. The [new route](MountCrenel.md) uses the Minish Cap mountain themes and LA sound effects.
 
 The USA records for Acro Bandits in Eastern Hills and Keatons in Trilby Highlands remain in the imported data. They lack matching local models and are omitted from combat. The bottle merchant uses the separate EOW Business Scrub. See [battle timing and controls](Animations.md#road-to-mount-crenel).

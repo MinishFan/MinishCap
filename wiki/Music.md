@@ -8,85 +8,68 @@ For sample-accurate looping, use GitHub Pages or [serve the game locally over HT
 
 ## Sources
 
-The USA game determines which music role to request. The area headers, sound IDs and script cues come from the supplied `proof/assets/GBA-assets/tmc-master/` tree, especially `src/data/areaMetadata.c`, `include/sound.h`, `src/roomInit.c` and `data/scripts/`. The available recordings are Link’s Awakening counterparts. The GBA source and recovered EOW and LA folders contained no ready-to-play background tracks.
+### USA cartridge extraction
 
-The 57 MP3s under [audio/music](../src/audio/music/) come from the supplied `proof/assets/LA-Assets/music/WAV/` library. The source catalog is `Tracks.csv`. The two additions are `09_Field_Normal_Intro` for the award ceremony and `15_Shop_Fast` for Borlov’s rooms. Both use the project’s 160 kb/s stereo MP3 conversion at 48 kHz. The game loads music from the playable folder only.
+The local `proof/src/extract_gba_music.cjs` tool verifies the supplied USA ROM against `tmc-master/tmc.sha1`, then extracts the 60 USA `bgm` entries identified in `assets/sounds.json`. Run `node proof/src/extract_gba_music.cjs` from the repository root. Output stays in the ignored `proof/assets/GBA-assets/Minish-Cap-USA-music/` directory: `native/` has the original sequenced song bytes, `midi/` has standard MIDI conversions with loop markers, `samples/` has the 276 shared raw instrument samples, and `catalog.json` records ROM offsets and hashes. The MIDI files use generic playback instruments unless a GBA sound bank is supplied; this extraction does not render WAV or MP3 recordings.
+
+### Playable soundtrack
+
+The 58 MP3s under [audio/music](../src/audio/music/) are byte-for-byte copies from the supplied `proof/assets/The Legend of Zelda - The Minish Cap OST/` folder. Filenames start with `TMC_` and the album number. The game loads the copies under `src/` and never reads the source folder. The area headers and scripts use a separate numbering system. For example, USA `BGM_STORY` (15) plays album track 03. The [registry](../src/music.js) maps those IDs to recordings.
+
+Two of the supplied tracks end before the duration listed in their MP3 headers. Track 57 has a complete loop before the cut. Track 58 contains about 2:30 of audio for a 3:28 staff roll. During [The End](Ending.md#the-clear-save), the browser repeats the recording from the beginning when it reaches the actual end of the audio. Finishing or skipping the credits stops the music at the save choice. The town phonograph still plays track 58 once.
 
 ## Themes
 
-The table uses the source filenames, including the original spelling of `Dangeon`. The [registry](../src/music.js) also supplies the 52 phonograph selections. A scene or an active fight can override a room’s usual theme.
+The table uses **album numbers**. The town phonograph keeps the USA selection order, including the two unused title and castle cues. An active fight or scripted scene can override a room’s usual theme.
 
-| Location or event | LA recording |
+| Location or event | Minish Cap OST |
 | --- | --- |
-| Opening camera and Zelda’s walk | `03_NameInput` |
-| Link’s home before leaving for the festival | `04_House_First` |
-| First trip across South Hyrule Field | `06_Field_First` |
-| North road and garden during Zelda’s escort | `65_ResuscitationOfChiken` |
-| Award ceremony | `09_Field_Normal_Intro` |
-| Hyrule Field, Lon Lon Ranch outside, Lake Hylia, Veil Falls and summit | `10_Field_Normal` |
-| Picori Festival and Simon’s lobby | `18_GameShop` |
-| Hyrule Town on return | `11_Meve` |
-| Shops, café, Rem’s workbench and Syrup’s hut | `15_Shop` |
-| Borlov’s lobby and game | `15_Shop_Fast` |
-| Cucco minigame | `66_ChikenHut` |
-| Houses, Minish homes and cracks, Wind Tribe Tower | `19_House` |
-| Lon Lon Stable | `43_GoatHouse` |
-| Great Fairies and Fairy springs | `16_Fairy` |
-| Dojos and Grayblade | `PanelShadowLink` |
-| Regular caves, graves, underground passages and Armos interiors | `34_Dangeon2_PotCave` |
-| Digging caves and the imprisoned guards | `22_Cave` |
-| Hyrule Castle, garden and sanctuary courtyard | `38_Dangeon_Castle` |
-| Secret castle passage | `44_DreamShrine_Entrance` |
-| Elemental Sanctuary | `ShellHouse` |
-| Element presentations and Wind Tribe roof | `46_DreamShrine` |
-| Minish Woods and Deepwood approach | `12_StrangeForest` |
-| Ezlo’s rescue and his later memory | `07_Owl` and `07_OwlLast` |
-| Minish Village and Melari’s Mines | `42_AnimalVillage` |
-| Deepwood Shrine | `23_Dangeon1_TailCave` |
-| Mt. Crenel and its storm passage | `50_TaruTaru` and `RecorderField_TaruTaru` |
-| Cave of Flames | `72_Dangeon7_TurtleRock` |
-| Castor Wilds | `RecorderField_FushigiNoMori` |
-| Wind Ruins | `62_Dangeon6_TempleOfFace` |
-| Fortress of Winds, its approach and rooftop | `67_Dangeon7_TowerOfEagle` |
-| [Temple of Droplets](TempleOfDroplets.md) | `52_Dangeon4_BasinAngler` |
-| Royal Valley and forest maze | `55_GhostHouse` |
-| Royal Crypt | `24_Dangeon_2DCave` |
-| Cloud Tops and beanstalk clouds | `50_TaruTaru_AfterRescue` |
-| Palace of Winds | `57_Dangeon5_CatFish` |
-| Minibosses and the alternate ambush cue | `25_Dangeon_BossMiddle` and `71_Dangeon7_EntranceBattle` |
-| Dungeon guardians, including both rooms inside Mazaal | `26_Dangeon_Boss` |
-| Dark Hyrule Castle, towers and bridge | `76_Dangeon_HolyEgg` |
-| Vaati’s appearance and takeover | `77_LastBoss_DemoText` |
-| Vaati Reborn and Vaati Transfigured | `69_Dangeon7_Boss_event` and `78_LastBoss_Appear-Battle` |
-| Zelda’s rescue | `20_MarineSing` |
-| Sanctuary after the revelation and the castle escape | `58_DefeatLoop` |
-| Vaati’s Wrath, including both arms | `LastBossFinal` |
-| Victory, wish and credits | `79_LastBossWin`, `80_Demo_AfterLastBoss` and `82_Ending` |
+| [Chapter 00](Demo.md#chapter-00) | 03 Introduction |
+| Zelda’s walk, the bedroom, hall and workshop before leaving home | 04 Princess Zelda |
+| First trip across South Hyrule Field and the festival in town | 05 Festival Outskirts, then 06 Picori Festival |
+| North road and castle garden during the escort | 44 Into the Skies, the USA `BGM_BEANSTALK` cue |
+| Ceremony, Vaati’s entrance and attack on the chest | 07 King Daltus, 08 Vaati’s Theme, 09 Vaati Attacks |
+| Castle assembly and departure, later castle visits | 11 Hyrule Castle, then 10 Hyrule Castle with intro on return |
+| Hyrule Field, Lake Hylia, Lon Lon Ranch outside and Veil Falls | 12 Hyrule Field |
+| Minish Woods, Ezlo’s appearance, the Octorok attack and joining Link | 13 Minish Woods, 14 The Minish Cap, 15 Danger, 16 The Journey Begins |
+| Minish Village and Melari’s Mines | 17 Minish Village |
+| Houses, shops, stable, café and Minish homes | 18 Inside the House |
+| Hyrule Town after the festival and the Cucco game | 25 Hyrule Town, 26 Cucco Chase |
+| Dojos and scroll awards | 27 Training, 28 Training Complete |
+| Syrup’s hut | 40 Syrup the Witch |
+| Fairy springs and Great Fairies | 24 Fairy Fountain, 31 Great Fairy Fountain |
+| Regular caves, digging caves and the secret castle passage | 30 Cave, 37 Royal Orders, 46 Secret Tunnel |
+| Mt. Crenel and its storm passage | 29 Mt. Crenel, 32 Mt. Crenel Summit |
+| Elemental Sanctuary and Ezlo’s memory | 35 Elemental Sanctuary, 36 Flashback |
+| Castor Wilds and Wind Ruins | 38 Castor Wilds, 41 Wind Ruins |
+| Royal Valley, Royal Crypt and Cloud Tops | 47 Royal Valley, 48 Royal Crypt, 49 Cloud Tops |
+| Dungeons | 19 Deepwood Shrine, 33 Cave of Flames, 42 Fortress of Winds, 45 Temple of Droplets, 50 Palace of Winds, 52 Dark Hyrule Castle |
+| Minibosses and dungeon guardians | 20 Mini-Boss, 21 Boss |
+| Element descent and pickup | 22 Element Appears, 23 Element Received |
+| Vaati Reborn, Transfigured and Wrath | 09 Vaati Attacks, 53 Vaati Battle, 54 Vaati’s Wrath |
+| Zelda’s rescue and castle escape | 55 Zelda Awakens, 51 Hurry! |
+| Victory, wish and credits | 56 The Journey Ends, 57 A Kingdom Restored, 58 Credits |
 
 ## Ocarina of Wind
 
-The [Ocarina](FortMaps.md#rooftop-and-fast-travel) plays `Ocarina_Sakana` once per performance. The tune responds to mute and uses the effects volume. The room theme keeps its position while Link plays. Taking a hit or leaving the room cuts the tune short. The local `walk-items-legacy.cjs v37-ocarina-test` check in `proof/src/` uses a friendly Business Scrub so Link can finish playing. It covers repeated use, mute, effects volume, indoor position and heading, outdoor travel and cancellation across all three game speeds.
+The [Ocarina](FortMaps.md#rooftop-and-fast-travel) plays **43 Ocarina of Wind** once per performance at the effects volume. The room theme keeps its position while Link plays. Taking a hit or leaving the room interrupts the performance.
 
 ## Transitions and checks
 
-The game keeps one active recording across adjoining rooms with the same theme. Scripted pauses take priority over encounter updates. Changing rooms while muted selects the correct theme for unmute. Each phonograph Play starts the selected recording from the beginning.
+The game keeps one active recording across adjoining rooms with the same theme. Changing rooms while muted selects the new theme for unmute. Each phonograph Play starts the selected recording from the beginning. One-shots return the control to Play when the recording ends.
 
-For looping music the browser schedules the original sample range in Web Audio. The first pass starts at zero. After the last source frame, playback returns directly to the recorded loop start. An empty loop field means play once. A numeric zero means loop from the beginning. Four MP3s decode with 11–18 extra frames, so the player uses the source end instead of the compressed file duration.
-
-The registry stores measured integrated loudness from FFmpeg’s EBU R128 analysis. Each track keeps a constant gain during playback. Recordings between −17 and −13 LUFS retain their original relative level. Louder recordings receive up to 4 dB of attenuation and quieter recordings receive up to 6 dB of lift. The Ocarina uses the separate effects player.
+The MP3s have no embedded loop points. For 50 looping tracks, the player uses repeat points measured from matching passages in the decoded recordings, before the album fade. The registry stores the first and exclusive last sample of the repeat in a 48 kHz clock. Web Audio blends the final 4 ms into the repeat and schedules it independently of game speed. Direct-file playback seeks using the media clock. The eight remaining recordings stream in full, with repeat enabled only during the staff roll. The player applies a constant gain per track based on integrated loudness, with a maximum boost of 6 dB for quiet scenes.
 
 ### Local verification
 
-The tools below live under the ignored `proof/src/` folder. For the gameplay checks set `PICORI_RELEASE` to the absolute path of `src/`.
-
 | Check | Result |
 | --- | --- |
-| `music-roles-test.cjs` | 540 registered rooms checked against the USA source. 503 use the area default and 37 have explicit scene, room or local theme overrides. Save checks cover the sanctuary revelation, Vaati’s forms, the rescue pause, the escape and the credits. |
-| `music-la-audit.cjs --decode` | Compared the catalog, BFSTM headers and WAVs for 117 source pairs. Chrome decoded all 57 shipped recordings. The sample comparison at each of the 51 loop boundaries passed, including 44 tracks with intros and seven that loop from zero. The remaining six play once. |
-| `music-live-audit.cjs` | The Fairy theme crossed from the end at frame 541642 to frame 157696 on one live source. The browser measured audio on both sides. Also checked delayed loads, mute, volume, ×5 timing, adjacent rooms, cutscene silence and phonograph controls. |
-| `music-test.cjs`, `town-games-test.cjs` | Verified playback fallback, file paths, battle saves, victories, music selection and all 52 phonograph entries, including the five one-shots. |
-
-The [Pages workflow](../.github/workflows/pages.yml) collects the named recordings from the registry. Source WAVs, test tools and comparison files stay outside the published client.
+| `proof/src/ost-credits.cjs` | Chrome sought to 2:28 and played across the end of track 58 into the next pass. The full 207.67 seconds of scripted holds and a skip after a muted reload both ended with playback paused at the save choice. The phonograph kept repeat off. |
+| `proof/src/ost-assets-test.cjs` and the Pages dependency check | All 58 runtime files matched their supplied MP3s. All 50 repeat ranges fit the decoded audio. Simulated direct-file seeks and one-shot callbacks passed. |
+| `proof/src/ost-roles-test.cjs` | 514 rooms matched USA area defaults and 27 used explicit overrides. Restored saves selected the sanctuary, Vaati, escape and credits cues. |
+| `proof/src/ost-live-audit.cjs` | Chrome measured output on both sides of the Fairy Fountain loop at 28.61 → 4.50 seconds. Adjacent rooms, volume, mute, ×5 timing, delayed loads, cutscene silence and phonograph controls passed. |
+| `proof/src/intro/ost-browser.cjs --touch --button` and `ost-finish.cjs` | One tap enabled blocked playback at 320 pixels. Pause, resume, skip and the uninterrupted transition from track 03 to 04 passed. |
+| [Room regressions](../tests/room-regressions.test.cjs) | Checked the OST assignments, all registered rooms and 52 distinct phonograph selections. |
 
 ## Action effects in the working game
 

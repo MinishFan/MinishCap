@@ -56,8 +56,7 @@ const fortTravel=(()=>{
   let finished=false;
   try{
    for(const name of ['ocarina_st','ocarina_lp','ocarina_ed']){
-    // The supplied short call decays at four seconds. Keep the playing
-    // motion looping between the quarter-second raise and lower clips.
+    // Keep the performance on the game clock and the OST call in real time.
     cue(hero,name);grip();yield {duration:name==='ocarina_lp'?3.8:hero.animation.clip.frames/60,step:grip}
    }
    finished=true

@@ -11,7 +11,7 @@ Keep the local `proof/` folder out of Git. It contains original assets, review i
 Dialog and story must be a perfect match from the previous game on Gameboy.
 The idea is to build a revamped version working on multiple platforms (browser based)
 
-First use our assets in LA-Assets for music and 3D models.
+Use the supplied MP3s in `proof/assets/The Legend of Zelda - The Minish Cap OST/` for the soundtrack, including the Ocarina. Match them to the USA music cues. Use LA-Assets first for 3D models and sound effects.
 If necessary you can build 3D models in Blender.
 - Units: metres. Origin at the base centre. Forward is -Y
 - Budget: [2,000] triangles per prop. Boss monsters may use up to 8,000 triangles and may be recreated when needed.
@@ -144,6 +144,8 @@ For every fight that closes a door or seals an arena, including bosses and minib
 Show blocked tiles on the route through Lon Lon Ranch, Lake Hylia, Castor Wilds and Wind Ruins. Keep half-width lanes, Minish slots, cave mouths, both bridge layers and active room transfers open. Check the visible scenery against the USA movement masks.
 
 Assign named local music by area, encounter and scene. Preserve the supplied loop points and carry the same track across adjacent rooms without restarting it.
+
+Loop the supplied Credits recording through the last credit card. Stop it at the save choice, including when the player skips the credits.
 
 Play the story music during Chapter 00. When a browser blocks autoplay, let one tap enable sound without skipping the intro. Respect mute, volume and pause, and switch to the opening walk’s music when the intro ends.
 

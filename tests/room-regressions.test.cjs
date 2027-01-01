@@ -9,6 +9,76 @@ before(async () => {
   game = run('({startChapter, tick, onkeydown, onkeyup, skyActors, enemyLife, saveGame, saveFiles, restore})');
 });
 
+test('Minish Cap OST covers the rooms, story and all 52 phonograph selections', () => {
+  const {rooms, soundtrack, musicLibrary, townGamesData} = run('({rooms, soundtrack, musicLibrary, townGamesData})');
+  const {clips, ids} = musicLibrary;
+  const ost = index => Number(clips[index].name.split('_')[1]);
+  const selections = townGamesData.tracks.slice(1).map(([id]) => ost(ids[id]));
+  assert.equal(new Set(selections).size, 52);
+  for (const [id, entry] of Object.entries(rooms)) {
+    assert.ok(clips[entry[4]], id);
+    assert.ok(clips[soundtrack.track(id)], id);
+  }
+  for (const clip of clips) {
+    assert.match(clip.name, /^TMC_\d\d_/);
+    if (clip.start !== null) assert.ok(clip.start >= 0 && clip.start < clip.end, clip.name);
+  }
+  assert.equal(ost(ids[15]), 3);
+  assert.equal(clips[ids[15]].start, null);
+  assert.equal(ost(soundtrack.ocarina), 43);
+  assert.equal(ost(soundtrack.element), 22);
+  assert.equal(ost(soundtrack.received), 23);
+  assert.equal(ost(ids[9]), 58);
+  assert.equal(clips[ids[9]].start, null);
+  const initial = run('stage');
+  try {
+    for (const [stage, expected] of [
+      [0, {field: 4, smith: 4, bed: 4, hall: 4}],
+      [5, {field: 5, town: 6, north: 44, court: 44}],
+      [18, {council: 11, castleGarden: 11}],
+      [94, {castleGarden: 10, field: 12, woods: 13, village: 17, shrine: 19, fieldSpring: 24,
+        returnTown: 25, greatFairy: 31, flames: 33, wilds: 38, syrup: 40, fortress: 42, h136_0: 52}]
+    ]) {
+      run('stage = ' + stage);
+      for (const [id, track] of Object.entries(expected)) assert.equal(ost(soundtrack.track(id)), track, id);
+    }
+  } finally {
+    run('stage = ' + initial);
+  }
+});
+
+test('Credits repeat through the staff roll and stop on completion or skip', async () => {
+  const play = await boot();
+  play(`window.Audio = class {
+    play() { this.paused = false; return Promise.resolve() }
+    pause() { this.paused = true }
+  };
+  stage = 187;
+  dungeon.dark = {ending: {roll: true}};
+  unlocked = true;`);
+  for (const skip of [false, true]) {
+    play('sequence = action = dialog = null; begin(darkEnding.credits())');
+    const credits = play('music');
+    assert.equal(credits.track, play('soundtrack.records[9]'));
+    assert.equal(credits.loop, true);
+    if (skip) play('inputSerial++');
+    let seconds = 0;
+    while (play('action') && seconds < 600) {
+      assert.equal(credits.paused, false);
+      seconds += play('action.duration');
+      play('pump(action.duration)');
+    }
+    assert.ok(skip ? seconds <= 3 : seconds > 150);
+    assert.equal(play('dialog.id'), 'choice');
+    assert.equal(play('zone'), null);
+    assert.equal(credits.paused, true);
+  }
+  play('soundtrack.cue(soundtrack.records[9], {done: () => soundtrack.cue(null)})');
+  assert.equal(play('music.loop'), false);
+  play('music.onended()');
+  assert.equal(play('zone'), null);
+});
+
 function enter(room, x, y, tiny = false) {
   game.startChapter({room, x, y, tiny, stage: 143, dungeon: {
     elderReported: true, earth: true, fire: true, jar: true,

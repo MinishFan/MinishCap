@@ -331,10 +331,13 @@ function* townLesson(master){
 }
 function* townPassLesson(master){
  const r=dungeon.road;
+ soundtrack.cue(null);
  sound(7);yield wait(ops('BladeBrothers','Wait')[2][0]);
+ soundtrack.cue(soundtrack.trained);
  face(master,hero);face(hero,master);
  yield* townSpeech(master,...crenelTownData.master.success);
  yield* item(72,'TigerScroll');
+ soundtrack.cue(soundtrack.track(room));
  master.rotation.y=0;r.training=false;r.spin=true;
  journeyGoal()
 }

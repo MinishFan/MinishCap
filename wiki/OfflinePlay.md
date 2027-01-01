@@ -13,7 +13,7 @@ On iPhone or iPad, open the game in Safari. Tap **Share → Add to Home Screen**
 ## Download for offline play
 
 1. Open the installed game or browser tab you plan to use offline. Installation alone leaves the full download optional.
-2. Select **Settings → Offline play → Download for offline play**. The dialog shows the space needed for the current version, about 193 MB including music. Allow extra room for browser storage and updates.
+2. Select **Settings → Offline play → Download for offline play**. The dialog shows the space needed for the current version, about 205 MB including music. Allow extra room for browser storage and updates.
 3. Keep the game open until **Ready offline** appears. You can close the dialog and keep playing. **Cancel download** stops the transfer.
 4. Before travelling, disconnect and reopen the game from the same icon or browser profile. Check your chapter and try playing with sound.
 

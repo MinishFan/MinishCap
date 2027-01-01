@@ -36,16 +36,16 @@ function applyVolume(){
 const soundtrack=(()=>{
  const records=musicLibrary.ids;
  const loopStart=musicLibrary.clips.map(c=>(c.start??0)/48000);
- const {1:tournament,6:fairy,9:credits,11:rescue,13:vaati,14:ezloTheme,15:home,16:approach,17:beat,19:road,20:house,
-  21:cucco,22:shop,23:cave,24:element,25:field,26:castle,28:village,29:woods,30:storm,
+ const {1:tournament,5:received,6:greatFairy,8:wish,9:credits,11:rescue,13:vaati,14:ezloTheme,16:approach,17:beat,19:road,20:house,
+  21:cucco,22:witch,23:cave,24:element,25:field,26:castle,27:castleNoIntro,28:village,29:woods,30:storm,
   31:wilds,32:town,33:valley,34:clouds,35:dark,36:gate,37:deepwood,38:lava,39:fort,
   40:droplets,41:palaceTheme,42:memory,43:crypt,44:sanctuary,45:fight,46:boss,
   47:reborn,48:transfigured,49:collapse,50:finalBoss,51:ambush,52:digging,53:dojo,
-  54:opening,55:mountain,56:festival,59:ruins,stable,wish,ocarina,borlov}=records;
+  54:opening,55:mountain,56:festival,58:fairy,59:ruins,94:trained,95:joined,ocarina}=records;
  const areas={
   Beanstalks:clouds,Dojos:dojo,GardenFountains:fairy,GoronCave:cave,17:field,
   19:digging,20:digging,23:digging,25:digging,32:house,36:house,37:dojo,39:house,
-  41:fairy,47:cave,50:cave,53:cave,66:fairy,
+  41:greatFairy,47:cave,50:cave,53:cave,66:fairy,
   DarkHyruleCastle:dark,DarkHyruleCastleOutside:dark,DarkHyruleCastleBridge:dark,
   Vaati2:transfigured,Vaati3:finalBoss,VaatisArms:finalBoss,
   CastleUnderground:gate,RoyalValley:valley,RoyalCrypt:crypt,Graves:cave,VeilFalls:field,VeilFallsTop:field,
@@ -56,16 +56,15 @@ const soundtrack=(()=>{
   HouseInteriors2:house,HouseInteriors3:house,HouseInteriors4:house,TreeInteriors:house,
   MinishHouseInteriors:house,MinishVillage:village,MelarisMine:village,TownMinishHoles:house,
   MinishWoods:woods,DeepwoodShrineEntry:woods,DeepwoodShrine:deepwood,DeepwoodShrineBoss:deepwood,
-  MinishPaths:field,CrenelMinishPaths:field,MtCrenel:mountain,GreatFairies:fairy,
+  MinishPaths:field,CrenelMinishPaths:field,MtCrenel:mountain,GreatFairies:greatFairy,
   Caves:cave,MinishCracks:house,MinishCaves:cave,CrenelCaves:cave,ArmosInteriors:cave,
   CaveOfFlames:lava,CaveOfFlamesBoss:lava,SanctuaryEntrance:castle,Sanctuary:sanctuary,EzloCutscene:memory,
   CastorWilds:wilds,CastorDarknut:cave,CastorCaves:cave,Ruins:ruins,
   OuterFortressOfWinds:fort,FortressOfWinds:fort,FortressOfWindsTop:fort,InnerMazaal:boss
  };
  const special={
-  h35_0:shop,h35_1:shop,h35_3:shop,h35_4:festival,h35_6:borlov,h35_7:shop,h35_8:borlov,h68_0:ambush,
-  town:festival,north:road,court:road,dojo,cc16:dojo,shoeShop:shop,shoeBench:shop,syrup:shop,
-  ranchEast:stable,fieldSpring:fairy,trilbySpring:fairy,h50_18:fairy,h50_22:fairy,pm2:storm
+  town:festival,north:road,court:road,dojo,cc16:dojo,syrup:witch,h68_0:ambush,
+  fieldSpring:fairy,trilbySpring:fairy,h50_18:fairy,h50_22:fairy,pm2:storm
  };
  for(const [id,entry] of Object.entries(rooms))entry[4]=special[id]??areas[entry[0]];
  function track(id){
@@ -75,6 +74,8 @@ const soundtrack=(()=>{
   if(outro==='wish')return wish;
   if(outro==='beat')return beat;
   if(outro==='wrath')return finalBoss;
+  // CASTLE_BGM lasts through the assembly and clears back in North Field.
+  if(stage>=15&&stage<=18&&rooms[id][4]===castle)return castleNoIntro;
   // The revelation keeps the collapse cue in all three sanctuary rooms
   // until the first visit to the transformed castle clears SEIIKI_BGM.
   if(stage===170&&rooms[id][0]==='Sanctuary')return collapse;
@@ -98,13 +99,15 @@ const soundtrack=(()=>{
    case 'h96_16':if(dungeon.temple?.flags?.[70]&&!dungeon.temple?.flags?.[72])return fight;break;
    case 'h98_3':case 'h98_16':if(dungeon.town?.trials?.[id]?.active)return fight;break;
    case 'field':if(stage===0)return opening;if(stage<8)return approach;break;
-   case 'bed':case 'hall':case 'smith':if(stage<5)return home;break;
+   case 'bed':case 'hall':case 'smith':if(stage<5)return opening;break;
    case 'woods':if(stage===25&&!dungeon.rescued)return ambush;break;
    case 'd0':if(!dungeon.miniboss&&!dungeon.flags?.[23])return fight;break;
    case 'd8':if(!dungeon.cleared?.d8&&!dungeon.flags?.[47])return fight;break;
-   case 'dBoss':if(dungeon.intro&&!dungeon.boss)return boss;break;
+   case 'dBoss':if(dungeon.boss&&!dungeon.earth)return element;
+    if(dungeon.intro&&!dungeon.boss)return boss;break;
    case 'f1':if(flames.inCaneArena()&&!c?.cleared?.f1&&!c?.flags?.[22])return fight;break;
-   case 'gleerok':if(c?.gleerokIntro&&!c.boss&&!dungeon.fire)return boss;break;
+   case 'gleerok':if(c?.boss&&!dungeon.fire)return element;
+    if(c?.gleerokIntro&&!c.boss&&!dungeon.fire)return boss;break;
    case 'darknut':if(w?.darknut==='active')return fight;break;
    case 'bowCave':if(!w?.bowReady&&!w?.bow)return fight;break;
    case 'fort0':if(f?.flags?.[26]&&!f.flags[27])return fight;break;
@@ -117,14 +120,14 @@ const soundtrack=(()=>{
  }
  // Cutscenes use explicit pauses. Dynamic fight changes can also happen
  // without a room transition, including when restoring mid-battle.
- let onFinish;
- function cue(next,record){
-  if(record){
-   // Each phonograph Play starts at the beginning, even after Stop.
+ let playback;
+ function cue(next,options){
+  if(options){
+   // Start explicit performances fresh, even after Stop or a chapter replay.
    if(music?.dispose)music.dispose();else music?.pause();
    music=null
   }
-  onFinish=record?.done;
+  playback=options;
   zone=next;play()
  }
  const dynamic=new Set(['h96_14','h96_16','woods','d8','f1','gleerok','darknut','bowCave','fort0','fort16','fort23','fort35','fort22']);
@@ -134,8 +137,8 @@ const soundtrack=(()=>{
   const next=track(room);
   if(zone!==next)cue(next)
  }
- return {track,update,cue,loopStart,records,get onFinish(){return onFinish},
-  fight,boss,digging,vaati,ocarina,cucco,tournament,reborn,rescue,ezloTheme,element}
+ return {track,update,cue,loopStart,records,get playback(){return playback},
+  fight,boss,digging,vaati,ocarina,cucco,tournament,reborn,rescue,ezloTheme,element,received,trained,joined}
 })();
 const effects=['0004_SE_SY_MESSAGE_PASS','0005_SE_SY_MESSAGE_END','0007_SE_SY_GET_ITEM','0009_SE_SY_GET_RUPY'].map(n=>'SE_SYSTEM/007_'+n);
 effects.push('SE_PLAYER/005_0015_SE_PL_SWORD_SWING','SE_PLAYER/005_0019_SE_PL_SWORD_HIT');
@@ -172,10 +175,9 @@ function play(autoplay=false,denied){
  if((!unlocked&&!autoplay)||muted||zone==null){music?.pause();return}
  if(!music||music.track!==zone){
   if(music?.dispose)music.dispose();else music?.pause();
-  // Schedule the story loop on the audio thread even before the first
-  // input. A suspended context can start the queued track on activation.
+  // Prepare Web Audio for the walk after the streamed story finishes.
   if(autoplay)musicPlayer.unlock();
-  music=musicPlayer.create(zone,soundtrack.onFinish);
+  music=musicPlayer.create(zone,soundtrack.playback);
   setMusicLevel()
  }else if(!music.paused||music.ended)return;
  const player=music;

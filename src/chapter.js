@@ -129,7 +129,9 @@ function* speak(who,...ids){for(let id of ids)yield* textPages(who,16,id)}
 function* fair(who,...ids){for(let id of ids)yield* textPages(who,37,id)}
 function* hat(...ids){for(let id of ids)yield* textPages(E,17,id)}
 function* item(id,model,amount,display){
- sound(2);hero.rotation.y=0;
+ if(id>=64&&id<=67)soundtrack.cue(soundtrack.received);
+ else sound(2);
+ hero.rotation.y=0;
  const key=model||(id===53?'PicoriHilt':id===91?'ItemGuardianAcorn':id===13?'ItemShield':id===71?'ItemDungeonMap':'ItemSwordLv1');
  const gift=display||asset(key,hero,0,.24,id===53?1.02:key==='ItemSwordLv1'?1.09:.9,1.8);
  gift.userData.award=true;
@@ -149,16 +151,13 @@ function* item(id,model,amount,display){
   gift.rotation.z=turn+(1-u)*pi
  }};
  if(id===53)active.userData.picoriHilt=true;
- if(id===64||id===65){
-  soundtrack.cue(soundtrack.element);yield* shrineElementLight(gift,id===65)
- }
+ if(id===64||id===65)yield* shrineElementLight(gift,id===65);
  if(id===66)yield* templeBoss.light(gift);
  if(id===67)yield* gyorg.light(gift);
  yield* textPages('Link',5,id,amount);
  gift.removeFromParent();
  cue(hero,'item_get_ed',null,.32);
  yield {duration:.32};
- if(id===64||id===65)soundtrack.cue(soundtrack.track(room))
 }
 // A timed hand motion can share the script clock without taking over
 // movement, enemies or room triggers. Only its follow-up (e.g. an award
@@ -685,6 +684,7 @@ function* lag(){
  let d=hypot(a.x-b.x,a.z-b.z);
  yield motion(ezlo,[(a.x+(b.x-a.x)/d)*16,(a.z+(b.z-a.z)/d)*16],1.5,.73)
  }else{
+ soundtrack.cue(soundtrack.joined,{done:()=>soundtrack.cue(soundtrack.ezloTheme)});
  yield* joinEzlo();
  yield wait(50);yield* hat(18);setGoal(26,'Find the Minish portal',...regions('08012C98')[0].slice(0,2),true,1.92);note('Ezlo joined you')
  }

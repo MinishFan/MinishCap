@@ -67,7 +67,7 @@ The lobby and game room retain their separate USA maps and collision layers. Bot
 
 The merchant’s unsold stock rerolls when the market reloads. A sold slot stays empty until all three sell and the next required dungeon has been cleared. The four restocks require dungeon clears 1 through 4 in order. The USA prices stay at 300, 200 and 50 Rupees. A full stack of 99 or insufficient funds leaves the piece for sale. The three sprites use the same USA half shapes as fusion offers. The merchant uses the supplied LA Tarin model and rig, shared with the ranch Goron. No dedicated Goron model was found in the local packs.
 
-The phonograph uses up and down to change the displayed number, Play or Stop for the current selection, and Quit to restore the room music. It follows the USA song ordering. Each position maps to a different supplied LA recording with the loop point from `Tracks.csv`. The fanfares and ending play once at their own recorded length. The browser uses its standard dialogue and choice controls for the collection, stakes and player.
+The phonograph uses up and down to change the displayed number, Play or Stop for the current selection, and Quit to restore the room music. It follows the USA song ordering. Each position maps to a different [Minish Cap OST recording](Music.md). The introduction, fanfares and credits play once at their recorded length. The browser uses its standard dialogue and choice controls for the collection, stakes and player.
 
 ## Verification
 

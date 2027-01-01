@@ -25,6 +25,8 @@ Zelda follows the twenty most recent changes to Link’s position, facing, heigh
 
 ## The clear save
 
+At **161 · The End**, the [Credits recording](Music.md#playable-soundtrack) repeats until the last card. Skipping the roll stops the music and takes you straight to the save choice.
+
 After the credits, **Save** records the completed game immediately. **Don’t Save** leaves the previous checkpoint in place while THE END is on screen. Selecting **Continue exploring** after either choice saves the completed adventure and returns Link beside [his bed at Smith’s workshop](Home.md#returning-after-the-credits) with full hearts, his equipment, quest progress and collectibles.
 
 Ezlo gives Link the green cap during the farewell. When play resumes, Ezlo is back on Link’s head. You can ask him for advice, use [Minish portals](Portals.md#after-the-credits) and ride air currents. Older completed saves also restore Ezlo when loaded.

@@ -22,9 +22,9 @@ const darkEnding=(()=>{
  };
  const camera=(x,y)=>{aim={position:new V(x/16,0,y/16)};focus.copy(aim.position)};
  const withCamera=(script,n=0)=>camera(...spot(script,n));
- function music(id){
+ function music(id,options){
   story().music=id;
-  soundtrack.cue(soundtrack.track(room))
+  soundtrack.cue(soundtrack.track(room),options)
  }
  function concurrent(...tracks){
   const duration=Math.max(...tracks.map(a=>a.duration));
@@ -473,8 +473,9 @@ const darkEnding=(()=>{
    goal={label:'The End',auto:false,complete:true};
    hud()
   }
-  music('credits');
+  music('credits',{loop:true});
   yield* staff();
+  soundtrack.cue(null);
   const labels=source.groups[0][16].split(/\{Var:\d\}/).slice(1).map(s=>s.trim());
   $('speaker').textContent='THE END';
   const save=(yield* roadOptions(labels))===0;
