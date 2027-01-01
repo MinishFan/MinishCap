@@ -4,6 +4,35 @@
 
 Follow the warm lamps to a doorway, the change in stone colour to an upper path and the darker water to a swimming channel. Each region uses its own materials. In the volcanic caves the light comes from the lava. In the ice halls, blue quartz catches the light above pale walking surfaces. In the castle, the green fire picks out the edges of the stone around it.
 
+## Boundaries and elevation
+
+Look for the brighter edge of a raised walk and the shadow underneath it. Where a path narrows, low stonework and timber follow the blocked part of the tile. The same [outdoor lighting approach](TerrainEdges.md#outdoor-boundaries-and-elevation) uses each dungeon’s own stone, ice or wood.
+
+| Area | What to look for |
+| --- | --- |
+| [Deepwood Shrine](../src/shrine-art.js) | The gallery rails continue over the two underpasses. Paired arrows mark the north drop in room 2 and the south drop in room 5. Low stones mark the sides of the boss doorway. |
+| [Cave of Flames](../src/flame-art.js) | All six fixed blocks over the central minecart passage stay on the upper walk when Link enters below. Timber edges mark the long lava crossing. The reverse side of the bomb wall in room 21 opens with the seal in room 22. |
+| [Fortress of Winds](../src/fort-art.js) | The upper walk casts a shadow on the lower floor. Low sandstone edges mark the Big Key gallery, the corner by the Minish stair and the sides of the one-way jumps. |
+| [Temple of Droplets](../src/temple-art.js) | The waterfall crossing has a continuous upper wall with a low section over the tunnel. A thin rim marks the ice bridge. The lower path stays visible on approach from either floor. |
+| [Palace of Winds](../src/palace-art.js) | Glazed parapets mark the upper edges. Thin grate rails leave the lower passage visible, including the Minish route. The lamp bases and stair pillars stand on their own level. |
+| [Dark Hyrule Castle](../src/dark-art.js) | Twelve fixed stone blocks, eight firebar pivots and the solid sides of the tower exits are visible. The blocks near the basement shrinking stone stay low. The sides of the bomb opening remain after the seal breaks. |
+| [Royal Crypt and Veil Falls](../src/sky-art.js) | Stonework outlines the tomb platform, switch alcoves, stair ends and Great Fairy pool. The four bomb passages retain their stone sides. Digging removes the lip above each patch of loose earth. |
+| [Hyrule Town caves](../src/town-art.js) and [Mt. Crenel](../src/ascent-art.js) | Small rocks mark diagonal corners. Follow the chevrons west from the first high path and south from the Cane ledge. The pool borders at Mt. Crenel and Minish Woods follow the blocked halves of the tiles. |
+| [Side passages](../src/wind-art.js), [Goron Cave](../src/goron-rooms.js) and [Digging Caves](../src/heart-rooms.js) | Short stones mark the narrow lanes and Goron stairwell. In Ranch Cave the floor ends at the rocks southwest of the switches. Packed earth fills the sealed doorway and clears with the Mole Mitts. |
+| [Castle cellar and Elemental Sanctuary](../src/sanctuary-art.js) | Low plinths fill the blocked half behind the cellar pillars. The altar platform and stained-glass balcony have separate lower supports and upper borders. The sword and switch approaches stay open. |
+
+### Boundary checks at 47°
+
+The baseline was [ba3e703](https://github.com/MinishFan/MinishCap/commit/ba3e703c8c7c1445db217893bca0c00423bf82d6). The review used restored story states and targeted play. The local gallery at `proof/src/cavern-levels/index.html` contains 69 paired camera views.
+
+- The visibility survey covered 417 rooms, approaches and comparison scenes, including all six major dungeons, the Royal Crypt, side caves, underground routes and the sanctuary. It screened 42,134 cells beside a movement boundary. A flat edge can also be a doorway, water, a route on a different floor or unused space behind a wall. Those need inspection before placing a permanent obstacle.
+- At 323,413 sampled positions, the final scenery introduced no new intersections with Link’s body or the camera line to his head. Body intersections fell from 1,973 to 1,931. The 1,787 existing camera intersections include intentional cover such as overhead bridges. The test used Link’s displayed scale in each room, including full-size views of Minish passages.
+- The game-wide check matched 483,747 cells on 1,023 layers across 541 USA room records. The unused Deepwood room `d19` received a data check only. The existing Trilby Highlands cave fallback for upper tile 647 is unchanged. Its index 2077 lies beyond the loaded table and the game assumes zero there.
+- Across 540 playable records, all 2,520,060 samples of movement, water and walking height matched. A separate 250-room pass repeated the checks with each active floor selected where available. Terrain or packed scenery changed in 229 rooms. No new degenerate terrain triangles appeared.
+- Route checks included 94 Deepwood and Cave of Flames crossings and reloads, 31 Cave of Flames drops, 36 Fortress jumps by keyboard and tap, 99 Temple passages, 102 Palace boundaries and 332 Dark Castle route samples. The side routes included 96 mountain crossings and reloads, the Ranch Cave block puzzle and both stairs, the Crypt formations, Veil Falls bomb openings and digging at ×1 and ×5.
+
+The local tools are `cavern-levels.cjs` for the cartridge and runtime comparison, `cavern-layers.cjs` for active floors, `cavern-coverage.cjs` and `cavern-compare.cjs` for sightlines, and `cavern-levels-review.cjs` for matched views. Older route scripts needed to wait for the full Mole Mitts stroke and follow the current Wisp patrol. Those adjustments stayed in `proof/src/`.
+
 ## Wall visibility
 
 Follow the top of a wall to see where it ends. The visible edge drops in front of low passages and stairs so the 47° camera can see the approach. The renderer reads the room layers when placing scenery. The USA masks, height calculations, door scripts and puzzle state still determine movement.

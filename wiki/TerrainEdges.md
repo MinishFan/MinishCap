@@ -52,6 +52,10 @@ Compared the updated game with [9cebc6d](https://github.com/MinishFan/MinishCap/
 
 The local checks use restored story states and targeted walks. The scripts and images stay under `proof/src/`. Run `field-levels.cjs before` and `field-levels.cjs after` to compare with the baseline. Use `field-edge-audit.cjs` to flag flat-looking boundaries for inspection. Matched camera views are in `field-levels/`. The Fortress route checks in `western-fort-paths.cjs` and `fort-puzzles-current-controls.cjs` wait for the full 26-tick Mole Mitts stroke before the next input. The sky checks use `sky-moving-tool-test.cjs` and `sky-valley-moving-test.cjs` to allow for walking while using items.
 
+## Dungeon and cave boundaries
+
+See [dungeon boundaries and elevation](DungeonDesign.md#boundaries-and-elevation) for the corresponding checks on upper walks, underpasses, stair landings and blocked corners. The comparison includes both sides of bomb walls and dirt that disappears when Link digs.
+
 ## Verification
 
 The comparison used [87bee7f](https://github.com/MinishFan/MinishCap/commit/87bee7f07854af10135605dd30a59e47b38b9a66) as the baseline. The automated scan covered 540 playable rooms. It found terrain changes in 251, including 226 with changes to vertex positions or how the faces connect. The unused Deepwood room `d19` received a cartridge check only. Ezlo’s memory scene received a geometry check only.

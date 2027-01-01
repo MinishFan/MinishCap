@@ -8,21 +8,23 @@ const templeArt=(()=>{
  const R=templeROM;
  // LA's Angler's Tunnel marble follows the original floor vertices. Sample
  // the four adjacent cells on the deck being drawn, including underpasses.
- const stone=new T.Color(1.38,1.66,2.1),deck=new T.Color(1.93,2.04,2.49);
+ const stone=new T.Color(1.38,1.66,2.1),deck=new T.Color(1.86,2.34,2.76);
  const frost=new T.Color(2.56,4.35,6.12);
- function shade(x,z,codes){
+ function shade(x,z,codes,overhead){
   const corner=(u,v)=>{
-   let count=0;
+   let count=0,cover=0;
    for(let b=v-1;b<=v;b++)for(let a=u-1;a<=u;a++){
-    const c=codes[b*W+a];
-    if(a<0||a>=W||b<0||b>=H||c===15||c===33)count++
+    if(a<0||a>=W||b<0||b>=H){count++;continue}
+    const i=b*W+a,c=codes[i];
+    if(c===15||c===33)count++;
+    if(overhead?.[i])cover++
    }
-   return (1-.15*count)*(1+.09*sin(u*.87+v*.45)+.06*cos(v*1.14-u*.37))
+   return (1-.15*count)*(1-.13*cover)*(1+.09*sin(u*.87+v*.45)+.06*cos(v*1.14-u*.37))
   };
   return [corner(x,z),corner(x,z+1),corner(x+1,z+1),corner(x+1,z)]
  }
- function marble(top,x,z,y,codes,colour){
-  top('shrineMarble',x,z,x+1,z+1,y,colour||(y>0?deck:stone),5,null,shade(x,z,codes))
+ function marble(top,x,z,y,codes,colour,overhead){
+  top('shrineMarble',x,z,x+1,z+1,y,colour||(y>0?deck:stone),5,null,shade(x,z,codes,overhead))
  }
  function ice(top,x,z,y,codes){
   top('dropletsIce',x,z,x+1,z+1,y,frost,1,[...iceUV(x,z),...iceUV(x+1,z+1)],shade(x,z,codes))
@@ -80,30 +82,46 @@ const templeArt=(()=>{
   const n=terrain.no,hi=new Uint16Array(raw64(terrain.top.types)),masks=new Uint8Array(raw64(terrain.top.collision));
   const edge=new T.Color(.54,.75,1.84),dark=new T.Color(.035,.042,.12);
   const actors=R.entities[room],walls=[new Set(),new Set()];
-  const tile=(x,z,y,color)=>marble(top,x,z,y,y>0?masks:groundCodes,color);
+  // The crossing casts a soft shadow on the lower run, fading out at
+  // its entrances. Use the fixed upper grid even after a layer change.
+  const overhead=hi.map((t,i)=>t===61||t===19&&(n===13||n===37)||t===942||masks[i]===24||masks[i]===38?1:0);
+  const tile=(x,z,y,color)=>marble(top,x,z,y,y>0?masks:groundCodes,color,y===0?overhead:null);
   const lip=(x,z,y,codes)=>{
    const pit=(a,b)=>a>=0&&a<W&&b>=0&&b<H&&codes[b*W+a]===33;
    for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]])if(pit(x+dx,z+dz))
     dungeonLip(quad,x,z,y,dx,dz,pit,'masonry',frost,-2)
   };
   const layers=n===36||n===37?[1,2]:[0];
+  // The lower corridor runs under a fixed deck. Use the same underside
+  // and shadow on a reload from either entrance, regardless of Link's floor.
+  const bridge=(x,z)=>{
+   const i=z*W+x,k=hi[i];
+   if(n===13)return x===11&&z>=5&&z<12;
+   if(!k||k===784||k===942)return false;
+   if(n===37)return x>=6&&z<7;
+   return (k!==19||x<2&&z>=17&&z<20)&&
+    !(masks[i]===15&&(groundCodes[i]===35||groundCodes[i-W]===35))
+  };
   const rendered=new Set();
   for(const forced of layers)for(let i=0;i<W*H;i++){
    const x=i%W,z=Math.floor(i/W),u=x+.5,v=z+.5;
-   const l=forced||temple.layer(u,v),k=l===2?hi[i]:landTypes[i],c=l===2?masks[i]:groundCodes[i],y=l===2?shrineStep:0;
+   let l=forced||temple.layer(u,v);
+   // A blank upper map cell can still have a solid lower return beside
+   // the stairs. The waterfall tunnel also has a wall across its roof.
+   if(!forced&&l===2&&!hi[i]&&groundCodes[i]===15&&landTypes[i]>=897)l=1;
+   if(n===13&&bridge(x,z)){
+    tile(x,z,0,stone);l=2
+   }
+   if(n===13&&z===4&&hi[i]===901&&landTypes[i]===784)l=2;
+   const k=l===2?hi[i]:landTypes[i],c=l===2?masks[i]:groundCodes[i],y=l===2?shrineStep:0;
    if(!k||k===784)continue;
    if(n===8&&z>=26)continue;
-   if(n===13&&x===11&&z>=5&&z<12&&l===1){
-    tile(x,z,0,stone);tile(x,z,shrineStep,deck);continue
-   }
    // The prepared upper plane clears both sides of the breakable
    // wall. Only the removable cracked rock should close the passage.
    if(l===2&&c===15&&temple.type(u,v,l)===157){tile(x,z,y,deck);continue}
    // Keep the side transfer open beneath the east return of the bridge.
    // Its south edge already has a parapet on the lower plane.
-   if(n===36&&l===2&&(k===19&&!(x<2&&z>=17&&z<20)||k===942||
-    c===15&&(groundCodes[i]===35||groundCodes[i-W]===35)))continue;
-   if(n===37&&l===2&&(x<6||z>=7||k===942))continue;
+   if(forced===2&&!bridge(x,z))continue;
    if(l===2&&k===942&&landTypes[i]>=135&&landTypes[i]<=137)continue;
    if(n===37&&l===1&&k===112&&x>=6&&z<6)continue;
    rendered.add(i);
@@ -149,7 +167,12 @@ const templeArt=(()=>{
    }
    tile(x,z,y,c===15&&k>=897?edge:l===2?deck:stone);
    lip(x,z,y,l===2?masks:groundCodes);
-   if(l===2&&z+1<H&&temple.layer(u,v+1)===1)skirt('masonry',x,z+1,x+1,z+1,0,y,edge);
+   const underpass=forced||n===13&&x===11;
+   if(l===2&&z+1<H&&(underpass?!bridge(x,z+1):temple.layer(u,v+1)===1)){
+    // Keep the passage under the waterfall walk and the ice bridge
+    // open. Their thin stone rim ends above the lower floor.
+    skirt('masonry',x,z+1,x+1,z+1,underpass&&groundCodes[i]!==15?y-.2:0,y,edge)
+   }
    if(k===789||k===786&&n!==5){
     put('ShrinePlate',u,v,.93,.046,.93,y+.008,0,k===789?0x7aff96:0xbdb7fa,k===789?0x2d9a51:0x201c39);
     if(k===789)put('ObjBlueQuartz',u,v,.32,.073,.32,y+.056,.76,0xffffa7,0x99cc33)
@@ -171,7 +194,11 @@ const templeArt=(()=>{
    }
    // The edge of the bridge is not a continuous wall. Sample the active
    // quadrants separately, keeping all uncovered half tiles walkable.
-   if(c>0&&c<15)rail(put,x,z,c,y);
+   if(n===13&&x===11&&z===11){
+    // The upper parapet spans a usable lower doorway. Keep its cap
+    // below the lower traveller's head at the gameplay camera angle.
+    block(put,u,v,.994,.994,y-.046,.13,'cap')
+   }else if(c>0&&c<15)rail(put,x,z,c,y);
    else if(c===38||c===24){
     course(put,u,v,1,false,.92,y,.29)
    }else if(c===15&&k>=897||c===15&&k>=160&&k<=250||k===112&&!actors.some(e=>[123,131].includes(e.subtype)&&e.x>>4===x&&e.y>>4===z)){

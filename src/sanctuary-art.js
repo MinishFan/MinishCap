@@ -366,8 +366,22 @@ const sanctuaryArt=(()=>{
    fit('ObjClosedDoor',22.5,13.38,1.42,1.26,.41,deck,'bronze');
    frame(13.5,31.42,3.19);frame(13.5,2.11,3.15,deck);
   }else if(layout==='castleCellar'){
-   for(let i=0;i<open.length;i++)if(landTypes[i]===112)
-    pillar(i%W+.5,(i/W|0)+.5,-.05,1.91,.94,'ivory');
+   for(let i=0;i<open.length;i++){
+    const x=i%W+.5,z=(i/W|0)+.5;
+    if(landTypes[i]===112){
+     // Most cellar pillars also occupy the southern half of the tile
+     // behind them. Keep the footing out of the other half of the aisle.
+     if(landTypes[i-W]===1084&&groundCodes[i-W]===3){
+      coping(x,z-.25,.99,1.49,-.045,.18,'shadow');
+      coping(x,z-.25,.97,1.47,.12,.064,'gold')
+     }
+     pillar(x,z,-.05,1.91,.94,'ivory')
+    }else if(landTypes[i]===869&&groundCodes[i]===15){
+     // Close the back of the stair recess, north of the transfer.
+     coping(x,z,.999,.98,-.04,.36,'shadow');
+     coping(x,z,.998,.96,.29,.098,'limestone')
+    }
+   }
    for(const x of [6.5,28.5])well(x,1.7,0,false);
    well(8.5,39.7,0,false);
    frame(17.5,29.3,1.82);
@@ -431,7 +445,38 @@ const sanctuaryArt=(()=>{
    for(const z of [11,14,17])fit('LACanopy',x+(z===14?s:0),z,2.14,1.16,2.11,-.045,null,z)
   }
  }
+ // The altar's outline occupies the lower aisle as well as part of the
+ // upper walk. Build the plinth below the crystals, then follow the
+ // narrower collision on the balcony with a low, pale cap.
+ function altarEdges(){
+  const upper=sanctuary.layers[2].types;
+  for(let i=0;i<open.length;i++){
+   const t=landTypes[i],u=upper[i],x=i%W+.5,z=(i/W|0)+.5;
+   if(t===112){
+    // The guard statues already fill their pedestals.
+    if(u===1235||upper[i-W]===1235)continue;
+    coping(x,z,.985,.985,-.056,deck-.055,'lapis');
+    coping(x,z,.998,.998,deck-.128,.13,'marble')
+   }else if(t===1067||t===983){
+    coping(x,z+(t===1067?.25:-.25),.99,.48,-.035,.34,'blue')
+   }else if(raised[i]){
+    // The sword stand and the four Element pedestals have their own
+    // bases. Only trim the remaining edges, including the stair elbows.
+    if(layout==='sanctuary'&&(z>=18&&z<21&&abs(x-14.5)<2||u===112||u===1273||u===1274))continue;
+    const mask=sanctuary.layers[2].collision[i];
+    if(mask>15||!mask)continue;
+    const cap=(u,v,w,d)=>coping(u,v,w-.012,d-.012,deck-.023,.205,'marble');
+    if(mask===15)cap(x,z,1,1);
+    else if(mask===10||mask===5)cap(x+(mask===10?-.25:.25),z,.5,1);
+    else for(const row of [0,1]){
+     const pair=(mask>>(row?0:2))&3;
+     if(pair)cap(x+(pair===3?0:pair===2?-.25:.25),z+(row?.25:-.25),pair===3?1:.5,.5)
+    }
+   }
+  }
+ }
  function altarRoom(){
+  altarEdges();
   const main=layout==='sanctuary';
   if(!main){
    flight(9.5,13,3,2,true);

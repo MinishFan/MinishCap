@@ -216,6 +216,7 @@ const goronRooms=(()=>{
   pile.receiveShadow=pile.castShadow=true;
   for(const [i,n] of byCell){
    root.position.set(i%W+.5,-.076+.037*sin(i),(i/W|0)+.5);
+   digPassage.fitEarth(root,i);
    root.updateMatrixWorld(true);pile.setMatrixAt(n,mesh.matrixWorld)
   }
   active.add(pile);dirt={pile,byCell}
@@ -327,7 +328,10 @@ const goronRooms=(()=>{
   top('rock',0,0,W,H,-.66,0x21182c);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i];
-   if(t===784)continue;
+   if(t===784||!digging(id)&&passageArt.outerCorner(quad,i,0x684933))continue;
+   // The two dirt cells beyond the entrance room's northeast wall
+   // are outside the tunnel. Keep its silhouette continuous there.
+   if(id===stairs&&t===11&&z<2&&x>10)continue;
    if(pit(i)){
     crenelScenery.drop(quad,x,z,pit,()=>0,-.66,'earth',0xcf976d);
     continue
@@ -405,6 +409,15 @@ const goronRooms=(()=>{
   for(let i=0;i<landTypes.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i];
    const breakable=t>=281&&t<=304;
+   const c=groundCodes[i];
+   if(c>0&&c<15&&!(t===754&&soil(landTypes[i+W]))){
+    passageArt.curb(i,0xbf8e6e);
+    continue
+   }
+   if(c>=16&&c<=19&&!digging(id)){
+    passageArt.corner(i,0xbf8e6e);
+    continue
+   }
    if(digging(id)){
     if(tunnel(i)||!rim(i))continue
    }else{

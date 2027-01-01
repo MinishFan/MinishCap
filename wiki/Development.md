@@ -24,6 +24,8 @@
 
 [Dungeon and cave walls](DungeonDesign.md#wall-visibility) covers the other dungeons, the Elemental Sanctuary, tunnels and side caves, with matched views and USA collision checks.
 
+[Dungeon boundaries and elevation](DungeonDesign.md#boundaries-and-elevation) covers upper paths, tunnel clearance, partial tiles, removable barriers and the checks at both character sizes.
+
 [Walls in houses and shops](InteriorDesign.md#wall-visibility) covers furnished rooms, Minish openings and the comparison of residents, interaction targets and USA collision layers.
 
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.

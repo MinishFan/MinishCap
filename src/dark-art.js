@@ -182,7 +182,7 @@ const darkArt=(()=>{
   }
   if(!c||c>=15)return;
   let rest=c;
-  const width=net?.147:.268,h=net?.102:.205;
+  const width=net?.17:.268,h=net?.162:.205;
   // Fit the lip wholly on the blocked side. Trim the upright back to
   // the cross piece on three-quarter turns rather than overlaying caps.
   for(const [bits,dx,dz] of [[12,0,-1],[5,1,0],[3,0,1],[10,-1,0]])if((c&bits)===bits){
@@ -395,7 +395,9 @@ const darkArt=(()=>{
     if(area===140||bridge&&t!==19||t===982||t===942||t>=161&&t<=170||t===1233||t===1235||
        t>=936&&t<=939||t>=448&&t<=451)continue;
     if(t>=219&&t<=247||t>=269&&t<=274){
-     if(c===35||t>=269&&t<=274)surface(i,x,z,l,y);
+     // The B1 bomb seal covers only the middle row of the arch.
+     // Keep its shoulders solid before and after the wall is opened.
+     if(c===35||t===271||t===272)surface(i,x,z,l,y);
      else walls.set(i,192);
      continue
     }
@@ -499,15 +501,41 @@ const darkArt=(()=>{
     }else if(tile===97){
      put('ObjPedestal',x+1,v-.24,1.77,.951,1.51,y-.064,0,slate,0x343365);
      lamp(x+1,v-.24,y+.86,1.25)
+    }else if(interior&&tile===1137){
+     // Fixed single stones in the northeast tower, B1 and B2. These
+     // have no movable-block entity to draw over their solid cells.
+     // Keep the five blocks by the shrinking stone below the Minish
+     // sightline, including when Link walks tight against the back.
+     const h=n===49?.32:1;
+     darkSlab(u,v,.966,.171*h,.966,y-.037*h,0,'base');
+     darkSlab(u,v,.894,.33*h,.894,y+.097*h,0,'stone');
+     darkSlab(u,v,.94,.13*h,.94,y+.388*h);
+     darkSlab(u,v,.55,.055*h,.55,y+.498*h,pi/4,'trim')
+    }else if(interior&&[79,111,495,511].includes(tile)){
+     // The rotating flames start outside their fixed pivot. Place
+     // the spindle on the correct plane even over a basement pit.
+     darkSlab(u,v,.924,.155,.924,y-.039,0,'base');
+     darkSlab(u,v,.814,.083,.814,y+.091,0,'brass');
+     put('ObjPedestal',u,v,.752,.186,.752,y+.154,0,rim,0x297579);
+     put('ObjBlueQuartz',u,v,.45,.185,.45,y+.31,pi/4,0x89ffca,0x2ccc90)
     }else if(tile===136||tile===137)put('SanctuaryGuard',u,v,1.04,1.55,1.04,y,0,rim,0x326373);
     else if(tile===244||tile===245)post(u,v,y,1.64);
-    else if([1742,122].includes(tile)){
-     put('ObjPedestal',x+1,z+1,1.945,.514,1.945,y-.023,0,rim,0x265a61);
-     put('ObjSkullStone',x+1,z+1,1.31,1.12,1.29,y+.461,0,rim,0x315e61)
-    }else if(![123,138,139,1743,1758,1759,98,511,79,111,1137].includes(tile))post(u,v,y,.791);
+    else if([1742,122].includes(tile)||tile===1758&&z===0){
+     // In the loop hall only the south half of each base is in bounds.
+     const centre=tile===1758?0:z+1;
+     put('ObjPedestal',x+1,centre,1.945,.514,1.945,y-.023,0,rim,0x265a61);
+     put('ObjSkullStone',x+1,centre,1.31,1.12,1.29,y+.461,0,rim,0x315e61)
+    }else if(![123,138,139,1743,1758,1759,98].includes(tile))post(u,v,y,.791);
     continue
    }
    if(t===118)lamp(u,v,y);
+   // The south tower exits have a one-tile lane between two solid
+   // returns. Keep these low so the moving shutter stays in view.
+   if(t===213||t===215){
+    darkSlab(u,v,.98,.361,.97,y-.04,0,'stone');
+    darkSlab(u,v,.997,.135,.99,y+.285);
+    darkSlab(u,v,.75,.064,.75,y+.404,0,'trim')
+   }
    if(t===788)put('ObjSpikeTile',u,v,.952,.29,.952,y-.041,0,0xede7ff,0x614769);
    if(t===786)top('darkGlass',x+.018,z+.018,x+.982,z+.982,y+.008,new T.Color(1.8,5.22,5.3),1,[0,0,1,1]);
    if(t===38)put('PalacePlate',u,v,.73,.081,.73,y-.065,0,rim,0x475479);
@@ -531,7 +559,7 @@ const darkArt=(()=>{
     put('ObjHorseNeckPedestal',u,v,.982,.079,.982,y-.052,0,0x5bc0cf,0x175e79);
     put('ShrinePlate',u,v,.635,.066,.635,y+.025,0,0x73ecf2,0x05a4aa)
    }
-   if(t>=965&&t<=977||t===983||t===1084||t===1091||t===1198||t===1322)
+   if(t>=965&&t<=977||t===983||t===1084||t===1091||t===1198||t===1322||t===1251||t===1252)
     border(x,z,c,y,false)
   }
   courses(walls,api,arm,outside);details(api,area,n)

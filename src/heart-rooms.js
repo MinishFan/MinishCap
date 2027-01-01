@@ -52,7 +52,16 @@ const digPassage=(()=>{
    shrineModel('ShrineBoard',active,x,z,.49,.025,.085,.039,s*pi/4,0xffedb0,0xbe8747)
   }
  }
- return {matches,tap,aim,trapped,restoreOutside,marker}
+ // A soil cell can own the southern half of the row above it or both
+ // rows of a closed doorway. Size one removable mesh to the full mask.
+ // Instanced caves reuse the root, so set both values on every call.
+ function fitEarth(o,i){
+  const lip=landTypes[i-W]===754?.5:0;
+  const door=landTypes[i]===615&&landTypes[i+W]===618?1:0;
+  o.position.z=(i/W|0)+.5+(door-lip)*.5;
+  o.scale.z=(.998+door+lip)/cache.ObjFilledWall.size.z
+ }
+ return {matches,tap,aim,trapped,restoreOutside,marker,fitEarth}
 })();
 
 // Optional visits preserve the current story checkpoint. The shared
@@ -320,6 +329,7 @@ heartRooms.register((()=>{
    digPassage.marker(e.x,e.y+24);
    for(let i=0;i<landTypes.length;i++)if(soilType(landTypes[i])){
     const o=roadModel('ObjFilledWall',i%W+.5,(i/W|0)+.5,.999,.64,.999,-.06,i%2*pi,0xe89d58);
+    digPassage.fitEarth(o,i);
     soil.set(i,o)
    }
    if(room===digCave&&typeof goronRooms!=='undefined')goronRooms.wall(R.entities[room])
@@ -354,11 +364,12 @@ heartRooms.register((()=>{
  function floor(id,{top,quad}){
   const meadow=id===ranch,burrow=digging(id);
   const pit=i=>groundCodes[i]===33;
-  top('rock',0,0,W,H,-.28,meadow?0x25481d:0x17142c);
+  const depth=id===woods?-.73:-.28;
+  top('rock',0,0,W,H,depth,meadow?0x25481d:0x17142c);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i],c=groundCodes[i];
    if(c===33){
-    crenelScenery.drop(quad,x,z,pit,()=>0,-.28,'forest',0x91bb77);
+    crenelScenery.drop(quad,x,z,pit,()=>0,depth,'forest',0x91bb77);
     continue
    }
    if(burrow&&backdrop(i)){
@@ -390,6 +401,8 @@ heartRooms.register((()=>{
    put('StonePillar',x,z,1.25,1.7,1.26,-.1,0,0xb4cdfd);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W+.5,z=(i/W|0)+.5,t=landTypes[i],c=groundCodes[i];
+   if(id===woods&&c>0&&c<15)passageArt.curb(i,0x92ba9d);
+   if(digging(id)&&t===754&&!soilType(landTypes[i+W]))passageArt.curb(i,0xd9ac76);
    if(digging(id)&&backdrop(i)&&t!==11&&[i-1,i+1,i-W,i+W].some(j=>landTypes[j]===11)){
     cavernWallRock('ObjCaveRock',x,z,1.22,passageArt.rise(i,.84),1.17,-.11,i*.91,0xd9ac76);
     continue

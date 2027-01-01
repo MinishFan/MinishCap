@@ -565,6 +565,7 @@ const skyVeil=(()=>{
    settleDig();
    for(let i=0;i<landTypes.length;i++)if(isSoil(i)){
     const o=shrineModel('ObjFilledWall',active,i%W+.5,Math.floor(i/W)+.5,.998,.63,.998,-.06,i%2*pi,0xe89d58);
+    digPassage.fitEarth(o,i);
     soil.set(i,o)
    }
   }

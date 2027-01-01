@@ -238,7 +238,26 @@ const passageArt=(()=>{
   const x=i%W+.5+dx*.25,z=(i/W|0)+.5+dz*.25;
   cavernWallRock('ObjCaveRock',x,z,.49,c<18?.48:.35,.49,-.058,0,tint)
  }
- return {finish,wallDust,rise,masonry,corner}
+ // These ledges turn within a tile. Follow the same NW, NE, SW, SE
+ // bits as movement, keeping the open quarters and nearby pits clear.
+ function curb(i,tint){
+  const mask=groundCodes[i];
+  for(let n=0;n<4;n++)if(mask&(8>>n)){
+   const x=i%W+.25+.5*(n%2),z=(i/W|0)+.25+.5*(n>>1);
+   cavernWallRock('ObjCaveRock',x,z,.49,.39+.052*sin(i*3+n),.49,-.07,n*pi/2,tint)
+  }
+ }
+ // Cut away just the outside of a diagonal wall. Its reverse metatile
+ // is a playable inside bend and keeps the full floor beneath it.
+ function outerCorner(quad,i,tint){
+  const t=landTypes[i],c=groundCodes[i];
+  if(c<16||c>19||![432,434,959,960].includes(t))return false;
+  const x=i%W,z=i/W|0,pts=[[x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z]];
+  pts.splice([0,3,1,2][c-16],1);pts.push(pts[0]);
+  quad('earth',...pts,pts.flatMap(([u,,v])=>[u/4,v/4]),tint);
+  return true
+ }
+ return {finish,wallDust,rise,masonry,corner,curb,outerCorner}
 })();
 
 // Visuals are keyed by metatile and source position. The collision array
@@ -264,9 +283,10 @@ const windArt=(()=>{
   if(windRoute.outdoor(id))return false;
   const hall=id==='fortress',armor=id.startsWith('armos'),den=terrain.area===39||windRoute.crack(id),water=id==='castorPath';
   const ruin=inside(id)||hall,soil=armor?'shrineTile':den?'altarFloor':ruin?'altarFloor':'forest';
-  top('rock',0,0,W,H,-.2,armor?0x2b1732:water?0x0d394a:ruin?0x50442f:0x343b20);
+  top('rock',0,0,W,H,-.2,armor?0x2b1732:water?0x0d394a:inside(id)?0x151329:hall?0x50442f:0x343b20);
   for(let i=0;i<landTypes.length;i++){
    const x=i%W,z=i/W|0,t=landTypes[i],c=groundCodes[i];
+   if(t===784||passageArt.outerCorner(quad,i,ruin?0x594a44:0x57613a))continue;
    if(wet(t)||water&&t>=16384||t===1347){
     top('shallows',x,z,x+1,z+1,-.055,t===56||t===58?0x95fccd:armor?0x4c2638:0x52bbf3);
     if(!armor)top('caustic',x,z,x+1,z+1,-.048,0xadecdc);
@@ -446,6 +466,14 @@ const windArt=(()=>{
    }
    if(t===112&&id==='darknutHall'){
     if(x%2===1.5&&z===4.5)pier(x+.5,z+.5,1.88,2.62,brass);
+    continue
+   }
+   if(id==='darknutHall'&&t===969&&c===3){
+    put('ObjPedestal',x,z+.25,.99,.31,.49,-.054,0,brass);
+    continue
+   }
+   if(id==='ruinsMinish'&&c>0&&c<15){
+    passageArt.curb(i,0xbba67b);
     continue
    }
    if(den&&z<2&&Math.abs(x-slitX)<1)continue;

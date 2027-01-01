@@ -44,6 +44,7 @@ const palaceArt=(()=>{
   const tile=(plane,x,z)=>x<0||x>=W||z<0||z>=H?0:plane[z*W+x];
   const masonry=t=>t>=916&&t<=929||t>=949&&t<=960||t>=432&&t<=435;
   const open=t=>t===8||t===784||t>=803&&t<=831||t===1319;
+  const interior=terrain.area===112||terrain.area===136;
   let exposed=false;
   for(let i=0;i<p.count;i+=4){
    const x=p.getX(i),z=p.getZ(i),y=p.getY(i);
@@ -56,7 +57,8 @@ const palaceArt=(()=>{
    // N, E, S, W in the winding of the existing NW, SW, SE, NE quad.
    for(let j=0;j<4;j++){
     const [dx,dz]=dirs[j],t=tile(plane,x+dx,z+dz);
-    if(!open(t)&&(!raised||t!==0&&t!==940))continue;
+    const lip=interior&&raised&&t>=936&&t<=939;
+    if(!open(t)&&!lip&&(!raised||t!==0&&t!==940))continue;
     const below=tile(landTypes,x+dx,z+dz);
     if(raised&&below>=135&&below<=138)continue;
     edge[4*(i+(4-j)%4)+j]=0;
@@ -65,9 +67,15 @@ const palaceArt=(()=>{
    }
    for(let k=i;k<i+4;k++){
     const u=p.getX(k),v=p.getZ(k);
-    let walls=0,glow=0;
+    let walls=0,overhead=0,glow=0;
     for(let b=v-1;b<=v;b++)for(let a=u-1;a<=u;a++){
-     if(masonry(tile(plane,a,b)))walls++
+     if(masonry(tile(plane,a,b)))walls++;
+     // Carry the shadow of a crossing across the lower path. Shared
+     // vertices soften the transition at either end of the underpass.
+     if(interior&&!raised){
+      const t=tile(high,a,b);
+      if(t===19||t>=834&&t<=838||t>=1284&&t<=1294)overhead++
+     }
     }
     // Bake the local spill into the tint once, independent of clock
     // speed and light count. Keep the existing animated flame roots.
@@ -75,7 +83,7 @@ const palaceArt=(()=>{
      const d=(u-a)**2+(v-b)**2+2*(y-h+.68*s)**2;
      glow=Math.max(glow,Math.max(0,1-d/(8*s*s))**3)
     }
-    const shade=1-Math.min(walls,2)*.24;
+    const shade=(1-Math.min(walls,2)*.24)*(interior&&raised?1.12:1-overhead*.085);
     c.setXYZ(k,c.getX(k)*(shade+tint[0]*glow),
      c.getY(k)*(shade+tint[1]*glow),c.getZ(k)*(shade+tint[2]*glow))
    }
@@ -200,11 +208,16 @@ const palaceArt=(()=>{
   const edges=[[12,0,-1],[5,1,0],[3,0,1],[10,-1,0]];
   let rest=c;
   for(const [bits,dx,dz] of edges)if((c&bits)===bits){
-   const span=grate?1.015:.96;
-   if(grate)put('WoodFenceSingle',x+.5+dx*.33,z+.5+dz*.33,span,.14,.131,y-.049,dx?pi/2:0,gold,0x945636);
+   // Shorten the side rail at a three-quarter bend so the two
+   // bevels meet without overlapping on the inside of a corner.
+   const cut=dx&&((c&12)===12?1:(c&3)===3?-1:0),trim=cut?(grate?.25:.334):0;
+   const span=(grate?1:.985)-trim,u=x+.5+dx*.33,v=z+.5+dz*.33+cut*trim*.5;
+   // The lower path passes under the grating. Keep the rim low and
+   // the uprights clear of the Minish lane under the western bend.
+   if(grate)put('WoodFenceSingle',u,v,span,.17,dx?.148:.173,y-.049,dx?pi/2:0,gold,0x945636);
    else{
-    skyArt.slab(x+.5+dx*.33,z+.5+dz*.33,span,.185,.294,y-.049,'indigo',dx?pi/2:0);
-    skyArt.slab(x+.5+dx*.33,z+.5+dz*.33,span,.068,.327,y+.123,'bronze',dx?pi/2:0)
+    skyArt.slab(u,v,span,.185,.294,y-.049,'indigo',dx?pi/2:0);
+    skyArt.slab(u,v,span,.068,.327,y+.123,'bronze',dx?pi/2:0)
    }
    rest&=~bits
   }
@@ -356,6 +369,11 @@ const palaceArt=(()=>{
     // Upper plane collision curtains flank the raised walkways. Place
     // their coping on the wall beneath, leaving stair landings clear.
     if(t>=936&&t<=939)continue;
+    // At the south ends of the Spiny and fire bar galleries the
+    // entire parapet sits on the upper map, with void underneath.
+    if(c===15&&wall(t)&&landTypes[i]===784){
+     walls.set(i,3);continue
+    }
     if(t===19&&landTypes[i]!==784)continue
    }
    if(bridge(t)){
@@ -400,7 +418,7 @@ const palaceArt=(()=>{
       // The lower staircase's stonework supports the intermediate
       // landing. Keep its top flush with the green warp and container.
       const landing=n===0&&t===916&&(z===17||z===18)&&x>=24&&x<35;
-      walls.set(i,landing?(x>=26&&x<33?5:0):underGrate?0:crown?4:t===949||z>=H-2?1:upper[i]>=936&&upper[i]<=939?3:2)
+      walls.set(i,landing?(x>=26&&x<33?5:0):underGrate?0:crown?4:upper[i]>=936&&upper[i]<=939?3:t===949||z>=H-2?1:2)
      }
     }else{
      surface(i,x,z,y,l,plain);border(x,z,c,y,false)
@@ -412,6 +430,7 @@ const palaceArt=(()=>{
     if(tile===22)put('ObjSquareBlock',u,v,.88,.62,.88,y-.02,0,bronze,0x602713);
     else if(tile===240)lamp(u,v-.27,y);
     else if(landTypes[i-W]!==112)post(u,v-.19,y,1.17);
+    else skyArt.course(u,v,1,0,y,.404,'glaze');
     continue
    }
    if(t===118)lamp(u,v,y);
@@ -430,7 +449,7 @@ const palaceArt=(()=>{
     for(const d of [-1,1])put('PalacePlate',u+d*.43*cos(turn),a+d*.43*sin(turn),.183,.61,.42,y,turn,cream,0x998eaf);
     put('PalacePlate',u,a,.99,.155,.48,y+.55,turn,gold,0x8c7c97)
    }
-   if(t!==1084&&t!==1141&&t!==1145&&t!==1213)border(x,z,c,y,false)
+   if(t!==1141&&t!==1145&&t!==1213)border(x,z,c,y,false)
   }
   courses(walls);scenery(n)
  }

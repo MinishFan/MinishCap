@@ -15,6 +15,18 @@ const fortArt=(()=>{
   const at=(x,z)=>landTypes[z*W+x],open=(x,z)=>x>=0&&x<W&&z>=0&&z<H&&
    (pit(z*W+x)||id==='fort17'&&x>=5&&x<11&&z>=4&&z<11);
   const moss=new T.Color().setRGB(.78,1.09,1.21),ochre=new T.Color().setRGB(1.91,1.18,.64);
+  // Sample the same four neighbours at each shared corner. Darken the
+  // foot of the upper walk and the blocked side of the carved wall.
+  const lightAt=(u,v,y)=>{
+   let shade=1;
+   for(let b=v-1;b<=v;b++)for(let a=u-1;a<=u;a++){
+    if(a<0||b<0||a>=W||b>=H)continue;
+    const i=b*W+a;
+    if(height(a+.5,b+.5)>y+.14)shade-=.135;
+    else if(groundCodes[i]===15)shade-=.075
+   }
+   return shade
+  };
   // The same LA relief atlas as Deepwood, with olive stone in the lower
   // galleries and sunlit sandstone above. Tint the beveled edges as well.
   let tone;
@@ -57,15 +69,21 @@ const fortArt=(()=>{
    }else if(t>=135&&t<=138){
     for(let n=0;n<5;n++){
      const a=n/5,b=(n+1)/5,side=t>=137,u=x+(side?a:0),v=z+(side?0:a);
-     const h=height(u+.099,v+.099);
-     block('shrineStone',u,v,x+(side?b:1),z+(side?1:b),h,h-.10,0xffe7a9,2)
+     const h=height(u+.099,v+.099),endX=x+(side?b:1),endZ=z+(side?1:b);
+     block('shrineStone',u,v,endX,endZ,h,h-.10,0xffe7a9,2);
+     // Raking light alone does not distinguish the lateral treads.
+     // Inlay the downhill edge on every step, in either direction.
+     const lip=t%2?.15:0;
+     top('shrineStone',u+(side?lip:0),v+(side?0:lip),side?u+lip+.05:endX,side?endZ:v+lip+.05,
+      h+.006,0xffedb5,2,null,[2.3,2.3,2.3,2.3])
     }
    }else{
     tone=y>.31||boss?ochre:moss;
     // Keep the fill behind a solid return in shadow. Otherwise a wide
     // wall has a strip of apparently walkable gold paving down its centre.
     const l=groundCodes[i]===15&&(t>=916&&t<=927||t===949||t===953||t===956||t===982)?.46:t===990?.74:1.24;
-    shrinePaving(pave,x,z,y,t===786?330:t===990?24:0,false,[l,l,l,l],at)
+    const light=[lightAt(x,z,y),lightAt(x,z+1,y),lightAt(x+1,z+1,y),lightAt(x+1,z,y)];
+    shrinePaving(pave,x,z,y,t===786?330:t===990?24:0,false,light.map(v=>v*l),at)
    }
    // Each exposed side gets its own vertical return. Never span a tile
    // diagonally or close the space under a moving platform.
@@ -73,7 +91,8 @@ const fortArt=(()=>{
     const rim=(dx,dz,u,v,r,b)=>{
      const a=x+dx,c=z+dz;
      if(a<0||c<0||a>=W||c>=H)return;
-     const hole=open(a,c),bottom=hole?-2.36:height(a+.5,c+.5);
+     const hole=open(a,c),stair=at(a,c)>=135&&at(a,c)<=138;
+     const bottom=hole?-2.36:stair?0:height(a+.5,c+.5);
      if(y-bottom<.12)return;
      if(hole)dungeonLip(quad,x,z,y,dx,dz,open,'shrineStone',0xf6d88e,bottom-.01);
      else skirt('shrineStone',u,v,r,b,bottom-.01,y-.012,0x8d683e)
@@ -133,13 +152,14 @@ const fortArt=(()=>{
    else trim(u,v,span-.028,.378,y+h+.006,turn,5,'cornice',.058)
   }
  }
- // Fit the rooftop parapet to the blocked half tiles. The tablet
- // approach, narrow side lanes and stair landing share these corners.
- function roofEdge(x,z,mask){
+ // Fit the parapet to the blocked half tiles and isolated corners.
+ function stoneEdge(x,z,mask,y,low=false){
   const stone=(u,v,w,d)=>{
-   trim(u,v,w-.03,d-.03,-.05,0,6,'brass',.31);
-   trim(u,v,w-.012,d-.012,.24,0,0,'cornice',.11)
+   const base=low?.04:.24;
+   trim(u,v,w-.03,d-.03,y-.05,0,6,'brass',base+.07);
+   trim(u,v,w-.012,d-.012,y+base,0,0,'cornice',.11)
   };
+  if(mask===15){stone(x,z,1,1);return}
   if(mask===10||mask===5){
    stone(x+(mask===10?-.25:.25),z,.5,1);
    return
@@ -192,8 +212,18 @@ const fortArt=(()=>{
   for(let i=0;i<landTypes.length;i++){
    const t=landTypes[i],x=i%W+.5,z=(i/W|0)+.5,y=height(x,z);
    if(id==='fort17'&&x>=5&&x<11&&z>=4&&z<11)continue;
-   if(sky&&groundCodes[i]>0&&groundCodes[i]<15){
-    roofEdge(x,z,groundCodes[i]);continue
+   if((sky||t===1084||t===929)&&groundCodes[i]>0&&groundCodes[i]<15){
+    stoneEdge(x,z,groundCodes[i],y,t===929&&!sky);continue
+   }
+   // The solid shoulders continue the parapet alongside the stairs.
+   // Keep the jumpable lips low and the arrows on the approach clear.
+   if(!sky&&!sand&&t===940&&groundCodes[i]===38){
+    stoneEdge(x,z,15,y);continue
+   }
+   if(!sky&&!sand&&t>=936&&t<=939&&groundCodes[i]===24){
+    const side=t>=938,offset=(t===936||t===938?1:-1)*.39;
+    trim(x+(side?offset:0),z+(side?0:offset),.99,.21,y-.035,side?pi/2:0,5,'cornice',.14);
+    continue
    }
    if(sky&&groundCodes[i]===15){
     // Reserve all four pillar bases before joining adjacent wall runs.

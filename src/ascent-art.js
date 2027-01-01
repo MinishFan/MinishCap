@@ -157,7 +157,7 @@ const ascentArt=(()=>{
     // Paired pillar bases and the curved pool coping sit on the blocked
     // halves of the fountain floor. Leave the centre clear for bomb throws.
     if(t===112&&landTypes[i-1]!==112)spring.pillar(x+.5,z-.15,1.81,1.23,0,1.37);
-    if(t===977||t===976)spring.slab(x+(t===977?-.25:.25),z,.49,1,0,.32,0,'leaf');
+    if(t===977||t===976)spring.slab(x+(c===5?.25:-.25),z,.49,1,0,.32,0,'leaf');
     if(t===969)spring.slab(x,z+.25,1,.49,0,.28,0,'leaf');
     if(t===988)spring.slab(x,z,.99,.99,0,.31,3,'leaf');
     if(t===972||t===973)spring.slab(x+(t===972?.25:-.25),z-.25,.49,.49,0,.3,0,'leaf');
@@ -185,6 +185,12 @@ const ascentArt=(()=>{
     continue
    }
    if(outer&&t===983){if(!entrances.omit(i))crenelScenery.root(x,z,i);continue}
+   // The two sides of a slanted wall have opposite diagonal masks.
+   // Reuse the low corner rocks from the Wind Ruins on the solid side.
+   if((id.startsWith('cc')||id==='rockCrack')&&c>=16&&c<=19){
+    passageArt.corner(i,id==='cc14'?0x88c8de:0xd9a580);
+    continue
+   }
    if(t===374){registerSign(put('ObjSignboard',x,z,.93,1.32,.43));continue}
    if(t===1021){portalArt.stone(x,z);continue}
    if(t===118||t===112&&['cc5','cc9'].includes(id)){cavernLamp(x,z);continue}

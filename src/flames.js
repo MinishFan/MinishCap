@@ -603,6 +603,9 @@ const flames=(()=>{
    if(!shrineBlocks.includes(k))continue;
    const o=fix('block',x,z,{i,type:k},{tileType:k,oneWay:true});
    o.solid=true;o.upper=k===b;
+   // The fixed blocks over the main cart underpass stay on the deck
+   // even when Link loads on the lower path beneath them.
+   if(o.upper&&k===869)o.position.y=flameArt.height(x,z);
    o.traverse(m=>{if(m.isMesh&&m.material.emissive)shrineTint(m,k===869?0xff927d:0xffde9d,k===869?0x551529:0x704116)});
    if(k!==869){
     const save=data.blocks[room+'.'+i];

@@ -143,7 +143,8 @@ const townArt=(()=>{
   const mesh=root.children[0],pile=new T.InstancedMesh(mesh.geometry,mesh.material,byCell.size);
   pile.name='Town diggable earth';pile.receiveShadow=pile.castShadow=true;
   for(const [i,index] of byCell){
-   root.position.set(i%W+.5,-.076+.037*sin(i),Math.floor(i/W)+.5);
+   root.position.set(i%W+.5,-.076+.037*sin(i),0);
+   digPassage.fitEarth(root,i);
    root.rotation.y=(i%2)*pi;
    root.updateMatrixWorld(true);pile.setMatrixAt(index,mesh.matrixWorld)
   }
@@ -1042,6 +1043,14 @@ const townArt=(()=>{
    const shade=caveLight(),frost=a===98&&n>=16;
    const caveTiles=a===98&&new Uint16Array(raw64(r.bottom.tiles));
    const pacciTiles=id==='h98_2'&&caveTiles;
+   // The two one-way drops leave the upper walk in different directions.
+   function dropMark(x,z,west){
+    for(const v of [-.19,.19])for(const s of [-1,1]){
+     const u=x+(west?v:s*.17),b=z+(west?s*.17:v),turn=(west?0:pi/2)-s*pi/4;
+     put('ShrineBoard',u,b,.55,.024,.145,.014,turn,0x704128);
+     put('ShrineBoard',u,b,.49,.025,.085,.039,turn,0xffedb0,0xbe8747)
+    }
+   }
    for(let i=0;i<types.length;i++){
     const c=digging?groundCodes[i]:lower[i],t=types[i],x=i%W,z=i/W|0,wall=topKinds?.[i];
     if(floorHoles.has(i))continue;
@@ -1058,7 +1067,9 @@ const townArt=(()=>{
     const column=a===98&&t===112;
     const blockFloor=id==='h98_17'&&townIce.isBlock(t)||(id==='h17_2'||id==='h65_0')&&t>=873&&t<=886;
     const cracked=id==='h65_0'&&(t===871||t===872||dungeon.road?.broken?.[id+':'+i]);
-    const blocked=high?upper[i]===15:c===15&&!blockFloor&&!cracked;
+    // The lower map continues under the elevated passages as filler.
+    // Close only the walls where the upper layer actually blocks it.
+    const blocked=high||a===98&&t===784?upper[i]===15:c===15&&!blockFloor&&!cracked;
     if((blocked||id==='h65_0'&&t===784)&&!soil&&!column&&![115,118,135,153].includes(t)&&
        ![115,118].includes(wall)){
      rock[i]=1;continue
@@ -1073,10 +1084,18 @@ const townArt=(()=>{
     }else if(digging&&t===11)top('paving',x,z,x+1,z+1,0,0xedc694,2,null,light);
     else if(id==='h17_4')top('wood',x,z,x+1,z+1,0,0xffe3bf,4,null,light);
     else if(digging||a===17)top('dirt',x,z,x+1,z+1,0,digging?0xffc48d:0xf9cd89,5,null,light);
+    else if(a===98&&t===784&&!high)
+     top('altarStone',x,z,x+1,z+1,0,0x211c28,3.12,null,light);
     else if(t===786||!natural||high||t===784)
      top('altarStone',x,z,x+1,z+1,y,high?new T.Color(1.12,1.83,2.97):new T.Color(.61,1.31,2.15),3.12,null,light);
     else top('dirt',x,z,x+1,z+1,y,frost?new T.Color(.18,.75,3.54):new T.Color(.29,.82,.97),4,null,light);
-    if(column)put('StonePillar',x+.5,z+.5,.93,1.63,.93,-.03,0,0xbbfbd4);
+    if(a===98&&!high&&c>=16&&c<=19)passageArt.corner(i,frost?0x9fe5ff:0x9bb184);
+    if(column){
+     const deep=types[i-W]===1084&&lower[i-W]===3;
+     // Keep the rear half low enough to see the lane behind the shaft.
+     if(deep)put('ObjDungeonCollapseTileLv01',x+.5,z+.25,.98,.25,1.48,-.045,0,0x81b3ac);
+     put('StonePillar',x+.5,z+.5,.93,deep?1.12:1.63,.93,deep?.17:-.03,0,0xbbfbd4)
+    }
     if(t===135||t===153)put('TownLadder',x+.5,z+.5,.8,.91,1.18);
     if(a===98){
      const tile=high?topTiles?.[i]:caveTiles[i];
@@ -1090,11 +1109,7 @@ const townArt=(()=>{
       put('ObjCaveRock',x+.5+.43*cos(theta),z+.5+.41*sin(theta),.31,.11+.032*sin(4*j),.23,-.018,theta,0xacc898)
      }
      // Return drop above the socket, on the top layer of the same column.
-     for(const v of [-.19,.19])for(const s of [-1,1]){
-      const u=x+.5+s*.17,b=z-2.46+v,turn=pi/2-s*pi/4;
-      put('ShrineBoard',u,b,.55,.024,.145,.014,turn,0x704128);
-      put('ShrineBoard',u,b,.49,.025,.085,.039,turn,0xffedb0,0xbe8747)
-     }
+     dropMark(x+.5,z-2.46,false)
     }
     // Both pairs of diamond engravings have a plain floor collision.
     // Unlike the northern socket they are neither holes nor switches.
@@ -1143,13 +1158,18 @@ const townArt=(()=>{
     }
    }
    if(id==='h98_1'){
-    for(const z of [7.77,9.23]){
+    dropMark(19.65,8.5,true);
+    for(const z of [7.25,9.75]){
      for(let q=0;q<5;q++)post(19.2+.4*q,z,.38,.53,.012);
      put('ShrineBoard',20,z,1.985,.128,.372,.472,0,0xffd69a)
     }
-    skirt('rock',19,7,19,10,-.04,1.18,0x668779)
+    skirt('rock',19,7,19,10,-.04,1.18,0x668779);
+    for(let z=7;z<10;z++)dungeonLip(quad,19,z,1.18,-1,0,x=>x<19,'rock',0xc2e8c1)
    }
-   if(id==='h98_2')skirt('rock',6,4,11,4,-.04,1.18,0x668779);
+   if(id==='h98_2'){
+    skirt('rock',6,4,11,4,-.04,1.18,0x668779);
+    for(let x=6;x<11;x++)dungeonLip(quad,x,3,1.18,0,1,(u,v)=>v>=4,'rock',0xc2e8c1)
+   }
    for(const e of exits){
     if(e.shape?.startsWith('AREA_')&&!step(ix(e.x/16,e.y/16))){
      const x=e.x/16,z=e.y/16;

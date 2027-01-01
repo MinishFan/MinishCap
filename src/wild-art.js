@@ -95,11 +95,17 @@ const wildArt=(()=>{
     top('ceramic',x+.13+j,y,x+.22+j,y+.06,base+.024,border)
   }
   if(id==='ranchCave'){
-   top('earth',0,0,W,H,-.08,0x806544);
+   // The blank area southwest of the switch chamber is outside the
+   // cave. End both the sand and its backing at the enclosing rock.
+   const light=cavernLight(id);
    for(let i=0;i<landTypes.length;i++){
     const x=i%W,z=Math.floor(i/W),t=landTypes[i];
-    if(groundCodes[i]===15&&t!==115&&t!==116&&!(t>=874&&t<=881))continue;
-    top('flameSand',x,z,x+1,z+1,0,0xe6c591,5);
+    if(t===784)continue;
+    if(groundCodes[i]===15&&t!==115&&t!==116&&!(t>=874&&t<=881)){
+     top('earth',x,z,x+1,z+1,-.08,0x806544);
+     continue
+    }
+    top('flameSand',x,z,x+1,z+1,0,0xe6c591,5,null,light(x,z));
     if(t===11)passageArt.wallDust(quad,x,z,0xc28355);
     if(t===789){
      top('stone',x+.02,z+.02,x+.98,z+.98,.024,0x194765);

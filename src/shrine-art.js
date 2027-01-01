@@ -164,9 +164,14 @@ function shrineSurfaces(id,{top,skirt,quad}){
    const [dx,dz]=edges[i],n=shrineCell(x+dx,z+dz),j=(3-i+4)%4,k=(4-i)%4;
    if(n>=916&&n<=960||n===112||n>=897&&n<=915){shade[j]*=.73;shade[k]*=.73}
    else if((wet||damp)&&!water(n)&&!shallow(n)){shade[j]*=1.37;shade[k]*=1.37}
+   // Darken the foot of the raised galleries, keeping the river,
+   // stair treads and both ends of a ramp at their original brightness.
+   if(!deck&&!wet&&!damp&&!ramp&&shrineDeck(id,x+dx,z+dz)&&shrineRamp(id,x+dx+.5,z+dz+.5)===null){
+    shade[j]*=.74;shade[k]*=.74
+   }
   }
   if(shrinePassage(id,x,z)){
-   shrinePaving(quad,x,z,0,shrineFloorIds[z*W+x],false,shade,tileAt);
+   shrinePaving(quad,x,z,0,shrineFloorIds[z*W+x],false,shade.map(v=>v*.7),tileAt);
    continue
   }
   // Sink only the visible backing below the stair mesh. The two
@@ -292,7 +297,8 @@ function shrineVaultLight(cell,fort=false){
    walls[q]++;walls[q+1]++;walls[q+stride]++;walls[q+stride+1]++
   }
  }
- const jade=new T.Color().setRGB(.67,1.11,1.37),balcony=new T.Color().setRGB(.82,1.25,1.48);
+ // Let the raised limestone catch more light than the cool jade below.
+ const jade=new T.Color().setRGB(.67,1.11,1.37),balcony=new T.Color().setRGB(1.09,1.51,1.69);
  for(const mesh of land.children){
   if(!mesh.name.startsWith('Terrain '))continue;
   const {position:p,color:c}=mesh.geometry.attributes;
@@ -526,7 +532,12 @@ function buildShrineScenery(id){
   return
  }
  const busy=new Uint8Array(W*H);
+ const railMasks=new Uint8Array(raw64(terrain.top.collision));
  const {slab,pillar,wall,stairs}=shrineMasonry(true);
+ // These two gallery exits lead down to the lower walk. Other parapets
+ // with the same tile codes have no jump and must stay unmarked.
+ if(id==='d2')flameArt.dropArrow({x:12.5,z:9.16,dx:0,dz:-1,size:.87},shrineStep);
+ if(id==='d5')flameArt.dropArrow({x:8,z:15.42,dx:0,dz:1,size:.94},shrineStep);
  function classify(x,z){
   const t=shrineCell(x,z);
   if(!t)return 0;
@@ -535,7 +546,7 @@ function buildShrineScenery(id){
   if(t===953)return 3;
   if(t===956)return 4;
   if(t>=920&&t<=927)return 5;
-  if(t===938||t===939)return 6;
+  if(t===938||t===939||(t===167||t===170)&&!shrinePassage(id,x,z))return 6;
   if(t===936||t===937)return 7;
   if(t>=897&&t<=899||t===912||t===913||t===115)return 8;
   if(t>=900&&t<=911||t===914||t===915)return 9;
@@ -552,7 +563,10 @@ function buildShrineScenery(id){
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
   const t=shrineCell(x,z),cx=x+.5,cz=z+.5,index=z*W+x,n=variation(x,z);
   if(shrinePassage(id,x,z)){
-   slab(cx,cz,1,1,shrineStep-.12,.12,0,'jade')
+   slab(cx,cz,1,1,shrineStep-.12,.12,0,'jade');
+   // Lower the side rails to a woven strip directly above Link's
+   // passage. Full-height blocks would hide his head at either end.
+   if(t===167||t===170)slab(cx,cz,.995,.53,shrineStep,.1,5,'weave',pi/2)
   }
   const level=groundBase(cx,cz);
   // 942 marks the high end of each solid ramp. The underground river
@@ -576,6 +590,8 @@ function buildShrineScenery(id){
    }
   }
   if(t>=979&&t<=981)slab(cx,cz,.998,.998,level-.123,.14,t===980?3:0,'leaf');
+  // The open boss doorway retains a half-tile jamb on each side.
+  if(t===979||t===981)slab(cx+(t===979?-.25:.25),cz,.49,.995,level,.31,0,'moss');
   if(t===118){
    model('ObjDungeonStandLamp',cx,cz,.84,.83,.84);
    palaceArt.lampRim(cx,cz,level,1);
@@ -614,12 +630,9 @@ function buildShrineScenery(id){
   }
   if((t===986||t===963)&&shrineRamp(id,cx,cz)===null)pillar(cx,cz,.84,.83,level,1.16);
   if(t>=965&&t<=977||t===929){
-   const k=t===976?-.25:t===977?.25:0,l=z===5?.26:z===19?-.24:0;
-   for(const s of [-.24,.24]){
-    const vertical=k!==0;
-    const y=shrinePassage(id,x,z)?shrineStep:level;
-    pillar(cx+k+(vertical?0:s),cz+l+(vertical?s:0),.34,.34,y,.46)
-   }
+   const deck=shrineDeck(id,x,z),mask=(deck?railMasks:groundCodes)[index];
+   for(let q=0;q<4;q++)if(mask&(8>>q))
+    pillar(x+.25+(q&1)*.5,z+.25+(q>>1)*.5,.34,.34,deck?shrineStep:level,.46)
   }
   if(t===1227){
    const dir=cz<12.5?1:-1;

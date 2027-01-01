@@ -287,7 +287,7 @@ const skyArt=(()=>{
   const finish=turquoise?'jade':'lilac';
   const paint=new T.Color(...(turquoise?[.3,.73,2.52]:m===67?[.55,.61,1.78]:[.5,.51,1.82]));
   const brass=new T.Color(1.95,1.71,1.12);
-  const walls=new Set(),railings=new Set(),trim=new Set();
+  const walls=new Set(),trim=new Set();
   const flames=[];
   if(crypt)for(let i=0;i<landTypes.length;i++)if(landTypes[i]===118)flames.push([i%W,i/W|0]);
   let glaze=paint;
@@ -307,8 +307,23 @@ const skyArt=(()=>{
   }
   const wall=(x,z)=>{
    const k=type(x,z);
-   return !hidden(x,z)&&(k===427||k>=916&&k<=956&&groundCodes[z*W+x]===15||hall&&k===915)
+   // The two blast tunnels replace their centre row or column only.
+   // Keep the solid shoulders on both sides when the seal disappears.
+   return !hidden(x,z)&&(k===427||groundCodes[z*W+x]===15&&(
+    k>=916&&k<=956||m===51&&k>=209&&k<=256||crypt&&k===986)||hall&&k===915)
   };
+  // The switch alcoves, tomb and pool have L-shaped corner masks.
+  // Split only those corners into two short courses, leaving the open
+  // quarter and the path between the two torches clear.
+  function curb(x,z,c,y,rise=.29){
+   function stone(bits){
+    const p=footprint(x,z,bits);
+    slab(p.x,p.z,p.w-.018,rise-.045,p.d-.018,y-.035,'patina');
+    slab(p.x,p.z,p.w-.007,.096,p.d-.007,y+rise-.096,finish)
+   }
+   if(c===7||c===11||c===13||c===14){stone(c&12);stone(c&3)}
+   else stone(c)
+  }
   const pit=(a,b)=>hole(type(a,b));
   // Low front courses reveal the landings at 47 degrees. Group only
   // cells at one level so the bevel never connects across a door.
@@ -353,7 +368,8 @@ const skyArt=(()=>{
       lane(x,z-1)||cave&&sky.type(u,v,2)===19?.54:cave?1.15:1.42
     }
    }
-   const h=t===146||t===144?y-.54:t===963?-.01:y;
+   const flight=crypt&&(t===963||t===1118||t===1119||t===1281||t===1282);
+   const h=t===146||t===144?y-.54:flight?-.01:y;
    if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,cornerShade(x,z,wall).map(a=>a*1.34));
    else if(cave){
     const col=m===50?0xb2dea6:m===52?0x96e8e2:hall&&t===157?new T.Color(.84,1.04,1.74):0xe9bc93;
@@ -365,7 +381,7 @@ const skyArt=(()=>{
     if(!hall)for(const [dx,dz] of directions)if(outside(x+dx,z+dz))
      dungeonLip(quad,x,z,h,dx,dz,outside,'rock',0xbc8c75,-2.36);
    }else{
-    const shade=deck?1.88:edge?.58:t===786?1.26:1.05;
+    const shade=deck?2.16:edge?.58:t===786?1.26:1.05;
     // The amber edge catches the light from fixed flame bowls, distinct
     // from the four unlit puzzle torches and the clone pads.
     let warmth=0;
@@ -378,10 +394,12 @@ const skyArt=(()=>{
      if(k===112){
       cap(u,v,.91,.51,h,shades.sea);
       put('ObjPedestal',u,v,.79,.087,.79,h+.528,0,shades.gold,0x563515)
-     }else if(k===916&&z===1){
+     }else if(z===1&&(k===916||k===921||k===923)){
       course(u,v,1,0,h,.67,finish);
       if(x===17)put('SanctuaryEagle',u,v,1.31,1.07,.72,h+.615,0,shades.gold,0x74431b)
      }
+     else if(k===1195||k===1196||k===1197||k===1205||k===1206||k===1279||k===1280)
+      curb(x,z,sky.code(u,v,2),h,.21);
      else if(k===938||k===939)course(u,v,1,pi/2,h,.30,finish,.88)
     }
    }
@@ -392,8 +410,12 @@ const skyArt=(()=>{
      if(!edge)dungeonLip(quad,x,z,h,dx,dz,pit,'shrineStone',brass)
     }
     if(t>=897&&t<=915)trim.add(i);
-    if(t>=966&&t<=977)railings.add(i)
+    if(t===871)put('ObjSquareBlock',u,v,.97,.63,.97,.01,0,0xcebba8)
    }
+   if(crypt&&(t>=966&&t<=977||t===1198||t===1279||t===1280)||
+      (crypt||m===52)&&(t===1243||t===1248)||
+      (crypt||m===41)&&t===1084)curb(x,z,c,y);
+   if(m===41&&(t>=969&&t<=977||t===988||t===1226))curb(x,z,c,y,.21);
    if(hall&&t===112){
     // The blocked tile behind the descending stair is its back wall.
     slab(u,v,1,1.04,1,y-.06,'shale');
@@ -456,7 +478,6 @@ const skyArt=(()=>{
     put('ObjCaveRock',x-w/2+inset,z,.93,0,0,-.045,0,0xffd4a0)
    }else course(x,z,w,turn,0,.48,finish,.65)
   });
-  courses(railings,(x,z,w,turn)=>slab(x,z,w,.19,.28,0,finish,turn));
   if(houseRoom)house(id,{top});
   if(crypt&&[0,1,4].includes(n)){
    // The existing red carpets set the processional axis. Use the same
@@ -470,6 +491,7 @@ const skyArt=(()=>{
    // Keep the open halves on both sides of Gustaf's stairs. Only the
    // outer quarters of the top row carry the ends of the balustrades.
    for(const side of [-1,1]){
+    slab(17.5+side*1.25,7.25,.5,shrineStep,.5,-.03,finish);
     course(17.5+side*1.25,8.25,1.48,pi/2,0,.49,finish,.481)
    }
   }
@@ -638,6 +660,9 @@ const skyArt=(()=>{
    if(dig&&t===11&&z>=38)top('paving',x,z,x+1,z+1,y,0xedc694,2);
    else if(dig){
     const cliff=(a,b)=>{const k=type(a,b);return k===427||k>=428&&k<=431};
+    // Soil carries its own removable lip. Stone banks retain theirs.
+    if(t===754&&(cliff(x,z+1)||type(x,z+1)===112))
+     put('ObjCaveRock',u,z+.75,.98,.44,.49,y-.058,i%2*pi,0xe6b583);
     top('earth',x,z,x+1,z+1,y,0xffc991,4,null,cornerShade(x,z,cliff).map(s=>s*1.86))
    }
    else{

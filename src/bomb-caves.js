@@ -354,14 +354,7 @@ const bombCaves=(()=>{
   }
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){
    const i=z*W+x,t=landTypes[i];
-   if(t===784)continue;
-   if([432,434,959,960].includes(t)){
-    // Only the occupied half of an outer diagonal meets the cavern.
-    const corners=[[x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z]];
-    corners.splice([0,3,1,2][groundCodes[i]-16],1);corners.push(corners[0]);
-    quad('earth',...corners,corners.flatMap(([u,,v])=>[u/4,v/4]),0xdbaf7c);
-    continue
-   }
+   if(t===784||passageArt.outerCorner(quad,i,0xdbaf7c))continue;
    if(water(t)){
     const depth=[pool(x,z),pool(x,z+1),pool(x+1,z+1),pool(x+1,z)];
     top('shallows',x,z,x+1,z+1,-.027,0x68ecff,3,null,glow(x,z).map((a,k)=>a*depth[k]));
@@ -401,7 +394,9 @@ const bombCaves=(()=>{
      shrineFire(active,x,h+.35,z+.04,.77)
     }else if(i%4===0)roadModel('ShrineIvy',x,z,.91,.32,.78,h-.19,a,spring?0x9dfff0:0xcfe095)
    }else if(c>=16&&c<=19){
-    cavernWallRock('ObjCaveRock',x+(c%2?-.23:.23),z+(c<18?.23:-.23),.78,.53,.74,-.08,a,0xb07c60)
+    passageArt.corner(i,0xb07c60)
+   }else if(t===1279||t===1280){
+    passageArt.curb(i,0x5691a5)
    }else if(t===1346)roadModel('ObjCaveRock',x,z+.27,.86,.37,.49,-.07,0,0xcca778);
    else if(t===1345&&i%2===0)roadModel('LAGrassSingle',x,z-.32,.45,.32,.25,-.06,a,0xaec580)
   }

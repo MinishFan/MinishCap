@@ -58,6 +58,9 @@ const flameArt=(()=>{
    const v=topAt(i),m=plate[i]?tiles2[i]:tiles1[i];
    gaps[i]=flames.passage(x+.5,z+.5)||v===157||v===961||
     (v>=123&&v<=126)||[917,918,919,950,984,985,979,980,981].includes(v);
+   // Only the north side in f22 owns a breakable actor. Keep the
+   // opposite face solid until that same seam has been blasted open.
+   if(id==='f21'&&(v===210||v===214)&&!flames.state().walls[52])gaps[i]=0;
    // The flanks of a bombable doorway stay solid after its centre opens.
    wall[i]=!gaps[i]&&(walls.has(v)||v>=171&&v<=240)||
      id==='f18'&&t===982&&(b===979||b===981);
@@ -204,7 +207,11 @@ const flameArt=(()=>{
    const outer=plate[i]||v===19;
    const shade=(u,r)=>{
     const j=r*W+u,corner=wall[j]||wall[j-1]||wall[j-W]||wall[j-W-1];
-    return (corner?.52:1)*(.99+.12*cos(u*1.6+r)+.125*sin(r*.93+u*.53))*
+    // Let the top of a ledge catch the light while the lower route
+    // beside it stays in shadow. Preserve the inlaid plates and arena.
+    const terrace=plate[j]||plate[j-1]||plate[j-W]||plate[j-W-1];
+    const light=boss||pattern?1:plate[i]?1.19:terrace?.74:1;
+    return light*(corner?.52:1)*(.99+.12*cos(u*1.6+r)+.125*sin(r*.93+u*.53))*
        (pattern?4.3:outer?1.55:4.7)
    };
    const tone=pattern?0xffde99:outer?0xffefbb:0xffb981;
@@ -372,6 +379,12 @@ const flameArt=(()=>{
   if(end)put('ObjDungeonCollapseTileLv08',x,z,1.02,.16,1.02,y-.09,0,0xffdfb9,0x321f10);
   if((bypass(i)||v===862||v===863)&&i%2===0)for(const s of [-1,1])
     post(x+s*.33*dz,z+s*.33*dx,-.31,.27,y+.34);
+  // The long lava crossing has a solid upper edge on each side of
+  // the track. Fit low timbers outside the sleepers, clear of the cart.
+  if(bypass(i))for(const s of [-1,1]){
+   if(upper[i+s*W]!==(s<0?936:937))continue;
+   wood(x,z+s*.57,y+.018,1.005,0,.146,0xdf9a5c,.136)
+  }
   for(const h of [-.333,0,.333])tie(x+h*dx,z+h*dz,theta+pi/2);
   for(const s of [-1,1])strip(x+s*.265*dz,z+s*.265*dx,theta,1.003)
  }
