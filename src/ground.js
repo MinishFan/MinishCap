@@ -249,6 +249,33 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   }
   pools.clear()
  }
+ // Large fields emit contiguous rows of triangles per material. Clip only
+ // the leading and trailing blocks, retaining one draw per pass and the
+ // original ordering of blended surfaces. Bounds include the full relief.
+ const clipMatrix=new T.Matrix4(),frustum=new T.Frustum();
+ function clipRows(mesh){
+  const geo=mesh.geometry,indices=geo.index.array,position=geo.attributes.position;
+  const stride=128*3,blocks=[],point=new V();
+  for(let i=0;i<indices.length;i+=stride){
+   const box=new T.Box3(),end=Math.min(i+stride,indices.length);
+   for(let j=i;j<end;j++)box.expandByPoint(point.fromBufferAttribute(position,indices[j]));
+   blocks.push(box.expandByScalar(.01))
+  }
+  function clip(view){
+   clipMatrix.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse).multiply(mesh.matrixWorld);
+   frustum.setFromProjectionMatrix(clipMatrix);
+   let first=0,end=blocks.length;
+   while(first<end&&!frustum.intersectsBox(blocks[first]))first++;
+   while(end>first&&!frustum.intersectsBox(blocks[end-1]))end--;
+   const start=Math.min(first*stride,indices.length);
+   geo.setDrawRange(start,Math.min(end*stride,indices.length)-start)
+  }
+  // The sun sees a different part of the map, including off-screen casters.
+  // Restore the entire mesh after each pass for hit tests and later views.
+  mesh.onBeforeRender=(_,scene,view)=>clip(view);
+  mesh.onBeforeShadow=(_,object,view,shadowView)=>clip(shadowView);
+  mesh.onAfterRender=mesh.onAfterShadow=()=>geo.setDrawRange(0,Infinity)
+ }
  function finish(){
   if(windCrest)crestBed(windCrest);
   if(pools.size)finishPools();
@@ -319,6 +346,8 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    }
    if(style==='caustic'){
     water=map;mat.transparent=true;mat.opacity=.34;mat.blending=T.AdditiveBlending;mat.depthWrite=false;
+    // Additive ripples do not need a separate back-face pass.
+    mat.forceSinglePass=true;
     if(b.shore){
      mat.defines.USE_UV='';
      geo.setAttribute('shore',new T.Float32BufferAttribute(b.shore,1));
@@ -330,7 +359,9 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    const o=new T.Mesh(geo,mat);o.name='Terrain '+style;o.receiveShadow=true;
    if(b.roadOrder)o.renderOrder=b.roadOrder;
    if(style==='flameMagma'){magma=map;flameArt.lavaMesh(o)}
-   o.castShadow=style==='rock'||style==='masonry';land.add(o);meshes.push(o)
+   o.castShadow=style==='rock'||style==='masonry';
+   if(b.i.length>=2048*3&&(land.userData.daylight||room==='crenel'||room==='h10_0'))clipRows(o);
+   land.add(o);meshes.push(o)
   }
   batches.clear()
  }

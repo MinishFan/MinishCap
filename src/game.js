@@ -265,12 +265,22 @@ function hud(){
  refreshTask();
  $('swing').hidden=!shield&&!blade;$('swing').innerHTML=gameControls.tag(' ')+' '+(blade?'Slash':'Shield')
 }
+let canvasWidth=0,canvasHeight=0,canvasRatio=0;
 function resize(){
  let ratio=innerWidth/innerHeight,w=Math.max(11.5,Math.min(23,12.1*ratio));
  if(small)w=Math.min(W+3,Math.max(11.5,ratio*10.8));
  let h=w/ratio;
  camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;
- camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)
+ camera.updateProjectionMatrix();
+ // Rooms change the projection, but the WebGL drawing buffer only
+ // needs to be reallocated when the viewport or pixel density changes.
+ const density=Math.min(1.5,devicePixelRatio);
+ if(canvasRatio!==density){
+  renderer.setPixelRatio(density);canvasRatio=density
+ }
+ if(canvasWidth!==innerWidth||canvasHeight!==innerHeight){
+  renderer.setSize(innerWidth,innerHeight);canvasWidth=innerWidth;canvasHeight=innerHeight
+ }
 }
 window.onresize=()=>{runReplay.record('viewport',innerWidth,innerHeight);resize()};
 function distance(o){return hypot(hero.position.x-o.x,hero.position.z-o.z)}
@@ -984,9 +994,12 @@ function showActions(actions,lifting){
  }
  group.style.left=x+'px';group.style.top=Math.max(h+8,Math.min(innerHeight-64,y))+'px'
 }
-function prompts(){
- const portal=!sequence&&resizePoint(),resizeLabel=tiny?'Grow':'Shrink';
+function prompts(present=true){
+ // Keep partner selection and cutscene cancellation synchronous. During
+ // catch-up only the last step needs DOM layout and projected prompts.
  townFusion.tick();
+ if(!present&&!sequence)return;
+ const portal=!sequence&&resizePoint(),resizeLabel=tiny?'Grow':'Shrink';
  $('location').hidden=windCap.active||!!aim?.hideLocation||room==='court'&&!!sequence;
  $('controls').hidden=!!sequence;
  updateQuestVisibility();
@@ -1065,16 +1078,16 @@ function interact(){
  face(hero,near);if(!ascent.here()||near.animation)face(near,hero);
  if(near===zelda&&stage===11)begin(raffle());else begin(near.userData.talk())
 }
-function tick(dt){
+function tick(dt,present=true){
  if(gameplayPaused())return;
- if(!runReplay.recording)return simulate(dt);
+ if(!runReplay.recording)return simulate(dt,present);
  runReplay.step();
- try{simulate(dt)}finally{runReplay.endStep()}
+ try{simulate(dt,present)}finally{runReplay.endStep()}
 }
 function gameplayPaused(){
  return demoScreen.active||!$('shade').hidden||$('introDialog')?.open
 }
-function simulate(dt){
+function simulate(dt,present){
  if(typeof goronRooms!=='undefined')goronRooms.clock?.(dt);
  if(!sequence&&typeof townRent!=='undefined')townRent.tick(dt);
  if(!sequence)townCucco.tick(dt);
@@ -1117,7 +1130,7 @@ function simulate(dt){
  focus.lerp(look,1-Math.exp(-7*cameraDt));
  camera.position.copy(focus).add(viewOffset);camera.lookAt(focus);camera.updateMatrixWorld();
  daylight.follow(focus);
- $('flash').style.opacity=flash*2;prompts()
+ $('flash').style.opacity=flash*2;prompts(present)
 }
 // Sample controls once per display frame. Run accelerated play in whole
 // simulation steps so a fast frame still tests each trigger and collision.
@@ -1128,17 +1141,36 @@ function advanceGame(dt,wall=dt){
  const count=Math.floor(speedRemainder+1e-8);
  speedRemainder=Math.max(0,speedRemainder-count);
  runReplay.timeFrame(wall,count);
- for(let i=0;i<count;i++)tick(1/60);
+ for(let i=0;i<count;i++)tick(1/60,i===count-1);
  runReplay.showTime()
 }
 window.addEventListener('visibilitychange',()=>{last=null;speedRemainder=0});
+// ?fps=1 replaces the area title's ornament on the device being tested.
+// Measure display frames against real time, independently of game speed.
+function frameMeter(){
+ const label=$('location').querySelector('.trim');
+ let start=null,frames=0,area;
+ return ms=>{
+  if(ms===null||area!==room||start===null){
+   start=ms;frames=0;area=room;
+   if(label.textContent!=='✦')label.textContent='✦';
+   return
+  }
+  frames++;
+  if(ms-start<1000)return;
+  label.textContent=(1000*frames/(ms-start)).toFixed(1)+' FPS';
+  start=ms;frames=0
+ }
+}
+const measureFrames=location.search&&new URLSearchParams(location.search).get('fps')==='1'?frameMeter():null;
 function frame(ms){
  if(testing&&['#controls','#road','#return','#jars','#heart-refill','#castle-road','#rooms','#outside','#actions','#cast','#shrines','#shrinebag','#shrinemap'].includes(location.hash))return;
- if(runReplay.watching){runReplay.poll();requestAnimationFrame(frame);return}
+ if(runReplay.watching){measureFrames?.(null);runReplay.poll();requestAnimationFrame(frame);return}
  const wall=last===null?0:Math.max(0,(ms-last)/1000);last=ms;
  gameControls.poll(ms);
  if(wall&&last!==null)advanceGame(Math.min(.066,wall),wall);
  if(!$('introDialog')?.open)daylight.render();
+ if(measureFrames)measureFrames(!wall||gameplayPaused()||document.hidden?null:ms);
  requestAnimationFrame(frame)
 }
 function journal(){

@@ -91,6 +91,7 @@ const cutInstances=new Map();
 // A canopy or building between the camera and Link stays opaque.
 function packScenery(){
  const batches=new Map();
+ const open=(land.userData.daylight||room==='crenel'||room==='h10_0')&&(W>24||H>24);
  for(const o of active.children)if(!o.userData.bridge)o.position.y+=groundBase(o.position.x,o.position.z);
  active.updateMatrixWorld(true);
  cutInstances.clear();
@@ -108,6 +109,9 @@ function packScenery(){
  function add(entries){
   const first=entries[0].o;
   const inst=new T.InstancedMesh(first.geometry,first.material,entries.length);
+  // The baked matrices already include the full room transform. Only
+  // individual instances change when grass is cut or a barrier opens.
+  inst.matrixAutoUpdate=false;
   inst.name=first.name;
   inst.castShadow=first.castShadow;inst.receiveShadow=first.receiveShadow;
   entries.forEach(({o,index},i)=>{
@@ -118,14 +122,49 @@ function packScenery(){
   });
   active.add(inst)
  }
- for(const entries of batches.values()){
-  if(entries.length<25){add(entries);continue}
-  const cells=new Map();
-  for(const entry of entries){
-   if(!cells.has(entry.cell))cells.set(entry.cell,[]);
-   cells.get(entry.cell).push(entry)
+ // Keep dense, expensive groups local without turning a short run of
+ // inexpensive fence posts into many draws. Split once at room load, then
+ // let each camera (including the shadow camera) cull its own batches.
+ function partition(entries,triangles){
+  if(entries.length<2)return add(entries);
+  let x=Infinity,z=Infinity,X=-Infinity,Z=-Infinity;
+  for(const {o} of entries){
+   const m=o.matrixWorld.elements;
+   x=Math.min(x,m[12]);X=Math.max(X,m[12]);
+   z=Math.min(z,m[14]);Z=Math.max(Z,m[14])
   }
-  for(const cell of cells.values())add(cell)
+  const span=Math.max(X-x,Z-z);
+  // Keep tiny clusters intact. Between six tiles and one wide viewport,
+  // only split when the extra draw can cull enough triangles to pay off.
+  if(!Number.isFinite(span)||span<=6||span<=24&&span*triangles*entries.length<=44000)return add(entries);
+  const across=X-x>Z-z,axis=across?12:14,mid=across?(x+X)/2:(z+Z)/2;
+  const a=[],b=[];
+  for(const entry of entries)(entry.o.matrixWorld.elements[axis]<mid?a:b).push(entry);
+  partition(a,triangles);partition(b,triangles)
+ }
+ for(const entries of batches.values()){
+  const first=entries[0].o;
+  const split=open&&!first.material.transparent&&entries.length>1&&entries.every(({o})=>
+   o.castShadow===first.castShadow&&o.receiveShadow===first.receiveShadow);
+  if(!split&&entries.length<25){add(entries);continue}
+  if(!split||entries.some(e=>e.index!=null)){
+   const cells=new Map();
+   for(const entry of entries){
+    const key=entries.length<25?'':entry.cell;
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push(entry)
+   }
+   // A swing can hit several plants. Preserve the old tile iteration
+   // order for drops and replays even when render batches change.
+   for(const cell of cells.values()){
+    if(!split)add(cell);
+    else for(const {index} of cell)if(index!=null&&!cutInstances.has(index))cutInstances.set(index,[])
+   }
+  }
+  if(split){
+   const g=first.geometry;
+   partition(entries,(g.index?.count||g.attributes.position.count)/3)
+  }
  }
 }
 function removeCuttable(index){

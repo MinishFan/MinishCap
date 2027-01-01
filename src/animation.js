@@ -217,14 +217,17 @@ function sampleJoints(bones,clip,frame,blend,first){
  for(let i=first;i<bones.length;i++){
   const bone=bones[i],j=i*3;
   const s=offset[j]+vary[j]*f*3,q=offset[j+1]+vary[j+1]*f*4,p=offset[j+2]+vary[j+2]*f*3;
+  // Whole frames use just the current key. Recheck the live rotation
+  // even on constant tracks since gestures can override individual bones.
   tempVec.fromArray(values,s);
-  if(vary[j])tempVec.lerp(tempEnd.fromArray(values,s+3),t);
+  if(t&&vary[j])tempVec.lerp(tempEnd.fromArray(values,s+3),t);
   bone.scale.lerp(tempVec,blend);
   tempQuat.fromArray(values,q);
-  if(vary[j+1])tempQuat.slerp(tempRot.fromArray(values,q+4),t);
-  bone.quaternion.slerp(tempQuat,blend);
+  if(t&&vary[j+1])tempQuat.slerp(tempRot.fromArray(values,q+4),t);
+  // A redundant copy also recalculates the bone's Euler angles in Three.
+  if(blend!==1||!bone.quaternion.equals(tempQuat))bone.quaternion.slerp(tempQuat,blend);
   tempVec.fromArray(values,p);
-  if(vary[j+2])tempVec.lerp(tempEnd.fromArray(values,p+3),t);
+  if(t&&vary[j+2])tempVec.lerp(tempEnd.fromArray(values,p+3),t);
   bone.position.lerp(tempVec,blend)
  }
 }

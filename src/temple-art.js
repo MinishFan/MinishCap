@@ -2,7 +2,7 @@
 // A single surface batch per material. The US backgrounds are comparison
 // images only. The visible borders come from the same grids as movement.
 const templeArt=(()=>{
- let lamp,veil,water,number;
+ let lamp,lampLight,veil,water,number;
  // Mirror the central, frost-covered region of the extracted LA ice face.
  const iceUV=(x,z)=>[.044+.022*abs(x%8-4),.803+.025*abs(z%10-5)];
  const R=templeROM;
@@ -74,7 +74,7 @@ const templeArt=(()=>{
   if(veil){veil.material.dispose();veil.geometry.dispose()}
   if(water){water.material.dispose();water.geometry.dispose()}
   if(lamp||number!==undefined)shrineEffects.length=0;
-  number=undefined;veil=lamp=water=null
+  number=undefined;veil=lamp=lampLight=water=null
  }
  function build({top,put,skirt,quad}){
   const n=terrain.no,hi=new Uint16Array(raw64(terrain.top.types)),masks=new Uint8Array(raw64(terrain.top.collision));
@@ -266,14 +266,23 @@ const templeArt=(()=>{
  }
  function lantern(){
   if(!temple.state().lantern||!temple.state().lit||flippers.swimming||!hero.visible){
-   if(lamp)lamp.visible=false;
+   // Hiding the whole lamp during a hit or dive would remove a light
+   // from the scene and recompile every lit terrain and prop shader.
+   // Keep the same light count until room exit, with no light emitted.
+   if(lamp?.visible){
+    lamp.visible=false;
+    lampLight.intensity=0;
+    active.add(lampLight)
+   }
    return
   }
   if(!lamp){
    lamp=group(active);lamp.name='Flame Lantern';
    shrineModel('FlameLantern',lamp,0,0,.37,.53,.37,0,0,0xffd184,0x5a2103);
    shrineFire(lamp,0,.33,0,.54);
-   const light=new T.PointLight(0xffaf42,2.7,4.45);light.position.y=.6;lamp.add(light)
+   lampLight=new T.PointLight(0xffaf42,2.7,4.45);lampLight.position.y=.6;lamp.add(lampLight)
+  }else if(!lamp.visible){
+   lamp.add(lampLight);lampLight.intensity=2.7
   }
   const p=hero.position,a=hero.rotation.y;
   lamp.visible=true;lamp.rotation.y=a;

@@ -93,7 +93,20 @@ const daylight=(()=>{
     gl_FragColor=vec4(c,1.);
    }`
  });
- const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);
+ // The centre 55% has exactly zero blur and haze. Leave its resolved
+ // pixels in place. Both strips still sample the full frame, including
+ // across the inner edge. Extend slightly past the smoothstep boundary.
+ const strips=new T.BufferGeometry();
+ strips.setAttribute('position',new T.Float32BufferAttribute([
+  -1,-1,0,1,-1,0,-1,-.54,0,1,-.54,0,
+  -1,.54,0,1,.54,0,-1,1,0,1,1,0
+ ],3));
+ strips.setAttribute('uv',new T.Float32BufferAttribute([
+  0,0,1,0,0,.23,1,.23,
+  0,.77,1,.77,0,1,1,1
+ ],2));
+ strips.setIndex([0,1,2,2,1,3,4,5,6,6,5,7]);
+ const quad=new T.Mesh(strips,material);
  quad.frustumCulled=false;screen.add(quad);
  function render(){
   renderer.render(scene,camera);
@@ -111,7 +124,9 @@ const daylight=(()=>{
   projected.y+=.8*hero.scale.y;
   uniforms.playerY.value=.5+.5*projected.project(camera).y;
   renderer.copyFramebufferToTexture(frame);
-  renderer.render(screen,lens)
+  const clear=renderer.autoClear;
+  renderer.autoClear=false;
+  try{renderer.render(screen,lens)}finally{renderer.autoClear=clear}
  }
  return {prop,terrain,follow,render}
 })();

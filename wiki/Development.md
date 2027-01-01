@@ -14,6 +14,8 @@
 
 [Terrain edges](TerrainEdges.md) covers path blending, rounded hills and drops, platform rims and the comparison across 540 playable rooms.
 
+[Outdoor performance](Performance.md) compares desktop and mobile emulation frame rates, explains the in-game FPS counter and records checks for missing terrain and shadows.
+
 [Hyrule Castle walls and entrances](Castle.md#castle-walls-and-entrances) covers the original drawbridge, garden, royal rooms and cellar, including the return visit.
 
 [Dark Hyrule Castle walls](DarkArt.md#wall-visibility) covers the prison passage, basement stairs, grates, towers and sanctuary doorway, with checks against both USA collision layers.
