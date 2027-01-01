@@ -147,6 +147,10 @@ const wildArt=(()=>{
   const wall=(x,z,w,h,turn=0)=>finishHomeWall(put('HomeWall',x,z,w,h,.49,-.05,turn,color));
   const sill=(a,b)=>wall((a+b)/2,front,b-a,.48,pi);
   wall((left+right)/2,back,right-left,high);
+  rail(left,1.77,right,1.77,.12,.43);
+  // Carry the boards into the side transfer. The west doorway of the
+  // stable and the east doorways of the shop and ranch are a tile wide.
+  for(const z of [4.76,6.24])rail(east?0:right,z,east?left:W,z,.09,.43);
   for(const x of [left,right]){
    const span=(a,b)=>wall(x,(a+b)/2,b-a,1.17,x===left?pi/2:-pi/2);
    if(x===(east?left:right)){
@@ -165,14 +169,49 @@ const wildArt=(()=>{
    }else{
     sill(left,v-.4);sill(v+.4,x-.82);sill(x+.82,right)
    }
-   for(const n of [-1,1])post(x+n*.82,8.43,1.16,.41);
+   for(const n of [-1,1]){
+    post(x+n*.82,8.43,1.16,.41);
+    rail(x+n*.74,8.43,x+n*.74,H,.11,.44)
+   }
    put('PanelUpstairs',x,8.87,1.55,.09,1.79,-.025);
    put('ObjCaveRock',v,8.51,.94,.18,.67,-.03,0,0x291e21)
   }
   if(!east){
-   const z=shop?46/16:6,width=shop?1.35:1;
-   put('ObjBigPot',3,z,width,1.11,width,0,0,0x68979a);
+   const z=shop?3:6;
+   put('ObjBigPot',3,z,1,1.11,1,0,0,0x68979a);
    put('LAGrassSingle',3,z,.72,.28,.7,1.01,0,0x99ff66)
+  }
+ }
+ // The leather and paper are thin overlays. A rolled edge marks where
+ // the work surface actually ends without adding any walking height.
+ function benchEdges(){
+  const roll=(x,z,u,v)=>rail(x,z,u,v,.078,.43);
+  const closed=groundCodes[5*W+4]===15;
+  if(closed){
+   roll(3.96,5.75,7.24,5.75);roll(12.76,5.75,16.51,5.75)
+  }
+  else{
+   roll(3.8,4.76,7.24,4.76);roll(12.76,4.76,15.46,4.76);
+   roll(15.46,4.76,16.7,5.99)
+  }
+  roll(3.76,closed?5.76:4.76,3.76,9.76);
+  roll(3.76,9.76,2.25,9.76);roll(2.26,9.76,2.26,13.47);
+  roll(.76,14,.76,17.22);
+  roll(16.74,5.92,16.74,7);roll(17.23,7,17.23,9);
+  roll(16.74,9,16.74,10.76);roll(16.74,10.76,19.24,10.76);
+  roll(19.24,10.76,19.24,17.22);
+  for(const x of [16.74,18.26])roll(x,16.54,x,H);
+  if(closed)roll(16.55,16.25,18.45,16.25);
+  // Pegged shoe trays follow the same active pairs as the quest. Never
+  // leave the outline of a removed pair across the helpers' route.
+  for(const e of wildROM.entities.shoeBench)if(e.kind==='object'&&e.subtype===124){
+   const x=e.x/16,z=e.y/16;
+   if(!bootsQuest.benchBlocked(x,z))continue;
+   const w=(e.type?3:3.25)-.23,d=(e.type?1:2)-.23;
+   for(const s of [-1,1]){
+    roll(x-w,z+s*d,x+w,z+s*d);
+    roll(x+s*w,z-d,x+s*w,z+d)
+   }
   }
  }
  function indoors(id){
@@ -197,7 +236,8 @@ const wildArt=(()=>{
    return
   }
   if(id==='shoeBench'){
-   for(const [x,z,r] of [[1.63,7.24,1.4],[2.25,10.43,1.18],[1.04,14.23,.25]])
+   benchEdges();
+   for(const [x,z,r] of [[1.63,7.24,1.4],[1.48,10.43,1.18],[1.03,12.76,.25]])
     put('ItemPegasusBoots',x,z,2.19,1.34,1.85,.029,r,z>12?0x89b0ca:0xf9a459);
    for(const z of [5.06,7.19,9.34]){
     post(17.91,z,1.09,1.4);
@@ -210,7 +250,7 @@ const wildArt=(()=>{
    put('TownEnvelope',3.04,8.84,.93,.057,.59,.22,-.15);
    // The edge of the workbench stops on the two blocked quarters
    // beside the ladder. Keep the centre slot and helpers unobstructed.
-   rail(.4,17.1,16.67,17.1,.09,.24);rail(18.33,17.1,19.65,17.1,.09,.24);
+   rail(.4,17.23,16.67,17.23,.09,.43);rail(18.33,17.23,19.65,17.23,.09,.43);
    for(const x of [16.67,18.33])shadeCavernWall(post(x,17.1,.36,.29));
    put('PanelDownstairs',17.5,18.48,1.43,.16,2.8,.019);return
   }
@@ -234,6 +274,11 @@ const wildArt=(()=>{
    put('MarketTable',5.5,4.5,1.94,.84,.96);
    if(townFusion.done(20))put('MarketTable',9.5,4.5,1.94,.84,.96);
    put('WaterBottle',5.5,4.5,.64,.78,.68,.84);
+   for(const s of [-1,1]){
+    rail(7.5+s*.75,8.23,7.5+s*.75,H,.12,.46);
+    rail(7.5+s*2.59,8.32,7.5+s*4.62,6.29,.15,.51);
+    rail(7.5+s*2.61,1.66,7.5+s*4.62,3.67,.16,.51)
+   }
    put('PanelUpstairs',7.5,8.7,1.45,.07,2,-.01);return
   }
   frame(id);
@@ -248,6 +293,9 @@ const wildArt=(()=>{
    put('WorkshopTools',4.49,4.28,.8,.71,.67,.77,pi/2);
    put('TownBook',4.53,5.48,.57,.19,.68,.77,-.32);
    put('Drawer',4.82,2.56,.34,.81,1.44);
+   // The resizing pot deposits tiny Link under the left display.
+   // Keep the landing clear and mark the solid foot below it.
+   rail(4.24,3.02,4.24,3.42,.14,.42);
    put('MarketTable',8.5,4,3.99,.77,1,0,-pi/2);
    for(const z of [2.67,3.9,5.13]){
     put('ItemPegasusBoots',8.5,z,.55,.68,.8,.776,-.24)
@@ -256,14 +304,18 @@ const wildArt=(()=>{
    // below them and the south edge beside the fixed ladder at y=91.
    put('MarketTable',6.5,5.08,2.99,.77,.94);
    put('ObjBook',5.49,5.1,.76,.15,.58,.78,.24);
+   rail(4.98,5.76,6.94,5.76,.11,.43);
+   rail(7.56,5.76,8,5.76,.11,.43);
    put('PanelUpstairs',7.25,5.69,.61,.49,.62);
   }else if(id==='ranchHouse'){
    for(const x of [3,6])put('ObjBed',x,3.25,1.96,.97,2.48);
    for(const x of indoorFurniture.cabinets[id])put('HomeShelf',x/16,2.5,1.46,1.18,.92);
    put('PotFlowers',7.75,2.5,.72,.59,.65,1.18)
   }else{
-   for(let i=0;i<5;i++)post(8.5+i,5.55,.69,.37);
-   rail(8.5,5.55,12.5,5.55,.45);
+   // Only the south half of the stable's fence row is solid.
+   for(let i=0;i<5;i++)shadeCavernWall(post(8.5+i,5.75,.71,.42));
+   rail(8.06,5.75,12.94,5.75,.47,.16);
+   rail(8.06,5.75,12.94,5.75,.13,.36);
    // Match the milk and feed stores to the stable's seven object records.
    // The open aisle in front stays clear for Talon and the cow.
    for(const e of wildROM.entities[id])if(e.kind==='object'&&e.subtype===77){

@@ -166,8 +166,16 @@ const skyArt=(()=>{
     for(const side of [-1,1])put('StoneWall',x+w*.5+side*(w*.5+.086),z+.5,.199,.86,1.21,y-.68,0,shades.pale);
     put('StoneWall',x+w*.5,z-.054,w+.31,.88,.18,y-.69,0,shades.pale);
    }
+   const tower=terrain.area===48;
    put(down?'PanelDownstairs':'PanelUpstairs',x+w*.5,z+.5,w+.015,.72,1.09,
-     y-(down?.61:.075),0,0xffddb4,down?0x582e12:0);
+     y-(down?.61:.075),0,tower?(down?0xa9d0ef:0xffe6b1):0xffddb4,
+     tower?(down?0x12223b:0x633e10):down?0x582e12:0);
+   if(tower){
+    // Warm rising treads, a cool recess and a brass lip flush with
+    // the landing. Both side returns stay outside the transfer tile.
+    slab(x+.5,z+1.106,.99,.063,.149,y-.038,down?'cloud':'honey');
+    for(const side of [-1,1])slab(x+.5+side*.573,z+.97,.14,.12,.19,y+.038,'bronze')
+   }
   }else if(t===135||t===963){
    if(type(x,z-1)===t||type(x-1,z)===t)return;
    let d=1,w=1;
@@ -230,12 +238,18 @@ const skyArt=(()=>{
   for(const e of skyROM.entities[id])if(e.kind==='object'&&e.subtype===77){
    const x=e.x/16,z=e.y/16;
    if(e.type===1)put('HomeSeat',x,z,.88,.57,.88);
-   else put('HomeShelf',x,z,e.width/16-.013,.83,e.height/16-.03)
+   // The reception shelves hang above a walkable strip. Keep the
+   // width and horizontal anchors of both halves against the wall.
+   else put('HomeShelf',x,z-e.height/32+.128,e.width/16-.013,.68,.32,1.15)
   }
   if(hut){
    rug(top,4,2,4,3,0xfa9945);bed(3,3);table(6,3,2,1.9);chair(7.5,3);
    fire(10.5);chair(11,4.52);lamp(12.5,4.5,0);
-   put('Drawer',11.52,5.63,2.96,1.02,1.03);put('TownBook',12.22,5.65,.7,.14,.56,1.049);
+   // The cabinet starts halfway across column 10. Only its low
+   // plinth continues into row 6, ending before the first loose jar.
+   put('Drawer',11.75,5.5,2.48,1.02,.985);put('TownBook',12.35,5.51,.7,.14,.56,1.049);
+   slab(11.25,6.22,1.48,.21,.53,-.043,'sienna');
+   slab(11.25,6.22,1.49,.067,.54,.144,'honey');
    beacon(11.45,5.63,1.032);
    put('ShrineBoard',6.26,2,2.42,.13,.5,1.22);
    put('TownPlant',5.49,2,.48,.73,.45,1.34);
@@ -247,9 +261,20 @@ const skyArt=(()=>{
   for(const x of [1.5,13.5])pinwheel(x,5.6,1.99);
   for(const j of [7,9])if(type(j,14)===427)beacon(j+.5,14.5,1.99);
   runner(6.6,15.28,5.79,1.95);
+  // The field shortcut reaches only the first two floors. The roof
+  // stair has its own moving guard and needs no permanent barrier.
+  if(!sky.state().cloud?.tower){
+   if(n===0)rail(7.5,19.12,.99,0,0,shades.gold);
+   if(n===1)rail(8.5,14.94,.99,0,.056,shades.gold)
+  }
   for(const z of [3.44,6.18,14.5])for(const x of [1.5,13.5])
    if(type(x,z)===427)put('ShrineIvy',x,z,.98,.44,.95,1.9,x+z,0x93d9aa);
   if(n===0){
+   // The west end of the upper mask is a two-tile furnishing,
+   // separate from the chests immediately to its right.
+   put('Drawer',3,2.5,1.96,1.02,.972);
+   put('TownPlant',2.52,2.48,.59,.78,.56,1.027);
+   put('TownBook',3.44,2.54,.75,.14,.56,1.03);
    fire(11.5);runner(5,3.54,5,4);table(7.5,5.51,2.96,2.91);
    chair(5.5,5.5);chair(9.5,5.5)
   }else if(n===1){
@@ -324,6 +349,7 @@ const skyArt=(()=>{
    if(c===7||c===11||c===13||c===14){stone(c&12);stone(c&3)}
    else stone(c)
   }
+  const shelter=(x,z)=>wall(x,z)||contains(x,z)&&sky.code(x,z,2)===15;
   const pit=(a,b)=>hole(type(a,b));
   // Low front courses reveal the landings at 47 degrees. Group only
   // cells at one level so the bevel never connects across a door.
@@ -370,7 +396,7 @@ const skyArt=(()=>{
    }
    const flight=crypt&&(t===963||t===1118||t===1119||t===1281||t===1282);
    const h=t===146||t===144?y-.54:flight?-.01:y;
-   if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,cornerShade(x,z,wall).map(a=>a*1.34));
+   if(houseRoom)top('wood',x,z,x+1,z+1,h,m===34?0xeed398:0xffefb4,5,null,cornerShade(x,z,shelter).map(a=>a*1.34));
    else if(cave){
     const col=m===50?0xb2dea6:m===52?0x96e8e2:hall&&t===157?new T.Color(.84,1.04,1.74):0xe9bc93;
     const glow=1.77+.22*sin(.79*u+.34*v)+.14*cos(.48*u-.82*v);

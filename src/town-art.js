@@ -220,6 +220,11 @@ const townArt=(()=>{
    top(cloth,x+.087,z+.087,x+w-.087,z+d-.087,.88,cloth==='rug'?0xffffff:new T.Color(trim).multiplyScalar(2.29),2,
        cloth==='rug'?[0,0,1,1]:[.185,.018,.823,.104])
   }
+  // Several shop counters start half a tile behind their visible front.
+  // Return the ends to the mask, leaving room for the clerks in between.
+  function counterEnd(x,z,d,w=.5){
+   board(x+w/2,z+d/2,w,d,.866,0xf7d8b7)
+  }
   const planks=(x,z,r,b,y=0,col=0xffe3bf)=>top('wood',x,z,r,b,y,col,4);
   const plate=(x,z,r,b,y,color)=>top('paving',x,z,r,b,y,color,2);
   // Draw the inlay in the colour pass so it cannot change the heights
@@ -297,7 +302,13 @@ const townArt=(()=>{
    else{
     // Floor-set stairs span the centre tile and half of each neighbour.
     treads(x+.5,z+.5,t===144,1.89);
-    for(const side of [-1,1])post(x+.5+side*.93,z+.5,.12,1.92,.1).rotation.x=.5*pi
+    // The pivot is the foot of the log. Start at the north end so
+    // the rail stops at the last blocked half-tile beside the landing.
+    for(const side of [-1,1]){
+     const edge=x+.5+side*.84;
+     post(edge,z-.36,.14,1.72,.23,0xfdca84).rotation.x=.5*pi;
+     for(const v of [z-.36,z+1.36])post(edge,v,.26,.38,0,0xffd798)
+    }
    }
   }
   function buildHeight(x,z){
@@ -348,7 +359,8 @@ const townArt=(()=>{
    function run(start,v,end,sign,vertical){
     if(!vertical&&end===2)end-=trim;
     const outside=sign>0?1:0,edge=v+outside-(vertical&&v===2&&sign<0?trim:0),reach=end-start;
-    const south=!vertical&&sign>0,door=domestic&&vertical&&v>=H-2&&reach<=2;
+    const south=!vertical&&sign>0;
+    const door=domestic&&vertical&&reach<=2&&(v>=H-2||a===45&&start===6);
     const h=south?.54:door?.73:vertical?1.56:high?1.86:2.08;
     const thick=stone?.65:.59,center=edge+sign*(thick/2+.009);
     const count=Math.ceil(reach/4.7);
@@ -534,10 +546,19 @@ const townArt=(()=>{
       planks(x,z,x+1,z+.53,2.061,0xd69455);
       continue
      }
-     planks(x,z,x+1,z+1,2.06,0xd69455);
-     if(!deck.has(i+W))skirt('wood',x,z+1,x+1,z+1,1.82,2.06,0x84472c);
-     if(!deck.has(i+1))skirt('wood',x+1,z,x+1,z+1,1.82,2.06,0xa35330);
-     if(!deck.has(i-1))skirt('wood',x,z,x,z+1,1.82,2.06,0xa35330)
+     // Carry the light across adjoining shelf tops. The shaded rebate
+     // and pale edge only face the drop, never an adjoining book.
+     const front=deck.has(i+W)?1.11:1.55,back=deck.has(i-W)?1.11:.79;
+     top('wood',x,z,x+1,z+1,2.06,0xf5bd79,4,null,[back,front,front,back]);
+     for(const [j,l,t,r,b] of [[i+W,x,z+1,x+1,z+1],[i+1,x+1,z,x+1,z+1],[i-1,x,z,x,z+1]]){
+      if(deck.has(j))continue;
+      // Seat the ledge against the back wall. Never extend the apron
+      // over a ladder, a stair or a lower walking lane.
+      if(z===2&&j===i+W&&lower[j]===15&&!open(x,z+1))
+       skirt('wood',l,t,r,b,.89,1.82,0xb86f40);
+      skirt('wood',l,t,r,b,1.82,1.978,0x5c3022);
+      skirt('wood',l,t,r,b,1.978,2.06,0xffdb94)
+     }
     }
    }
    for(let i=0;i<types.length;i++){
@@ -574,6 +595,7 @@ const townArt=(()=>{
      break;
     case 'h33_1':
      counter(3,4.09,5,.91,0xffe6ce);
+     for(const x of [3,7.5])counterEnd(x,3.5,.59);
      readingLamp(3.41,4.49,.89);
      put('TownLedger',5.5,4.54,.8,.13,.62,.89,-.06);
      plant(7.54,4.52,.65,.89);
@@ -603,12 +625,14 @@ const townArt=(()=>{
      // Keep the ledgers beside the clerks, clear of their faces at 47°.
      for(const x of [9,17]){
       counter(x,11.04,3,.96,red);
+      for(const edge of [x,x+2.5])counterEnd(edge,10.5,.54);
       put('TownLedger',x+.6,11.52,.96,.2,.81,.892)
      }
      board(12.5,11.25,1,1.5);
      break;
     case 'h33_4':
      rug(2,2,5,4,green);counter(2,4.04,3,.96,0xefd6a4);board(5.5,3.5,1,3);
+     counterEnd(2,3.5,.54,1);
      weave(7.21,5.14,8.68,1.78,[5.85,1.13,1.26]);
      put('TownLedger',3.3,4.52,1.06,.22,.85,.89);light(5.45,3.1,1.1,.89);
      break;
@@ -632,6 +656,9 @@ const townArt=(()=>{
      weave(13.13,3,2.74,5,[1.23,3.46,4.76]);
      for(const z of [4,7])for(const x of [5,8,11]){
       board(x+.5,z,1,2,.8);
+      // Extend the two feet into the blocked quarters on the seat
+      // side, leaving the pupils' stance and the aisle clear.
+      for(const s of [-1,1])put('ShrineBoard',x-.2,z+.765*s,.57,.17,.42,.008,0,0xd0985a);
       // The supplied child rigs are standing. Tuck an occupied stool
       // under the desk so the child can stand at the scripted point.
       if(townPeople.pupilAt(x*16-8,z*16))stool(x+.28,z,.65,.76);
@@ -652,7 +679,13 @@ const townArt=(()=>{
      plant(10.08,4.5,.76,1.12);readingLamp(11.6,4.5,1.12);break;
     case 'h34_4':rug(5,6,5,2.5,blue);break;
     case 'h34_6':rug(3,5,3,3,blue);rug(9,6,4,2,blue);break;
-    case 'h34_7':rug(2,6,4.5,3,violet);table(11,8.24,2,1.52);break;
+    case 'h34_7':
+     rug(2,6,4.5,3,violet);table(11,8.24,2,1.52);
+     // Recess the crossbar between the two rear feet. Julietta leans
+     // over the centre when speaking.
+     put('ShrineBoard',11,7.44,1.94,.137,.22,.006,0,0xd0985a);
+     for(const x of [10.25,11.75])put('ShrineBoard',x,7.25,.45,.16,.48,.008,0,0xd0985a);
+     break;
     case 'h34_9':
      rug(9,2,4,4,blue);supper(3.5,6,3);
      readingLamp(10.1,2.52,1.12);break;
@@ -679,6 +712,7 @@ const townArt=(()=>{
      // The counter mask starts at Stockwell's feet. His animated
      // hands reach y=132. Keep the deeper return only under the till.
      counter(8,8.36,2.5,.64,0xffeac8);counter(10.5,7.5,1.5,1.5,0xffeac8);
+     counterEnd(8,7.5,.86);counterEnd(10.25,7.5,.86,.25);
      put('MarketTill',11.29,8,.95,.76,.98,.89,-.04);
      displayCloth(4.5,4.2,4.72,1.13,[1.34,4.1,2.26]);
      displayCloth(4,8.2,3.72,1.13,[1.34,4.1,2.26]);
@@ -700,6 +734,8 @@ const townArt=(()=>{
      stool(12.5,5.77,.85,.51);break;
     case 'h35_3':
      counter(2,5.93,1.75,1.07,0xffe9bd);counter(3.75,5.5,5.25,1.5,0xffe9bd);
+     // Only the east half of the two cells beside the oven is solid.
+     counter(8.5,4,.5,1.5,0xffe9bd);
      displayCloth(6.36,6.24,4.94,1.16,[4.27,1.26,.77]);
      put('ShopBag',8.37,5.95,.49,.59,.48,.89,.1);
      for(const [x,z,c] of [[8.12,6.42,'Red'],[8.51,6.39,'Green']])
@@ -707,8 +743,15 @@ const townArt=(()=>{
      rug(2,5,2,2,red);break;
     case 'h35_4':
      rug(2,2,6,4,0x927655);rug(9,2,4,3,red);
+     // The crystal rails widen at the pillow and at the foot of the
+     // bed. Keep each side open through the narrow middle stretch.
+     for(const s of [-1,1]){
+      for(const [x,z,w,d] of [[2.5,3.25,1,.5],[2.75,4.5,.5,2],[2.25,5.75,1.5,.5]])
+       put('ShrineBoard',5+s*x,z,w-.025,.17,d-.025,.016,0,0x729bdc);
+      put('ObjBlueQuartz',5+s*1.77,5.75,.42,.46,.39,.18,.31,0x8ddbef,0x1d7bc4)
+     }
      for(const x of [2.22,7.78])for(const z of [3.5,4.5,5.5])
-      put('ObjBlueQuartz',x,z,.4,.62,.49,.032,z,0x8ddbef,0x1d7bc4);
+      put('ObjBlueQuartz',x,z,.4,.62,.49,.18,z,0x8ddbef,0x1d7bc4);
      for(const x of [2.4,7.6])put('TownPowder',x,2.42,.77,.71,.72,.035);
      valance(5,5.82);
      break;
@@ -785,6 +828,7 @@ const townArt=(()=>{
      }
      valance(7.5,3.61);
      counter(5,4.18,5,.82,0xffe9d4);
+     for(const x of [6,8.5])counterEnd(x,3.5,.68);
      displayCloth(7.5,4.59,4.77,.68,velvet);
      put('ShopCase',5.57,4.52,.53,.84,.48,.89,.21);
      put('ShopCraft',6.18,4.52,.48,.67,.53,.89,.34);
@@ -822,6 +866,28 @@ const townArt=(()=>{
      break
    }
   }
+  // The enlarged Minish rooms use direct collision. Join matching
+  // half-tile runs vertically, keeping the open quarters unobstructed.
+  function timberFooting(mask,y,h,tint){
+   const runs=new Map();
+   horizontalRuns(2*W,2*H,(x,z)=>{
+    const i=(x>>1)+(z>>1)*W;
+    return mask(i)&(8>>((x&1)+2*(z&1)))?1:0
+   },(x,z,r)=>{
+    const key=x+r*(2*W+1),prev=runs.get(key);
+    if(prev?.end===z)prev.end++;
+    else{
+     if(prev)draw(prev);
+     runs.set(key,{x,z,r,end:z+1})
+    }
+   });
+   for(const run of runs.values())draw(run);
+   function draw({x,z,r,end}){
+    const count=Math.ceil((r-x)/8),span=(r-x)/count;
+    for(let i=0;i<count;i++)
+     put('ShrineBoard',(x+(i+.5)*span)/2,(z+end)/4,span/2-.022,h,(end-z)/2-.022,y,0,tint)
+   }
+  }
   function littleRoom(){
    // Stitch a coloured selvage inside the original rug. Direct quads
    // have no walking-height overlay, including those on Librari's book.
@@ -839,12 +905,28 @@ const townArt=(()=>{
    // of the five moving book/ladder positions clear of the spines.
    if(id==='h45_16'){
     top('wood',0,0,W,H,0,0xedaa6c,4,null,[.67,1.16,1.16,.67]);
-    const ladders=objects.filter(o=>o.subtype===70);
+    const records=townPeople.shelfRecords(objects);
+    // The short ladder starts one row below the top of the book.
+    // Its blocked spine remains visible above the first rung.
+    const ladders=records.filter(o=>o.subtype===70&&o.type!==1);
+    const slots=records.filter(o=>o.subtype===101);
+    // Both the empty hole and the fitted ladder need the full opening.
+    // Leave the original flat threshold in place under each one.
+    const lip=i=>{
+     const x=i%W,z=i/W|0;
+     if(z>=24||lower[i]>15)return 0;
+     if(z%8===7)return slots.some(o=>abs(o.x/16-x-.5)<1&&(o.y>>4)===z)?0:lower[i];
+     // Chamfered ends of the stacks, including the half-width rail
+     // running out to the landing beside the central ladder.
+     if(lower[i]===15)return 0;
+     return lower[i]
+    };
+    timberFooting(lip,.022,.184,0xffc777);
     for(const z of [0,8,16]){
      for(let j=0;j<W;j++){
       if(ladders.some(o=>abs(o.x/16-j-.5)<.76&&abs(o.y/16-z-3)<3))continue;
       let end=z+1;
-      while(end<z+6&&lower[j+end*W]===15)end++;
+      while(end<z+7&&lower[j+end*W]===15)end++;
       if(end===z+1)continue;
       const tint=[0xa0f255,0xff8671,0x6eedff,0xffed62][(j+z/2)%4];
       const endGap=z===16&&(j===7||j===8)?.24:0;
@@ -852,21 +934,29 @@ const townArt=(()=>{
       put('TownBook',j+.97,(z+1+end-endGap)/2,1.56,.94,end-z-1.08-endGap,.82,0,tint,leather).rotation.z=pi/2
      }
      top('wood',0,z+6.9,W,z+7.65,.022,0xffd797,4,null,[.39,2.24,2.24,.39]);
-     // Gilt band on the shelf face. A direct quad leaves the five
-     // ladder placements and their walking height samples unchanged.
-     for(let j=0;j<W;j+=3){
-      const v=z+7.41;
-      quad('shrinePaving',[j,.03,v],[j,.03,v+.2],[j+3,.03,v+.2],[j+3,.03,v],
-       [6,482,6,514,176,514,176,482].map(q=>q/768),new T.Color(3.1,2.52,1.07))
-     }
+     // Stop the gilt inlay at each opening, including the half-width
+     // return on the bottom shelf.
+     horizontalRuns(W*2,1,k=>lip((k>>1)+(z+7)*W)&(k&1?5:10)?1:0,(l,_,r)=>{
+      for(let j=l/2;j<r/2;j+=3){
+       const v=z+7.63,b=Math.min(j+3,r/2);
+       quad('shrinePaving',[j,.211,v],[j,.211,v+.17],[b,.211,v+.17],[b,.211,v],
+        [6,482,6,514,176,514,176,482].map(q=>q/768),new T.Color(3.1,2.52,1.07))
+      }
+     });
      // Keep the shelf flush across the lanes. Both lamps sit on
      // fixed end boards, clear of the movable book ladders.
      for(const j of [0,W-1]){
       if(lower[j+(z+7)*W]!==15)continue;
-      put('FlameLantern',j+.5,z+7.19,.55,.81,.53,.024);
-      shrineFire(active,j+.5,.4,z+7.19,.52)
+      put('FlameLantern',j+.5,z+7.31,.55,.81,.53,.206);
+      shrineFire(active,j+.5,.582,z+7.31,.52)
      }
-     skirt('wood',0,z+7.65,W,z+7.65,-.82,0,0x613720)
+    }
+    // On the bottom landing both halves of the south edge lead back
+    // to the library. Mark the lip flush with the boards for both exits.
+    for(let x=0;x<W;x+=3){
+     const b=Math.min(x+3,W);
+     quad('shrinePaving',[x,.014,H-.42],[x,.014,H-.2],[b,.014,H-.2],[b,.014,H-.42],
+      [6,482,6,514,176,514,176,482].map(q=>q/768),new T.Color(3.1,2.52,1.07))
     }
     // townPeople attaches the moving shelf ladders after instancing.
     for(const x of [3,7,11,15,19]){
@@ -879,15 +969,25 @@ const townArt=(()=>{
     put('TownLedger',7.5,7.5,10,1.35,14.9,-1.34);
     rug(6.11,4,2.81,7,0x5d9b40,.06);
     hem(6.11,4,2.81,7,.073,0xffd774);
-    board(7.5,3.9,2,1.25,1.09);
-    put('TownLedger',7.34,3.92,1.34,.25,1.05,1.1);
-    light(8.23,3.89,.83,1.1);
+    // Keep the desk off the top of the runner. Follow the wider lower
+    // part of the reading nook and leave the central trapdoor clear.
+    timberFooting(i=>{
+     const x=i%W,z=i/W|0;
+     if(z<4||z>11||x<5||x>9)return 0;
+     return lower[i]<16?lower[i]:0
+    },.036,.14,0xb36a40);
+    board(7.5,3.41,2,1.16,1.09);
+    put('TownLedger',7.34,3.41,1.34,.25,1.05,1.1);
+    light(8.23,3.41,.83,1.1);
+    put('TownBook',5.56,6.17,.98,.44,2.78,.176,0,0x78cdaf);
     put('TownBook',10.22,7.33,1.05,.51,2.56,.06);return
    }
    if(a===32){
     const loop=[];
     for(let j=0;j<28;j++){
-     const t=j*2*pi/28,x=7.5+4.42*cos(t),z=5+3.68*sin(t);
+     const t=j*2*pi/28,x=7.5+4.42*cos(t);
+     // Keep the walkable recesses on either side of the seat open.
+     const z=5+(sin(t)<0?3.96:3.68)*sin(t);
      loop.push([x,0,z]);
      if(z>8&&abs(x-7.5)<1.17)continue;
      const h=z>7.45?.52:1.55+.25*cos(t*4);
@@ -901,7 +1001,19 @@ const townArt=(()=>{
      quad('wood',...patch,patch.flatMap(([x,,z])=>[x/4,z/4]),0xffecc8);last=p
     }
     if(n===35){
-     // Librari's chamber has a north stool and bare floor to the door.
+     // Two narrow aisles run north between the bookcases and the seat.
+     for(const side of [-1,1]){
+      const x=7.5+side*2.7;
+      board(x,3.35,1.38,1.25,.73);
+      if(side<0){
+       book(x,3.36,1.18,.73,.19);
+       book(x+.04,3.33,1.05,.94,-.13)
+      }else plant(x,3.32,.82,.73);
+      const arm=7.5+side*.75;
+      post(arm,3.24,.46,.39,0,0xffdea6);
+      post(arm,2.06,.46,.71,0,0xffdea6);
+      post(arm,2.06,.15,1.16,.33,0xffca82).rotation.x=.5*pi
+     }
      stool(7.5,2.95);
      for(const [x,z]of [[3.5,5],[11.5,5],[7.5,1.96]])lamp(x,z,.85,.39);
      planks(7,8,8,10,.013);return
@@ -928,6 +1040,10 @@ const townArt=(()=>{
    else planks(n===4?0:12,4,n===4?3:15,6);
    rug(3.21,2.2,8.58,5.59,n===0||n===3?0x318e8b:0x7d63ac);
    hem(3.21,2.2,8.58,5.59,.032,[0xffd479,0xff95cd,0x80e8ff,0xeaaa63,0xffd7a3,0x91ffc6][n]);
+   timberFooting(i=>{
+    const x=i%W,z=i/W|0;
+    return x>=3&&x<12&&z>=2&&z<8&&lower[i]<16?lower[i]:0
+   },.033,.135,0xc17b50);
    if(n===0||n===2||n===5)put('ObjBed2',4.18,3.88,1.39,1.01,2.09,.04);
    if(n===0||n===2){
     drawer(6.62,2.52,2.84);book(6.87,2.54,.92,1.31,-.23);
@@ -941,16 +1057,20 @@ const townArt=(()=>{
    }
    if(n===2)put('TownEasel',10.76,3.57,1.81,1.37,1.11);
    if(n===3){
-    drawer(5.55,2.53,2.37);put('ObjBed2',7.5,2.87,1.18,.97,1.76);
-    put('ObjHorseNeckPedestal',3.86,2.72,1.37,1.8,.93)
+    put('Drawer',5.49,2.24,2.01,1.28,.47);
+    put('ObjBed2',7.71,2.75,1.38,.97,1.46);
+    put('ObjHorseNeckPedestal',3.86,2.72,1.37,1.8,.93);
+    put('HomeFirewood',4.26,6.99,2.36,.63,1.69,.168);
+    plant(10.47,2.49,.94,.168)
    }
    if(n===4){
-    put('HomeBucket',8.82,2.98,1.75,1.2,1.8);drawer(5.61,2.5,3);
-    put('TownLedger',7.34,5.43,5.92,.17,3.86,-.124)
+    put('HomeBucket',8.94,2.51,1.55,1.2,.96);drawer(5.61,2.5,3);
+    put('TownLedger',7.34,5.43,5.92,.17,3.86,-.087);
+    put('TownBook',5.5,6.98,.97,.31,1.87,.168,0,0xa7de9a)
    }
    if(n===5){
     plant(10.99,2.96,1.32);
-    board(8,3,3,1.92);put('TownLedger',8,3,1.86,.19,1.38,.895)
+    board(8.5,3,3,1.92);put('TownLedger',8.5,3,1.86,.19,1.38,.895)
    }
   }
   function rafters(){
@@ -960,8 +1080,7 @@ const townArt=(()=>{
    // An inset on the exposed grain highlights the usable side of the
    // beam. Do not span gaps, face a stairwell or register floor heights.
    const wood=[0xffbd81,0xdb9d71,0xe6b78b,0xffcd86][n];
-   // Only the blocked outer timbers rise. Tile 427 also occurs under
-   // furniture in the middle of the rafters and must stay flat there.
+   // The outer frame is taller than the braces beneath the furniture.
    const frame=(x,z)=>inRange(x,z)&&lower[x+z*W]===15&&types[x+z*W]===427;
    const border=(x,z,r,side)=>{
     const count=Math.ceil((r-x)/3.2),span=(r-x)/count;
@@ -974,7 +1093,25 @@ const townArt=(()=>{
    horizontalRuns(W,1,(x,z)=>frame(x,z)?1:0,(x,z,r)=>border(x,z,r,false));
    const sideBeam=(x,z)=>z>0&&(x===0||x===W-1)&&frame(x,z)&&frame(x===0?1:W-2,z);
    horizontalRuns(H,W,(z,x)=>sideBeam(x,z)?1:0,(l,v,r)=>border(l,v,r,true));
-   const shade=(x,z)=>1.02+.14*cos(.6*x+.44*z)+.12*sin(.57*z-.27*x);
+   // Cut low braces to the actual frame and partial stop masks. Leave
+   // dust, reward chests, stair landings and Dr. Left's book alone.
+   timberFooting(i=>{
+    const x=i%W,z=i/W|0;
+    if(sideBeam(x,z)||z===0||types[i]===115||step(i)||lower[i]>15)return 0;
+    // Two café residents flank the tray on the east crossbeam.
+    // Keep the end boards flush beneath their animated feet.
+    if(n===0&&(z===10||z===11)&&(x===18||x===21))return 0;
+    return lower[i]
+   },.008,.204,0xc58254);
+   const shade=(x,z)=>{
+    let light=1.02+.14*cos(.6*x+.44*z)+.12*sin(.57*z-.27*x);
+    for(let v=Math.max(0,z-1);v<=z&&v<H;v++)for(let u=Math.max(0,x-1);u<=x&&u<W;u++){
+     const mask=lower[v*W+u];
+     if(mask===33)light+=.15;
+     else if(mask===15)light-=.12
+    }
+    return light
+   };
    horizontalRuns(W,H,(x,z)=>solid(x,z)?1:0,(x,z,r)=>{
     for(let i=x;i<r;i++){
      top('wood',i,z,i+1,z+1,0,wood,4,null,[shade(i,z),shade(i,z+1),shade(i+1,z+1),shade(i+1,z)]);
@@ -994,19 +1131,15 @@ const townArt=(()=>{
     const x=i%W,z=i/W|0;
     if(step(i))for(const j of [x-2,x+2]){
      if(!inRange(j,z)||lower[j+z*W]!==15)continue;
-     put('FlameLantern',j+.5,z+.5,.61,.94,.6,.035);
-     shrineFire(active,j+.5,.48,z+.5,.6)
+     put('FlameLantern',j+.5,z+.5,.61,.94,.6,.212);
+     shrineFire(active,j+.5,.657,z+.5,.6)
     }
     if(n!==2&&(types[i]===105||types[i]===106))
      put('ShrineDust',x+.5,z+.5,.98,.17,.97,.014,.3*(i%3),0xffead0);
-    // Keep the boards flush with the walking surface under the café
-    // resident and beside Dr. Left's helper.
-    if(types[i]===427&&!sideBeam(x,z)&&!(z===0&&frame(x,z)))put('ShrineBoard',x+.5,z+.5,.98,.35,.98,-.324,0,0x9c5e40)
    }
    if(n===2)put('TownLedger',10,5.6,7.88,.17,4.84,.01);
-   if(n===0)for(const [x,z] of [[3,11.8],[20,10.64],[10.61,12.19],[23.25,6.22]]){
-    put('ShrineBoard',x,z,2.5,.08,1.37,.011,.15);put('TownCandy',x,z,1.1,.71,.99,.1)
-   }
+   if(n===0)for(const [x,z] of [[3,12],[20,10.78],[11,13],[23,6.55]])
+    put('TownCandy',x,z,1.1,.71,.99,.212)
   }
   function undergroundWalls(rock){
    // A narrow divider can have open floor on all four sides. Fit just
@@ -1179,7 +1312,14 @@ const townArt=(()=>{
    }
   }
   function furniture(o){
-   const x=o.x/16,z=o.y/16,w=o.width/16||1,d=o.height/16||1;
+   const w=o.width/16||1,d=o.height/16||1;
+   // FurnitureInit paints half tiles from the leading edge, starting
+   // at the anchor row for two-tile objects. Centre each rafter prop
+   // on that footprint and mark its full extent with a low wood base.
+   const raised=beam&&o.furnitureFlags!==32;
+   const x=raised?Math.floor((o.x-o.width/2)/8)/2+w/2:o.x/16;
+   const z=raised?(o.y>>4)-(d===3?1:0)+d/2:o.y/16;
+   if(raised)put('ShrineBoard',x,z,w-.025,.119,d-.026,-.012,0,0xbe8055);
    switch(o.type){
     case 0:case 37:case 60:
      put('TownLibrary',x,z,w-.043,o.type===60?1.01:1.95,d-.051);
@@ -1189,17 +1329,23 @@ const townArt=(()=>{
      board(x,z,w,d);
      put('ObjSignboard',x,z,2.4,1.4,.28,.8);break;
     case 3:case 10:case 36:
-     if(id==='h35_1'&&o.type===10)put('HomeShelf',x,4.23,w-.05,1.08,.44);
+     if(id==='h35_1'&&o.type===10){
+      put('HomeShelf',x,4.23,w-.05,1.08,.44);
+      // Keep the plinth behind the full sweep of the server's feet.
+      put('ShrineBoard',x,4.445,w-.05,.14,.164,.006,0,0xd0985a)
+     }
      else put('HomeShelf',x,z,w-.05,1.08,d-.04);
      break;
     case 4:put('TownSack',x,z,w-.12,1.05,.81);break;
     case 5:case 19:put('HomeFirewood',x,z,w-.05,.65,.95);break;
     case 6:put('HomeBucket',x,z,.88,.62,.86);break;
     case 23:
-     board(x,z+.45,w,1.02);
-     for(const u of [-2,0,2])put('HomeFirewood',x+u,z-.55,1.9,.78,.86);
-     put('WorkshopTools',x,z+.36,2.66,1.13,.91,.89);
-     put('ObjSinkingSword',x+1.93,z+.31,.22,1.45,.16,.99).rotation.z=pi/2;
+     // The two-row bench starts at the anchor row, not half a tile
+     // inside the north wall. Seat the tools on the front row.
+     board(x,z+1,w,1.04);
+     for(const u of [-2,0,2])put('HomeFirewood',x+u,z,1.9,.78,.88);
+     put('WorkshopTools',x,z+.97,2.66,1.13,.91,.89);
+     put('ObjSinkingSword',x+1.93,z+.93,.22,1.45,.16,.99).rotation.z=pi/2;
      break;
     case 25:
      put('Drawer',x,z-.16,w-.055,1.28,.61);
@@ -1208,7 +1354,11 @@ const townArt=(()=>{
     case 26:put('HomeShelf',x,z,w-.045,1.31,.91);put('TownCandy',x,z,.59,.65,.59,1.31);break;
     case 27:
      if(o.type2)put('RoyalSeat',x,z-.315,.95,1.59,.37);
-     else{board(x,z+.84,w,1.32);put('TownLedger',x-.49,z+.85,1.01,.22,.93,.89);light(x+.81,z+.85,1.2,.89)}
+     else{
+      board(x,z+.84,w,1.32);
+      for(const edge of [x-w/2,x+w/2-.5])counterEnd(edge,z-.5,.68);
+      put('TownLedger',x-.49,z+.85,1.01,.22,.93,.89);light(x+.81,z+.85,1.2,.89)
+     }
      break;
     case 35:drawer(x,z);plant(x,z,.65,1.3);break;
     case 38:put('ObjBed',x,z,1.91,.86,1);break;
@@ -1218,7 +1368,7 @@ const townArt=(()=>{
     case 40:put('TownSack',x,z,3.8,1.23,1.82,.02,.1,0xffcf6e);break;
     case 41:
      for(const s of [-1,1])put('ObjAppleRed',x+s*.43,z,.96,.96,.96,.015,.25*s);break;
-    case 42:put('ObjHorseNeckPedestal',x,z,1.37,1.8,.93);break;
+    case 42:put('ObjHorseNeckPedestal',x,z,1.37,beam?1.24:1.8,.93);break;
     case 44:put('HomeBucket',x,z,w*.73,1.72,d*.9);break;
     case 45:case 46:
      board(x,z,w,d);put('TownLedger',x,z,w*.8,.32,d*.71,.88);break;
@@ -1229,13 +1379,13 @@ const townArt=(()=>{
      post(x,z+.72,.28,2.46,.17).rotation.x=pi/2;
      put('ShrineDrum',x,z-.32,1.98,.97,1.13,.11);break;
     case 52:crate(x,z,1.8,1.83);book(x,z,1.5,1.01);break;
-    case 53:put('ObjAppleRed',x,z,2.12,2.17,1.95);break;
-    case 54:light(x,z,3.6);break;
+    case 53:put('ObjAppleRed',x,z,beam?1.77:2.12,beam?1.81:2.17,beam?1.64:1.95);break;
+    case 54:light(x,z,beam?2.45:3.6);break;
     case 55:put('ShrineBoard',x,z,2,.19,.95,.02);break;
     case 58:board(x,z+.22,w,d-.44);put('TownSack',x+.94,z+.22,.47,.61,.44,.89);break;
     case 59:board(x,z+.54,w,d-.08);light(x+.75,z+.54,.8,.89);break;
     case 68:put('TownMedicine',x,z,2,1.13,1.96);break;
-    case 69:put('TownCandy',x,z,2.02,1.93,1.88);break
+    case 69:put('TownCandy',x,z,2.02,beam?1.61:1.93,beam?1.54:1.88);break
    }
   }
   function decorate(){
@@ -1272,7 +1422,11 @@ const townArt=(()=>{
      case 120:put('LACanopy',x,z,2.3,.96,2.46);break;
      case 138:
       if(o.type===0)put('TownLibrary',x,z+.5,2.95,2.05,1.97);
-      if(o.type===1){drawer(x,z+.37,1.46);plant(x,z+.37,.65,1.3)}
+      if(o.type===1){
+       // The cabin cabinet is only one tile wide at the rear.
+       put('HomeShelf',x-.25,z,.94,1.1,.94);
+       drawer(x,z+1,1.46);plant(x,z+1,.65,1.3)
+      }
       if(o.type===2)table(x,z,2);
       break;
      case 139:put('TownLibrary',x,z,2.96,2.05,.96);break;

@@ -162,6 +162,16 @@ const fuserMinish=(()=>{
    minishHomeArt.ring(7.5,5,4.36,3.89,{fusion:true});
    put('Drawer',7.5,1.89,2.38,1.19,.84);
    put('ObjBook',7.26,1.88,.8,.24,.63,1.17,.25);
+   // Trim the cabinet recess and the workbench to the half-tile
+   // shoulder on the occupied side. Room 33 has the mirrored bench.
+   const west=id==='fuseHouse33',x=west?4.75:10.25;
+   minishHomeArt.sill(6.51,3.25,1.98);
+   minishHomeArt.sill(5.25,2.02,1.96,true);
+   if(id!=='fuseHouse36')minishHomeArt.sill(9.75,2.02,1.96,true);
+   if(west)put('HomeFirewood',9.24,3.48,1.44,.85,.93);
+   else minishHomeArt.timberPost(9.25,4.25,.53);
+   put('MarketTable',x,4.75,1.46,.76,1.46);
+   put('ObjHousePot',x,4.7,.67,.67,.67,.76);
    for(const side of [-1,1]){
     const x=7.5+side*2.35;
     put('WallSconce',x,2.52,.62,.86,.54,1.15);

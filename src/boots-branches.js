@@ -45,8 +45,15 @@ heartRooms.register((()=>{
    windArt.build(id)
   }else if(id===tree){
    buildRoadArt('heartTree');
-   const e=R.exits[tree][0];
-   roadModel('PanelUpstairs',e.x/16,e.y/16,1.66,1.08,1.92,.025);
+   const e=R.exits[tree][0],x=e.x/16,z=e.y/16;
+   // The centre approach opens half a tile south of the transfer.
+   // Only the two side quarters continue past the bottom tread.
+   roadModel('PanelUpstairs',x,z-.25,1.54,.87,1.49,.025,0,0xffebc7);
+   for(const side of [-1,1]){
+    const edge=x+side*.8;
+    for(const offset of [-.8,.74])roadModel('WoodFenceSingle',edge,z+offset,.36,offset<0?.95:.39,.36,.025);
+    roadModel('WoodFenceSingle',edge,z-.8,.14,1.63,.14,.88,0,0xffd992).rotation.x=pi*.61
+   }
    for(const [i,t] of landTypes.entries())if(t===118)cavernLamp(i%W+.5,(i/W|0)+.5)
   }else if(id===spring)ascentArt.art('greatFairy')
  }

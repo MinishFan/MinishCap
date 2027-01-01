@@ -33,12 +33,12 @@ const minishHomeArt=(()=>{
   }else if(id==='red'||id==='blue'){
    lamp(id==='red'?5.85:10.15,3.36,.98)
   }else if(id==='shoe'){
-   lamp(7.1,2.25,.81);plant(7.98,2.25,.81)
+   lamp(7.1,1.98,.81);plant(7.98,1.98,.81)
   }else if(id==='pot'){
    // The cauldron is 2.15 tiles high. Seat its fire among the logs.
    palaceArt.lampRim(10.87,3.08,groundBase(10.87,3.08),2.52);
    shrineFire(active,10.87,1.78,3.08,1.92,true);
-   pools.push([10.87,3.08]);lamp(4.4,2.59,1.47,1.22)
+   pools.push([10.87,3.08]);lamp(4.26,2.32,1.47,1.22)
   }else if(id==='barrel'){
    for(const x of [1.36,13.64])for(const z of [6,14])lamp(x,z,1.99,1.19)
   }else if(id==='belari'){
@@ -58,7 +58,7 @@ const minishHomeArt=(()=>{
    lamp(6.64,2,1.17,.73)
   }else if(id==='mine16')lamp(12.46,3.61,.98,1.2);
   else if(id==='mine17')lamp(5.96,4.87,1.04,1.1);
-  else if(id==='mine18')for(const x of [5.5,11.5])lamp(x,6.5,.87,1.34);
+  else if(id==='mine18')for(const x of [5.5,11.5])lamp(x,6.5,.87,.96);
   // The Shop_01A wax sconces retain their original mesh. Light the pair
   // of wicks on each and shade their part of the floor at room load.
   for(const o of active.children.filter(q=>q.name==='WallSconce')){
@@ -126,7 +126,14 @@ const minishHomeArt=(()=>{
  function timberPost(x,z,h){
   shadeCavernWall(roadModel('WoodFenceSingle',x,z,.48,h+.09,.48,-.04,0,0xffd294))
  }
- return {finish,ring,crystalWall,timberPost,timberPanel}
+ // Lay one of the barrel staves along a blocked half-row or column.
+ // The pivot of the LA post is at its foot, not its midpoint.
+ function sill(x,z,length,alongZ=false){
+  const o=roadModel('WoodFenceSingle',x,z,.46,length,.46,.17,0,0xffdc9b);
+  if(alongZ)o.rotation.x=pi/2;
+  else o.rotation.z=-pi/2
+ }
+ return {finish,ring,crystalWall,timberPost,timberPanel,sill}
 })();
 // The seven passable columns in the shrine approach span x = 4..11.
 // Use the same tread heights for the visible stones and Link's feet.
@@ -650,6 +657,9 @@ function buildVillageScenery(key){
  }else if(key==='abbey'){
   for(const s of [-1,1]){
    const X=x=>14.5+s*x;
+   // Keep the entire centre column of each stair open between the jambs.
+   minishHomeArt.crystalWall(X(1),.18,X(1),2.63,1.12,.96,0);
+   minishHomeArt.crystalWall(X(1),13.56,X(1),15.82,.48,.96,1);
    const outer=[[1.17,3.45],[4.14,3.45],[5.63,1.59],[9.62,1.59],[11.68,4.44],[11.68,5.22],[10.02,8],[11.68,10.78],[11.68,11.56],[9.62,14.41],[5.63,14.41],[4.14,12.55],[1.17,12.55]];
    for(let j=1;j<outer.length;j++){
     const [x,z]=outer[j-1],[u,v]=outer[j];
@@ -669,6 +679,16 @@ function buildVillageScenery(key){
  }else if(key==='elder'||key==='elderExit'||['red','green','blue','sideHouse'].includes(key)){
   const exit=key==='elderExit',main=key==='elder',x=exit?9:main?7.5:8;
   minishHomeArt.ring(x,5,main?6.1:3.86,main?3.96:3.77,{gapLeft:exit||main,gapRight:exit,gapSouth:exit?0:1.3});
+  // The side and south passages only admit Link along the middle tile.
+  for(const s of [-1,1]){
+   if(main){
+    minishHomeArt.sill(.01,5+s*.75,1.98);
+    minishHomeArt.timberPost(2.25,5+s*.75,.52)
+   }else if(exit){
+    minishHomeArt.sill(4.01,5+s*.75,1.98);
+    minishHomeArt.sill(12.01,5+s*.75,2.98)
+   }else minishHomeArt.sill(8+s*.75,8.01,1.98,true)
+  }
   for(const side of [-1,1]){
    const span=main?2.78:1.46;
    fit('WallSconce',x+side*span,1.99,.89,.83,.57,1.04,-side*.37)
@@ -684,10 +704,8 @@ function buildVillageScenery(key){
      stem(at,5+s*1.14,.36,1.19);
      fit('WallSconce',at,5+s*1.14,.56,.58,.5,1.1)
     }
-    const lintel=fit('WoodFenceSingle',at,3.8,.26,2.4,.28,1.07);
-    lintel.rotation.x=pi/2
    }
-   fit('HomeSeat',9,2.6,1.91,.73,1.6);
+   fit('HomeSeat',9.5,2.78,2.91,.73,1.38);
    vine(9,2.6,1.82,.76,.72)
   }else if(key==='sideHouse'){
    fit('Drawer',8,2,2.02,.91,.85)
@@ -703,7 +721,18 @@ function buildVillageScenery(key){
    plant(8-2.14*left,2.87);
    if(key==='green')plant(8+2.14*left,2.87);
    else fit('Drawer',8+2.15*left,3.36,1.26,.98,.89);
-   fit('HomeSeat',8-2.31*left,5.22,.96,.53,.9)
+   // The blue seat occupies only the north half of the row. The
+   // opposite wall of the green house has room for a deeper planter.
+   if(key==='blue'){
+    fit('HomeSeat',5.73,5.24,1.4,.53,.46);
+    fit('TownPlant',6.25,4.24,.44,.68,.44)
+   }else{
+    fit('HomeSeat',10.23,5.24,1.38,.63,1.35);
+    if(key==='green'){
+     fit('HomeFirewood',5.74,4.5,1.44,.81,.94);
+     minishHomeArt.timberPost(9.75,4.25,.6)
+    }else minishHomeArt.sill(5.01,4.25,1.48)
+   }
   }
  }else if(key==='shoe'){
   minishHomeArt.ring(7.5,5,6.18,3.92);
@@ -715,13 +744,31 @@ function buildVillageScenery(key){
    canopy(x,z,1.84,h,n);
    fit('FieldFlower3',x,z,1.45,.88,1.43,h-.18,a)
   }
-  fit('Drawer',7.5,2.05,2,.81,1);
-  plant(10.43,4.74,.94);fit('HomeTable',2.92,4.8,1.99,.9,1.74)
+  fit('Drawer',7.5,1.96,2,.81,.95);
+  plant(10.43,4.74,.94);fit('HomeTable',2.66,4.66,1.63,.9,1.6);
+  plant(9.6,3.47,.73);
+  for(const [x,z,w] of [[5,6.25,1],[6,7.25,1],[9,6.25,2],[9,7.25,1]]){
+   minishHomeArt.sill(x,z,w);
+   fit('FieldFlower3',x+.5,z+.33,.85,.58,.67,.1,x)
+  }
  }else if(key==='pot'){
   minishHomeArt.ring(7.5,7.48,6.1,6.58,{stone:true});
-  fit('Drawer',4.3,2.53,2.34,1.48,1);
-  fit('MarketTable',3.65,4.26,1.93,1.05,1.71);
-  fit('ObjBook',3.65,4.26,.97,.18,.84,1.06);
+  fit('Drawer',4.43,2.23,2.09,1.48,.5);
+  fit('MarketTable',3.09,4.26,1.76,1.05,1.71);
+  fit('ObjBook',3.09,4.26,.97,.18,.84,1.06);
+  // The pot's waist narrows south of the table. Follow the stepped
+  // outline with the same blue glaze as the outer wall.
+  const {crystalWall}=minishHomeArt;
+  crystalWall(2.51,6.06,2.51,8.23,.64,.84,0);
+  crystalWall(4.25,3.55,4.25,4.45,.54,.48,1);
+  crystal(4.48,5.47,.92);
+  for(const s of [-1,1]){
+   const x=7.5+3*s;
+   crystalWall(x,10.18,x,11.82,.52,.9,1);
+   crystalWall(x-s*.43,9.75,x+s*1.43,9.75,.39,.47,0);
+   crystalWall(7.5+s*1.08,12.75,7.5+s*1.91,12.75,.34,.47,1);
+   crystal(7.5+s*1.25,2.25,.53)
+  }
   fit('ObjDungeonStandLamp',10.87,3.08,2.25,2.15,2.28);
   fit('HomeTable',11.28,7.03,1.99,.88,2.03);
   for(const x of [2.5,12.5])plant(x,5,1.12)
@@ -744,7 +791,15 @@ function buildVillageScenery(key){
   fit('MarketTable',10.93,15.35,3.13,.91,1.38);
   fit('ObjHousePot',11.84,15.27,.77,.88,.77,.94);
   fit('ObjBigPot',12.23,12.61,.91,1.14);
-  fit('ObjBook',10.61,15.22,1.04,.22,.83,.94)
+  fit('ObjBook',10.61,15.22,1.04,.22,.83,.94);
+  // End the harvest beds at the first open row, well south of the
+  // movable crates. Frame the exit after the two side pools.
+  const {sill,timberPost}=minishHomeArt;
+  sill(3,13.75,2);sill(4.75,12,1.5,true);sill(5,11.75,1);
+  timberPost(2.75,13.25,.45);
+  sill(10,13.75,1.5);timberPost(11.75,13.25,.57);
+  fit('HomeFirewood',12,16.47,1.9,.76,.9);
+  for(const x of [6.5,8.5])sill(x,20.51,2.48,true)
  }else if(key==='shrineEntry'){
   fit('WoodsShrine',7.5,3.63,8.02,5.8,5.85,-.37);
   for(let x=.7;x<15;x+=1.36)canopy(x,.76,2.11,1.45,0);

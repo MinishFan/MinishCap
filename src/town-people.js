@@ -663,10 +663,13 @@ const townPeople=(()=>{
  // GiantBookLadder_OnEnterRoom installs columns on top of the original
  // blocked shelf tiles. Use the same live codes for walking, taps and
  // saves in the middle of a climb. No teleport or extra room transition.
+ function shelfRecords(entries){
+  const s=state();
+  return s.libraryQuest&&s.booksReturned!==3?db.overdue:entries
+ }
  function bookshelf(entries){
-  const s=state(),records=s.libraryQuest&&s.booksReturned!==3?db.overdue:entries;
   const set=(i,n)=>{landTypes[i]=0x4000+n;groundCodes[i]=db.collision[n]};
-  for(const e of records){
+  for(const e of shelfRecords(entries)){
    if(e.kind!=='object')continue;
    if(e.subtype===101){
     // LadderHoleInBookshelf graphics cover the seam between books.
@@ -1024,5 +1027,5 @@ const townPeople=(()=>{
  function pupilAt(x,y){
   return townRoomsData.entities.h33_12.some(e=>e.kind==='npc'&&e.x===x&&e.y===y&&enabled(e))
  }
- return {populate,tick,resize,denied,pupilAt,housewarming,get carryingStock(){return !!shop?.selected}}
+ return {populate,tick,resize,denied,pupilAt,housewarming,shelfRecords,get carryingStock(){return !!shop?.selected}}
 })();

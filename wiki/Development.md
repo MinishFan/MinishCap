@@ -28,6 +28,8 @@
 
 [Walls in houses and shops](InteriorDesign.md#wall-visibility) covers furnished rooms, Minish openings and the comparison of residents, interaction targets and USA collision layers.
 
+[Interior boundaries and elevation](InteriorDesign.md#boundaries-and-elevation) covers furniture, stair landings, workbenches and upper paths in 118 rooms. It includes the library ladder states and the checks for player clearance and NPC access.
+
 The [enemy guide](EnemyGuide.md) links the regional encounter notes, gameplay timestamps, USA enemy records and local combat checks. See [early movement](EarlyEnemyMotion.md) and [late movement](LateEnemyMotion.md) for the LA and EOW rigs.
 
 [Postgame DLC events](DLC.md) tracks the new stories, their save flags and verification. The first event adds Gorman’s garden rental.

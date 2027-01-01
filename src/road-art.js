@@ -299,7 +299,11 @@ function buildRoadArt(id){
     if(i%4===0)put('ShrineIvy',x,z,1.27,.53,.9,height-.14,i)
    }
   }
-  if(lab){
+  if(!lab){
+   // The transfer takes just the central tile. Set the jambs on the
+   // two blocked halves, keeping the original floor under the logs.
+   for(const side of [-1,1])shadeCavernWall(post(7.5+side*1.02,8.56,1.04,.51))
+  }else{
    for(const sign of [-1,1]){
     // Close the rail at the two height changes and the doorway.
     for(const [joint,h] of [[-1.5,2.12],[1.5,1.4],[5.5,.75]]){
@@ -310,10 +314,15 @@ function buildRoadArt(id){
     put('WallSconce',7.5+sign*2.89,2.65,.65,.83,.56,1.16)
    }
    put('Drawer',7.5,1.67,2.79,1.13,.67);
-   put('MarketTable',9.76,3.89,2.88,.78,.99);
-   put('ObjBook',9.08,3.93,.7,.21,.56,.78,.18);
-   put('ItemBomb',10.18,3.96,.68,.78,.62,.78);
-   put('ItemBottle',10.71,3.77,.4,.6,.4,.78);
+   // Belari has a narrow recess in front of the cabinet. Leave the
+   // southern half of row three open and seat the bench to his east.
+   minishHomeArt.sill(6.51,3.25,1.98);
+   minishHomeArt.sill(8.01,4.25,1.48);
+   minishHomeArt.timberPost(5.25,6.25,.48);
+   put('MarketTable',10.24,4.52,1.45,.78,2.88);
+   put('ObjBook',10.15,5.35,.8,.21,.68,.78,.18);
+   put('ItemBomb',10.08,4.36,.68,.78,.62,.78);
+   put('ItemBottle',10.61,3.77,.4,.6,.4,.78);
    for(const z of [4.1,5.48]){
     put('ObjHousePot',4.72,z,.97,.85,.86);
     put(z<5?'ShrineIvy':'LivelyFlower_01',4.72,z,1,.63,.88,.73)

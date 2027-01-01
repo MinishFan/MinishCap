@@ -149,7 +149,18 @@ const dojoRooms=(()=>{
     const dx=-rx*sin(a),dz=rz*cos(a),w=.289*hypot(dx,dz);
     shadeCavernWall(roadModel('WoodFenceSingle',x,z,w,z>6?.79:1.65,.78,-.16,Math.atan2(-dz,dx),0xe3aa64))
    }
-   const e=R.exits[id][0];stair(e);return
+   const e=R.exits[id][0],x=e.x/16,z=e.y/16;
+   stair(e);
+   // The stair recess has a solid back and half-tile shoulders.
+   // Keep the open approach centred between the two low rails.
+   dojoPanel(x,z-.79,1.94,.61,0,.37);
+   for(const side of [-1,1]){
+    const u=x+side*.856;
+    dojoPanel(u,z,1.62,.45,-side*pi/2,.244);
+    dojoPost(u,z+.772,.51,.224);
+    dojoPost(x+side*.72,8.25,.67,.36)
+   }
+   return
   }
   // Only permanent lamps use tile 118. Grayblade's chests and Grimblade's
   // unlit torches are placed by their own object and manager records.
@@ -180,12 +191,22 @@ const dojoRooms=(()=>{
     for(const dx of [-.56,0,.56])shrineModel(dx?'ItemSwordLv1':'ItemSwordLv2',rack,dx,depth,.46,dx?1.16:1.43,.15,.37)
    }
   }else{
+   const pool=id!=='dojo10';
+   if(!pool)dojoPanel(7.5,8.216,11.63,.66,pi);
    for(const s of [-1,1]){
     dojoPanel(7.5+s*5.82,5,7.3,1.84,-s*pi/2,.39,0);
     dojoPanel(7.5+s*3.25,1.61,5.12,2.22,0,.42,0);
     dojoPost(7.5+s*.69,1.61,2.29);
     dojoPost(7.5+s*5.82,1.61,2.29);
     dojoPost(7.5+s*5.82,8.35,1.92);
+    if(pool){
+     // Close the bank only up to the submerged return. Sink the
+     // inner faces and posts below the pool, leaving column 7 open.
+     const jamb=7.5+s*.69;
+     dojoPanel(7.5+s*3.23,8.2,5.25,.81,pi,.374,-.296);
+     dojoPanel(jamb,9.04,1.8,.66,-s*pi/2,.32,-.3);
+     dojoPost(jamb,8.207,.64,.317)
+    }
    }
   }
  }
@@ -201,10 +222,12 @@ const dojoRooms=(()=>{
     api.top(key,x,z,r,b,y,color,...rest)
    }
   });
-  api.top('wood',7,0,8,1.52,0,0xe3bb85);
+  api.top('wood',7,0,8,1.52,0,0xe3bb85,4,null,[.41,1.39,1.39,.41]);
   if(id==='dojo10'){
    api.block('wood',1.45,1.52,13.55,8.39,0,-.52,0xc58b5d);
-   api.top('paving',5,2,10,8,.014,thread,3,null,[1.6,1.12,1.12,1.6])
+   api.top('paving',5,2,10,8,.014,thread,3,null,[1.6,1.12,1.12,1.6]);
+   const e=R.entities[id].find(o=>o.subtype===65);
+   roadModel('ShrineBoard',e.x/16,e.y/16,1.23,.075,.55,.016,0,0xffd791)
   }else{
    // The three waterfall passages have a submerged southern entrance.
    // Keep the landing and the narrow throat on their actual tile edges.
@@ -219,7 +242,13 @@ const dojoRooms=(()=>{
     }else if(z<9){
      const paving=x>=5&&x<10&&z>=2&&z<8;
      api.block(paving?'paving':'wood',Math.max(x,1.45),Math.max(z,1.52),
-      Math.min(x+1,13.55),Math.min(z+1,8.39),0,-.52,paving?new T.Color(thread).multiplyScalar(1.47):0xc58b5d)
+      Math.min(x+1,13.55),Math.min(z+1,8.39),0,-.52,paving?new T.Color(thread).multiplyScalar(1.47):0xc58b5d);
+     // Cap only the exposed edge of the boards, above the foam.
+     for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const t=landTypes[(z+dz)*W+x+dx];
+      if(t===57||t===58)roadModel('WoodFenceSingle',x+.5+dx*.44,z+.5+dz*.44,
+       .99,.085,.118,-.05,dx?pi/2:0,0xffdb9e)
+     }
     }
    }
   }

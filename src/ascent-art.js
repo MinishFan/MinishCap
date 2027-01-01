@@ -187,7 +187,7 @@ const ascentArt=(()=>{
    if(outer&&t===983){if(!entrances.omit(i))crenelScenery.root(x,z,i);continue}
    // The two sides of a slanted wall have opposite diagonal masks.
    // Reuse the low corner rocks from the Wind Ruins on the solid side.
-   if((id.startsWith('cc')||id==='rockCrack')&&c>=16&&c<=19){
+   if((id.startsWith('cc')||id==='rockCrack'||id==='mine16'||id==='mine17'||id==='mine18')&&c>=16&&c<=19){
     passageArt.corner(i,id==='cc14'?0x88c8de:0xd9a580);
     continue
    }
@@ -280,6 +280,9 @@ const ascentArt=(()=>{
    put('ObjTableBananas',6.47,5.39,.68,.39,.61,1.04,.34);
    put('HomeFirewood',10.49,3.5,.87,1.33,.81)
   }else if(id==='mine18'){
+   // The dormitory opens west between two half-tile sandstone lips.
+   for(const z of [4.25,5.75])for(let x=.5;x<2;x++)
+    cavernWallRock('ObjCaveRock',x,z,.99,.47,.49,-.045,0,0xd9a580);
    // The north half of row three is occupied by the foot of each bed.
    for(let x=4.75;x<18;x+=2)put('ObjBed',x,2.73,1.47,1.08,1.47);
    for(const x of [5.5,11.5])put('StonePillar',x,6.5,.9,.87,.9);

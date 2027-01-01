@@ -6,6 +6,38 @@ Version 34 has new furnishings, floor finishes and lighting in **118 interiors**
 
 *Stockwell’s shop in version 33 and the local game* (`proof/src/interior-design-preview.png`) · Comparison (`proof/src/interior-design-comparison.html#14`)
 
+## Boundaries and elevation
+
+Look for a shaded foot where furniture meets the floor and a light strip along the edge of a raised walk. Gaps in the trim mark ladders, small passages and other ways through. In the library, the books and the climbing routes change together as Link returns the overdue books.
+
+| Area | What to look for |
+| --- | --- |
+| [Town shops and homes](../src/town-art.js) | The ends of counters, school desk legs, Simon’s bed rails and Julietta’s table follow the blocked parts of each tile. Low rails flank the school and inn stairwells without extending into the approach. |
+| [Library](../src/town-people.js), alcoves and rafters | The artwork and the ladder script select the same book records. A short ladder leaves a spine visible above it. The gold shelf trim breaks at ladder openings. Both halves of the bottom landing lead back to the library. |
+| [Rem, Syrup and Lon Lon Ranch](../src/wild-art.js) | Follow the rim of the workbench to the ladder. Look for the feet of the shoe displays, the diagonal corners of Syrup’s counter and the half-width rail at the cow pen. |
+| [Country homes](../src/fuser-rooms.js) and [hollow trees](../src/road-art.js) | Cabinet bases and log ends mark the blocked floor. In the [Minish Woods tree](../src/boots-branches.js), the first tread ends before the open approach. The two side posts continue to the edge of their blocked quarters. |
+| [Minish Village](../src/village-scenery.js), [fusion homes](../src/fuser-minish.js) and [the mines](../src/ascent-art.js) | Timber and stone follow the curved walls, alcoves and dormitory corners. Belari’s bench stands east of the recess. Low reading tables leave both aisles beside Librari’s seat open. |
+| [Smith’s home](../src/interiors.js) and [Hyrule Castle](../src/sanctuary-art.js) | Light falls across the stair landings. Lamps and the guest seat sit back from the walking lanes. Pillar bases, gallery edges and doorway returns follow the opening and return layouts. |
+| [Sword schools](../src/dojo-rooms.js) and [Wind Tribe Tower](../src/sky-art.js) | Low banks leave the submerged returns open. Warm stair treads rise, cool treads descend. The reception dresser occupies the blocked floor west of the chests. The wall shelves leave a walking lane below them. |
+
+### Interior checks
+
+Compared with [6ab35e0](https://github.com/MinishFan/MinishCap/commit/6ab35e063d0d7770ceecedaed9280155991f5c9c), 86 of 118 furnished rooms changed their terrain or static scenery. That count excludes lighting changes such as the ones on Smith’s stairs. The separate workshop flashback kept its scenery. The local gallery at `proof/src/house-levels/index.html` contains 92 matched views at 47°. The checks used restored states and targeted walks.
+
+| Check | Result |
+| --- | --- |
+| Maps and movement | Checked 45,153 cells on 202 USA layers. All 265,470 samples of passability, directional steps, walking height and water behavior matched. The comparison across 540 playable rooms also matched at all 2,520,060 samples. |
+| Blocked edges | The scan checked 7,545 tiles next to open ground. Flat-looking candidates fell from 578 to 198. These flags include exits, ladder holes, the map border and spaces beside moving animals. Adding permanent scenery to those spaces could hide a usable route. |
+| Raised paths | Repeated 818,240 samples in 48 town interiors with each size, each active layer and two book and shelf states. The results matched the baseline. Forced size and layer combinations include states outside normal play. |
+| Player clearance | At 49,661 walkable positions, intersections with scenery fell from 279 to 111. Obstructed head-to-camera sightlines fell from 707 to 498. No new intersections appeared in either test. These counts include usable stairs, ladders, overhangs and floor fragments behind walls. The decorative bucket on the lower café rafter can still obscure Link. |
+| Residents | All 184 distinct positions matched across 626 room states. The USA actor records confirm 173 positions. Four use scripted moves and seven use scene or workbench placements. All 773 posed actors were clear of scenery and each other. |
+| Interactions and scenes | All 96,003 proximity checks matched and all 224 targets remained in range. Across 15 story frames, 223 actor placements and 5,575 collision probes matched. Some idle animations started at a different frame because the renderer staggers them by object creation order. |
+| Transfers | Checked 179 arrival records and 24 directional seams. The school exit and four Minish openings retain their short arrival adjustments. The Woods digging entrance also settles, at the original pixel. |
+
+The route tests included Smith’s chest, castle visits, both sides of the laundry lines, all three library books, Rem asleep and awake, Percy’s treehouse, Carlov’s collection, Librari’s reward, the submerged schools and the tower chests and warps. The comparison scripts, saves and images stay under `proof/`. Use `house-levels.cjs` for the map comparison, `house-coverage.cjs` for player clearance and `house-cast-check.cjs` for residents and interactions.
+
+Several archived scripts assume earlier controls, waypoints or arrival behavior. The local checks waited for the Ocarina to finish, used the equipped bottle for the fireplaces and checked Grimblade’s current ladder target. The older Royal Valley bitmap check and the Veil Falls Red Wisp combat check still fail on both builds. Those failures occur outside the furnished rooms.
+
 ## Wall visibility
 
 The top of each wall catches more light than the floor. Look for low posts on the near side of a doorway and a break in the trim at a small passage. At Lon Lon Ranch, the gap left of the locked door marks the route for Minish Link. The opening on the east side of the ranch sits to the right of the main door.

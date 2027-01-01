@@ -56,6 +56,10 @@ The local checks use restored story states and targeted walks. The scripts and i
 
 See [dungeon boundaries and elevation](DungeonDesign.md#boundaries-and-elevation) for the corresponding checks on upper walks, underpasses, stair landings and blocked corners. The comparison includes both sides of bomb walls and dirt that disappears when Link digs.
 
+## Interior boundaries
+
+See [houses, shops and interiors](InteriorDesign.md#boundaries-and-elevation) for the visible edges of counters, stairs and raised shelves. Check the floor below each raised path and the approaches to both ends of a ladder.
+
 ## Verification
 
 The comparison used [87bee7f](https://github.com/MinishFan/MinishCap/commit/87bee7f07854af10135605dd30a59e47b38b9a66) as the baseline. The automated scan covered 540 playable rooms. It found terrain changes in 251, including 226 with changes to vertex positions or how the faces connect. The unused Deepwood room `d19` received a cartridge check only. Ezlo’s memory scene received a geometry check only.

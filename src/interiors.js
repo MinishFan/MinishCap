@@ -143,14 +143,14 @@ function buildInterior(id){
  }
  function run(x,z,endX,endZ,h){
   // Keep the low lip north of the open half-cells at z=11.75.
-  if(fort)return royalWall(active,x,z,endX,endZ,h,h<.9?.68:.86);
+  if(fort)return royalWall(active,x,z,endX,endZ,h,h<.9||x===endX?.68:.86);
   const dx=endX-x,dz=endZ-z,len=Math.hypot(dx,dz),turn=-Math.atan2(dz,dx);
   const cx=x+dx/2,cz=z+dz/2;
   const wall=put('HomeWall',cx,cz,len+.01,h,.64,-.03,turn);
   for(const mesh of wall.children)shrineTint(mesh,id==='smith'?0xffbb8f:0xffe6ba);
   return finishHomeWall(wall)
  }
- function pillar(x,z,h,w=1.12){
+ function pillar(x,z,h,w=fort?.68:1.12){
   if(!fort){
    // Fit the binding inside the blocked timber. The stair jambs leave
    // just one tile between them and the side doors have half-tile ends.
@@ -185,7 +185,7 @@ function buildInterior(id){
     side(z,door-1.44);
     const edge=a===x?0:W;
     for(const b of [door-1.35,door+1.35])run(edge,b,a,b,.42);
-    pillar(a,door-1.49,2.24,.96);
+    pillar(a,door-1.49,2.24);
     pillar(a,Z,.97);
     pillar(a,z,high+.35);
     continue
@@ -198,7 +198,9 @@ function buildInterior(id){
   }
   // Low front cutaway keeps the inside visible from the game camera.
   if(bottom){
-   const radius=fort?1.5:.51;
+   // The throne-room returns end at x=4 and 13. Leave a path on
+   // each side of the two wide column bases, including row 11.
+   const radius=fort?4.5:.51;
    const end=radius+(fort?0:.24);
    run(X,Z,bottom+end,Z,.52);run(bottom-end,Z,x,Z,.52);
    if(!fort)for(const s of [-1,1])pillar(bottom+s*end,Z,.79,.48)
@@ -221,9 +223,9 @@ function buildInterior(id){
    lights.push([u,z-.56,2.4,.94])
   }
  }
- function lamp(x,z){
-  shrineModel('FlameLantern',active,x,z,.76,1.34,.74,0,0,0xffda8b,0x542107);
-  shrineFire(active,x,.86,z,.89);
+ function lamp(x,z,y){
+  shrineModel('FlameLantern',active,x,z,.45,.79,.44,y,0,0xffda8b,0x542107);
+  shrineFire(active,x,y+.51,z,.53);
   lights.push([x,z,3.28,1.52])
  }
  if(!fort)frame(1.61,1.61,13.39,8.39,id==='smith'?5.5:0,id==='hall'?5.5:0,id==='hall'?7.5:0);
@@ -233,6 +235,9 @@ function buildInterior(id){
   const down=id==='bed',z=down?1.07:1.18;
   put(down?'PanelDownstairs':'PanelUpstairs',5.5,z,1.13,down?.91:.84,down?1.86:1.84,
       (down?-.894:-.10)-groundBase(5.5,z));
+  // Catch the light on the landing. The recess and treads keep the
+  // original stair grade and meet the illuminated boards at z=2.
+  lights.push([5.5,2.18,1.34,down?1.47:.92]);
   // The repeated upper tiles 78/94 are stacked wooden crates.
   for(const x of down?[11.5,12.5]:[2.5,3.5])
    put('ObjWoodenBox',x,down?7.26:2.5,.96,1.06,down?1.39:.96)
@@ -292,7 +297,12 @@ function buildInterior(id){
   const bed=put('ObjBed2',11,3.5,1.95,1.54,2.7,.025);
   for(const m of bed.children)if(m.name.startsWith('quilt'))shrineTint(m,0x839dff);
   table(8.5,7.5,3,2.52);stool(6.5,7.5);stool(10.5,7.5);
-  put('RoyalSeat',5.5,2.84,2.4,1.34,1.52,.02);
+  // Only the two half-width ends of the window recess are solid.
+  for(const x of [4.25,6.75]){
+   royalSlab(active,x,2.5,.47,.49,.95,.02,0,'base');
+   royalSlab(active,x,2.5,.49,.12,.98,.48);
+   lamp(x,2.5,.6)
+  }
   for(const x of [2.57,13.43]){
    put('ObjHousePot',x,2.66,.92,.78,.92);
    put('PotFlowers',x,2.66,1.14,.74,.98,.69)
@@ -304,16 +314,29 @@ function buildInterior(id){
    run(x,x<8?19.35:11.4,x,x<8?11.4:19.35,1.65);
    pillar(x,19.35,1.92);
    for(const z of [12.5,16.5]){
-    put('StonePillar',x<8?6:11,z,1.83,2.49,2.26);
-    put('ObjBlueQuartz',x<8?6:11,z,1.25,.57,1.56,2.39)
+    // Both ends of the three-tile base are solid. A low course and a
+    // recessed crystal keep the cross-aisle visible from above.
+    const u=x<8?6:11;
+    royalSlab(active,u,z,1.99,.23,2.99,-.034,0,'base');
+    royalSlab(active,u,z,1.95,.088,2.94,.18);
+    put('StonePillar',u,z,1.79,1.53,1.95,.25);
+    put('ObjBlueQuartz',u,z,1.16,.43,1.21,1.69)
    }
-   for(const z of [11.4,15.4])pillar(x,z,2.08)
+   for(const z of [11.9,15.4])pillar(x,z,1.71)
   }
   run(13.35,19.35,10,19.35,.55);run(7,19.35,3.65,19.35,.55);
+  // The departure uses just the middle column. The return room opens
+  // the inner half of both jamb tiles with its player masks.
+  const width=room==='council'?1:.5;
+  for(const x of [7+width/2,10-width/2])royalWall(active,x,19,x,22,.55,width-.02);
   for(const x of [3.15,13.85])
    shrineModel('SanctuaryBanner',active,x,3.05,1.56,1.83,.11,.73,0,0x83a6ff);
-  put('RoyalSeat',8.5,4.05,1.92,2.02,1.9,.04);
-  lamp(6.86,3.77);lamp(10.14,3.77)
+  put('RoyalSeat',8.5,3.5,1.94,1.95,.98,.04);
+  for(const x of [7.75,9.25]){
+   royalSlab(active,x,4.75,.48,.27,1.49,.018,0,'base');
+   royalSlab(active,x,4.75,.49,.094,1.48,.27);
+   lamp(x,4.4,.364)
+  }
  }
  interiorLight(id,lights)
 }

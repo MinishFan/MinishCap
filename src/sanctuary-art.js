@@ -339,11 +339,12 @@ const sanctuaryArt=(()=>{
   if(hall&&x>=11&&x<=13&&z===33&&dz>0)return true;
   return false
  }
- function frame(x,z,w,y=0,turn=0){
+ function frame(x,z,w,y=0,turn=0,low=false){
   for(const s of [-1,1]){
    const u=x+cos(turn)*s*w/2,v=z-sin(turn)*s*w/2;
-   pillar(u,v,y-.065,2.08,.64,castle?'ivory':stone);
-   fit('ObjBlueQuartz',u,v,.42,.55,.42,y+1.93,castle?'gold':'glass',.31,castle?0x5c2607:0x038dba)
+   const h=low?1.12:2.08;
+   pillar(u,v,y-.065,h,.64,castle?'ivory':stone);
+   fit('ObjBlueQuartz',u,v,.42,low?.32:.55,.42,y+h-.15,castle?'gold':'glass',.31,castle?0x5c2607:0x038dba)
   }
  }
  function castleInterior(){
@@ -356,26 +357,50 @@ const sanctuaryArt=(()=>{
    fire.userData.bridge=true;
    lights.push([x,z])
   }
+  function column(x,z,h,w){
+   // The cellar and main aisle share half a tile of blocked floor
+   // immediately north of each of these columns.
+   const i=(z|0)*W+(x|0)-W;
+   if(landTypes[i]===1084&&groundCodes[i]===3){
+    coping(x,z-.25,.99,1.49,-.045,.18,'shadow');
+    coping(x,z-.25,.97,1.47,.12,.064,'gold')
+   }
+   pillar(x,z,-.05,h,w,'ivory')
+  }
+  // Follow the blocked halves of the paired 107/106 doorway tiles.
+  // Keep the entire two-tile lane free on both sides of the transfer.
+  for(let i=0;i<open.length;i++){
+   const c=groundCodes[i];
+   if(!open[i]||c!==107&&c!==106||open[i-W]&&groundCodes[i-W]===c)continue;
+   const x=i%W+(c===107?.25:.75),z=i/W|0;
+   let j=i+W;
+   while(open[j]&&groundCodes[j]===c)j+=W;
+   royalWall(stageArt,x,z,x,j/W|0,.42,.48,raised[i]?deck:0)
+  }
   if(layout==='castleEntry'){
    flight(13.5,12,3,2);
    for(const x of [6.5,20.5])flight(x,20,1.02,2);
-   for(const x of [11.5,15.5])for(const z of [17.5,20.5,23.5,26.5])pillar(x,z,-.052,1.94,.97,'ivory');
-   for(const x of [11.5,15.5])for(const z of [17.5,26.5])brass(x,z,1.86);
+   // The two galleries have a half-tile rail, with a quarter-tile
+   // return at each corner. Leave both stair mouths open to the deck.
+   for(const x of [6.5,20.5]){
+    const side=x<13.5?1:-1,u=x+side*2.25;
+    royalWall(stageArt,u,14,u,18.5,.38,.48,deck);
+    royalWall(stageArt,x-side*4.5,18.75,x-side,18.75,.38,.48,deck);
+    royalWall(stageArt,x+side,18.75,x+side*2.5,18.75,.38,.48,deck)
+   }
+   for(const x of [11.5,15.5]){
+    for(const z of [17.5,20.5,23.5,26.5])column(x,z,1.57,.97);
+    for(const z of [17.5,26.5])brass(x,z,1.49)
+   }
    well(4.5,13.43,deck);well(22.5,13.43,deck);
    if(stage===18)fit('ObjClosedDoor',4.5,13.38,1.42,1.26,.41,deck,'bronze');
    fit('ObjClosedDoor',22.5,13.38,1.42,1.26,.41,deck,'bronze');
-   frame(13.5,31.42,3.19);frame(13.5,2.11,3.15,deck);
+   frame(13.5,31.42,3.19,0,0,true);frame(13.5,2.11,3.15,deck);
   }else if(layout==='castleCellar'){
    for(let i=0;i<open.length;i++){
     const x=i%W+.5,z=(i/W|0)+.5;
     if(landTypes[i]===112){
-     // Most cellar pillars also occupy the southern half of the tile
-     // behind them. Keep the footing out of the other half of the aisle.
-     if(landTypes[i-W]===1084&&groundCodes[i-W]===3){
-      coping(x,z-.25,.99,1.49,-.045,.18,'shadow');
-      coping(x,z-.25,.97,1.47,.12,.064,'gold')
-     }
-     pillar(x,z,-.05,1.91,.94,'ivory')
+     column(x,z,1.91,.94)
     }else if(landTypes[i]===869&&groundCodes[i]===15){
      // Close the back of the stair recess, north of the transfer.
      coping(x,z,.999,.98,-.04,.36,'shadow');
@@ -386,13 +411,10 @@ const sanctuaryArt=(()=>{
    well(8.5,39.7,0,false);
    frame(17.5,29.3,1.82);
    fit('PanelDownstairs',17.5,29.66,1.36,.62,1.5,-.4,'ivory',pi);
-   frame(4.33,41.5,1.84,0,pi/2);
-   for(const x of [14.3,20.7]){
-    fit('FlameLantern',x,40.5,.85,1.22,.85,0,'gold');
-    shrineFire(active,x,.79,40.5,.88);lights.push([x,40.5])
-   }
+   frame(4.33,41.5,1.84,0,pi/2,true);
+   for(const x of [14.3,20.7])brass(x,43.5,.69)
   }else{
-   frame(15.5,2,3.2);frame(15.5,30.25,3.18);
+   frame(15.5,2,3.2);frame(15.5,30.5,3.18,0,0,true);
    for(const x of [5.5,25.5]){
     well(x,2.68,0,false);
     if(stage===18)fit('ObjClosedDoor',x,2.62,1.42,1.26,.41,0,'bronze');
@@ -420,7 +442,14 @@ const sanctuaryArt=(()=>{
     for(const [u,v] of lights)glow=Math.max(glow,1-((u-x)**2+(v-z)**2)/14);
     glow*=glow;
     const aisle=layout==='castleEntry'?13.5:cellar?17.5:15.5;
-    const base=(cellar?.56:.78)+.38*clamp(1-abs(x-aisle)/5);
+    let base=(cellar?.56:.78)+.38*clamp(1-abs(x-aisle)/5);
+    if(layout==='castleEntry'){
+     // Carry the same light across adjacent vertices, including both
+     // sides of the runner. Shade the feet of all three flights.
+     const edge=Math.min(Math.max(abs(x-13.5)-1.5,abs(z-13)),
+                         Math.max(abs(abs(x-13.5)-7)-.5,abs(z-21)));
+     base+=.22*clamp(p.getY(i)/deck)-.28*clamp(1-edge/1.5)
+    }
     c.setXYZ(i,c.getX(i)*(base+glow*2.52),c.getY(i)*(base+glow*1.41),c.getZ(i)*(base*1.24+glow*.42))
    }
   }

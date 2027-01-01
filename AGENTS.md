@@ -52,6 +52,8 @@ In dungeons and caves, fit rocks, railings and pillar bases to the blocked porti
 
 In houses, shops and other furnished interiors, distinguish the wall tops from the floor with the local timber or stone finish. Keep the near doorposts low enough to see Link at 47°. Check the stairs, counters, ladders and Minish openings at their playable scales. Preserve the USA layers, furniture masks and each resident’s position and interaction across story states.
 
+Mark blocked half-tiles beside indoor counters, furniture and stairwells with visible scenery. Give raised shelves, rafters and workbenches a clear lip at each drop. Keep the ladder openings and lower paths clear in each quest state. Compare walking heights, both USA collision layers and NPC positions before and after the change.
+
 Knock the castle guards far enough outward to keep their fallen bodies and spears clear of Vaati’s walk and second spell toward Zelda. Check the animated meshes throughout the sequence and preserve Vaati’s scripted positions.
 
 Use the supplied Echoes of Wisdom models, textures, rigs and animations for the Castle Maid and Master Smith. Preserve their original positions and dialogue in the workshop, guest room and assembly, including restored checkpoints.

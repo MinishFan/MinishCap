@@ -308,12 +308,17 @@ const fuserRooms=(()=>{
    const x=7.5+s*5.79;
    wall(x,H/2-.055,H-3.17,1.28,-s*pi/2);
    wall(7.5+s*3.34,H-1.64,4.9,.54,pi);
-   post(x,1.53,2.51);post(x,H-1.64,1.33);post(7.5+s*.89,H-1.64,.72)
+   post(x,1.53,2.51);post(x,H-1.64,1.33);post(7.5+s*.77,H-1.64,.72);
+   wall(7.5+s*.77,H-.96,1.82,.3,-s*pi/2)
   }
-  put('Drawer',12,2.34,1.93,1.26,.79);
+  put('Drawer',12,2.44,1.93,1.26,1.08);
   shrineBeacon(12.49,2.34,1.3);
   if(id==='h34_8'){
-   put('Drawer',3.65,2.43,2.18,.99,.88);
+   // The drawer projects another half tile at the west end only.
+   // Leave the narrow lane along the wall and the east corner open.
+   put('Drawer',3.75,2.43,2.46,.99,1.09);
+   put('MarketTable',3.25,3.24,1.47,.37,.48);
+   put('TownBook',3.52,3.24,.55,.13,.34,.37,-.08);
    lightCandle(put('TownCandle',3.13,2.43,.33,.62,.32,1.04));
    put('TownEnvelope',11.99,2.34,.45,.06,.39,1.26,.27);
    put('TownLedger',4.2,2.41,.7,.25,.49,1);
@@ -321,13 +326,13 @@ const fuserRooms=(()=>{
    put('HomeSeat',11.5,4.5,.91,.53,.91);
    put('HomeSeat',12,7.5,.91,.53,.91);
    // The two end posts leave a walkable side opening into the straw.
-   for(let i=0;i<4;i++)put('WoodFenceSingle',2.375+i*.75,5.25,.75,.61,.27);
-   for(const z of [5.5,8.5])put('WoodFenceSingle',5.25,z,.44,.68,.89);
+   for(let i=0;i<6;i++)shadeCavernWall(put('WoodFenceSingle',2.25+i*.5,5.25,.5,.61,.46));
+   for(const z of [5.5,8.5])shadeCavernWall(put('WoodFenceSingle',5.25,z,.44,.68,.89));
    // Keep the straw in the pen, clear of the disguised guest at (120,88).
-   for(const [x,z] of [[3,6.41],[4,8.1],[4.28,6.77]])put('LAGrassSingle',x,z,1.52,.34,1.19,.02,.4,0xffd24b)
+   for(const [x,z] of [[3,6.41],[4,8.1],[4.28,6.77]])put('LAGrassSingle',x,z,1.52,.105,1.19,.02,.4,0xffd24b)
   }else{
    put('ObjBed2',3,3.25,1.94,1.48,2.49,.023);
-   put('HomeShelf',10,2.39,1.99,1.71,.78);
+   put('HomeShelf',10,2.44,1.99,1.71,1.08);
    put('TownPlant',10.46,2.39,.65,.79,.64,1.71);
    put('TownBook',9.6,2.36,.74,.19,.59,1.71,0,0xe98151);
    // The bowl's low rim leaves the dog visible at the end of its walk.
