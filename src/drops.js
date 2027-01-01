@@ -60,11 +60,12 @@ const fieldHearts=(()=>{
 // USA itemUtils.c, CreateRandomItemDrop and CreateItemDrop. An unavailable
 // outcome still takes its share of the roll. Never redistribute its weight.
 const itemDrops=(()=>{
- const R=dropROM,loose=[],fairies=new Map(),rupees=new Map();
+ const R=dropROM,loose=[],fairies=new Map(),placed=new Map();
  const values={84:1,85:5,86:20,87:50,88:100,89:200};
+ const pickupOffsets=[[0],[-.25,.25],[0,-.45,.45]];
  let area=0,stones=0;
  function enter(id){
-  loose.length=stones=0;fairies.clear();rupees.clear();
+  loose.length=stones=0;fairies.clear();placed.clear();
   area=R.rooms[id]??dungeon.dropArea??R.fallback[id]??0;
   // The cc13 room manager overrides the local table only.
   if(id!=='cc13'&&R.rooms[id]!==undefined)dungeon.dropArea=area
@@ -168,9 +169,14 @@ const itemDrops=(()=>{
   if([56,57,58,793].includes(t)||flames.here()&&flames.openHole(x,z))return;
   spawn(roll(19),x,z)
  }
- function leaves(tile,x,z){
+ function leaves(tile,x,z,loot){
   const table=room==='village'?17:R.foliage[tile];
-  if(table)spawn(roll(table),x,z)
+  if(!table)return;
+  const i=loose.length;
+  spawn(roll(table),x,z);
+  // The blade is already touching this plant. Even a cut on the
+  // return trip can catch its drop before the usual bounce.
+  if(loot&&loose[i]&&canCarry(loose[i].id))carry(i,loot)
  }
  // Springs and Kinstone rooms own the flight paths and reward flags. Their
  // callback consumes the same actor as walking into it would, without healing.
@@ -178,48 +184,66 @@ const itemDrops=(()=>{
   actor.userData.drop=96;
   fairies.set(actor,claim)
  }
- // Room pickups own their flags, values and unlock conditions. Only
- // register real loose Rupees, never chest displays or Rupee Like bait.
- function trackRupee(actor,floor,claim,eligible=()=>true,shade=null){
-  rupees.set(actor,{actor,floor,claim,eligible,shade})
+ // Room pickups own their flags and unlock conditions. A claim may
+ // return the room's normal item presentation to run on delivery.
+ function trackPickup(actor,floor,claim,eligible=()=>true,shade=null){
+  placed.set(actor,{actor,floor,claim,eligible,shade})
  }
- function carried(actor){return !!rupees.get(actor)?.carried}
+ function carried(actor){return !!placed.get(actor)?.carried}
+ function canCarry(id){
+  return id===63||!!values[id]||id===92||id===93||id===94||id===95
+ }
+ function carry(i,loot){
+  const [d]=loose.splice(i,1);
+  d.shade.removeFromParent();d.actor.visible=true;loot.push(d)
+ }
  function gather(p,loot){
   // Reserve at contact on either leg. A carried drop no longer bounces,
   // expires, responds to the Gust Jar or pays out on walking contact.
   for(let i=loose.length-1;i>=0;i--){
    const d=loose[i];
-   if(!values[d.id]||d.age<12||!boomerangContact(p,d.actor.position,d.floor))continue;
-   loose.splice(i,1);d.shade.removeFromParent();d.actor.visible=true;loot.push(d)
+   if(canCarry(d.id)&&d.age>=12&&boomerangContact(p,d.actor.position,d.floor))carry(i,loot)
   }
-  for(const d of rupees.values()){
+  for(const d of placed.values()){
    if(d.carried||!d.actor.visible||d.actor.parent!==active||
       !boomerangContact(p,d.actor.position,d.floor)||!d.eligible())continue;
    d.carried=true;
    if(d.shade)d.shade.visible=false;
    loot.push(d)
   }
+  // Keep the blades visible under a mixed catch. Center the last row
+  // and scale each model from its original size, independent of flight time.
+  const scale=loot.length===1?1:loot.length===2?.8:.64;
   for(let i=0;i<loot.length;i++){
-   const o=loot[i].actor;
-   // Keep the colored face readable above the spinning blades.
-   o.rotation.set(-.76,.42*sin(time*7+i),0);
+   const d=loot[i],o=d.actor,row=Math.floor(i/3),columns=Math.min(3,loot.length-row*3);
+   d.size??=o.scale.x;
+   o.scale.setScalar(d.size*scale);
+   o.rotation.set(d.id===95?-.94:-.76,.42*sin(time*7+i),0);
    o.position.copy(p);
-   o.position.y+=.3+.21*Math.min(i,3);
-   if(i)o.position.x+=(i%2?1:-1)*Math.min(.48,.16*Math.ceil(i/2))
+   o.position.y+=.4+.57*row;
+   o.position.x+=pickupOffsets[columns-1][i%3]
   }
  }
  function deliver(loot){
-  let amount=0;
+  if(!loot.length)return;
+  const drops=[],awards=[];
   for(const d of loot){
    if(d.claim){
-    rupees.delete(d.actor);
+    placed.delete(d.actor);
+    d.actor.scale.setScalar(d.size);
     d.actor.position.copy(hero.position);
-    d.claim()
+    const award=d.claim();
+    if(award){d.actor.visible=false;awards.push(award)}
    }else{
-    d.actor.removeFromParent();amount+=values[d.id]
+    d.actor.removeFromParent();drops.push(d)
    }
   }
-  if(amount)take({amount})
+  loot.length=0;
+  if(drops.length)take(drops);
+  // begin() ignores a second script while the first is playing.
+  if(awards.length)begin((function*(){
+   for(const award of awards)yield* award
+  })())
  }
  function canBottle(){
   return hp>0&&(!tiny||townRoute.macro())&&!sequence&&$('shade').hidden&&!rolling&&!heldStone&&!rockBusy()&&
@@ -286,25 +310,49 @@ const itemDrops=(()=>{
   }else if(target?.equip)note(target.equip+' and press H.');
   else note(bootsQuest.waterIn(slot)?'Stand beside a matching bean or a fireplace.':'Stand beside the dog dish.')
  }
- function take({id,param,fixedPiece,amount=values[id]}){
-  let label;
-  if(id===95)recoverHearts(1);
-  else if(id===96)hp=maxHearts();
-  else if(id===63){dungeon.shells=Math.min(999,dungeon.shells+1);label='+1 Mysterious Shell'}
-  else if(id===94){windCombat.addArrows(5);label='+5 arrows'}
-  else if(id===93){
-   const r=dungeon.road;
-   r.bombs=Math.min(bombCapacity(r),r.bombs+5);label='+5 bombs'
-  }else if(id===92){
-   if(fixedPiece){townFusion.give(param);fixedPiece.claim()}
-   else (dungeon.road.cavePieces??=[]).push(param);
-   label='Kinstone piece'
-  }else{
-   const added=creditRupees(amount);
-   label=added?'+'+added+(added===1?' Rupee':' Rupees'):'Wallet full'
+ // Walking and Boomerang catches share limits and fixed-piece claims.
+ // Save a mixed catch once, after all of its items have been credited.
+ function take(drops){
+  let hearts=0,shells=0,arrows=0,bombs=0,pieces=0,money=0;
+  for(const {id,param,fixedPiece} of drops){
+   if(id===95)hearts++;
+   else if(id===96)hearts=maxHearts();
+   else if(id===63)shells++;
+   else if(id===94)arrows+=5;
+   else if(id===93)bombs+=5;
+   else if(id===92){
+    if(townFusion.give(param))pieces++;
+    fixedPiece?.claim()
+   }else money+=values[id]
   }
-  if(label)note(label);
-  sound(id===95||id===96?3:2);hud();
+  const labels=[];
+  if(hearts)recoverHearts(hearts);
+  if(shells){
+   const before=dungeon.shells||0;
+   dungeon.shells=Math.min(999,before+shells);
+   const added=dungeon.shells-before;
+   if(added)labels.push('+'+added+' Mysterious Shell'+(added===1?'':'s'))
+  }
+  if(arrows){
+   const before=dungeon.wind.arrows||0,added=windCombat.addArrows(arrows)-before;
+   if(added>0)labels.push('+'+added+(added===1?' arrow':' arrows'))
+  }
+  if(bombs){
+   const r=dungeon.road,before=r.bombs||0;
+   r.bombs=Math.min(bombCapacity(r),before+bombs);
+   const added=r.bombs-before;
+   if(added>0)labels.push('+'+added+(added===1?' bomb':' bombs'))
+  }
+  if(pieces)labels.push(pieces===1?'Kinstone piece':pieces+' Kinstone pieces');
+  if(money){
+   const added=creditRupees(money);
+   labels.push(added?'+'+added+(added===1?' Rupee':' Rupees'):'Wallet full')
+  }
+  if(labels.length){
+   const summary=labels.join(' · ');
+   note(summary.length>36?drops.length+' items collected':summary)
+  }
+  sound(hearts?3:2);hud();
   if(stage>=28)journeyGoal(false);
   saveGame()
  }
@@ -341,9 +389,9 @@ const itemDrops=(()=>{
    const available=permanent||age<expires,collect=age>=12&&available&&level&&dist<.77;
    if(!collect&&available)continue;
    actor.removeFromParent();shade.removeFromParent();loose.splice(i,1);
-   if(collect)take(d)
+   if(collect)take([d])
   }
  }
  return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,canBottle,useBottle,
-  trackRupee,carried,gather,deliver,random:()=>Math.floor(gameRandom()*0x80000000)}
+  trackPickup,carried,gather,deliver,random:()=>Math.floor(gameRandom()*0x80000000)}
 })();

@@ -70,7 +70,7 @@ function createSkyTreasures(R,route){
   o.userData.rom=e.addr;o.visible=!managed;
   const d={e,o,key,y,plane,condition:managed?high(e):0,t:0};
   drops.push(d);
-  if(!managed&&e.type===84)itemDrops.trackRupee(o,y,()=>claim(d),()=>!route().flag(key)&&(!plane||route().layer()===plane))
+  if(!managed&&e.type===84)itemDrops.trackPickup(o,y,()=>claim(d),()=>!route().flag(key)&&(!plane||route().layer()===plane))
  }
  function claim(d){
   d.o.visible=false;route().set(d.key);sound(2);

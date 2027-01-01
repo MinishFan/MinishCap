@@ -166,7 +166,7 @@ const fusionRewards=(()=>{
     const x=e.x/16,z=e.y/16,h=groundHeight(x,z);
     const o=asset(e.type===87?'ItemRupeePurple':'ItemRupeeGold',active,x,z,.55,h+.26);
     o.userData.rom=e.addr;loose.push({o,e,fusion});
-    itemDrops.trackRupee(o,h,()=>collect(o,e,fusion),()=>!tiny)
+    itemDrops.trackPickup(o,h,()=>collect(o,e,fusion),()=>!tiny)
    }
   }
   if(!inside(room))return;
@@ -180,7 +180,7 @@ const fusionRewards=(()=>{
     const o=asset(e.type===85?'ItemRupeeBlue':'ItemFairy',active,e.x/16,e.y/16,.53,.26);
     o.userData.rom=e.addr;loose.push({o,e});
     if(e.type===96)itemDrops.trackFairy(o,()=>claim(o,e));
-    else itemDrops.trackRupee(o,0,()=>collect(o,e),()=>!tiny)
+    else itemDrops.trackPickup(o,0,()=>collect(o,e),()=>!tiny)
    }
   }
   if(room==='h50_0')for(const e of switches){

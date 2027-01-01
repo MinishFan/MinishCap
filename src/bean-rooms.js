@@ -197,7 +197,7 @@ const beanRooms=(()=>{
    if(e.kind!=='object'||e.subtype!==0||e.type!==86||openFlags()[e.addr])continue;
    const o=asset('ItemRupeeRed',active,e.x/16,e.y/16,.58,.21);
    o.userData.rom=e.addr;coins.push({o,e});
-   itemDrops.trackRupee(o,0,()=>collect(o,e),()=>!rolling)
+   itemDrops.trackPickup(o,0,()=>collect(o,e),()=>!rolling)
   }
  }
  function collect(o,e){

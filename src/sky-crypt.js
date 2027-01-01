@@ -183,7 +183,7 @@ const skyCrypt=(()=>{
  }
  function collect(dt){
   for(const a of drops){
-   if(flag(a.flag))continue;
+   if(flag(a.flag)||itemDrops.carried(a.o))continue;
    const p=a.o.position;
    if(a.owner){
     if(a.owner.hp>0){
@@ -192,8 +192,13 @@ const skyCrypt=(()=>{
     }
     a.owner=null
    }else if(a.e.kind==='manager'&&!flag(a.e.pointer>>>16))continue;
+   // Register the released bomb pack at the carrier's final position.
+   // The Small Key and anything still held by an enemy stay out of reach.
+   const floor=sky.ground(p.x,p.z);
+   if(a.item===93&&a.age<=.36&&a.age+dt>.36)
+    itemDrops.trackPickup(a.o,floor,()=>receive(a),()=>!flag(a.flag));
    a.o.visible=true;a.age+=dt;a.o.rotation.y+=dt*2;
-   p.y=sky.ground(p.x,p.z)+.13+Math.max(0,1.6-10*a.age*a.age)+.05*sin(time*4);
+   p.y=floor+.13+Math.max(0,1.6-10*a.age*a.age)+.05*sin(time*4);
    if(a.age>.36&&distance(p)<.88){begin(receive(a));return true}
   }
  }

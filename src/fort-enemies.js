@@ -251,6 +251,7 @@ const fortEnemies=(()=>{
     const step=ticks*b.speed/16/d;
     p.x+=(q.x-p.x)*step;p.z+=(q.z-p.z)*step;p.y+=(q.y+.73-p.y)*step
    }
+   cutBoomerangPath(p,b.loot);
    itemDrops.gather(p,b.loot);
    if(hitTarget(p,b.seen,b.plane))b.time=0
   }

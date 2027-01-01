@@ -210,7 +210,7 @@ const templeObjects=(()=>{
   const a={x,z,e,o,key,submerged,under,age:0};
   drops.push(a);
   if(e.kind==='object'&&!submerged&&(e.type===84||e.type===85))
-   itemDrops.trackRupee(o,under?0:floor(x,z),()=>collect(a),()=>!f(key)&&(!under||temple.layer()===1))
+   itemDrops.trackPickup(o,under?0:floor(x,z),()=>collect(a),()=>!f(key)&&(!under||temple.layer()===1))
  }
  function collect(a){
   a.o.visible=false;set(a.key);sound(2);

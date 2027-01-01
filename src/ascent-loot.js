@@ -30,7 +30,7 @@ const ascentLoot=(()=>{
   p.actor.userData.rom=e.addr;p.actor.userData.name=heart?'Piece of Heart':e.type===92?'Kinstone piece':'Rupee';
   p.shade=shadow(active,x,z,heart?.56:.4);
   p.shade.position.y=base+.025;
-  if(e.type===85||e.type===86)itemDrops.trackRupee(p.actor,base,()=>collect(p),()=>!p.taken,p.shade)
+  if(!heart)itemDrops.trackPickup(p.actor,base,()=>collect(p),()=>!p.taken,p.shade)
  }
  function populate(){
   pickups.length=plates.length=chests.length=cracks.length=0;gate=null;
@@ -60,22 +60,21 @@ const ascentLoot=(()=>{
    gate={o,e,progress:+unlocked()}
   }
  }
+ function mark(p){
+  (state().groundPrizes??={})[p.e.addr]=true;
+  p.taken=true;p.shade.removeFromParent()
+ }
  function* take(p){
   const {e}=p;
+  mark(p);p.actor.removeFromParent();
   if(e.type===99)yield* reward(99);
-  else if(e.type===92){
-   (state().cavePieces??=[]).push(e.type2&255);
-   yield* townFusion.award(e.type2&255)
-  }
+  else if(e.type===92)yield* townFusion.chestPiece(e.type2&255);
   journeyGoal()
  }
  function collect(p){
   const {e,actor}=p;
-  (state().groundPrizes??={})[e.addr]=true;
-  p.taken=true;p.shade.removeFromParent();
-  if(e.type===99||e.type===92){
-   actor.removeFromParent();return begin(take(p))
-  }
+  if(e.type===99||e.type===92)return take(p);
+  mark(p);
   const value=e.type===86?20:5;
   creditRupees(value);
   const y=actor.position.y;
@@ -167,7 +166,9 @@ const ascentLoot=(()=>{
    actor.rotation.y=.56*sin(2.15*p.t);
    actor.position.y=h+.25+.09*sin(3.35*p.t+p.e.x);
    if(!sequence&&distance(actor.position)<.68&&abs(hero.position.y-h)<.69){
-    collect(p);return
+    const award=collect(p);
+    if(award)begin(award);
+    return
    }
   }
  }

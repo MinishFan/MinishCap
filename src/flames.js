@@ -549,7 +549,7 @@ const flames=(()=>{
      const piece=e.type===99,h=height(x,z);
      const o=asset(piece?'ItemHeartPiece':'ItemRupeeGreen',active,x,z,piece?.65:.42,h+.16);
      Object.assign(o,{record:e,kind:piece?'piece':'rupee'});props.push(o);
-     if(!piece)itemDrops.trackRupee(o,h,()=>collectRupee(o),()=>!tiny&&!windCap.active)
+     if(!piece)itemDrops.trackPickup(o,h,()=>collectRupee(o),()=>!tiny&&!windCap.active)
     }break;
     case 3:flameProps.floorSwitch(fix('switch',x,z,e));break;
     case 5:placeJar(fix('pot',x,z,e));break;

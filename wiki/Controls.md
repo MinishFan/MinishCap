@@ -66,7 +66,7 @@ Hold the Cape button to cross wider gaps and steer while airborne. For duplicati
 Keep walking and use an item with its shortcut or the equipped **X** button (**H** on the keyboard). You can also start the action while standing still, then move. On a touchscreen, steer with one thumb and use the item with the other.
 
 - Fire the **Cane of Pacci** with **C** or **RB + X**. You can turn as soon as the bolt leaves. With the **Bow**, face the target before drawing and step sideways to dodge while keeping your aim.
-- Throw either **Boomerang** through loose Rupees. It picks them up on the way out and back, even if you keep moving. Your wallet updates when you catch it. A hit [stuns vulnerable enemies](EnemyGuide.md#reading-an-attack), giving you time to strike.
+- Throw either **Boomerang** to cut leaves and grass on the way out and back. It [brings back](ItemDrops.md#boomerang-pickups) loose Rupees, recovery hearts, bombs, arrows, Mysterious Shells and Kinstone pieces. You can keep moving while it flies. A hit [stuns vulnerable enemies](EnemyGuide.md#reading-an-attack), giving you time to strike.
 - Hold the **Magical Boomerang** button to steer it as you walk. Release the button to let it continue on its own. You can also keep walking while lifting or throwing a bomb.
 - The **Mole Mitts** dig the spot you faced when you pressed the button. An **empty bottle** catches a Fairy in front of you when the swing reaches it. You can turn or step into range during the swing.
 - The **Pegasus Boots** let you walk while they charge. [Dash damage and leaf clearing](Boots.md#charge-attacks) start when the charge finishes.

@@ -218,7 +218,12 @@ const skyCloud=(()=>{
   const t=landTypes[index(e.x,e.y)];
   o.visible=t!==754&&!soil(t)&&!(t>=590&&t<=598);
   o.position.set(e.x/16,.7,e.y/16);o.userData.rom=e.addr;
-  gifts.push({o,e,key,n})
+  const gift={o,e,key,n};
+  gifts.push(gift);
+  // The two golden halves only become available after their guards
+  // are defeated and the cloud pile has been scattered.
+  itemDrops.trackPickup(o,sky.ground(e.x/16,e.y/16),()=>take(gift),
+   ()=>!flag(key)&&(e.kind!=='manager'||flag(e.pointer>>>16)))
  }
  function* take(g){
   set(g.key);g.o.visible=false;yield* piece(g.n);save()
@@ -710,7 +715,7 @@ const skyCloud=(()=>{
   else if(room===PALACE&&close({x:616,y:88},3))delayed=R.whirlwinds[3]
  }
  function animate(dt){
-  for(const a of gifts)if(a.o.visible)a.o.position.y=.77+.11*sin(time*3);
+  for(const a of gifts)if(a.o.visible&&!itemDrops.carried(a.o))a.o.position.y=.77+.11*sin(time*3);
   for(const w of wheels)if(fused(w.n))w.o.children[0].rotation.z-=dt*5
  }
  function* hint(e){
@@ -737,7 +742,7 @@ const skyCloud=(()=>{
     const air=takeoff(dx,dz);
     if(air){begin(leap(air));return true}
    }
-   for(const a of gifts)if(a.o.visible&&close(a.e,11)){begin(take(a));return true}
+   for(const a of gifts)if(a.o.visible&&!itemDrops.carried(a.o)&&close(a.e,11)){begin(take(a));return true}
    const e=records().find(e=>e.kind==='ezlo_hint'&&!flag(e.flag)&&abs(e.x-X())<e.rx&&abs(e.y-Y())<e.ry);
    if(e){begin(hint(e));return true}
   }

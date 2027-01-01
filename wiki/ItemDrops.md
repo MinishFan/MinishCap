@@ -4,6 +4,22 @@
 
 Defeat an enemy, break a small jar or cut foliage to roll for a pickup. Walk over the item or pull it in with the Gust Jar on the same level. A loose Mysterious Shell adds one shell and first becomes available after the Earth Element. Fixed treasures have their own rules.
 
+## Boomerang pickups
+
+Throw either [Boomerang](Controls.md#walking-while-using-items) through loose items on the same floor. It can carry several at once. Move sideways after throwing to sweep a different path on the way back. Link receives the items when he catches the Boomerang.
+
+| Pickup | What Link receives |
+|---|---|
+| Recovery heart | One heart, up to maximum health |
+| Bombs or arrows | Five per bundle, up to the bag or quiver limit |
+| Mysterious Shell | One shell, up to 999 |
+| Rupee | Its usual value, up to the wallet limit |
+| Kinstone piece | The original half, including its shape and color |
+
+The blades cut leaves, bushes and grass in both directions. Each plant gets its usual drop roll once. The Boomerang can catch that drop immediately, even on the return trip. Swamp mud stays in place. Fairies, Pieces of Heart, Heart Containers and keys still require their usual interactions.
+
+Dig up buried halves first. In Cloud Tops, defeat the guards and wait for the cloud pile to clear before aiming at the golden half. In the Royal Crypt, the bomb pack must fall from its carrier and land first.
+
 ## Healing
 
 | Pickup or action | Health restored |
@@ -42,9 +58,11 @@ For example, the Cave of Flames jar has 315 green and 55 blue Rupee outcomes. It
 
 The 132 small jars (`proof/assets/GBA-assets/tmc-master/src/object/pot.c`) in the playable rooms include **92 random jars** (40 in Deepwood Shrine, 26 on Mt. Crenel and 26 in the Cave of Flames). The remaining 40 have fixed contents of 32 hearts, five bomb bundles, two fairies and one red Rupee. A broken jar pays out once. Jars lost in pits, water or lava give no random pickup.
 
-[Loose items](../src/drops.js) use the local LA assets. Following the ground item timing (`proof/assets/GBA-assets/tmc-master/src/object/itemOnGround.c`), collection starts after 12 frames. Items blink for the last 90 of 600 collectible frames. Inventory pauses the timer. Collection saves the reward. Leaving a room clears uncollected items.
+[Loose items](../src/drops.js) use the local LA assets. Following the ground item timing (`proof/assets/GBA-assets/tmc-master/src/object/itemOnGround.c`), ordinary drops become collectible after 12 frames. Items blink for the last 90 of 600 collectible frames. Inventory pauses the timer. A carried item stops blinking and cannot expire or be picked up twice. Collection saves the reward. Leaving a room clears uncollected temporary items.
 
 ## Verification
+
+Local checks at ×1 and ×5 used both Boomerangs. `boomerang-haul-test.cjs` covered mixed catches, inventory limits, a moving player, the Temple jar half and reloading during a throw. `boomerang-placed-test.cjs` checked the mine, Cloud Tops and Royal Crypt, including repeat visits. `boomerang-foliage.cjs --gather` checked grass, bushes, swamp flowers, cave plants and drops on both legs of a throw. The scripts and matched Chrome views are in `proof/src/`.
 
 Run from the local `proof/` directory.
 

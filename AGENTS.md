@@ -213,7 +213,7 @@ In Cloud Tops, reuse Ezlo’s inflated bonnet and Link’s float animation on li
 
 On a completed save, replaying Vaati’s Wrath, The Wish or The End must preserve the earned Boomerang and other postgame progress when Link returns to bed. Keep each chapter’s original equipment during the replay. Check both credits choices and reload.
 
-Let both Boomerangs carry loose Rupees back to Link on either leg of a throw. Pay once when he catches the Boomerang. Preserve room rewards, wallet limits and floor boundaries. Stun vulnerable enemies on contact and let Link attack them while stunned. Keep shields, bosses and special reactions intact.
+Let both Boomerangs bring back loose Rupees, recovery hearts, bomb and arrow bundles, Mysterious Shells and Kinstone pieces. Cut leaves and grass on both legs of a throw and carry their eligible drops. Pay once when Link catches the Boomerang. Preserve room rewards, inventory limits and floor boundaries. Stun vulnerable enemies on contact and let Link attack them while stunned. Keep shields, bosses and special reactions intact.
 
 In Veil Falls Hallway 2F, show the stone divider along the blocked tiles and seat the rocks on their supports. Keep the three pots, chest, stairs and both outdoor exits clear on first entry and after a completed save loads.
 

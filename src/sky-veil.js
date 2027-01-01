@@ -326,7 +326,7 @@ const skyVeil=(()=>{
   o.userData.rom=e.addr;o.visible=e.type2===0x400;
   const a={o,e,h,piece,sunken:e.type2===0x800,buried:e.type2===0x700};
   loot.push(a);
-  if(!piece&&!a.sunken)itemDrops.trackRupee(o,h,()=>claim(a),()=>!a.taken&&!a.buried)
+  if(!piece&&!a.sunken)itemDrops.trackPickup(o,h,()=>claim(a),()=>!a.taken&&!a.buried)
  }
  function* heart(){yield* reward(99);journeyGoal()}
  function claim(a){

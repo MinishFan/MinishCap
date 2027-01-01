@@ -162,7 +162,7 @@ const fortPuzzles=(()=>{
   o.userData.rom=e.addr;
   const a={o,e,y,taken,need:key&&high(e),age:0};
   pickups.push(a);
-  if(!key&&[84,85,87].includes(e.type))itemDrops.trackRupee(o,y-.16,()=>claim(a),()=>!flag(taken))
+  if(!key&&[84,85,87].includes(e.type))itemDrops.trackPickup(o,y-.16,()=>claim(a),()=>!flag(taken))
  }
  function* take({e}){
   if(e.type===99)yield* reward(99);
