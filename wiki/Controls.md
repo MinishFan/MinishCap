@@ -80,6 +80,8 @@ You can use equipment in houses, shops, caves and dungeons. Try **J** to jump wi
 
 ## Touch and gamepads
 
+On screens up to 920 pixels wide, the item shortcuts stay hidden. Select a tool in **Inventory** or **Settings**, then tap or hold **X** to use it. You can still tap actions such as **Pull** and **Fuse** beside Link.
+
 Hold a direction with one finger and use another to roll or activate an item. Release one touch to finish that action while the other stays active. The touch controls hide while a gamepad is connected and return when the last one disconnects.
 
 ## Mode and speed

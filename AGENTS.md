@@ -185,6 +185,8 @@ Let players remap keyboard and gamepad controls. Choosing a tool in Settings equ
 
 Hide the on-screen D-pad, action buttons and tool buttons while the browser detects a joystick or gamepad. Restore them when the last controller disconnects. Keep status indicators, the Easy objective and Inventory available.
 
+At widths of 920 CSS pixels or less, hide the item shortcut row. Keep the equipped item on X, the D-pad, face buttons and nearby interaction prompts available for touch.
+
 Support simultaneous touches on mobile. Let one finger hold or steer a direction while another presses B to roll or uses an item. Releasing or canceling one touch must leave other held controls active.
 
 Keep dogs, other animals and residents solid on their own floor. Keep the USA actor and interaction coordinates intact. Fit scenery and shop counters around the posed characters. Preserve access to conversations, goods, quest routes and animal interactions.

@@ -146,7 +146,8 @@ footer #controls,footer #controls:has(button:not([hidden])){
  #padCenter{gap:9px}
  #controls #quest{padding:8px 14px}
  #controls #quest svg{width:24px}
- #padTools{gap:6px}
+ /* X still uses each shortcut's availability, even with the tray hidden. */
+ #padTools{display:none}
 }
 @media(max-width:615px){
  :root{--pad:clamp(130px,40vw,171px);--slot:44px}
@@ -169,7 +170,6 @@ footer #controls,footer #controls:has(button:not([hidden])){
  }
  #controls #quest.raised small{display:none}
  header:has(#hearts>svg:nth-child(11))~footer #controls #quest.raised{top:116px}
- #controls #padTools kbd{display:none}
  #playfield #splitMeter,#playfield:has(#quest:not([hidden])) #splitMeter{bottom:calc(var(--edge) + 3px);width:23vw}
 }
 @media(max-height:500px) and (min-width:616px){

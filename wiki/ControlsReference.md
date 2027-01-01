@@ -62,9 +62,9 @@ Compare the same roll on a phone with touch controls on the left and a connected
 
 Hold **Right** on the D-pad with one thumb and press **B** with the other. The roll starts as soon as B goes down. Lift B to keep walking right after the roll, or lift the steering thumb first to stop walking after the roll. You can press B again when the roll finishes without lifting your first thumb.
 
-The browser hides the D-pad, X/Y/A/B buttons and tool tray as soon as it detects a joystick or gamepad. They stay hidden while the controller is idle or you use the keyboard. Disconnect the last controller to bring them back. Hearts, Rupees, Inventory, the Cucco timer and the Easy objective keep their usual visibility. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Settings**.
+The browser hides the D-pad, X/Y/A/B buttons and tool tray as soon as it detects a joystick or gamepad. They stay hidden while the controller is idle or you use the keyboard. Disconnect the last controller to restore the controls for your screen width. Hearts, Rupees, Inventory, the Cucco timer and the Easy objective keep their usual visibility. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Settings**.
 
-Easy on desktop (`proof/src/handheld-desktop.png`) · Easy on a phone (`proof/src/handheld-small.png`) · Normal on a phone (`proof/src/handheld-phone.png`) · Landscape (`proof/src/handheld-wide.png`)
+The local layout check (`proof/src/hud-width.cjs`) verified that the shortcuts disappear at 920 px and return at 921 px in both modes. It also checked the equipped Gust Jar with a touch press and release on X. Compare portrait (`proof/src/hud-width-390.png`), landscape (`proof/src/hud-width-844.png`) and desktop (`proof/src/hud-width-1366.png`).
 
 Use the **D-pad** at the lower left. Hold a direction to walk, slide to change direction, or press between two arms for diagonal movement. Rest your thumb on the center star to stop. Tap-to-move still works on the world. The quest panel moves up on narrow screens when Link approaches the lower controls.
 
@@ -83,7 +83,9 @@ Compare rolls on Lon Lon Ranch and in the Cave of Flames (`proof/src/roll-enemy-
 
 To repeat the two views, set `PICORI_RELEASE` to an unpacked copy of version 22 (`proof/release/The-Minish-Road-v22.zip`) and run `node src/roll-enemy-review.cjs`. Both sides start at the same room coordinates and use the same keyboard input for 27 game frames.
 
-The button pictures use the equipment models from Inventory, including sword upgrades. A dim letter marks an unavailable action. Additional tools appear between the pads or above them on small screens. Hold **Y** with one finger and steer across split panels with another. Lifting the steering finger leaves the charge active.
+The button pictures use the equipment models from Inventory, including sword upgrades. A dim letter marks an unavailable action. The item shortcut row between the pads appears only above 920 CSS pixels wide. On smaller screens, [equip a tool on X](#equip-an-item-on-x). For example, hold **X** with the Gust Jar equipped and drag to aim.
+
+Hold **Y** with one finger and steer across split panels with another. Lifting the steering finger leaves the charge active.
 
 The touch buttons keep their positions when you [remap keyboard or gamepad controls](#remap-buttons). The picture on X follows your equipment choice.
 
