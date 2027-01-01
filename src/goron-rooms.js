@@ -275,17 +275,23 @@ const goronRooms=(()=>{
     dungeon.town??={};windCombat.caveEnemies(rows)
    }
    const e=rows.find(e=>e.kind==='object'&&e.subtype===0&&e.type===86);
-   if(e&&!dungeon.road.goronRupee)loose=asset('ItemRupeeRed',active,e.x/16,e.y/16,.75,.19)
+   if(e&&!dungeon.road.goronRupee){
+    loose=asset('ItemRupeeRed',active,e.x/16,e.y/16,.75,.19);
+    itemDrops.trackRupee(loose,0,collectRupee,()=>room==='h19_0'&&!tiny&&!!loose)
+   }
   }
+ }
+ function collectRupee(){
+  loose.removeFromParent();loose=null;
+  dungeon.road.goronRupee=true;creditRupees(20);sound(3);hud();saveGame()
  }
  function update(dt){
   if(room===spring)return bombCaves.update(dt);
   if((room==='h19_0'||room==='h25_1')&&windCombat.update(dt))return true;
-  if(!loose||room!=='h19_0'||sequence||tiny)return;
+  if(!loose||room!=='h19_0'||sequence||tiny||itemDrops.carried(loose))return;
   const {x,z}=loose.position;
   if(hypot(hero.position.x-x,hero.position.z-z)>.68)return;
-  loose.removeFromParent();loose=null;
-  dungeon.road.goronRupee=true;creditRupees(20);sound(3);hud();saveGame()
+  collectRupee()
  }
  function objective(save){
   const p=hero.position;

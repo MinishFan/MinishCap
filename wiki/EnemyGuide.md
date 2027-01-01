@@ -6,6 +6,8 @@
 
 Watch the enemy’s feet and weapon. A Moblin with a lowered spear has committed to a lane. An archer can move before taking aim. A flying enemy’s shadow shows where it will come down. The controls below use item names so that the advice also works with remapped buttons.
 
+Throw either [Boomerang](Controls.md#walking-while-using-items) to interrupt an exposed enemy. Most stuns last three seconds of game time. Moblins recover after two. You can strike immediately, but the enemy still blocks your roll. Watch for shields and special reactions. A Spark releases a Fairy, and a Rupee Like’s bait never adds money to your wallet.
+
 | Where | Warning | How to respond |
 | --- | --- | --- |
 | [Castle approach and Minish Woods](Animations.md) | The Scrub rises to spit. The two Octoroks turn away from Ezlo and face south. | Face the seed with your shield. Approach the Octoroks from the side and watch the survivor after the first falls. |

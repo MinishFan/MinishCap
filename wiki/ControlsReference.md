@@ -208,6 +208,12 @@ The [menu header](../src/inventory.css) reserves a second row once Link has more
 
 The [game loop](../src/game.js) advances arrows, Boomerangs and Cane shots once per simulation step. A shop or house can run those actions without a combat script. The Cane flips small jars on the shot’s floor. Only registered launch sockets take a charge. The Mitts play the missed dig animation on solid floors. The [Cape](../src/palace-motion.js) checks the room’s movement mask and saves the takeoff position and bridge layer during ordinary jumps. Palace and Castle flights keep their dedicated height and gap checks.
 
+Both [Boomerangs](../src/fort-enemies.js) check the outbound and return paths. [Loose drops](../src/drops.js) travel with the throw once they reach pickup height. Each room registers its exposed Rupees with the same reward and save flags used when walking. Link receives the money on catching the Boomerang. Buried treasure, dive-only pickups, bait and items on another floor stay in place. Each enemy reacts once per throw. A stun leaves the target open to a follow-up attack.
+
+Local checks in `proof/src/` covered all six Rupee values at ×1 and ×5, moving catches, expiring drops, wallet limits and cancelled throws (`boomerang-collect.cjs`). Dungeon checks included both sides of the Palace grate, the Temple underpasses and Veil Falls’ submerged Rupees (`boomerang-coin-dungeons.cjs`). Combat checks covered the Castor Wilds Rope, Fortress encounters, Cave of Flames bait, the Madderpillar and late-game enemies (`road-boom-flight.cjs`, `fort-enemies-test.cjs`, `boomerang-early-test.cjs` and `late-boomerang-contact.cjs`).
+
+In the matched Chrome views from Castor Wilds, the red Rupee followed the Boomerang after it hit a Rope. The wallet stayed at 10 until the catch, then reached 30. The local comparison is in `proof/src/boomerang-visual.png`. For postgame checks use `postgame-boomerang-test.cjs`, which expects the current bedside save at (93, 72). Older scripts that check the Mitts, Ocarina or a bottle must wait for the moving item action to finish before checking its result.
+
 Local tests used in-memory copies of the completed save. The 22 rooms included Link’s home, Smith’s workshop, shops, Lon Lon Ranch, Mt. Crenel caves and three dungeons.
 
 | Check | Result |

@@ -955,6 +955,22 @@ const shrineFight=(()=>{
   }
   return false
  }
+ function boomerang(p,seen){
+  for(const e of enemies){
+   const q=e.position;
+   if(!e.hp||e.parts||e.kind==='Chuchu'||!e.actor.visible||gustShot.busy(e)||
+      seen.has(e)||abs(q.y+.4-p.y)>.9||!boomerangContact(p,q))continue;
+   seen.add(e);
+   // Only the jar strips a Puffstool's coat. Keep its existing bare
+   // countdown intact, including the eventual return of the shield.
+   if(e.state!=='bare'){
+    enter(e,'stun',3);cue(e.actor,'piyo')
+   }
+   burst('chip',q.x,q.y+.46,q.z,.31);sound('crack');
+   return true
+  }
+  return false
+ }
  function dash(contact){
   for(const e of enemies){
    if(!e.hp||e.parts||e.kind==='Chuchu'||gustShot.busy(e))continue;
@@ -984,8 +1000,8 @@ const shrineFight=(()=>{
    if(abs(e.timer)<1e-10)e.timer=0;
    const suck=sucking&&gustShot.available()&&aimAt(p)&&clearGustLine(p);
    if(e.kind==='Pesto'&&suck){inhale(e,dt);return}
-   if(e.state==='stun'){
-    if(e.kind==='Sluggula')e.air=Math.max(0,e.air-.30);
+   if(e.state==='stun'&&!(suck&&e.kind==='Puffstool')){
+    if(e.kind==='Sluggula'||e.kind==='Puffstool')e.air=Math.max(0,e.air-.30);
     if(e.hit>0)move(e,dt*1.98);
     if(e.timer<=0){
      if(e.kind==='Sluggula')startSlug(e);
@@ -1142,6 +1158,6 @@ const shrineFight=(()=>{
   }};
   a.visible=false;aim=null;shrineTune()
  }
- return {enemies,spawn,clear,update,sword,dash,uncover,gustHit,hurt:hitHero,intro,defeat,model,
+ return {enemies,spawn,clear,update,sword,dash,boomerang,uncover,gustHit,hurt:hitHero,intro,defeat,model,
   get captive(){return enemies.includes(gust.captive)?gust.captive:null}}
 })();

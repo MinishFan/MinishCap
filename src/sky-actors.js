@@ -119,7 +119,7 @@ const skyActors=(()=>{
    a.rock.visible=false;a.shellDelay=8;burst('stone',p.x,p.y+.54,p.z,.8);sound('crack');return true
   }
   if(a.charge)a.charge.visible=false;
-  a.hp=Math.max(0,a.hp-power);
+  a.stun=0;a.hp=Math.max(0,a.hp-power);
   if(a.hp){
    a.phase='hurt';a.timer=.32;
    const clips=a.actor.animation.clips;
@@ -156,16 +156,19 @@ const skyActors=(()=>{
  function boomerang(p,seen){
   for(const a of foes){
    const q=a.actor.position;
-   if(!a.hp||a.phase==='gone'||!a.actor.visible||seen.has(a)||abs(q.y-p.y)>1||hypot(q.x-p.x,q.z-p.z)>.57)continue;
+   if(!a.hp||a.phase==='gone'||a.phase==='hurt'||a.shellDelay>0||!a.actor.visible||seen.has(a)||
+      abs(sky.ground(q.x,q.z)+.77-p.y)>.55||abs(q.y-p.y)>1||hypot(q.x-p.x,q.z-p.z)>.57)continue;
    if(a.id===28){
     a.hp=0;a.fairy=14;a.actor.visible=a.shade.visible=false;
     enemyLife.kill(a.e);burst('enemy',q.x,q.y+.12,q.z,.61);sound('octoDead')
-   }else if(a.id===52)hit(a,a.hp,'boomerang');
-   else if(a.id===63||a.id===71){
-    // USA collision rows 0x5a and 0x42, Boomerang column 0x14.
+   }else if(a.id===52||a.rock?.visible)hit(a,a.hp,'boomerang');
+   else{
+    // Pause the exposed foe, leaving previously fired projectiles active.
     a.stun=180/60;sound('crack');burst('chip',q.x,q.y+.5,q.z,.44);
-    if(a.actor.animation.clips.piyo)cue(a.actor,'piyo')
-   }else continue;
+    if(a.charge)a.charge.visible=false;
+    if(a.actor.animation.clips.piyo)cue(a.actor,'piyo');
+    else a.actor.animation.rate=0
+   }
    seen.add(a);return true
   }
   return false
@@ -368,7 +371,9 @@ const skyActors=(()=>{
    signal(a);
    if(a.stun>0){
     a.stun-=dt;
-    if(a.stun<=0)cue(a.actor,a.phase==='strike'?a.attack:a.idle);
+    if(a.stun<=1e-8){
+     a.stun=0;cue(a.actor,a.phase==='strike'||a.phase==='wind'?a.attack:a.idle)
+    }
     continue
    }
    if(id===71){

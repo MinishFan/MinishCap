@@ -196,16 +196,20 @@ const beanRooms=(()=>{
   for(const e of B.entities[room]){
    if(e.kind!=='object'||e.subtype!==0||e.type!==86||openFlags()[e.addr])continue;
    const o=asset('ItemRupeeRed',active,e.x/16,e.y/16,.58,.21);
-   o.userData.rom=e.addr;coins.push({o,e})
+   o.userData.rom=e.addr;coins.push({o,e});
+   itemDrops.trackRupee(o,0,()=>collect(o,e),()=>!rolling)
   }
+ }
+ function collect(o,e){
+  o.visible=false;openFlags()[e.addr]=true;
+  creditRupees(20);sound(2);hud();saveGame()
  }
  function update(dt){
   for(const {o,e} of coins){
-   if(!o.visible)continue;
+   if(!o.visible||itemDrops.carried(o))continue;
    o.rotation.y+=dt*2;o.position.y=.23+.064*sin(time*4+e.x);
    if(distance(o.position)>.62||rolling)continue;
-   o.visible=false;openFlags()[e.addr]=true;
-   creditRupees(20);sound(2);hud();saveGame()
+   collect(o,e)
   }
  }
  function objective(save){

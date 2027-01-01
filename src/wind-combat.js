@@ -374,6 +374,11 @@ const windCombat=(()=>{
  function stop(e){
   sound('block');const p=e.position;burst('chip',p.x,p.y+.76,p.z,.28)
  }
+ function darknutBlocks(e,x,z){
+  const yaw=e.actor.rotation.y,p=e.position;
+  return e.state!=='stun'&&!darknutFight.exposed(e.state,e.age,.49)&&
+   sin(yaw)*(x-p.x)+cos(yaw)*(z-p.z)>.04
+ }
  function hitActor(e,x,z,power,blast=false){
   if(!e.hp||e.hit>0)return;
   const p=e.position,a=e.actor;
@@ -384,8 +389,7 @@ const windCombat=(()=>{
    }
    if(e.slot===2||e.state==='wake')return stop(e)
   }
-  if(e.id===5&&!blast&&!darknutFight.exposed(e.state,e.age,.49)&&
-      sin(a.rotation.y)*(x-p.x)+cos(a.rotation.y)*(z-p.z)>.04){
+  if(e.id===5&&!blast&&darknutBlocks(e,x,z)){
    if(e.state==='hunt')cue(a,'guard_lp',null,.25);
    return stop(e)
   }
@@ -593,8 +597,8 @@ const windCombat=(()=>{
     }
     if(e.timer<=0)change(e,'recover',.8,'wait');
     break;
-   case 'hurt':case 'recover':
-    if(e.timer<=0)change(e,'hunt',.32,'walk');
+   case 'stun':case 'hurt':case 'recover':
+    if(e.timer<=1e-8)change(e,'hunt',.32,'walk');
     break
   }
   if(!e.hit)darknutFight.signal(a,e.state,e.age)
@@ -685,9 +689,11 @@ const windCombat=(()=>{
    remember(e);e.parked=e.solid=true;
    change(e,'sleep',0,'return','wait_01');return
   }
-  if(e.state==='hurt'){
-   if(e.timer>0)return;
-   change(e,'walk',0,'walk')
+  if(e.state==='hurt'||e.state==='stun'){
+   if(e.timer>1e-8)return;
+   const stunned=e.state==='stun';
+   change(e,'walk',0,'walk');
+   if(stunned)return
   }
   if(e.state!=='walk')return;
   if(e.visor&&!e.hit)e.visor.emissive.setHex(e.hp<5?0xbe1a02:0x912c04);
@@ -803,7 +809,7 @@ const windCombat=(()=>{
     e.start=inputSerial;change(e,'eat',95/60,'eat_st','eat_loop')
    }else if(distance(p)<5)chase(e,dt);
    else e.timer=0
-  }else if(e.timer<=0)change(e,'chase',0,'wait_move')
+  }else if(e.timer<=1e-8)change(e,'chase',0,'wait_move')
  }
  function rupee(e,dt){
   const a=e.actor,p=e.position;
@@ -826,7 +832,7 @@ const windCombat=(()=>{
    if(distance(p)<.68&&!rolling&&!hurt&&onHeroLevel(groundHeight(p.x,p.z,1))&&!targets.some(o=>o.state==='eat')){
     e.start=inputSerial;change(e,'eat',65/60,'eat_st','eat_loop')
    }
-  }else if(e.timer<=0)change(e,'chase',0,'wait_move')
+  }else if(e.timer<=1e-8)change(e,'chase',0,'wait_move')
  }
  // ScissorsBeetle_Init allocates one detachable projectile per beetle.
  // The hooked blades remain a single hitbox throughout the flight.
@@ -854,16 +860,27 @@ const windCombat=(()=>{
   for(const m of e.blades)m.emissive.setHex(winding?0xfda341:0x5780aa).multiplyScalar(winding?.34+.66*e.age*60/32:.22);
   for(const m of j.children)m.rotation.y=Math.sign(m.position.x)*open
  }
- // USA collision row 2, hurt type 0x14. A hit on the body confuses the
- // beetle for 180 ticks. A detached projectile keeps its own flight.
+ // Keep the 180-tick stun separate from damage invulnerability, so
+ // Link can follow up immediately. A detached jaw keeps its own flight.
  function boomerang(p,seen){
+  if(tiny&&!windRoute.large(room)&&!townRoute.macro())return false;
   for(const e of targets){
    const q=e.position;
-   if(e.id!==64||!e.hp||e.hit>0||seen.has(e)||abs(q.y+.69-p.y)>.55||
+   if(!e.hp||e.hit>0||seen.has(e)||e.id===43||!e.actor.visible&&!e.lure?.visible||abs(q.y+.69-p.y)>.55||
       hypot(q.x-p.x,q.z-p.z)>.58)continue;
-   seen.add(e);e.stun=180/60;
-   if(e.state!=='throw')change(e,'watch',.25);
-   cue(e.actor,'damage','wait',.26);sound('crack');burst('chip',q.x,q.y+.55,q.z,.3);
+   seen.add(e);
+   if(e.id===64){
+    e.stun=180/60;
+    if(e.state!=='throw')change(e,'watch',.25);
+    cue(e.actor,'damage','wait',.26)
+   }else if(e.id===5&&darknutBlocks(e,p.x,p.z)||e.id===42&&e.state!=='walk'&&e.state!=='stun'){
+    // Keep the Darknut's shield and the stationary or scripted Armos intact.
+    stop(e);return true
+   }else{
+    if(e.lure){e.lure.visible=false;e.actor.visible=true}
+    change(e,'stun',3,e.id===42?'stun':e.id===5?'damage':'piyo')
+   }
+   sound('crack');burst('chip',q.x,q.y+.55,q.z,.3);
    return true
   }
   return false

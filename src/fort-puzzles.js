@@ -160,7 +160,9 @@ const fortPuzzles=(()=>{
   if(!model)return;
   const o=asset(model,active,x,z,e.type===99?.72:.58,y);
   o.userData.rom=e.addr;
-  pickups.push({o,e,y,taken,need:key&&high(e),age:0})
+  const a={o,e,y,taken,need:key&&high(e),age:0};
+  pickups.push(a);
+  if(!key&&[84,85,87].includes(e.type))itemDrops.trackRupee(o,y-.16,()=>claim(a),()=>!flag(taken))
  }
  function* take({e}){
   if(e.type===99)yield* reward(99);
@@ -614,7 +616,7 @@ const fortPuzzles=(()=>{
  }
  function animate(dt){
   clock+=dt;
-  for(const a of pickups)if(a.o.visible){
+  for(const a of pickups)if(a.o.visible&&!itemDrops.carried(a.o)){
    a.age+=dt;a.o.rotation.y=1.6*clock;
    a.o.position.y=a.y+.08*sin(clock*4)+(a.need?Math.max(0,2-8*a.age*a.age):0)
   }
@@ -626,14 +628,17 @@ const fortPuzzles=(()=>{
   weigh();monitor(dt);sync();
   collect()
  }
+ function claim(a){
+  a.o.visible=false;set(a.taken);
+  if(a.e.type===99||a.e.type===83){begin(take(a));return true}
+  const amount={84:1,85:5,87:50}[a.e.type];
+  creditRupees(amount);sound(3);hud();journeyGoal()
+ }
  function collect(){
   for(const a of pickups){
    if(tiny&&(a.e.type===83||a.e.type===99))continue;
-   if(!a.o.visible||distance(a.o.position)>.71||!onHeroLevel(a.y-.16)||a.o.position.y-a.y>.99)continue;
-   a.o.visible=false;set(a.taken);
-   if(a.e.type===99||a.e.type===83)return begin(take(a));
-   const amount={84:1,85:5,87:50}[a.e.type];
-   creditRupees(amount);sound(3);hud();journeyGoal()
+   if(!a.o.visible||itemDrops.carried(a.o)||distance(a.o.position)>.71||!onHeroLevel(a.y-.16)||a.o.position.y-a.y>.99)continue;
+   if(claim(a))return
   }
  }
  function objective(mark){

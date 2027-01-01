@@ -327,6 +327,25 @@ const flameEnemies=(()=>{
   }
   kill(e)
  }
+ function boomerang(p,seen){
+  if(party.boomerang(p,seen))return true;
+  for(const e of special){
+   const q=e.position;
+   if(!e.hp||!isFinite(e.hp)||!e.actor.visible&&!e.lure?.visible||e.state==='item'||e.state==='eat'||e.state==='spit'||
+      seen.has(e)||abs(q.y+.4-p.y)>.9||!boomerangContact(p,q))continue;
+   seen.add(e);
+   // A lure is not a pickup. A live Bob-omb keeps its fuse and can
+   // still be lifted. A dazed beetle stays armoured until flipped.
+   if(e.state==='lure')reveal(e);
+   else if(e.id===34&&e.fuse)light(e,false);
+   else if(e.id===23){e.lure.visible=false;change(e,'dazed',3,'piyo')}
+   else if(e.id===34)change(e,'dazed',3,'damege','stun');
+   else if(e.state!=='flip'&&e.state!=='stun'&&e.state!=='recover')change(e,'dazed',3,'damage','wait');
+   burst('chip',q.x,q.y+.46,q.z,.31);sound('crack');
+   return true
+  }
+  return false
+ }
  function dash(contact){
   if(special.some(e=>e.state==='eat'))return;
   party.dash(contact);
@@ -629,6 +648,11 @@ const flameEnemies=(()=>{
    if(!e.hp||sequence||e.state==='item')continue;
    e.timer-=dt;e.age+=dt;
    if(e.inv>0)e.inv-=dt;
+   if(e.state==='dazed'){
+    if(e.timer>1e-8)continue;
+    if(e.id===34)change(e,'walk',1,'walk_f');
+    else if(e.id===30)change(e,'idle',.5,'wait')
+   }
    if(e.id===34)bomb(e,dt);
    else if(e.id===30)beetle(e,dt);
    else if(e.id===23)rupee(e,dt);
@@ -644,5 +668,5 @@ const flameEnemies=(()=>{
    rockShadow(e.shade,p,y)
   }
  }
- return {populate,reset,update,strike,dash,cane,bombTarget,pickupBomb,bladeContact,gustHit:party.gustHit,get enemies(){return [...party.enemies,...special]}}
+ return {populate,reset,update,strike,dash,boomerang,cane,bombTarget,pickupBomb,bladeContact,gustHit:party.gustHit,get enemies(){return [...party.enemies,...special]}}
 })();

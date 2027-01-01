@@ -60,10 +60,11 @@ const fieldHearts=(()=>{
 // USA itemUtils.c, CreateRandomItemDrop and CreateItemDrop. An unavailable
 // outcome still takes its share of the roll. Never redistribute its weight.
 const itemDrops=(()=>{
- const R=dropROM,loose=[],fairies=new Map();
+ const R=dropROM,loose=[],fairies=new Map(),rupees=new Map();
+ const values={84:1,85:5,86:20,87:50,88:100,89:200};
  let area=0,stones=0;
  function enter(id){
-  loose.length=stones=0;fairies.clear();
+  loose.length=stones=0;fairies.clear();rupees.clear();
   area=R.rooms[id]??dungeon.dropArea??R.fallback[id]??0;
   // The cc13 room manager overrides the local table only.
   if(id!=='cc13'&&R.rooms[id]!==undefined)dungeon.dropArea=area
@@ -177,6 +178,49 @@ const itemDrops=(()=>{
   actor.userData.drop=96;
   fairies.set(actor,claim)
  }
+ // Room pickups own their flags, values and unlock conditions. Only
+ // register real loose Rupees, never chest displays or Rupee Like bait.
+ function trackRupee(actor,floor,claim,eligible=()=>true,shade=null){
+  rupees.set(actor,{actor,floor,claim,eligible,shade})
+ }
+ function carried(actor){return !!rupees.get(actor)?.carried}
+ function gather(p,loot){
+  // Reserve at contact on either leg. A carried drop no longer bounces,
+  // expires, responds to the Gust Jar or pays out on walking contact.
+  for(let i=loose.length-1;i>=0;i--){
+   const d=loose[i];
+   if(!values[d.id]||d.age<12||!boomerangContact(p,d.actor.position,d.floor))continue;
+   loose.splice(i,1);d.shade.removeFromParent();d.actor.visible=true;loot.push(d)
+  }
+  for(const d of rupees.values()){
+   if(d.carried||!d.actor.visible||d.actor.parent!==active||
+      !boomerangContact(p,d.actor.position,d.floor)||!d.eligible())continue;
+   d.carried=true;
+   if(d.shade)d.shade.visible=false;
+   loot.push(d)
+  }
+  for(let i=0;i<loot.length;i++){
+   const o=loot[i].actor;
+   // Keep the colored face readable above the spinning blades.
+   o.rotation.set(-.76,.42*sin(time*7+i),0);
+   o.position.copy(p);
+   o.position.y+=.3+.21*Math.min(i,3);
+   if(i)o.position.x+=(i%2?1:-1)*Math.min(.48,.16*Math.ceil(i/2))
+  }
+ }
+ function deliver(loot){
+  let amount=0;
+  for(const d of loot){
+   if(d.claim){
+    rupees.delete(d.actor);
+    d.actor.position.copy(hero.position);
+    d.claim()
+   }else{
+    d.actor.removeFromParent();amount+=values[d.id]
+   }
+  }
+  if(amount)take({amount})
+ }
  function canBottle(){
   return hp>0&&(!tiny||townRoute.macro())&&!sequence&&$('shade').hidden&&!rolling&&!heldStone&&!rockBusy()&&
    !roadItems.holding&&!roadItems.spinning&&!roadItems.charging&&!gust.active&&!windCap.active&&
@@ -242,7 +286,7 @@ const itemDrops=(()=>{
   }else if(target?.equip)note(target.equip+' and press H.');
   else note(bootsQuest.waterIn(slot)?'Stand beside a matching bean or a fireplace.':'Stand beside the dog dish.')
  }
- function take({id,param,fixedPiece}){
+ function take({id,param,fixedPiece,amount=values[id]}){
   let label;
   if(id===95)recoverHearts(1);
   else if(id===96)hp=maxHearts();
@@ -256,9 +300,8 @@ const itemDrops=(()=>{
    else (dungeon.road.cavePieces??=[]).push(param);
    label='Kinstone piece'
   }else{
-   const amount={84:1,85:5,86:20,87:50,88:100,89:200}[id];
-   creditRupees(amount);
-   label='+'+amount+(amount===1?' Rupee':' Rupees')
+   const added=creditRupees(amount);
+   label=added?'+'+added+(added===1?' Rupee':' Rupees'):'Wallet full'
   }
   if(label)note(label);
   sound(id===95||id===96?3:2);hud();
@@ -301,5 +344,6 @@ const itemDrops=(()=>{
    if(collect)take(d)
   }
  }
- return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,canBottle,useBottle,random:()=>Math.floor(gameRandom()*0x80000000)}
+ return {enter,weights,roll,spawn,stealRupees,enemy,jar,leaves,update,loose,trackFairy,fairyTarget,canBottle,useBottle,
+  trackRupee,carried,gather,deliver,random:()=>Math.floor(gameRandom()*0x80000000)}
 })();

@@ -324,18 +324,24 @@ const skyVeil=(()=>{
   const model=piece?'ItemHeartPiece':bigGreen?'ItemRupeeGreen':['ItemRupeeGreen','ItemRupeeBlue','ItemRupeeRed','ItemRupeePurple'][e.type-84];
   const o=asset(model,active,x,z,piece?.83:bigGreen?.94:.63,h+.24);
   o.userData.rom=e.addr;o.visible=e.type2===0x400;
-  loot.push({o,e,h,piece,sunken:e.type2===0x800,buried:e.type2===0x700})
+  const a={o,e,h,piece,sunken:e.type2===0x800,buried:e.type2===0x700};
+  loot.push(a);
+  if(!piece&&!a.sunken)itemDrops.trackRupee(o,h,()=>claim(a),()=>!a.taken&&!a.buried)
  }
  function* heart(){yield* reward(99);journeyGoal()}
+ function claim(a){
+  const {o,e,piece}=a;
+  o.visible=false;a.taken=true;(state().collected??={})[e.addr]=true;
+  if(piece){begin(heart());return true}
+  creditRupees([1,5,20,50][e.type-84]);sound(2);hud();saveGame()
+ }
  function collect(){
   for(const a of loot){
-   if(a.taken)continue;
-   const {o,e,h,piece}=a;
+   if(a.taken||itemDrops.carried(a.o))continue;
+   const {o,e,h}=a;
    o.visible=a.sunken?flippers.diving:!a.buried;
    if(!o.visible||!near(e.x,e.y,10)||!onHeroLevel(h))continue;
-   o.visible=false;a.taken=true;(state().collected??={})[e.addr]=true;
-   if(piece){begin(heart());return true}
-   creditRupees([1,5,20,50][e.type-84]);sound(2);hud();saveGame()
+   if(claim(a))return true
   }
  }
  function prepareWall(id){
@@ -593,7 +599,7 @@ const skyVeil=(()=>{
    }
   }
   if(door?.offer.visible)door.offer.position.y=2.61+.09*sin(time*4);
-  for(const a of loot)if(a.o.visible){
+  for(const a of loot)if(a.o.visible&&!itemDrops.carried(a.o)){
    a.o.rotation.y+=dt*2;a.o.position.y=a.h+.24+.06*sin(4*time+a.e.x)
   }
  }

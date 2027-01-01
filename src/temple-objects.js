@@ -207,7 +207,10 @@ const templeObjects=(()=>{
   const submerged=e.type2>>>8===8,under=e.layer===1&&(n===13||n===37);
   const o=asset(({83:'ItemSmallKey',84:'ItemRupeeGreen',85:'ItemRupeeBlue'})[e.type],active,x,z,.58,floor(x,z)+.26);
   o.userData.rom=e.addr;o.visible=false;
-  drops.push({x,z,e,o,key,submerged,under,age:0})
+  const a={x,z,e,o,key,submerged,under,age:0};
+  drops.push(a);
+  if(e.kind==='object'&&!submerged&&(e.type===84||e.type===85))
+   itemDrops.trackRupee(o,under?0:floor(x,z),()=>collect(a),()=>!f(key)&&(!under||temple.layer()===1))
  }
  function collect(a){
   a.o.visible=false;set(a.key);sound(2);
@@ -289,7 +292,7 @@ const templeObjects=(()=>{
    }
   }
   for(const a of drops){
-   if(f(a.key)||a.e.kind==='manager'&&!f(high(a.e)))continue;
+   if(f(a.key)||a.e.kind==='manager'&&!f(high(a.e))||itemDrops.carried(a.o))continue;
    a.age+=dt;a.o.visible=(!a.submerged||flippers.diving)&&(!a.under||temple.layer()===1);
    a.o.rotation.y+=dt*2;
    const fall=a.e.kind==='manager'?Math.max(0,3-7*a.age*a.age):0;

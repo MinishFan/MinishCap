@@ -163,9 +163,10 @@ const fusionRewards=(()=>{
     if(e.kind!=='object'||![87,89].includes(e.type)||s[e.addr])continue;
     const fusion=e.type===87?72:76;
     if(!townFusion.done(fusion))continue;
-    const x=e.x/16,z=e.y/16;
-    const o=asset(e.type===87?'ItemRupeePurple':'ItemRupeeGold',active,x,z,.55,groundHeight(x,z)+.26);
-    o.userData.rom=e.addr;loose.push({o,e,fusion})
+    const x=e.x/16,z=e.y/16,h=groundHeight(x,z);
+    const o=asset(e.type===87?'ItemRupeePurple':'ItemRupeeGold',active,x,z,.55,h+.26);
+    o.userData.rom=e.addr;loose.push({o,e,fusion});
+    itemDrops.trackRupee(o,h,()=>collect(o,e,fusion),()=>!tiny)
    }
   }
   if(!inside(room))return;
@@ -178,7 +179,8 @@ const fusionRewards=(()=>{
    if(e.subtype===0&&e.type===85||e.subtype===64&&e.type===96){
     const o=asset(e.type===85?'ItemRupeeBlue':'ItemFairy',active,e.x/16,e.y/16,.53,.26);
     o.userData.rom=e.addr;loose.push({o,e});
-    if(e.type===96)itemDrops.trackFairy(o,()=>claim(o,e))
+    if(e.type===96)itemDrops.trackFairy(o,()=>claim(o,e));
+    else itemDrops.trackRupee(o,0,()=>collect(o,e),()=>!tiny)
    }
   }
   if(room==='h50_0')for(const e of switches){
@@ -195,17 +197,20 @@ const fusionRewards=(()=>{
   o.visible=false;state()[e.addr]=true;
   if(!loose.some(p=>p.o.visible&&p.fusion===fusion))townFusion.claim(fusion||({h50_16:88,h50_17:63,h50_22:45,h66_1:53})[room])
  }
+ function collect(o,e,fusion){
+  if(fusion)creditRupees(e.type===87?50:200);
+  else if(e.type===85)creditRupees(5);
+  else hp=maxHearts();
+  claim(o,e,fusion);sound(3);
+  hud();saveGame()
+ }
  function update(){
   if((!inside(room)&&room!=='westernWood')||sequence||tiny)return;
   for(const {e,o,fusion} of loose){
-   if(!o.visible)continue;
+   if(!o.visible||itemDrops.carried(o))continue;
    o.rotation.y=time*2.7;
    if(distance(o.position)>.66)continue;
-   if(fusion)creditRupees((e.type===87?50:200));
-   else if(e.type===85)creditRupees(5);
-   else hp=maxHearts();
-   claim(o,e,fusion);sound(3);
-   hud();saveGame()
+   collect(o,e,fusion)
   }
   for(const {e,pad,glow} of plates){
    if(glow.visible||distance(pad.position)>.53)continue;

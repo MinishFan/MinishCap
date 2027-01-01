@@ -332,6 +332,22 @@ function rescueApproach(m,dt){
  if(cos(aim-m.rotation.y)>.99&&!a.rock.visible)windUp(m,hero);
  else a.delay=(24+8*Math.floor(gameRandom()*8))/60
 }
+// Use the floor under a target, independent of its hover or pickup animation.
+function boomerangContact(p,q,floor=groundHeight(q.x,q.z)){
+ return abs(floor+.77-p.y)<=.55&&hypot(q.x-p.x,q.z-p.z)<=.53
+}
+function boomerangRescue(p,seen){
+ for(const m of mobs){
+  const q=m.position;
+  if(!m.visible||seen.has(m)||!boomerangContact(p,q))continue;
+  seen.add(m);
+  m.attack.stun=3;
+  shotCue.aim(m,0);cue(m,'damage',null,.29);
+  burst('chip',q.x,q.y+.46,q.z,.31);sound('octoHurt');
+  return true
+ }
+ return false
+}
 function fight(dt){
  if(!mobs.length){if(Math.max(abs(hero.position.x-ezlo.position.x),abs(hero.position.z-ezlo.position.z))>3)begin(lag());return}
  for(const m of mobs){
@@ -340,6 +356,8 @@ function fight(dt){
    flyRock(a,dt);
    if(m.attack!==a)return
   }
+  // A stone already fired keeps flying while its owner is stunned.
+  if(a.stun>0){a.stun=Math.max(0,a.stun-dt);continue}
   if(m.animation.cue){
    if(m.animation.name==='attack_st'){
     // Keep the first target locked while turning out of the south pose.

@@ -68,7 +68,14 @@ function createSkyTreasures(R,route){
   const x=e.x/16,z=e.y/16,y=plane===1?0:route().ground(x,z);
   const o=asset(({83:'ItemSmallKey',84:'ItemRupeeGreen',99:'ItemHeartPiece'})[e.type],active,x,z,e.type===99?.83:.6,y+.28);
   o.userData.rom=e.addr;o.visible=!managed;
-  drops.push({e,o,key,y,plane,condition:managed?high(e):0,t:0})
+  const d={e,o,key,y,plane,condition:managed?high(e):0,t:0};
+  drops.push(d);
+  if(!managed&&e.type===84)itemDrops.trackRupee(o,y,()=>claim(d),()=>!route().flag(key)&&(!plane||route().layer()===plane))
+ }
+ function claim(d){
+  d.o.visible=false;route().set(d.key);sound(2);
+  if(d.e.type===84){creditRupees(1);hud();saveGame()}
+  else{begin(award(d.e.type));return true}
  }
  function* warp(e){
   placeAt(hero,e.x,e.y);cue(hero,'float');sound(3);const y=hero.position.y;
@@ -98,14 +105,12 @@ function createSkyTreasures(R,route){
    if(b.o.visible&&!before)reveal(b)
   }
   for(const d of drops){
-   if(route().flag(d.key)||d.condition&&!route().flag(d.condition))continue;
+   if(route().flag(d.key)||d.condition&&!route().flag(d.condition)||itemDrops.carried(d.o))continue;
    const o=d.o,p=o.position;o.visible=true;d.t+=dt;
    const h=d.condition?2.45*(1-Math.min(1,d.t/.55)**2):0;
    p.y=d.y+.27+h+.09*sin(4*time);o.rotation.y+=dt*2;
    if(tiny||h||distance(p)>.7||!onHeroLevel(d.y)||d.plane&&route().layer()!==d.plane)continue;
-   o.visible=false;route().set(d.key);sound(2);
-   if(d.e.type===84){creditRupees(1);hud();saveGame()}
-   else{begin(award(d.e.type));return true}
+   if(claim(d))return true
   }
   for(const a of warps){
    const e=a.e;a.o.visible=route().flag(e.flag);

@@ -29,7 +29,8 @@ const ascentLoot=(()=>{
   }else p.actor=asset(key,active,x,z,heart?.83:.55,base+.24);
   p.actor.userData.rom=e.addr;p.actor.userData.name=heart?'Piece of Heart':e.type===92?'Kinstone piece':'Rupee';
   p.shade=shadow(active,x,z,heart?.56:.4);
-  p.shade.position.y=base+.025
+  p.shade.position.y=base+.025;
+  if(e.type===85||e.type===86)itemDrops.trackRupee(p.actor,base,()=>collect(p),()=>!p.taken,p.shade)
  }
  function populate(){
   pickups.length=plates.length=chests.length=cracks.length=0;gate=null;
@@ -160,6 +161,7 @@ const ascentLoot=(()=>{
     if(groundCodes[i]===15||landTypes[i]===p.original)continue;
     reveal(p)
    }
+   if(itemDrops.carried(p.actor))continue;
    const actor=p.actor,h=groundHeight(p.x,p.z);
    p.t+=dt;
    actor.rotation.y=.56*sin(2.15*p.t);

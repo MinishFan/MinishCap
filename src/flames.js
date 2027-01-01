@@ -532,6 +532,10 @@ const flames=(()=>{
   }
   stage=dungeon.road.progress=n;hud();if(save)saveGame()
  }
+ function collectRupee(o){
+  o.visible=false;set(o.record.pointer>>>16);
+  creditRupees(1);sound(3);objective()
+ }
  function populate(){
   clock=0;charge=pit=null;immune=.2;floorLock=null;
   if(room==='gleerok'){
@@ -542,9 +546,10 @@ const flames=(()=>{
    const x=e.x/16,z=e.y/16;
    switch(e.subtype){
     case 0:if(!flags(e.pointer>>>16)){
-     const piece=e.type===99;
-     const o=asset(piece?'ItemHeartPiece':'ItemRupeeGreen',active,x,z,piece?.65:.42,height(x,z)+.16);
-     Object.assign(o,{record:e,kind:piece?'piece':'rupee'});props.push(o)
+     const piece=e.type===99,h=height(x,z);
+     const o=asset(piece?'ItemHeartPiece':'ItemRupeeGreen',active,x,z,piece?.65:.42,h+.16);
+     Object.assign(o,{record:e,kind:piece?'piece':'rupee'});props.push(o);
+     if(!piece)itemDrops.trackRupee(o,h,()=>collectRupee(o),()=>!tiny&&!windCap.active)
     }break;
     case 3:flameProps.floorSwitch(fix('switch',x,z,e));break;
     case 5:placeJar(fix('pot',x,z,e));break;
@@ -784,7 +789,7 @@ const flames=(()=>{
     movePath(o,dt*60);o.rotation.y+=dt*4;
     if(flameEnemies.bladeContact(p)&&onHeroLevel(p.y))hurtPlayer(1,p)
    }
-   if(o.kind==='piece'||o.kind==='rupee')o.rotation.y+=dt*2.7;
+   if(o.kind==='piece'||o.kind==='rupee'&&!itemDrops.carried(o))o.rotation.y+=dt*2.7;
    if(o.kind==='heart'||o.kind==='element'){o.rotation.y+=dt*1.6;p.y=.51+.1*sin(clock*3)}
    if(o.kind==='cart'&&o.flipping){
     o.flipping=Math.max(0,o.flipping-dt*2.7);o.pivot.rotation.z=pi*(o.record.flipped?1-o.flipping:o.flipping);o.pivot.position.y=.6+sin(pi*o.flipping)*.79
@@ -1360,10 +1365,12 @@ const flames=(()=>{
    }
   }
   if(!tiny&&!windCap.active)for(const o of props){
-   if(!o.visible||!['piece','rupee'].includes(o.kind)||distance(o.position)>.55||!onHeroLevel(o.position.y-.16))continue;
-   o.visible=false;set(o.record.pointer>>>16);
-   if(o.kind==='piece')return begin((function*(){yield* reward(99);objective()})());
-   creditRupees(1);sound(3);objective()
+   if(!o.visible||!['piece','rupee'].includes(o.kind)||itemDrops.carried(o)||distance(o.position)>.55||!onHeroLevel(o.position.y-.16))continue;
+   if(o.kind==='piece'){
+    o.visible=false;set(o.record.pointer>>>16);
+    return begin((function*(){yield* reward(99);objective()})())
+   }
+   collectRupee(o)
   }
   if(!tiny)for(const kind of ['element','heart']){
    const o=by(kind);if(o?.visible&&distance(o.position)<.68)return begin(take(o))

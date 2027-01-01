@@ -344,7 +344,7 @@ const darkEnemies=(()=>{
    sound('block');return true
   }
   if(a.id===52){
-   if(kind==='arrow'||kind==='flame')a.hp=1;else return false
+   if(kind==='arrow'||kind==='flame'||kind==='boomerang')a.hp=1;else return false
   }
   if(a.id===9||a.id===58){
    if(a.id===9&&kind!=='bomb'){sound('block');return true}
@@ -402,7 +402,7 @@ const darkEnemies=(()=>{
     .sort((a,b)=>distance(a.p)-distance(b.p))[0];
    if(a){
     drawn={a,pull:60,speed:0,start:a.p.clone(),fuse:a.mode==='fuse'?a.timer*60:120};
-    a.carry=true
+    a.stun=0;a.carry=true
    }
   }
   if(!drawn)return;
@@ -654,7 +654,7 @@ const darkEnemies=(()=>{
   return B.cane(x,z)
  }
  return {reset,prepare,prepareRematch,populate,update,animate,recover,fighting,music:battleTrack,stopTimer,objective,
-  open,strike:B.strike,cane,arrow:B.arrow,dash:B.dash,flame:B.flame,cursed,spitBomb,holdingBomb:()=>!!drawn?.held,
+  open,strike:B.strike,cane,arrow:B.arrow,boomerang:B.boomerang,dash:B.dash,flame:B.flame,cursed,spitBomb,holdingBomb:()=>!!drawn?.held,
   // The jar owns the live countdown while the normal enemy clock is paused.
   heldFuse:a=>drawn?.held&&drawn.a===a?drawn.fuse/60:undefined,
   actors,traps,shots,firebars,inRegion}

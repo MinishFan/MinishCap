@@ -301,7 +301,7 @@ function createDungeonCombat(R,route,options={}){
    }else explode(a);
    return true
   }
-  if(id===34){change(a,'fuse',a.mode==='fuse'?.12:1.75,'countdown_run');return true}
+  if(id===34){a.stun=0;change(a,'fuse',a.mode==='fuse'?.12:1.75,'countdown_run');return true}
   if(id===28){sound('block');return true}
   if(id===30&&!a.flipped){
    if(kind==='cane'||kind==='bomb')flip(a);
@@ -353,22 +353,26 @@ function createDungeonCombat(R,route,options={}){
  }
  function boomerang(p,seen){
   for(const a of actors){
-   const {id,p:q}=a;
-   if(!alive(a)||seen.has(a)||abs(level(q.x,q.z)+.77-p.y)>.55||
-     (a.body?!overlaps(a,p.x,p.z,2.5):hypot(q.x-p.x,q.z-p.z)>.53))continue;
+   const {id,p:body}=a;
+   if(!alive(a)||a.hit>0||a.mode==='launched'||seen.has(a)||abs(body.y-p.y)>1)continue;
+   const direct=abs(level(body.x,body.z)+.77-p.y)<=.55&&
+     (a.body?overlaps(a,p.x,p.z,2.5):hypot(body.x-p.x,body.z-p.z)<=.53);
+   // Each Moldorm segment belongs to the same foe for the whole throw.
+   const q=direct?body:a.tail?.find(({visible,position:t})=>visible&&boomerangContact(p,t,level(t.x,t.z)))?.position;
+   if(!q)continue;
    if(id===28){
     // Spark_OnCollision accepts contact 0x14 and releases one Fairy
     // as the death effect ends, even when Link has full health.
     a.hp=0;a.fairy=14;a.fairyStart=time;a.o.visible=a.shade.visible=false;enemyLife.kill(a.e);
     burst('enemy',q.x,q.y+.24,q.z,.8);sound('octoDead')
-   }else if(id===8||id===49||id===51)hit(a,2,'boomerang');
+   }else if([8,49,51,52].includes(id)||(id===58||id===67)&&a.air>0)hit(a,2,'boomerang');
    else if(id===71&&a.cloud.visible&&a.mode!=='wind')unseat(a);
-   else if([1,21,34,35,39,40,41,59,66,70].includes(id)){
-    // USA collision column 0x14. Moblins recover a second earlier.
+   else if([1,3,13,21,23,26,34,35,39,40,41,48,59,66,70,80].includes(id)){
+    // Moblins recover a second earlier. Keep armor, traps and hidden bait intact.
     a.stun=id===21||id===70?2:3;
     if(id===1)a.charged=false;
     burst('chip',q.x,q.y+.74,q.z,.47);sound('block')
-   }else if([5,30,71,76].includes(id))sound('block');
+   }else if([5,9,30,71,76,77].includes(id))sound('block');
    else continue;
    seen.add(a);return true
   }
@@ -767,7 +771,11 @@ function createDungeonCombat(R,route,options={}){
   for(const a of actors){
    if(a.fairy>0&&a.fairyStart!==time&&(a.fairy-=dt*60)<=0)itemDrops.spawn(96,a.p.x,a.p.z);
    if(!a.hp||a.carry)continue;
-   if(a.stun>0){lateFoeMotion.paused(a);a.stun-=dt;continue}
+   if(a.stun>0){
+    lateFoeMotion.paused(a);a.stun-=dt;
+    if(a.stun<=1e-8)a.stun=0;
+    continue
+   }
    const {id,p}=a,d=distance(p);
    if(!options.temporary&&a.hit<=0&&(id===58||id===67&&a.e.type===1||id===3)&&
       gustShot.drawTrap(a,dt,actors,jarImpact))continue;

@@ -414,38 +414,61 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function arrow(e){
   strike(e.position.x,e.position.z,.64,true,e)
  }
- // USA gCollisionMtx, hurt type 0x14. The ordinary road targets are
- // confused for 180 ticks, Spear Moblins for 120. Keep this hit separate
- // from a sword strike so it can't break a stone or remove a mask.
+ // Cancel the attack without spending health or setting sword invulnerability.
+ // A Moblin recovers in 120 ticks, the other ordinary enemies in 180.
+ function stun(e){
+  if(e.electric)discharge(e);
+  if(e.grass?.visible)cutBeetleGrass(e);
+  if(e.spines)e.spines.visible=false;
+  if(e.dagger)e.dagger.visible=false;
+  if(e.nocked)e.nocked.visible=false;
+  if(e.state==='latched'){e.shade.visible=true;e.actor.rotation.z=0}
+  stopShot(e);
+  if(e.shots)for(const o of e.shots)stopShot(o);
+  e.contact=false;e.air=0;
+  const moblin=e.id===21||e.id===70;
+  enter(e,'stun',moblin?2:3);
+  const clip=e.slug?'jump_ed':e.actor.animation.clips.piyo?'piyo':e.tail?'damage01':
+   e.id===53?'kyoro':moblin?'damage_f':'damage';
+  cue(e.actor,clip,null,.29)
+ }
+ // USA gCollisionMtx, hurt type 0x14. Test the actual body on its own
+ // floor, including exposed band members and the segments behind a worm.
  function boomerang(p,seen){
   if(hiddenBySize())return false;
+  const touches=q=>abs(q.y+.4-p.y)<=.9&&boomerangContact(p,q,floorAt(q.x,q.z));
   for(const e of enemies){
-   const q=e.position;
-   if(!e.hp||e.band||e.record.fusion||!e.actor.visible||seen.has(e)||gustShot.busy(e)||e.state==='hurt'||
-      abs(floorAt(q.x,q.z)+.77-p.y)>.55||abs(q.y+.4-p.y)>.9||hypot(q.x-p.x,q.z-p.z)>.53)continue;
+   if(!e.hp||seen.has(e)||gustShot.busy(e)||e.state==='hurt'||e.id===43)continue;
+   if(e.band){
+    const member=e.band.find(m=>!m.dead&&m.actor.visible&&touches(m.actor.position));
+    if(!member)continue;
+    // Pause their shared rise/tower clock so recovery keeps the stack intact.
+    e.stun=3;
+    for(const m of e.band)if(!m.dead&&m.actor.visible)cue(m.actor,'stun');
+    const q=member.actor.position;
+    burst('chip',q.x,q.y+.46,q.z,.31);sound('crack');seen.add(e);return true
+   }
+   if(!e.actor.visible)continue;
+   const q=touches(e.position)?e.position:e.tail?.find(s=>s.visible&&touches(s.position))?.position;
+   if(!q)continue;
    if(e.id===28){
     // Spark action 2 converts to item 0x60 after 14 ticks. Reserve the
     // defeat immediately so repeated contacts cannot pay it twice.
     e.hp=0;e.state='dead';e.actor.visible=e.shade.visible=false;
     enemyLife.kill(e.record);e.fairy=14;
     burst('enemy',q.x,q.y+.12,q.z,.61);sound('octoDead')
-   }else if(e.id===3&&!e.grounded)groundPeahat(e,true);
-   // Temple Pestos use hit type 119. A Boomerang removes two of
-   // their four health units instead of applying the beetle stun.
-   else if(e.id===17&&e.caveHP||e.id===8||e.id===49)strikeOne(e,p.x,p.z,2,false);
+   }else if(e.id===3){
+    if(e.grounded)continue;
+    groundPeahat(e,true)
+   }
+   // Preserve the damaging hits on flying enemies, including the two
+   // health units taken from a Temple Pesto (hit type 119).
+   else if(e.id===17&&e.caveHP||e.id===8||e.id===49){
+    strikeOne(e,p.x,p.z,2,false);
+    if(e.hp)stun(e)
+   }
    else if(e.stone||e.mask){sound('block');burst('chip',q.x,q.y+.5,q.z,.32)}
-   else if([0,1,11,21,38,48,50,53,70].includes(e.id)){
-    if(e.electric)discharge(e);
-    if(e.grass?.visible)cutBeetleGrass(e);
-    if(e.spines)e.spines.visible=false;
-    e.contact=false;e.air=0;
-    if(e.dagger)e.dagger.visible=false;
-    if(e.nocked)e.nocked.visible=false;
-    enter(e,'stun',e.id===21||e.id===70?2:3);
-    // Neither Zol skin has a damage clip. Use its own stunned pose.
-    cue(e.actor,e.slug?'jump_ed':e.id===1||e.id===11?'piyo':e.id===53?'kyoro':e.id===21||e.id===70?'damage_f':'damage',null,.29);
-    burst('chip',q.x,q.y+.46,q.z,.31);sound('crack')
-   }else continue;
+   else{stun(e);burst('chip',q.x,q.y+.46,q.z,.31);sound('crack')}
    seen.add(e);return true
   }
   return false
@@ -453,8 +476,10 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  function leever(e,dt,d){
   const p=e.position,a=e.actor;
   if(e.state==='hurt'||e.state==='stun'){
-   if(e.timer<=0){e.contact=false;enter(e,'emerge',0)}
-   else return
+   if(e.timer>1e-8)return;
+   const stunned=e.state==='stun';
+   e.contact=false;enter(e,'emerge',0);
+   if(stunned)return
   }
   if(e.state==='buried'){
    if(d>e.range||e.timer>0||quiet)return;
@@ -582,6 +607,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
   }
  }
  function scatter(e){
+  e.stun=0;
   const dirs=bandDirections[gameRandom()*4|0];
   for(const m of e.band){
    if(m.dead)continue;
@@ -1192,7 +1218,9 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    cue(a,'jump_ed','wait',.18);sound('roadLand');enter(e,'land',.18)
   }else if(e.state!=='crawl'){
    if(e.timer>1e-8)return;
-   slugWalk(e)
+   const stunned=e.state==='stun';
+   slugWalk(e);
+   if(stunned)return
   }else{
    const dir=a.rotation.y,step=dt*0x20*60/4096;
    if(!stepToward(e,step*sin(dir),step*cos(dir),Infinity)||e.timer<=0){
@@ -1207,9 +1235,11 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
  // Ranch Moldworms use the separate patrol rectangles in their records.
  function crawl(e,dt,d){
   const spark=e.id===28,p=e.position,a=e.actor;
-  if(e.state==='hurt'){
-   if(e.timer>0)return;
-   enter(e,'idle',.12);cue(a,spark?'wait':'wait_move01')
+  if(e.state==='hurt'||e.state==='stun'){
+   if(e.timer>1e-8)return;
+   const stunned=e.state==='stun';
+   enter(e,'idle',.12);cue(a,spark?'wait':'wait_move01');
+   if(stunned)return
   }
   if(e.dx===undefined||!spark&&e.timer<=0){
    if(!spark&&d<e.range&&!quiet)face(a,hero);
@@ -1247,6 +1277,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    for(const e of enemies){
     if(e.id===43)continue;
     if(e.band){
+     e.stun=0;
      for(const m of e.band)m.actor.visible=m.shade.visible=false;
      if(e.hp)enter(e,'buried',.2);
      continue
@@ -1266,13 +1297,21 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
    }
    if(e.state==='dead'||e.id===43||gustShot.busy(e))continue;
    if(e.gustPush)pushByAir(e,dt);
-   if(e.record.fusion){townGolden.update(e,dt,quiet,stepToward,clearLine,projectile,damage);continue}
-   if(e.record.subtype===7){townDream.beetle(e,dt,room==='h19_0'?traversable:undefined);continue}
+   // The golden and latch-on controllers have no stun action of their own.
+   if(e.record.fusion&&e.state!=='stun'){townGolden.update(e,dt,quiet,stepToward,clearLine,projectile,damage);continue}
+   if(e.record.subtype===7&&e.state!=='stun'){townDream.beetle(e,dt,room==='h19_0'?traversable:undefined);continue}
    const p=e.position,a=e.actor,d=distance(p);
    if(e.delay>0){
     e.delay-=dt;
     if(e.delay>1e-6)continue;
     e.delay=0;a.visible=e.shade.visible=true;cue(a,'jump_ed')
+   }
+   if(e.band&&e.stun>0){
+    if((e.stun-=dt)<=1e-8){
+     e.stun=0;
+     for(const m of e.band)if(!m.dead&&m.actor.visible)release(m.actor)
+    }
+    continue
    }
    e.timer-=dt;e.age+=dt;
    if(e.band){bandUpdate(e,dt);continue}
@@ -1305,7 +1344,7 @@ function createRoadEnemies({damage=()=>roadHurt(),indoor=false}={}){
       if(t<1)stepToward(e,-e.dx*dt*3.28125,-e.dz*dt*3.28125);
       e.air=2.25*t*(1-t)
      }
-     if(e.timer<=0){release(a);enter(e,'rest',.3)}
+     if(e.timer<=1e-8){release(a);enter(e,e.record.subtype===7?'idle':'rest',.3)}
     }else if(e.state==='rebound'){
      if(e.timer<=0){
       face(a,hero);e.dx=sin(a.rotation.y);e.dz=cos(a.rotation.y);launch(e)

@@ -144,7 +144,7 @@ const fortEnemies=(()=>{
   if(!a.hp||a.hit||a.carry||a.id===28&&!thrown)return;
   if(a.id===67)return crack(a);
   if(a.headless)n=a.hp;
-  a.hp=Math.max(0,a.hp-n);a.hit=.29;
+  a.hp=Math.max(0,a.hp-n);a.hit=.29;a.stun=0;
   const {p,o}=a;
   if(a.hp){
    if(a.id===66)cue(o,'damage_f',null,.29);
@@ -174,7 +174,7 @@ const fortEnemies=(()=>{
   const o=asset('ItemBoomerang',active,p.x,p.z,.72,p.y+.73);
   o.rotation.x=-pi/2;
   boomerang={o,dx:sin(angle),dz:cos(angle),steering:magic&&!!keys.u,plane:palace.here()?palace.layer():0,
-   heading:Math.round((pi-angle)*16/pi)*4,time:magic?60:30,speed:magic?2.5:2,seen:new Set()};
+   heading:Math.round((pi-angle)*16/pi)*4,time:magic?60:30,speed:magic?2.5:2,seen:new Set(),loot:[]};
   throwPose=true;cueToolThrow(.27);sound('throwStone')
  }
  // PlayerItemBoomerang_Action2 stores a 32-way bearing with a quarter
@@ -190,6 +190,37 @@ const fortEnemies=(()=>{
   b.heading=(b.heading+128+(difference<=16?ticks:-ticks))%128;
   const angle=Math.floor(b.heading/4)*pi/16;
   b.dx=sin(angle);b.dz=-cos(angle)
+ }
+ function fortressHit(p,seen){
+  for(const a of actors){
+   if(!a.hp||a.hit||a.carry||!a.o.visible||seen.has(a)||abs(a.p.y+.56-p.y)>.8)continue;
+   const q=boomerangContact(p,a.p)?a.p:a.tail?.find(s=>s.visible&&boomerangContact(p,s.position))?.position;
+   if(!q)continue;
+   if(a.id===28)damage(a,1,true);
+   else if(a.id===67){
+    if(!a.air)continue;
+    crack(a)
+   }else{
+    a.stun=3;
+    burst('chip',q.x,q.y+.46,q.z,.31);sound('crack')
+   }
+   seen.add(a);return true
+  }
+  return false
+ }
+ function hitTarget(p,seen,plane){
+  if(plane)return palacePuzzles.boomerang(p,seen)||palaceEnemies.boomerang(p,seen);
+  if(darkCastle.here())return darkEnemies.boomerang(p,seen);
+  if(stage===25&&boomerangRescue(p,seen)||room==='returnTown'&&townCucco.missile(p,seen))return true;
+  // The Fortress, Temple and several overworld rooms mix local actors
+  // with the shared road and wind combat rosters.
+  if(windCombat.boomerang(p,seen)||roadEnemies.boomerang(p,seen))return true;
+  if(fortRoute.here())return fortressHit(p,seen);
+  if(temple.here())return templeEnemies.boomerang(p,seen);
+  if(isShrineRoom())return shrineFight.boomerang(p,seen);
+  if(flames.here())return flameEnemies.boomerang(p,seen);
+  if(sky.here()&&skyActors.boomerang(p,seen))return true;
+  return bombCaves.boomerang(p)
  }
  function fly(dt){
   const b=boomerang,p=b.o.position,q=hero.position;
@@ -212,33 +243,16 @@ const fortEnemies=(()=>{
     p.x=x;p.z=z
    }else{
     const d=hypot(q.x-p.x,q.z-p.z);
-    if(d<.4){b.o.removeFromParent();boomerang=null;return}
+    if(d<.4){
+     b.o.removeFromParent();boomerang=null;
+     itemDrops.deliver(b.loot);return
+    }
     b.speed=Math.min(2.5,b.speed+ticks/32);
     const step=ticks*b.speed/16/d;
     p.x+=(q.x-p.x)*step;p.z+=(q.z-p.z)*step;p.y+=(q.y+.73-p.y)*step
    }
-   if(b.plane){
-    if(palacePuzzles.boomerang(p,b.seen)||palaceEnemies.boomerang(p,b.seen))b.time=0;
-    continue
-   }
-   if(room==='h8_2'||room==='h51_4'){
-    if(skyActors.boomerang(p,b.seen))b.time=0;
-    continue
-   }
-   if(!fortRoute.here()){
-    if(room==='returnTown'&&townCucco.missile(p,b.seen)||
-       windCombat.boomerang(p,b.seen)||roadEnemies.boomerang(p,b.seen)||
-       (temple.here()?templeEnemies.boomerang(p,b.seen):bombCaves.boomerang(p)))b.time=0;
-    continue
-   }
-   for(const a of actors){
-    if(!a.hp||!a.o.visible||b.seen.has(a)||abs(a.p.y+.56-p.y)>.8||
-       abs(groundHeight(a.p.x,a.p.z)+.77-p.y)>.55||hypot(a.p.x-p.x,a.p.z-p.z)>.53)continue;
-    if(a.id===28)damage(a,1,true);
-    else if([26,35,39,66].includes(a.id))a.stun=3;
-    else continue;
-    b.seen.add(a);b.time=0
-   }
+   itemDrops.gather(p,b.loot);
+   if(hitTarget(p,b.seen,b.plane))b.time=0
   }
  }
  function strike(x,z,radius,kind){
@@ -578,7 +592,10 @@ const fortEnemies=(()=>{
   for(const a of actors){
    if(!a.hp||a.carry)continue;
    if(a.id===67&&a.e.type===1&&gustShot.drawTrap(a,dt,actors,crack))continue;
-   if(a.stun>0){a.stun-=dt;continue}
+   if(a.stun>0){
+    a.stun-=dt;if(a.stun<1e-8)a.stun=0;
+    continue
+   }
    a.hit=Math.max(0,a.hit-dt);if(a.hit)continue;
    const d=distance(a.p);
    a.time-=dt;a.age+=dt;
