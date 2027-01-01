@@ -90,6 +90,33 @@ function airBurst(root,radius){
   wind.scale.setScalar(radius*1.14*Math.min(1,.38+t*12,(life-t)*19))
  }
 }
+// Curl the same grass fragments used by a sword cut into the moving
+// nozzle. If suction stops, the last few leaves flutter down in place.
+function drawLeaves(x,y,z){
+ const root=group(active,x,y+.26,z),from=root.position.clone();
+ const leaves=(impactModels??=buildImpactModels()).leaf.map(m=>m.clone());
+ root.add(...leaves);
+ const duration=.15+.024*distance(from),seed=x*17.57+z*13.39;
+ const fx={kind:'leaf',root,age:0,duration,parts:[{step}]};
+ function step(t,dt){
+  if(!gust.active||gustShot.loaded()||fx.duration<duration){
+   fx.duration=Math.min(fx.duration,t+.12);
+   root.position.y-=dt*1.6;root.scale.setScalar((fx.duration-t)/.12);return
+  }
+  const u=t/duration,lip=gustShot.lip(),yaw=hero.rotation.y;
+  root.position.lerpVectors(from,lip,u*u);
+  root.position.y+=.46*sin(pi*u);
+  root.rotation.y=yaw;
+  const radius=(.32+.17*sin(pi*u))*(1-u*u);
+  for(let i=0;i<leaves.length;i++){
+   const leaf=leaves[i],a=seed+2*pi*i/leaves.length+u*7;
+   leaf.position.set(radius*cos(a),radius*sin(a),.16*sin(2*a)*(1-u));
+   leaf.rotation.set(a*1.3,a,2*a);
+   leaf.scale.setScalar(.78*(1-u*u))
+  }
+ }
+ step(0,0);effectBursts.push(fx)
+}
 function burst(kind,x,y,z,scale=1,actor=null){
  const models=impactModels??=buildImpactModels();
  const root=group(active,x,y,z),parts=[];

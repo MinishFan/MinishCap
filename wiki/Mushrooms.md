@@ -19,7 +19,7 @@ You can still use the closer cap from farther back on the same bank. Walking sto
 
 Hold **F** and walk with **WASD** or the arrow keys. The nozzle follows your direction. To aim across your path, hold **LT** and use the right stick while walking with the left. On a touchscreen, keep one finger on the D-pad and drag the Jar button or the equipped **X** button with the other.
 
-Sweep the stream across [loose pickups](ItemDrops.md#gust-jar-pickups) to collect Rupees, recovery hearts, bombs, arrows, Mysterious Shells and Kinstone pieces. Keep the nozzle clear and aim at the drops as the leaves scatter.
+Sweep the stream across grass and leafy bushes. The leaves curl into the nozzle and the jar automatically [collects their drops](ItemDrops.md#gust-jar-pickups). Keep holding as you turn toward the next plant. The same stream draws in loose Rupees, recovery hearts, bombs, arrows, Mysterious Shells and Kinstone pieces.
 
 Link braces when a mushroom catches and can turn away to let it go. On a lily pad, turn the nozzle and release to propel the pad. On ice, Link keeps sliding while the jar draws air. A captured Rollobite moves with Link until he lets go.
 

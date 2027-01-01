@@ -8,9 +8,9 @@ Defeat an enemy, break a small jar or cut foliage to roll for a pickup. Walk ove
 
 Hold **F**, **LT** or the equipped **X** button and [aim the jar](Mushrooms.md#walking-with-the-jar) at the items. You can draw several in at once from up to **nine tiles** away on the same floor. Keep the stream on them until they reach Link. A solid wall or an enemy stuck in the nozzle blocks suction.
 
-Try cutting leaves with the sword, then turning toward the drops and holding the jar. You can also start inhaling before a bomb clears the plants. The jar collects what falls without cutting intact plants or rolling a second reward.
+Aim directly at **leaves, grass or leafy bushes** and keep holding. The closest plants lift first. The jar automatically draws in their drops, even as you turn toward the next plant. Each plant uses its usual drop table once, so some leave nothing behind. Clearing swamp grass leaves the mud in place. Trunks, fence posts and signs stay intact.
 
-If you turn away or release early, loose drops stop moving toward Link. A room treasure, such as a Kinstone dug up in Melari’s Mines, returns to its original spot. You can try again or walk over it.
+If you release early, a loose drop stops moving toward Link. Aim at it again or walk over it. A room treasure, such as a Kinstone dug up in Melari’s Mines, returns to its original spot if you turn away or release before it reaches you.
 
 ## Boomerang pickups
 
@@ -72,7 +72,11 @@ The 132 small jars (`proof/assets/GBA-assets/tmc-master/src/object/pot.c`) in th
 
 ## Verification
 
-At ×1 and ×5, `gust-leaves.cjs` used controlled foliage rolls for all six pickup types. `gust-haul-test.cjs` checked movement, aim, inventory limits, blocked suction and collecting alongside a Boomerang. `gust-fixed-pickups.cjs` checked the original room rewards, interrupted pulls and reloads. `gust-fixed-lanes.cjs` and `gust-coin-dungeons.cjs` covered range, walls, buried treasure and separate floors. In the matched Chrome views (`proof/src/gust-pickups-visual.png`), holding the jar in the Cave of Flames raised the wallet from 10 to 14. The Rupee outside the stream and the enemy’s bait stayed in place.
+The local foliage checks in `proof/src/` start with intact plants. `gust-leaves.cjs` checked all six reward types at ×1 and ×5. `gust-grass-lanes.cjs` checked the nine-tile limit, walls, cave grass and both levels of a Castor Wilds crossing. `gust-grass-controls.cjs` and `gust-grass-turn.cjs` covered turning during suction, releasing early, a blocked nozzle, simultaneous controls and a Boomerang in flight. The paired Chrome views in `gust-foliage-visual.png` use controlled heart drops in South Hyrule Field.
+
+In `gust-foliage-replay.cjs`, a sweep cleared 25 plants in South Hyrule Field. Replay ×5 matched all 310 recorded steps, including the plant count, leaf motion, loose drops and collected rewards.
+
+`gust-haul-test.cjs` checked movement, aim, inventory limits, blocked suction and collecting alongside a Boomerang. `gust-fixed-pickups.cjs` checked the original room rewards, interrupted pulls and reloads. `gust-fixed-lanes.cjs` and `gust-coin-dungeons.cjs` covered range, walls, buried treasure and separate floors. In the matched Chrome views (`proof/src/gust-pickups-visual.png`), holding the jar in the Cave of Flames raised the wallet from 10 to 14. The Rupee outside the stream and the enemy’s bait stayed in place.
 
 Local checks at ×1 and ×5 used both Boomerangs. `boomerang-haul-test.cjs` covered mixed catches, inventory limits, a moving player, the Temple jar half and reloading during a throw. `boomerang-placed-test.cjs` checked the mine, Cloud Tops and Royal Crypt, including repeat visits. `boomerang-foliage.cjs --gather` checked grass, bushes, swamp flowers, cave plants and drops on both legs of a throw. The scripts and matched Chrome views are in `proof/src/`.
 

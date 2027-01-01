@@ -190,5 +190,5 @@ const gustShot=(()=>{
   effectBursts.push(fx);
   advance(hypot(q.x-p.x,q.z-p.z))
  }
- return {available,loaded,busy,draw,drawTrap,pose,cancel,fire,touches}
+ return {available,loaded,busy,lip,draw,drawTrap,pose,cancel,fire,touches}
 })();

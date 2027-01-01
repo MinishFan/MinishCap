@@ -176,7 +176,9 @@ const itemDrops=(()=>{
   spawn(roll(table),x,z);
   // The blade is already touching this plant. Even a cut on the
   // return trip can catch its drop before the usual bounce.
-  if(loot&&loose[i]&&canCarry(loose[i].id))carry(i,loot)
+  const drop=loose[i];
+  if(!drop||!loot||!canCarry(drop.id))return drop;
+  carry(i,loot)
  }
  // Springs and Kinstone rooms own the flight paths and reward flags. Their
  // callback consumes the same actor as walking into it would, without healing.
@@ -361,17 +363,16 @@ const itemDrops=(()=>{
   if(stage>=28)journeyGoal(false);
   saveGame()
  }
- // The stream has width even at the nozzle. Keep enough speed there to
- // catch a pickup while strafing or walking backwards with the jar.
+ // Keep enough speed to catch a pickup while walking backwards.
  function pull(d,dt){
-  const p=hero.position,q=d.actor.position,dx=q.x-p.x,dz=q.z-p.z,dist=hypot(dx,dz);
-  const u=sin(hero.rotation.y),v=cos(hero.rotation.y),front=dx*u+dz*v;
-  // Exclude the exact one-tile edge on both sides, even at quarter turns.
-  const inStream=front>.83*dist||abs(dx*v-dz*u)<1-1e-8;
-  if(dist>gust.range||front<=1e-8||!inStream||!clearGustLine(q))return false;
+  const p=hero.position,q=d.actor.position,dist=gustPickupDistance(q,d.inhaling);
+  if(!dist)return false;
   if(d.claim)d.origin??=q.clone();
-  const f=Math.min(1,dt*Math.max(7,15/dist));
-  q.x-=dx*f;q.z-=dz*f;
+  // Keep a fresh leaf drop visible in front of Link until the bounce
+  // reaches its collectible frame, even when the plant was very close.
+  const stop=d.inhaling&&d.age<12?.74:0;
+  const f=Math.min(Math.max(0,1-stop/dist),dt*Math.max(7,15/dist));
+  q.x+=(p.x-q.x)*f;q.z+=(p.z-q.z)*f;
   if(d.shade){d.shade.position.x=q.x;d.shade.position.z=q.z}
   return true
  }
@@ -383,6 +384,7 @@ const itemDrops=(()=>{
   d.origin=null
  }
  function cancelPull(){
+  for(const d of loose)if(d.inhaling)d.inhaling=false;
   for(const d of placed.values())if(d.origin)putBack(d)
  }
  function pullPlaced(dt){
@@ -418,7 +420,8 @@ const itemDrops=(()=>{
    const permanent=!!d.fixedPiece,expires=d.scatter?132:612;
    actor.visible=shade.visible=permanent||age<expires-90||Math.floor(age/4)%2===0;
    const level=onHeroLevel(d.floor);
-   if(level&&sucking)pull(d,dt);
+   const pulled=level&&sucking&&pull(d,dt);
+   if(d.inhaling&&!pulled)d.inhaling=false;
    if(d.id===96&&action?.kind==='bottle'&&action.elapsed<4/60)continue;
    const available=permanent||age<expires,collect=age>=12&&available&&level&&distance(q)<.77;
    if(!collect&&available)continue;

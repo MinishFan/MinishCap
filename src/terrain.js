@@ -394,7 +394,7 @@ function signSavePosition(p){
  }
  return p
 }
-function cutFoliage(i,loot){
+function cutFoliage(i,{loot,inhale}={}){
  const x=i%W+.5,z=Math.floor(i/W)+.5;
  // LoadDestructibleTile restores each cleared tree separately. Ordinary
  // bushes have no local flag and grow back on the next visit.
@@ -405,8 +405,11 @@ function cutFoliage(i,loot){
  // Swamp plants sit on top of the mud. Cutting them leaves the mud intact.
  if(room!=='village'&&landTypes[i]!==62)groundCodes[i]=0;
  removeCuttable(i);
- itemDrops.leaves(landTypes[i],x,z,loot);
- burst('leaf',x,groundHeight(x,z),z,landTypes[i]===372?1.26:1)
+ const drop=itemDrops.leaves(landTypes[i],x,z,loot);
+ if(inhale){
+  if(drop)drop.inhaling=true;
+  drawLeaves(x,groundHeight(x,z,1),z)
+ }else burst('leaf',x,groundHeight(x,z),z,landTypes[i]===372?1.26:1)
 }
 function cuttableGrass(i){
  // The sword batch also contains trunks and fence posts. Tile 85 is
@@ -419,6 +422,22 @@ function cuttableGrass(i){
 function bootsCanCut(i){
  return cuttableGrass(i)&&(landTypes[i]!==62||townBridge.current()===1)
 }
+function inhaleFoliage(){
+ // Search only the local patch, nearest first with row order breaking
+ // ties. A cleared plant spawns its normal drop before itemDrops.update.
+ const p=hero.position,r=gust.range;
+ let nearest=-1,best=Infinity;
+ for(let row=Math.max(0,Math.floor(p.z-r));row<H&&row<=p.z+r;row++){
+  for(let col=Math.max(0,Math.floor(p.x-r));col<W&&col<=p.x+r;col++){
+   const i=row*W+col;
+   if(!cuttableGrass(i))continue;
+   const x=col+.5,z=row+.5,d=gustPickupDistance({x,z});
+   if(!d||d>=best||!onHeroLevel(groundHeight(x,z,1)))continue;
+   nearest=i;best=d
+  }
+ }
+ if(nearest>=0)cutFoliage(nearest,{inhale:true})
+}
 function cutBoomerangPath(p,loot){
  // Check only the cells touched by the blades. Link can move to another
  // level during the throw, so compare the flight with the plant's floor.
@@ -428,7 +447,7 @@ function cutBoomerangPath(p,loot){
    const i=row*W+col;
    if(!cuttableGrass(i))continue;
    const x=col+.5,z=row+.5;
-   if(boomerangContact(p,{x,z},groundHeight(x,z,1)))cutFoliage(i,loot)
+   if(boomerangContact(p,{x,z},groundHeight(x,z,1)))cutFoliage(i,{loot})
   }
  }
 }

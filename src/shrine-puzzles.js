@@ -499,6 +499,16 @@ function clearGustLine(q,ignore){
  const p=hero.position,dx=q.x-p.x,dz=q.z-p.z,n=hypot(dx,dz);
  return n<=1.05||gustReach(dx/n,dz/n,n-.55,ignore)===n-.55
 }
+// A plant and the pickup it releases must be in the same stream. Keep
+// the nozzle wide when strafing and exclude both exact one-tile edges.
+function gustPickupDistance(q,inhaling=false){
+ const p=hero.position,dx=q.x-p.x,dz=q.z-p.z,dist=hypot(dx,dz);
+ const u=sin(hero.rotation.y),v=cos(hero.rotation.y),front=dx*u+dz*v;
+ const inStream=front>.83*dist||abs(dx*v-dz*u)<1-1e-8;
+ // A drop already traveling with uprooted leaves follows a turn while
+ // the jar stays open. It still needs a clear path on Link's floor.
+ return dist<=gust.range&&(inhaling||front>1e-8&&inStream)&&clearGustLine(q)?dist:0
+}
 function jarBraced(){
  const p=hero.position;
  return mushroomJar.braced||inLily()||temple.here()&&room!=='h96_3'&&templePuzzles.riding(p.x,p.z)
@@ -536,6 +546,8 @@ function advanceGust(dt){
  const age=gust.charge+=dt;
  const plugged=gustShot.loaded();
  if(plugged)gustShot.pose();
+ // Draw one clump every five game ticks. A quick tap only fires air.
+ else if(cutInstances.size&&Math.floor(age*12+1e-8)>Math.floor((age-dt)*12+1e-8)&&gustShot.available())inhaleFoliage();
  const p=gust.pull,yaw=hero.rotation.y;
  // Follow an offset cap all the way to the nozzle as its stalk stretches.
  const reach=Math.max(.09,p?-(p.dx*p.ux+p.dz*p.uz)*(1-p.progress):
