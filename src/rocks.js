@@ -80,6 +80,7 @@ function liftRock(o){
  const i=o.userData.rockCell;
  if(rockBusy()||slash>0||hurt>0||roomRocks.get(i)!==o||!reachableRock(o))return;
  roomRocks.delete(i);
+ o.userData.unpackRock?.();
  if(o.userData.beetle)o.userData.beetle();
  else if(o.userData.skull){o.userData.skull.carry=true;o.userData.skull.shade.visible=false}
  else groundCodes[i]=0;

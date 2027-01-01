@@ -8,6 +8,37 @@ Open [the game with the FPS counter](https://minishfan.github.io/MinishCap/?fps=
 
 For a comparable result, use Normal mode at ×1, wait for the area to finish loading, then walk back and forth along the same stretch. Report the device, browser, orientation, location and range of readings. Note any long pause separately. A short freeze can disappear in a typical FPS reading.
 
+## Hyrule Town and Veil Falls
+
+The follow-up compares [5f23bc2](https://github.com/MinishFan/MinishCap/commit/5f23bc2e3778fc255e54da8aa1fa31ba4b937fd8) with the changes to town animation, scenery bounds, shadows and loose rocks. All four combinations use the [walking benchmark setup](#setup). For town, each build ran three trials, then three more with the build order reversed. After the final change to terrace lighting, Veil Falls ran separately for five trials per build and profile. Each value is the median across all trials for that route and profile. The town route starts at (504, 600) on the return visit with 55 characters active. The waterfall route starts at (144, 224).
+
+| Route and profile | FPS before → after | Change | p95 frame interval (ms) | Draw calls per frame |
+| --- | ---: | ---: | ---: | ---: |
+| Hyrule Town, mobile emulation | 15.95 → 18.73 | +17.5% | 76.4 → 62.5 | 778.5 → 635.5 |
+| Veil Falls, desktop | 73.28 → 79.14 | +8.0% | 20.8 → 20.7 | 281 → 185 |
+| Hyrule Town, desktop | 36.83 → 37.88 | +2.9% | 34.7 → 34.7 | 800 → 648.5 |
+| Veil Falls, mobile emulation | 53.13 → 57.31 | +7.9% | 21.0 → 20.9 | 285 → 195 |
+
+The town route submitted 18.9% fewer triangles per frame in mobile emulation. It remains demanding, with the six optimized runs ranging from 18.23 to 20.67 FPS. Chrome used the PC’s Intel GPU and a throttled CPU. No physical phone was available.
+
+**Desktop regression check.** Repeating the same five-trial walk on [a85d480](https://github.com/MinishFan/MinishCap/commit/a85d480ef44b9bf169f764c93cdf0480b1e3bf17), before the reported slowdown, gave 78.24 FPS. Reducing the number of draws alone brought the new build to 75.11 FPS. Drawing opaque terraces first and skipping lighting calculations outside the lantern’s reach brought it to 79.14 FPS. The difference from the older build is small enough to treat as a return to the earlier frame rate. Runs can vary with browser and system load.
+
+### What the renderer skips
+
+- The shadow pass follows the camera rectangle back toward the sun. An object outside the camera can still cast a visible shadow, so the renderer keeps it if its bounds reach this extended region. The test allows extra room for the shadow filter and bias. The 2048 × 2048 shadow map and 47° camera are unchanged.
+- At Veil Falls, drawing solid terrain early lets the GPU reject hidden fragments of grass and rock. Water highlights and foam keep their draw order. The terrain shader skips the point light calculation where the light’s contribution is exactly zero.
+- Both town layouts still advance every resident’s local pose, expressions, gestures and animation clock. For skeletons without props attached to their bones, the renderer waits until a visible or shadow draw needs the world transforms. Attaching an object returns that skeleton to normal updates.
+- Groups of static scenery use the smaller of two bounds that enclose all their parts. This particularly helps rows of climbing holds at Veil Falls. Of the 49 loose rocks, 47 draw in six groups. Each keeps its own collision and pickup. A lift switches that rock back to its original moving model and a blast removes only the affected instances.
+
+### Checks
+
+- Compared the full and reduced shadow passes with the scene frozen at ten camera positions in each of Hyrule Town, Veil Falls and Minish Woods on both profiles. All 60 frame pairs matched pixel for pixel. Matched gameplay views retained the rounded terrain, animated water, shoreline foam and cave openings.
+- In a separate check of the final terrace lighting and draw order, at most 22 pixels per frame differed across 20 frozen Veil Falls views. With the draw order held constant, the lighting difference was at most one level per RGB channel. The shoreline test passed on 60 surfaces and all 540 movement and prompt comparisons matched at ×1, ×2 and ×5.
+- Compared 3,360 actor states across 96 frames in the festival and return layouts, including speech, shadow-only characters and props attached to a hand or head during play. The poses and skin matrices matched. The test avoided 89,628 of 134,256 bone world-matrix updates.
+- Checked the bounds of 3,096 static instances. Verified the 49 rocks through pickup, flight, explosions, room changes and reload. The Veil Falls route checks covered 36 passages, including the climbing route and both cave pairs.
+
+The comparison scripts, raw timings and paired captures are local files in `proof/src/`. The earlier measurements below document the previous optimization pass.
+
 ## Walking benchmark
 
 Across six outdoor areas, the mean of the per-area medians rose from **45.5 to 46.5 FPS on desktop** (+2.3%) and **27.1 to 31.6 FPS in mobile emulation** (+16.5%). Each area has equal weight. Smith’s hall is an indoor control and is excluded from those means.
@@ -24,7 +55,7 @@ Across six outdoor areas, the mean of the per-area medians rose from **45.5 to 4
 
 Values run from the previous build to the optimized build. Outdoor frames submitted 12.8% fewer triangles on desktop and 14.9% fewer in mobile emulation, counting the main view, shadows and final effect. Draw calls fell 4.2% and 6.0% respectively. The largest single stall in the desktop Castor Wilds walk fell from 1,854 ms to 35 ms.
 
-**Remaining limits.** Hyrule Town had 55 active characters and was the slowest mobile route. Veil Falls lost desktop FPS in the full run. A separate five-trial check with the builds tested in reverse order showed a smaller loss, 74.57 → 73.47 FPS, with p95 unchanged at 20.9 ms. The table retains the original full-run results.
+**Initial findings.** Hyrule Town had 55 active characters and was the slowest mobile route. Veil Falls lost desktop FPS in the full run. A separate five-trial check with the builds tested in reverse order showed a smaller loss, 74.57 → 73.47 FPS, with p95 unchanged at 20.9 ms. The table retains the original full-run results. See the [follow-up measurements](#hyrule-town-and-veil-falls) for the later changes.
 
 ### Setup
 

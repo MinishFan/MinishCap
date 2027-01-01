@@ -14,7 +14,7 @@
 
 [Terrain edges](TerrainEdges.md) covers path blending, rounded hills and drops, platform rims and the comparison across 540 playable rooms.
 
-[Outdoor performance](Performance.md) compares desktop and mobile emulation frame rates, explains the in-game FPS counter and records checks for missing terrain and shadows.
+[Outdoor performance](Performance.md) explains the FPS counter and compares six routes, with [follow-up benchmarks for Hyrule Town and Veil Falls](Performance.md#hyrule-town-and-veil-falls) on desktop and in mobile emulation.
 
 [Hyrule Castle walls and entrances](Castle.md#castle-walls-and-entrances) covers the original drawbridge, garden, royal rooms and cellar, including the return visit.
 

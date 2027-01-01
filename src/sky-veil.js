@@ -498,6 +498,42 @@ const skyVeil=(()=>{
   }
   if(landTypes[tile(hero.position.x,hero.position.z)]===640)hero.rotation.y=pi
  }
+ // The loose stones stay separate for collision and pickup. Until moved,
+ // draw nearby stones together in both the gameplay and shadow passes.
+ function looseStones(){
+  const groups=new Map();
+  for(const [i,t] of landTypes.entries())if(t===85){
+   const x=i%W+.5,z=Math.floor(i/W)+.5;
+   const rock=asset('ObjRock',active,x,z,-.95,ground(x,z)-.028);
+   rock.rotation.y=.27*i;registerRock(i,rock);
+   const cell=(x>>4)+W*(z>>4);
+   if(!groups.has(cell))groups.set(cell,[]);
+   groups.get(cell).push(rock)
+  }
+  for(const rocks of groups.values()){
+   if(rocks.length<2)continue;
+   const source=rocks[0].children[0];
+   const batch=new T.InstancedMesh(source.geometry,source.material,rocks.length);
+   batch.name='Loose stones';batch.matrixAutoUpdate=false;
+   batch.castShadow=source.castShadow;batch.receiveShadow=source.receiveShadow;
+   active.add(batch);
+   rocks.forEach((rock,index)=>{
+    const mesh=rock.children[0];
+    rock.updateMatrix();mesh.updateMatrix();
+    batch.setMatrixAt(index,new T.Matrix4().multiplyMatrices(rock.matrix,mesh.matrix));
+    mesh.visible=false;
+    // A lift uses the original, animated rock. A blast removes the root
+    // directly. Both retire exactly one instance, even after a throw.
+    function unpack(){
+     rock.removeEventListener('removed',unpack);delete rock.userData.unpackRock;
+     batch.setMatrixAt(index,new T.Matrix4().makeScale(0,0,0));
+     batch.instanceMatrix.needsUpdate=true;mesh.visible=true
+    }
+    rock.userData.unpackRock=unpack;
+    rock.addEventListener('removed',unpack)
+   })
+  }
+ }
  function populate(){
   const list=R.entities[room],s=sky.state();
   advice=list.find(e=>e.kind==='ezlo_hint');
@@ -510,11 +546,7 @@ const skyVeil=(()=>{
    if(s.gustaf||s.source)sky.milestone(s.source?sky.Y()<=480?143:142:141);
    source(list.find(e=>e.script==='NPC4ESourceOfTheFlow'));
    spawnWindCrest(list.find(e=>e.script==='Windcrest'));
-   for(const [i,t] of landTypes.entries())if(t===85){
-    const x=i%W+.5,z=Math.floor(i/W)+.5;
-    const rock=asset('ObjRock',active,x,z,-.95,ground(x,z)-.028);
-    rock.rotation.y=.27*i;registerRock(i,rock)
-   }
+   looseStones()
   }
   if(room===summit){
    sky.milestone(144);

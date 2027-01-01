@@ -62,6 +62,34 @@ const daylight=(()=>{
   sun.position.copy(point).add(open?outdoorSun:indoorSun)
  }
 
+ // A caster outside the screen can still shadow it. In an orthographic
+ // view the possible casters lie in the screen rectangle extended towards
+ // the sun. Test its two trailing edges and the two edges parallel to the
+ // projected light, in addition to the sun's normal six clipping planes.
+ const shadows=sun.shadow.getFrustum(),inShadowMap=shadows.intersectsSphere;
+ const light=new V();
+ let halfWidth,halfHeight,side,signX,signY;
+ function castsIntoView(sphere){
+  if(!inShadowMap.call(this,sphere))return false;
+  const m=camera.matrixWorldInverse.elements,{x,y,z}=sphere.center;
+  const u=m[0]*x+m[4]*y+m[8]*z+m[12],v=m[1]*x+m[5]*y+m[9]*z+m[13];
+  // Leave room for normal bias and the shadow filter footprint.
+  const r=sphere.radius+.25;
+  return signX*u>=-halfWidth-r&&signY*v>=-halfHeight-r&&abs(light.y*u-light.x*v)<=side+r
+ }
+ function renderWorld(){
+  if(!outside&&room!=='h10_0')return renderer.render(scene,camera);
+  light.subVectors(sun.position,sun.target.position).transformDirection(camera.matrixWorldInverse);
+  light.z=0;
+  // Veil Falls uses a different sun direction from the town.
+  signX=Math.sign(light.x);signY=Math.sign(light.y);
+  light.normalize();
+  halfWidth=camera.right/camera.zoom;halfHeight=camera.top/camera.zoom;
+  side=abs(light.y)*halfWidth+abs(light.x)*halfHeight;
+  shadows.intersectsSphere=castsIntoView;
+  try{renderer.render(scene,camera)}finally{shadows.intersectsSphere=inShadowMap}
+ }
+
  // Soften the nearest and furthest strips of the miniature landscape.
  // Sample the resolved canvas in display space, before the HTML interface.
  const screen=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,1);
@@ -109,7 +137,7 @@ const daylight=(()=>{
  const quad=new T.Mesh(strips,material);
  quad.frustumCulled=false;screen.add(quad);
  function render(){
-  renderer.render(scene,camera);
+  renderWorld();
   if(!outside)return;
   const {width:w,height:h}=renderer.domElement;
   let frame=uniforms.frame.value;

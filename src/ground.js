@@ -276,6 +276,14 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
   mesh.onBeforeShadow=(_,object,view,shadowView)=>clip(shadowView);
   mesh.onAfterRender=mesh.onAfterShadow=()=>geo.setDrawRange(0,Infinity)
  }
+ // Veil Falls covers most of the view with broad, lit terraces. Three
+ // already flags a point light as invisible where its contribution is
+ // exactly zero. Skip the remaining material calculation there.
+ function terraceLighting(shader){
+  const lights=T.ShaderChunk.lights_fragment_begin.replace(
+   /(getPointLightInfo\([\s\S]*?)(RE_Direct\s*\()/,'$1if ( directLight.visible ) $2');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lights)
+ }
  function finish(){
   if(windCrest)crestBed(windCrest);
   if(pools.size)finishPools();
@@ -357,6 +365,12 @@ const {buildGround,disposeGround,updateGround,groundBase,groundHeight}=(()=>{
    if(style==='shallows')mat.roughness=.29;
    if(style==='dropletsIce'){mat.roughness=.36;mat.emissive.setHex(0x244580);mat.color.setScalar(.52)}
    const o=new T.Mesh(geo,mat);o.name='Terrain '+style;o.receiveShadow=true;
+   if(room==='h10_0'&&!mat.transparent){
+    // Let solid banks reject hidden fragments before drawing the rocks
+    // and grass. Keep the water highlights and foam in their usual order.
+    o.renderOrder=-1;
+    mat.onBeforeCompile=terraceLighting
+   }
    if(b.roadOrder)o.renderOrder=b.roadOrder;
    if(style==='flameMagma'){magma=map;flameArt.lavaMesh(o)}
    o.castShadow=style==='rock'||style==='masonry';

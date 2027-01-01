@@ -390,9 +390,33 @@ function passiveMotion(o,a,speed,speaker){
  return (speaker===o||speaker===o.userData.speechProxy)&&a.clips.talk?'talk':'wait'
 }
 
+// Three tests the town skins' fixed bounds in both the view and shadow
+// passes before updating the shared skeleton. Sample every local pose as
+// usual, but only compose a bare rig's world matrices on that first draw.
+// The skins remain visible siblings of the non-rendering bone branch.
+function deferTownRig(o,a){
+ a.rigChecked=true;
+ const {bones,skeleton}=a,socket=o.headSocket;
+ const roots=bones.filter(b=>b.parent===o),nodes=socket?[...bones,socket]:bones;
+ if(!roots.length||nodes.some(n=>n.children.some(c=>!c.isBone&&c!==socket)))return;
+ // A carried object can enter the view separately. Restore the normal
+ // scene traversal as soon as any bone or head socket gains a child.
+ function attached(){
+  for(const node of nodes)node.removeEventListener('childadded',attached);
+  for(const root of roots){root.visible=true;delete root.updateMatrixWorld}
+  delete skeleton.update
+ }
+ for(const node of nodes)node.addEventListener('childadded',attached);
+ for(const root of roots){root.visible=false;root.updateMatrixWorld=()=>{}}
+ skeleton.update=function(){
+  for(const root of roots)T.Bone.prototype.updateMatrixWorld.call(root,true);
+  T.Skeleton.prototype.update.call(this)
+ }
+}
 function advanceActor(o,dt,speaker){
  const a=o.animation;
  if(!a||a.frozen||!o.visible)return;
+ if(!a.rigChecked&&o!==hero&&o.userData.character&&(room==='returnTown'||room==='town'))deferTownRig(o,a);
  a.speaking=speaker===o||speaker===o.userData.speechProxy;
  a.clock+=60*dt;
  if(o!==hero&&(a.faces.length||a.features.smile))a.voice=speakPose(a,a.speaking?dialog:null,dt);

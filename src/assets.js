@@ -106,6 +106,21 @@ function packScenery(){
   });
   active.remove(root)
  }
+ // Three expands an instanced sphere in insertion order. Rows of climbing
+ // holds can pull its centre a full tile north of the cluster. Also try
+ // the midpoint of the instance bounds and retain the tighter enclosure.
+ const shape=new T.Sphere(),centre=new V(),matrix=new T.Matrix4();
+ function enclose(inst){
+  inst.computeBoundingSphere();inst.computeBoundingBox();
+  inst.boundingBox.getCenter(centre);
+  let radius=0;
+  for(let i=0;i<inst.count;i++){
+   inst.getMatrixAt(i,matrix);
+   shape.copy(inst.geometry.boundingSphere).applyMatrix4(matrix);
+   radius=Math.max(radius,centre.distanceTo(shape.center)+shape.radius)
+  }
+  if(radius<inst.boundingSphere.radius)inst.boundingSphere.set(centre,radius)
+ }
  function add(entries){
   const first=entries[0].o;
   const inst=new T.InstancedMesh(first.geometry,first.material,entries.length);
@@ -120,6 +135,7 @@ function packScenery(){
    if(!cutInstances.has(index))cutInstances.set(index,[]);
    cutInstances.get(index).push({inst,i})
   });
+  if((room==='returnTown'||room==='town'||room==='h10_0')&&inst.count>2&&!inst.material.transparent)enclose(inst);
   active.add(inst)
  }
  // Keep dense, expensive groups local without turning a short run of
