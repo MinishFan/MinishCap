@@ -49,6 +49,7 @@
 }
 .figHalo::before,.figHalo::after{content:"✦";position:absolute;top:17%;left:5%;font-size:1.4em;color:var(--gold);text-shadow:0 0 8px #f7dc79}
 .figHalo::after{inset:52% -1.5% auto auto;font-size:1em}
+#figStage.ownBase .figPlinth{display:none}
 .figPlinth,.figPlinth::before{
  border-radius:50%;background:linear-gradient(90deg,#84582d,#ecc87d 11%,#8a5225 38%,#e0b367 72%,#73451b);
  position:absolute;inset:78% 16% 5%;box-shadow:0 7px 12px #051e21aa

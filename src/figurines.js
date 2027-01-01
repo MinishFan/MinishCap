@@ -15,7 +15,6 @@ const figurineGallery=(()=>{
   scene.add(key,rim,new T.HemisphereLight(0xfffaff,0xffd5ab,1.55));
   const pivot=new T.Group();
   scene.add(pivot);
-  pivot.position.y=-.68;
   return {renderer,scene,camera,pivot}
  }
  // Compute the standing pose once. Hidden costume pieces and weapon sockets
@@ -35,7 +34,11 @@ const figurineGallery=(()=>{
   // A tabletop can span its whole diagonal when turned towards a corner.
   const scale=Math.min(1.48/size.y,1.87/Math.hypot(size.x,size.z));
   const figure=new T.Group();
-  actor.position.sub(center.setY(bounds.min.y));
+  // A group on its own pedestals turns about its centre. Single figures
+  // stand on the gallery's fixed display base.
+  figure.userData.ownBase=actor.userData.ownBase;
+  if(!figure.userData.ownBase)center.y=bounds.min.y;
+  actor.position.sub(center);
   figure.add(actor);figure.scale.setScalar(scale);
   return figure
  }
@@ -84,7 +87,7 @@ const figurineGallery=(()=>{
     $('fig3d').setAttribute('aria-pressed',String(show));
     $('fig2d').setAttribute('aria-pressed',String(!show));
     image.hidden=false;model.hidden=true;
-    stage.classList.remove('rotatable');
+    stage.classList.remove('rotatable','ownBase');
     if(!show)return;
     try{
      graphics??=studio();
@@ -94,7 +97,11 @@ const figurineGallery=(()=>{
      const {pivot,renderer}=graphics;
      pivot.clear();pivot.add(figure);
      model.replaceChildren(renderer.domElement);
-     turn(-.36);
+     const ownBase=figure.userData.ownBase;
+     pivot.position.y=ownBase?-.02:-.68;
+     pivot.rotation.x=ownBase?.16:0;
+     if(ownBase)stage.classList.add('ownBase');
+     turn(ownBase?0:-.36);
      image.hidden=true;model.hidden=false;
      stage.classList.add('rotatable')
     }catch(error){

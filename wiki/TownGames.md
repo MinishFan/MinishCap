@@ -27,7 +27,7 @@ The collector checks the first 130 entries individually. All six post-credits en
 
 Inspect the three miniatures on the left counter to open your collection. The nine display pieces around the shop are decorations. Your collection shows only the figurines you have won, in number order. The lever between the two glass dispensers on the right shows the result of a draw, including whether you already own it. Choose **Continue** to return to Carlov.
 
-All 136 entries have the original artwork and the full description. For 104 of them, you can also turn a model made from the game’s character and creature assets. The other 32, including group scenes and several bosses, show the original artwork alone.
+All 136 entries have the original artwork and the full description. You can rotate **105 figurines** in 3D. The remaining 31 show the original artwork alone.
 
 | Action | Mouse or touch | Default keyboard or gamepad |
 | --- | --- | --- |
@@ -36,6 +36,14 @@ All 136 entries have the original artwork and the full description. For 104 of t
 | Turn a model | Drag across it or tap the curved arrows | Hold Shift or RB and press left or right |
 | Switch views | Select **3D model** or **Original** | Down |
 | Return from the grid or leave the viewer | Select **Back** or × | Esc or B |
+
+#### No. 064 · Tingle Siblings?
+
+Once you clear the Palace of Winds, Carlov can draw this group as **one collectible**. You can turn it on the prize screen or open No. 064 from **Collection**. Select **Original** to compare the poses with the USA portrait.
+
+From left to right, Tingle wears green and red, Ankle wears purple and magenta, Knuckle wears blue and David Jr. wears white with golden-brown shorts. All four clasp their hands below their chins and lift their right heels. The first three look up to the left. David Jr. turns his face toward you.
+
+The [group scene](../src/figurine-models.js) poses four separate copies of the [outdoor model](FuserRooms.md#tingle-and-his-brothers) on round pedestals from Carlov’s shop. The suit and shorts use the figurine’s USA palette slots in order 0, 3, 2 and 1. The [viewer](../src/figurines.js) turns the whole row around its center. The outdoor actors keep their own colors and animations.
 
 ### Figurines with extra conditions
 
@@ -62,6 +70,10 @@ The merchant’s unsold stock rerolls when the market reloads. A sold slot stays
 The phonograph uses up and down to change the displayed number, Play or Stop for the current selection, and Quit to restore the room music. It follows the USA song ordering. Each position maps to a different supplied LA recording with the loop point from `Tracks.csv`. The fanfares and ending play once at their own recorded length. The browser uses its standard dialogue and choice controls for the collection, stakes and player.
 
 ## Verification
+
+For No. 064, `node proof/src/tingle-figurine/check.cjs` checked the USA draw record at `0xFC5E4`, name, description and palette order. Reassembling the 14 sprite objects in frame 63 of sprite `0x1F8` reproduced every pixel of the original 80 × 64 portrait. The 3D pose follows that reference. The [room regression](../tests/room-regressions.test.cjs) checks the award, four independent poses, outfit colors and the live Tingle in South Hyrule Field.
+
+The local browser check (`node proof/src/carlov-tingle-review.cjs final`) used prepared collections at 1280 × 768 and 390 × 844. It checked 15 rotation angles, touch and controller input, switching to the original portrait, neighboring entries and reopening the gallery. With 135 figures already owned, the lever awarded No. 064 and the Carlov Medal. The comparisons in `proof/src/tingle-figurine/` also confirmed that the other 104 models retained their poses, geometry and materials.
 
 The local shop comparison checks movement and walking height at all 38,400 positions in room 35/7, plus the interaction points, lever swing and room reload. The draw test covers 130 pre-credits figures, the six remaining figures after the credits and the medal. The gallery check loads all 136 entries and exercises the numbered grid, wraparound browsing, the original portraits and the draw result. Local comparisons are in `proof/src/carlov-room-compare.png` and `proof/src/carlov-gallery-compare.png`.
 

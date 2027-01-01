@@ -277,3 +277,55 @@ test('Tingle and his siblings animate at their USA positions and share one troph
   assert.deepEqual(interact(), ['63:11']);
   assert.deepEqual(interact(), ['63:46']);
 });
+
+test('Carlov’s No. 064 displays four siblings as a single collectible', () => {
+  enter('field', 952, 298);
+  const {townGames, figurineModels, town, live, V} = run(
+    'nearest(); ({townGames, figurineModels, town: dungeon.town, live: near, V})');
+  assert.equal(live.userData.name, 'Tingle');
+  const outfit = actor => ['suit', 'shorts'].map(part => actor.getObjectByName(part).material.color.getHex());
+  const pose = actor => actor.animation.bones.flatMap(b => [...b.position, ...b.quaternion]);
+  const original = pose(live), fieldColors = outfit(live);
+
+  // Leave No. 064 as the only possible new draw at this story tier.
+  town.lv5Clear = true;
+  town.figurines = [...townGames.pool().all].filter(id => id !== 64);
+  const count = town.figurines.length;
+  town.draw = 100;
+  const award = townGames.figurine().next().value;
+  assert.equal(award.id, '9:64');
+  assert.equal(award.speaker, 'Tingle Siblings?');
+  assert.equal(town.figurines.length, count + 1);
+  assert.equal(town.figurines.at(-1), 64);
+  assert.ok(figurineModels.has(64));
+
+  const group = figurineModels.create(64);
+  const four = Array.from(group.children)
+    .filter(o => o.animation?.key === 'TingleSibling')
+    .sort((a, b) => a.position.x - b.position.x);
+  assert.equal(four.length, 4);
+  // The USA figurine uses different swatches from the outdoor costumes.
+  const colors = [
+    [0x10ff08, 0xde2929], [0xde5aee, 0xbd00c5], [0x41b4ff, 0x1020de], [0xe6e6e6, 0x9c7b08]
+  ];
+  const channel = (rgb, shift) => (rgb >> shift) & 255;
+  for (const [i, actor] of four.entries()) {
+    const paint = outfit(actor);
+    for (const part of [0, 1]) {
+      assert.ok([16, 8, 0].every(s => Math.abs(channel(paint[part], s) - channel(colors[i][part], s)) <= 8),
+        'preserve the five-bit suit and shorts colors in slot ' + i);
+    }
+    const joint = name => actor.getObjectByName(name).getWorldPosition(new V());
+    const left = joint('hand_L'), right = joint('hand_R');
+    assert.ok(Math.min(left.y, right.y) > joint('spine_b').y && left.distanceTo(right) < .2 * actor.scale.x,
+      'hands clasped above the chest');
+    assert.ok(joint('leg_R_c').y > joint('leg_L_c').y, 'right heel raised');
+    const facing = actor.headSocket.getWorldDirection(new V());
+    assert.ok(facing.y > 0 && (i === 3 ? facing.z > .75 : facing.x < -.4),
+      'the first three look up to the left and David Jr. turns toward the viewer');
+  }
+  assert.equal(new Set([...four, live].map(o => o.animation.skeleton)).size, 5);
+  assert.deepEqual(pose(live), original);
+  assert.deepEqual(outfit(live), fieldColors);
+  assert.equal(townGames.pool().owned.size, count + 1);
+});

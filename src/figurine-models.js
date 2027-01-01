@@ -11,6 +11,7 @@ const figurineModels=(()=>{
   29:'NpcGreatFairy',30:'NpcGreatFairy',31:'NpcGreatFairy',32:'FestivalPercy',33:'CastleMaid',
   34:'NpcMarin',35:'FestivalPina',36:'ObjButterfly',37:'NpcGhost',38:'Festari',39:'Gentari',
   40:'ForestMinish',41:'Gentari',42:'ForestMinish',43:'Melari',44:'Miner',45:'GoronWorker1',46:'ForestMinish',
+  64:'TingleSibling',
   66:'GoronWorker2',68:'ShrineSlug',69:'ShrineBeetle',71:'EnemyTogezo',72:'ObjEyegoreFigure',73:'BusinessScrub',
   74:'EnemyArmosDark',75:'EnemyKeese',76:'NpcFox',77:'EnemyGhini',78:'EnemyGibdos',80:'EnemySpark',
   81:'EnemyMasterStalfon',82:'EnemyMasterStalfon',83:'EnemySpark',84:'EnemyZolRed',86:'DarkDoorMimic',
@@ -139,11 +140,51 @@ const figurineModels=(()=>{
    }
   }
  }
+ // USA figurine 064, sprite 0x1f8 frame 63. The four costumes use
+ // palette slots 0, 3, 2, 1. Only David Jr. looks back at the viewer.
+ function siblings(root,key){
+  const dyes=[[0x10ff08,0xde2929],[0xde5aee,0xbd00c5],[0x41b4ff,0x1020de],[0xe6e6e6,0x9c7b08]];
+  root.userData.ownBase=true;
+  for(const [i,[suit,shorts]] of dyes.entries()){
+   const x=(i-1.5)*.68,top=.161;
+   shrineModel('ObjPedestal',root,x,0,.675,.14,.675,0,0,0xffeee1,0x52211a);
+   shrineModel('ShrinePlate',root,x,0,.592,.064,.592,top-.064,0,0xfff6bf,0x654311);
+   shadow(root,x,0,.23).position.y=top+.001;
+   // Knuckle's hood sits one pixel higher in the 30-pixel portrait.
+   const o=asset(key,root,x-.04,-.015,i===2?1.26:1.22);
+   for(const part of o.children){
+    if(part.name==='suit'||part.name==='shorts')shrineTint(part,part.name==='suit'?suit:shorts)
+   }
+   // Start at the native bind pose, independent of the actor's idle clock.
+   const a=o.animation;
+   a.skeleton.pose();a.frozen=true;
+   const b=Object.fromEntries(a.bones.map(bone=>[bone.name,bone]));
+   o.rotation.y=-.93;
+   b.spine_a.rotateZ(.10);
+   if(i===3)b.head.rotateX(.64);
+   b.head.rotateZ(.39);
+   // Turn the palms inward, meeting at the fingertips below the chin.
+   for(const side of ['L','R']){
+    b['arm_'+side+'_a'].rotateZ(-1.48).rotateY(.12);
+    b['arm_'+side+'_b'].rotateZ(-.32).rotateY(-.47);
+    b['hand_'+side].rotateZ(.20).rotateX(-pi/2)
+   }
+   // Tuck the right foot back, leaving the left sole on the brass plate.
+   b.leg_R_a.rotateZ(-.28);
+   b.leg_R_b.rotateZ(1.64);
+   b.leg_R_c.rotateZ(-1.11);
+   o.position.y=top-new T.Box3().setFromObject(o,true).min.y
+  }
+ }
  const has=id=>Object.hasOwn(models,id);
  function create(id){
   id=Number(id);
   if(!has(id))return null;
   const root=new T.Group(),key=models[id];
+  if(id===64){
+   siblings(root,key);
+   return root
+  }
   if(id===1||id===2||id===131){
    const link=makeLink(root);
    dressLink(link,id===2,id===2,id===2,id===1);

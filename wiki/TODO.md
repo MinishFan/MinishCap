@@ -24,7 +24,7 @@ Interested in designing a quest? Browse the [future postgame DLC events](#future
 
 ## Models, animation and rendering
 
-- [ ] **Implement the remaining 32 figurines in 3D at Carlov’s shop, including the group scenes and bosses.** Pick one [artwork-only entry](TownGames.md#figurine-gallery) and reuse suitable in-game models in [figurine-models.js](../src/figurine-models.js). Check that the entire scene fits on a phone as it rotates and that players can switch back to the original artwork. The task is complete when all 136 figurines have rotatable 3D views.
+- [ ] **Implement the remaining 31 figurines in 3D at Carlov’s shop, including the group scenes and bosses.** Pick one [artwork-only entry](TownGames.md#figurine-gallery) and reuse suitable in-game models in [figurine-models.js](../src/figurine-models.js). See Tingle’s group in No. 064 for an example of posing several figures on separate bases. Check that the entire scene fits on a phone as it rotates and that players can switch back to the original artwork. The task is complete when all 136 figurines have rotatable 3D views.
 - [ ] **Give roaming cats a walking gait.** Match paw movement to distance travelled in [`watchCats()`](../src/wild-town.js) using the existing [cat rigs](../src/town-people.js). Check both cats walking, stopping and swiping at Minish Link. Preserve their paths and the five active claw frames.
 - [ ] **Check the Palace Darknut’s first shadow.** Compare a fresh load of Palace of Winds room 12 with entering from the previous room in Chrome. If the [reported delay](LateEnemyMotion.md#what-to-watch-for) reproduces, adjust [`armourReady()`](../src/late-enemy-motion.js). The chest armour, legs and shadow should appear together without reloading textures every frame.
 
