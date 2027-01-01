@@ -1176,6 +1176,7 @@ function frame(ms){
 function journal(){
  if(demoScreen.active||$('introDialog')?.open||runReplay.watching)return;
  if($('savePrompt').open){$('savePrompt').close();return}
+ if($('pwaDialog').open){$('pwaDialog').close();return}
  runReplay.record('pause');
  gameControls.pause();
  speedRemainder=0;last=null;

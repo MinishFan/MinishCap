@@ -662,7 +662,7 @@ const backpack=(()=>{
 
  function key(e){
   const k=e.key.toLowerCase(),el=document.activeElement;
-  const scope=prompt.open?prompt:$('book');
+  const scope=prompt.open?prompt:$('pwaDialog').open?$('pwaDialog'):$('book');
   const controls=Array.from(scope.querySelectorAll('button:enabled,input')).filter(b=>b.offsetWidth&&b.tabIndex>=0);
   if(!controls.length)return;
   if(k===' '||k==='enter'||k==='e'){

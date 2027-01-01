@@ -2,7 +2,7 @@
   "name": "minish-cap",
   "private": true,
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/boots-foliage.test.cjs tests/room-regressions.test.cjs",
+    "test": "node --test --test-concurrency=1 tests/boots-foliage.test.cjs tests/room-regressions.test.cjs tests/pwa.test.cjs",
     "lint": "eslint src eslint.config.mjs stylelint.config.mjs --max-warnings 0 && stylelint \"src/**/*.css\" --max-warnings 0"
   },
   "devDependencies": {

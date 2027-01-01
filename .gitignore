@@ -14,6 +14,7 @@
 !/tests/boots-foliage.test.cjs
 !/tests/game-client.cjs
 !/tests/room-regressions.test.cjs
+!/tests/pwa.test.cjs
 !/.github/
 !/src/
 !/wiki/
@@ -21,6 +22,9 @@
 # Keep former builds, work-in-progress tools and visual reviews local.
 /proof/
 /.github/*
+!/.github/scripts/
+/.github/scripts/*
+!/.github/scripts/build-pages.py
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/pages.yml
@@ -32,6 +36,9 @@
 !/src/intro-glass.svg
 !/src/favicon.png
 !/src/apple-touch-icon.png
+!/src/manifest.webmanifest
+!/src/icon-192.png
+!/src/icon-512.png
 !/src/title-*.webp
 !/src/*.js
 !/src/*.css

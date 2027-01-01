@@ -32,3 +32,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Test offline play and updates
+        run: node --test tests/pwa.test.cjs
+
+      - name: Verify the Pages build and offline pack
+        run: python3 .github/scripts/build-pages.py

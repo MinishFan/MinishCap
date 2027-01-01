@@ -5,6 +5,7 @@
 ## Playing
 
 * [Controls and saves](Controls.md) covers equipment, gamepads, touch input, difficulty, speed and moving a save between devices.
+* [Install the game and play offline](OfflinePlay.md) explains the optional download, updates and how to keep your save.
 * [Enemy guide](EnemyGuide.md) explains attack warnings, dodges, item counters and what to do when an enemy grabs Link.
 * [Boss fights](BossFights.md) shows when to dodge, which item to use and where to strike, with links to gameplay clips.
 * [Illustrated walkthrough](https://minishfan.github.io/walkthrough/) follows all 161 story chapters and the postgame.

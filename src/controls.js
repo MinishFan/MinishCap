@@ -400,7 +400,7 @@ const gameControls=(()=>{
    return
   }
   if(k==='g'||k==='shift'){
-   if($('savePrompt').open)return;
+   if($('savePrompt').open||$('pwaDialog').open)return;
    const tabs=Array.from($('invTabs').children);
    const i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true');
    tabs[(i+(k==='g'?-1:1)+tabs.length)%tabs.length].click();return

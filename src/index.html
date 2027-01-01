@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Play The Minish Road | MinishFan</title>
+<meta name="theme-color" content="#072e2c">
+<meta name="game-version" content="dev">
+<link rel="manifest" href="manifest.webmanifest">
+<script defer src="pwa.js"></script>
 <meta name="description" content="Join Link and Ezlo on a journey through Hyrule in this unofficial 3D remake of The Legend of Zelda: The Minish Cap. Play in your browser.">
 <link rel="canonical" href="https://minishfan.github.io/MinishCap/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -36,7 +40,8 @@
 <link rel="stylesheet" href="title-art.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="stylesheet" href="handheld.css">
-<link rel="stylesheet" href="replay.css"></head>
+<link rel="stylesheet" href="replay.css">
+<link rel="stylesheet" href="pwa.css"></head>
 <body>
 <div id="loading" role="status"></div>
 <script src="demo.js"></script>
@@ -224,6 +229,11 @@
     </div>
     <button id="timerToggle" type="button" aria-pressed="false" aria-controls="runTimer">Speedrun timer<span aria-hidden="true"></span></button>
    </div>
+   <div id="pwaPanel" role="group" aria-label="Game installation" hidden>
+    <button id="installGame" type="button">Install Game</button>
+    <button id="offlineGame" type="button" aria-haspopup="dialog" aria-controls="pwaDialog" aria-describedby="pwaHint">Offline play</button>
+    <p id="pwaHint" role="status"></p>
+   </div>
    <div id="controllerState" role="status"></div>
    <div id="invReset"><button id="restart" aria-describedby="restartNote">Start over</button><p id="restartNote">Clears your saved chapters.</p></div>
   </div>
@@ -251,6 +261,21 @@
   </span>
   <button id="resume"><kbd aria-hidden="true">Esc</kbd>Resume</button>
  </div>
+ <dialog id="pwaDialog" aria-labelledby="pwaTitle" aria-describedby="pwaNote pwaStatus">
+  <h2 id="pwaTitle">Offline play &amp; updates</h2>
+  <p id="pwaNote" hidden></p>
+  <p id="pwaStatus" role="status"></p>
+  <progress id="pwaProgress" aria-label="Game download" hidden></progress>
+  <div>
+   <button id="pwaDownload" type="button">Download for offline play</button>
+   <button id="pwaUpdate" type="button" hidden>Reload game</button>
+   <button id="pwaRemove" type="button" hidden>Remove download</button>
+  </div>
+  <div>
+   <button id="pwaCheck" type="button">Check for updates</button>
+   <button id="pwaClose" type="button" autofocus>Back</button>
+  </div>
+ </dialog>
  <dialog id="savePrompt" aria-labelledby="saveTitle" aria-describedby="saveMessage">
   <h2 id="saveTitle"></h2>
   <p id="saveMessage" role="status"></p>

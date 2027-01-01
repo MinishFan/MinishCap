@@ -6,6 +6,8 @@
 
 [Boss fights](BossFights.md) collects the current combat guides, gameplay references, USA data checks and Easy mode verification.
 
+[Offline play and updates](OfflinePlay.md#test-a-local-build) covers the Pages build, service worker, cache verification and save checks.
+
 [Returning to play after cutscenes](CutsceneReturns.md) records room changes, temporary actors, Minish transformations and the checks against a reloaded save.
 
 [Torches and fireplaces](Torches.md) covers the shared flame animation, wick placement, puzzle timers and side-by-side checks.

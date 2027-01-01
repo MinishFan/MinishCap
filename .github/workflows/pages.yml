@@ -22,48 +22,7 @@ jobs:
           persist-credentials: false
 
       - name: Build and verify the static site
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          import shutil
-
-          source, site = Path("src"), Path("_site")
-          html = (source / "index.html").read_text(encoding="utf-8")
-          required = {"index.html", "vendor/THREE-LICENSE.txt"}
-          base = "https://minishfan.github.io/MinishCap/"
-          refs = re.findall(r'(?:src|href)="([^"]+)"', html)
-          refs += re.findall(r'(?:property="og:image"|name="twitter:image") content="([^"]+)"', html)
-          required.update(url.removeprefix(base) or "index.html" for url in refs)
-          if "game.js" not in required:
-              raise SystemExit("Missing game script")
-          for name in sorted(required):
-              if not re.fullmatch(r"(?:vendor/)?[\w.-]+", name):
-                  raise SystemExit(f"Unexpected page dependency {name}")
-              if not name.endswith(".js") or name.startswith("vendor/"):
-                  continue
-              script = (source / name).read_text(encoding="utf-8")
-              if "../assets/" in script:
-                  raise SystemExit(f"External workspace reference in {name}")
-              for song in re.findall(r"\btune\('([\w-]+)'(?:,\s*\d+)?\)", script):
-                  required.add(f"audio/music/{song}.mp3")
-              effects = re.findall(r"((?:SE_[A-Z0-9_]+|LINK_VOICE)/\d{3}_\d{4}_[A-Z0-9_]+)", script)
-              effects += ["SE_SYSTEM/007_" + part for part in re.findall(r"'(\d{4}_SE_SY_[A-Z0-9_]+)'", script)]
-              required.update(f"audio/effects/{effect}.wav" for effect in effects)
-
-          files = {f.relative_to(source).as_posix() for f in source.rglob("*") if f.is_file()}
-          if files != required:
-              raise SystemExit(f"Missing files {sorted(required - files)}, unused files {sorted(files - required)}")
-          for name in sorted(required):
-              f = source / name
-              if not f.stat().st_size or f.is_symlink() or not f.resolve().is_relative_to(source.resolve()):
-                  raise SystemExit(f"Invalid runtime file {name}")
-              target = site / name
-              target.parent.mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(f, target)
-          print(f"Verified {len(required)} files")
-          PY
+        run: python3 .github/scripts/build-pages.py
 
       - name: Upload the website
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

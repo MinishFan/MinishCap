@@ -122,6 +122,8 @@ Recordings stay in the browser profile where you played. Older saves and importe
 
 ## Import and export saves
 
+If you [install the game](OfflinePlay.md), check your chapter in the installed app. Some devices keep a separate save for the home screen app. Use these steps to transfer your adventure.
+
 1. Reach a checkpoint, then open **Settings** or **Chapters**. Choose **Export save** to download the current adventure as JSON. During a cutscene, the last autosave is exported.
 2. On the destination site, back up any current adventure first. Choose **Import save**, select the file and verify the current and furthest chapters.
 3. **Replace save** replaces the entire adventure and its saved chapters, then reloads the game. **Cancel** leaves your progress untouched.

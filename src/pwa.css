@@ -1,0 +1,49 @@
+/* Keep the tab label centered when a new release is available. */
+#settingsTab[data-update]::after{
+ content:"";position:absolute;right:.12em;bottom:.63em;
+ width:clamp(6px,.38em,10px);aspect-ratio:1;border-radius:50%;
+ background:#ffe17f;box-shadow:0 0 .4em #efb430,0 .05em .1em #281603
+}
+/* Share the Settings column with the mode and speed controls. */
+#pwaPanel{
+ grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.22em .4em;
+ padding-block:.35em;border-top:1px solid var(--line);text-align:center
+}
+#pwaPanel button,#pwaDialog button{
+ padding:.4em .15em;border:1px solid #e6c07980;border-radius:.37em;
+ font:700 1em/1.1 var(--soft-font);color:var(--gold);background:#42291291
+}
+#pwaPanel:has(button[hidden]) button{grid-column:1/-1}
+#pwaPanel #pwaHint{grid-column:1/-1;font-size:.94em;color:var(--gold)}
+#pwaHint:empty{display:none}
+#pwaDialog{
+ width:min(24em,92vw);max-height:90dvh;padding:1.2em;text-align:center;touch-action:pan-y;
+ overscroll-behavior:contain;color:var(--paper);font:inherit;
+ border:double .23em #dfb967;border-radius:.5em;box-shadow:0 .8em 3em #12090199;
+ background:radial-gradient(ellipse at top,#705337,#3c2917 90%)
+}
+#pwaDialog::backdrop{background:#180e069e;backdrop-filter:blur(5px)}
+#pwaDialog h2{
+ display:flex;align-items:center;justify-content:center;gap:.45em;color:var(--gold);
+ font-size:1.45em;padding-bottom:.5em;border-bottom:1px solid var(--line)
+}
+#pwaDialog h2:before{content:"";flex:none;width:1.55em;aspect-ratio:1;background:url("favicon.svg") center/contain no-repeat}
+#pwaDialog p{margin-block:.85em;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere}
+#pwaDialog #pwaNote{color:var(--gold)}
+#pwaProgress{display:block;width:100%;height:.85em;margin-bottom:.75em;accent-color:#ffd479}
+#pwaDialog>div{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em}
+#pwaDialog>div:last-child{padding-top:.85em;margin-top:.85em;border-top:1px solid var(--line)}
+#pwaDialog button{min-width:5.5em;padding:.57em .8em}
+#pwaPanel #installGame,#pwaDialog :is(#pwaDownload,#pwaUpdate){
+ background:linear-gradient(#2c6757,#164335);color:var(--paper);border-color:#e6cf8bbc
+}
+#pwaDialog #pwaRemove{color:#ffd4af}
+#book :is(#pwaDialog,#pwaPanel) button:enabled:is(:hover,:focus-visible){filter:brightness(1.2);border-color:var(--gold)}
+#book :is(#pwaDialog,#pwaPanel) button:disabled{opacity:.64}
+@media(max-width:600px){
+ #pwaPanel{gap:.4em .6em;padding-top:.6em}
+ #pwaPanel button,#pwaDialog button{min-height:2.7em}
+}
+@media(min-width:741px) and (min-height:520px){
+ #invSound:has(#pwaPanel:not([hidden])){font-size:max(.87em,12px);padding-block:.23em;gap:.05em}
+}

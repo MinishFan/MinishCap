@@ -15,6 +15,8 @@
 
 In **Settings**, choose Easy mode for a quest message and direction arrow, change the game speed, or remap your controls. On a keyboard, move with **WASD** or the **arrow keys**, interact with **E**, and roll with **X**.
 
+Choose **Settings → Install Game** to add The Minish Road to your device. For travel, open the game where you plan to play it, then choose **Settings → Offline play → Download for offline play**. Allow about 193 MB and wait for **Ready offline**. See [installation, updates and saves](wiki/OfflinePlay.md).
+
 **Moving to another browser, site or device?** Export your save from Settings first. When you open the game again, choose **Settings → Import save** and check the chapter before replacing your progress.
 
 ## Contribute
@@ -44,6 +46,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory src
 
 Visit [localhost:8000](http://127.0.0.1:8000/). The playable files are self-contained. No dependency installation or separate asset extraction is required.
 
+To test offline downloads and updates, [build the Pages version locally](wiki/OfflinePlay.md#test-a-local-build). The source directory alone has no generated file list.
+
 Keep playable builds of contributor forks local.
 
 ## Linting
@@ -62,6 +66,8 @@ After editing, run `npm run lint` or `node --run lint`. ESLint checks JavaScript
 Run `npm test` from the repository root with Node.js 24. The [Pegasus Boots test](tests/boots-foliage.test.cjs) sends movement and Dash inputs to the game without opening a browser. It checks which plants survive the charge and which break on the first dash step in South Hyrule Field and Castor Wilds.
 
 The [room tests](tests/room-regressions.test.cjs) check [Deepwood Shrine’s room connections](wiki/Deepwood.md#room-d19-in-the-usa-rom), the café bucket and host, Royal Valley’s foam shader and the Red Wisp in Veil Falls. They use the same local game client and require no downloaded saves.
+
+The [offline tests](tests/pwa.test.cjs) cover offline startup, audio seeking, cancelled downloads, failed updates and removing only this game's cached files. The pull request workflow runs these tests and verifies the Pages build.
 
 ## License and Nintendo rights
 
