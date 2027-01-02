@@ -105,6 +105,35 @@ function reload() {
   game.restore(game.saveFiles.decode(game.saveFiles.encode()).checkpoint);
 }
 
+test('HUD choices survive room updates and keep the Easy arrow independent of the quest', () => {
+  enter('bed', 72, 88);
+  const {hudElements, applyHudSettings, setGameOptions, $} = run('({hudElements, applyHudSettings, setGameOptions, $})');
+  const original = {...hudElements};
+  const parts = {hearts: 'hearts', rupees: 'wallet', location: 'location', quest: 'quest', arrow: 'guideArrow'};
+  try {
+    for (const part of Object.keys(parts)) {
+      hudElements[part] = false;
+      applyHudSettings();
+      step(2);
+      for (const [option, id] of Object.entries(parts)) {
+        assert.equal($(id).hidden, option === part, id + ' with ' + part + ' off');
+      }
+      assert.equal($('invObjective').hidden, false);
+      hudElements[part] = true;
+    }
+    setGameOptions(false, 1);
+    step(1);
+    assert.ok($('quest').hidden && $('guideArrow').hidden);
+    setGameOptions(true, 1);
+    step(1);
+    assert.ok(!$('quest').hidden && !$('guideArrow').hidden);
+  } finally {
+    Object.assign(hudElements, original);
+    applyHudSettings();
+    setGameOptions(true, 1);
+  }
+});
+
 test('Deepwood Shrine connects every playable room and leaves USA slot 0x13 isolated', () => {
   const {shrineRooms, rooms, isShrineRoom} = run('({shrineRooms, rooms, isShrineRoom})');
   assert.equal(shrineRooms.d19.index, 0x13);

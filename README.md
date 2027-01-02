@@ -15,7 +15,9 @@
 
 On a keyboard, move with **WASD** or the **arrow keys**, interact with **E**, and roll with **X**. Press **I**, press **Start** on a gamepad or tap the bag to open the menu.
 
-Open **Controls** to [remap keyboard keys or gamepad buttons](wiki/ControlsReference.md#remap-buttons). In **Settings**, choose Easy mode for a quest message and direction arrow, change the game speed or turn **Display HUD** on or off.
+Choose a tool or bottle in **Inventory** to equip it on X. Open **Controls** to [remap keyboard keys or gamepad buttons](wiki/ControlsReference.md#remap-buttons).
+
+In **Settings**, choose the game speed and switch between Normal and Easy mode. Use [Display HUD](wiki/Controls.md#display-hud) to hide the whole HUD or choose which parts to show. Hearts, Rupees, location and touch controls work in either mode. Easy mode also lets you show the quest message and direction arrow independently.
 
 Choose **Settings → Install Game** to add The Minish Road to your device. For travel, open the game where you plan to play it, then choose **Settings → Offline play → Download for offline play**. Allow about 205 MB and wait for **Ready offline**. See [installation, updates and saves](wiki/OfflinePlay.md).
 

@@ -157,7 +157,7 @@ footer #controls,footer #controls:has(button:not([hidden])){
  :root{--pad:clamp(130px,40vw,171px);--slot:44px}
  #hearts{--heart:clamp(14px,4.5vw,22px)}
  #location{top:32px;max-width:55vw;white-space:normal}
- header:has(#hearts>svg:nth-child(11))~#location{top:54px}
+ header:has(#hearts:not([hidden])>svg:nth-child(11))~#location{top:54px}
  #location h1{font-size:clamp(16px,4.8vw,20px)}
  #heldKeys{position:absolute;display:flex;left:0;top:100%;margin:4px 0 0;font-size:14px}
  footer #controls,footer #controls:has(button:not([hidden])){
@@ -173,7 +173,7 @@ footer #controls,footer #controls:has(button:not([hidden])){
   max-width:calc(100vw - 32px);font-size:14px;line-height:1.15
  }
  #controls #quest.raised small{display:none}
- header:has(#hearts>svg:nth-child(11))~footer #controls #quest.raised{top:116px}
+ header:has(#hearts:not([hidden])>svg:nth-child(11))~footer #controls #quest.raised{top:116px}
  #playfield #splitMeter,#playfield:has(#quest:not([hidden])) #splitMeter{bottom:calc(var(--edge) + 3px);width:23vw}
 }
 @media(max-height:500px) and (min-width:616px){
@@ -188,6 +188,6 @@ footer #controls,footer #controls:has(button:not([hidden])){
 @media(prefers-reduced-motion:reduce){#padTools #fuseTown{animation:none}}
 
 /* Preserve the Easy quest and Cucco timer in the center of the footer. */
-#playfield #controls.padConnected{grid-template-columns:minmax(0,1fr);grid-template-areas:"middle";gap:0}
-#controls.padConnected :is(#padWalk,#facePad,#padTools){display:none}
+#playfield #controls:is(.padConnected,.touchHidden){grid-template-columns:minmax(0,1fr);grid-template-areas:"middle";gap:0}
+#controls:is(.padConnected,.touchHidden) :is(#padWalk,#facePad,#padTools){display:none}
 

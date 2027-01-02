@@ -197,10 +197,6 @@
   <div id="invChapters"></div>
  </div>
  <div id="settingsPanel" role="tabpanel" aria-labelledby="settingsTab" hidden>
-  <div id="quickBar" hidden>
-   <div><h2 id="quickLabel">X item</h2><span id="quickName" role="status"></span></div>
-   <div id="quickItems" role="group" aria-labelledby="quickLabel"></div>
-  </div>
   <div id="invSound">
    <div class="invLabel">
     <h2>Sound</h2>
@@ -221,7 +217,7 @@
      <button id="difficultyEasy" role="radio" data-mode="easy" aria-checked="false" tabindex="-1">Easy</button>
      <button id="difficultyNormal" role="radio" data-mode="normal" aria-checked="true">Normal</button>
     </div>
-    <p id="modeHint">Easy shows the current quest and a direction arrow.</p>
+    <p id="modeHint">Quest and direction arrow are available in Easy mode.</p>
     <span id="speedLabel">Speed</span>
     <div role="radiogroup" aria-labelledby="speedLabel" aria-orientation="horizontal">
      <button id="speed1" role="radio" data-speed="1" aria-checked="true" aria-label="1× speed">1×</button>
@@ -229,13 +225,22 @@
      <button id="speed5" role="radio" data-speed="5" aria-checked="false" aria-label="5× speed" tabindex="-1">5×</button>
     </div>
    </div>
+   <div id="screenOptions" role="group" aria-label="Display">
+    <button id="timerToggle" class="settingSwitch" type="button" aria-pressed="false" aria-controls="runTimer">Speedrun timer<span aria-hidden="true"></span></button>
+    <button id="fullscreenToggle" class="settingSwitch" type="button" aria-pressed="false" hidden>Fullscreen<span aria-hidden="true"></span></button>
+   </div>
   </div>
   <div id="gameSettings">
-   <div id="displayOptions" role="group" aria-labelledby="displayLabel">
-    <h2 id="displayLabel">Display</h2>
-    <button id="hudToggle" type="button" aria-pressed="true" aria-controls="hearts location controls guideArrow">Display HUD<span aria-hidden="true"></span></button>
-    <button id="timerToggle" type="button" aria-pressed="false" aria-controls="runTimer">Speedrun timer<span aria-hidden="true"></span></button>
-    <button id="fullscreenToggle" type="button" aria-pressed="false" hidden>Fullscreen<span aria-hidden="true"></span></button>
+   <div id="displayOptions">
+    <h2><button id="hudToggle" class="settingSwitch" type="button" aria-pressed="true" aria-controls="hudOptions hearts wallet location controls guideArrow">Display HUD<span aria-hidden="true"></span></button></h2>
+    <div id="hudOptions" role="group" aria-labelledby="hudToggle">
+     <button type="button" data-hud="hearts" aria-pressed="true" aria-controls="hearts"><span aria-hidden="true"></span>Hearts</button>
+     <button type="button" data-hud="rupees" aria-pressed="true" aria-controls="wallet"><span aria-hidden="true"></span>Rupees</button>
+     <button type="button" data-hud="location" aria-pressed="true" aria-controls="location"><span aria-hidden="true"></span>Location</button>
+     <button type="button" data-hud="quest" aria-pressed="true" aria-controls="quest"><span aria-hidden="true"></span>Quest</button>
+     <button type="button" data-hud="arrow" aria-pressed="true" aria-controls="guideArrow"><span aria-hidden="true"></span>Easy mode arrow</button>
+     <button type="button" data-hud="touch" aria-pressed="true" aria-controls="padWalk facePad padTools askEzlo"><span aria-hidden="true"></span>Touch controls</button>
+    </div>
    </div>
    <h2 id="filesLabel">Game &amp; saves</h2>
    <div id="pwaPanel" role="group" aria-label="Game installation" hidden>

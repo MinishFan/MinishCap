@@ -4,15 +4,18 @@
 let hp=3,near,focus=new V(),dest=null,keys={},last=null,hurt=0,slash=0,timeout,holding=false,blocking=0,reflected=false,time=0;
 const testing=location.pathname.endsWith('/test.html')||runReplay.child;
 let musicVolume=1,effectsVolume=1,easyMode=false,gameSpeed=1,showHud=true;
+const hudElements={hearts:true,rupees:true,location:true,quest:true,arrow:true,touch:true};
 let speedRemainder=0;
 const validSpeed=n=>n===2||n===5?n:1;
 function saveSettings(){
- persist('minishSettings',{muted,musicVolume,effectsVolume,easyMode,gameSpeed,showHud})
+ persist('minishSettings',{muted,musicVolume,effectsVolume,easyMode,gameSpeed,showHud,hudElements})
 }
-function setHudVisibility(visible){
- showHud=visible;
- $('playfield').classList?.toggle('hudHidden',!visible);
- $('hudToggle').setAttribute('aria-pressed',String(visible))
+function applyHudSettings(){
+ $('playfield').classList?.toggle('hudHidden',!showHud);
+ $('hearts').hidden=!hudElements.hearts;
+ $('wallet').hidden=!hudElements.rupees;
+ $('controls').classList?.toggle('touchHidden',!hudElements.touch);
+ $('hudToggle').setAttribute('aria-pressed',String(showHud))
 }
 function setGameOptions(easy,speed){
  easyMode=easy===true;gameSpeed=validSpeed(speed);speedRemainder=0;
@@ -211,7 +214,7 @@ function mute(){
 }
 function updateQuestVisibility(){
  const timed=townCucco.playing;
- $('quest').hidden=!easyMode||!!sequence||!goal?.label||timed;
+ $('quest').hidden=!easyMode||!hudElements.quest||!!sequence||!goal?.label||timed;
  if(!$('quest').hidden){
   const task=$('task'),hint=guideBossHint();
   if(hint||task.dataset.battle){
@@ -1007,7 +1010,7 @@ function prompts(present=true){
  townFusion.tick();
  if(!present&&!sequence)return;
  const portal=!sequence&&resizePoint(),resizeLabel=tiny?'Grow':'Shrink';
- $('location').hidden=windCap.active||!!aim?.hideLocation||room==='court'&&!!sequence;
+ $('location').hidden=!hudElements.location||windCap.active||!!aim?.hideLocation||room==='court'&&!!sequence;
  $('controls').hidden=!!sequence;
  updateQuestVisibility();
  $('marker').hidden=true;
@@ -1033,7 +1036,7 @@ function prompts(present=true){
   $('pull').innerHTML=gameControls.tag('e',true)+' '+alternate
  }
  const lifting=near?.kind==='pot'||near?.kind==='cucco'||near?.userData.rockCell!==undefined;
- $('askEzlo').hidden=!gameControls.usingTouch||!cap||movingTool||flippers.swimming||heldStone||rockBusy()||
+ $('askEzlo').hidden=!hudElements.touch||!gameControls.usingTouch||!cap||movingTool||flippers.swimming||heldStone||rockBusy()||
   rolling||gust.active||sky.busy()||palaceMotion.airborne()||flames.inPit||darkEnemies.cursed()||windCap.active;
  $('talk').hidden=false;
  if(flippers.swimming)flippers.prompts();
@@ -1058,7 +1061,7 @@ function prompts(present=true){
  if($('swing').dataset.label!==control){$('swing').dataset.label=control;$('swing').innerHTML=gameControls.tag(portal?'r':' ')+' '+(control==='Slash'?'Sword':control)}
  }
  if(typeof handheld!=='undefined')handheld.refresh();
- if(easyMode&&$('marker').hidden)drawGuide();
+ if(easyMode&&hudElements.arrow&&$('marker').hidden)drawGuide();
  showActions(actions,lifting);
  if(portal)showResizePrompt(portal,resizeLabel)
 }
@@ -1371,7 +1374,9 @@ function pickFloor(e){
 }
 scene.add(sun.target);
 const prefs=stored('minishSettings');
-setHudVisibility(prefs?.showHud!==false);
+showHud=prefs?.showHud!==false;
+for(const key of Object.keys(hudElements))hudElements[key]=prefs?.hudElements?.[key]!==false;
+applyHudSettings();
 if(prefs){
  muted=!!prefs.muted;
  easyMode=prefs.easyMode===true;gameSpeed=validSpeed(prefs.gameSpeed);

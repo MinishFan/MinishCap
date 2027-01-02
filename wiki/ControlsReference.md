@@ -2,12 +2,12 @@
 
 [Wiki](README.md) · [Quick controls guide](Controls.md) · [Development index](Development.md)
 
-[Play locally](../src/index.html) · Settings on desktop (`proof/src/quick-item-staged-desktop.png`) · Settings on a phone (`proof/src/quick-item-staged-phone.png`) · X and the separate shield button (`proof/src/quick-item-staged-phoneHud.png`)
+[Play locally](../src/index.html) · [HUD options](Controls.md#display-hud)
 
 ## Equip an item on X
 
-1. Open Inventory with **I**, **Esc** or gamepad **Start**. Choose a tool under **Equipment**, any owned bottle under **Bottles** or the item row in **Settings**. The row title and equipped item badge show the current binding.
-2. Tap the tool or highlight it and confirm with **Enter** or gamepad **A**. Moving the highlight alone lets you read an equipment description without changing X.
+1. Open **Inventory** with **I**, **Esc** or gamepad **Start**. Look under **Equipment** for a tool or **Bottles** for a bottle. The badge on the equipped item shows its current control.
+2. Tap the item or highlight it and confirm with **Enter** or gamepad **A**. Moving the highlight alone lets you read an equipment description without changing X.
 3. Resume play. Use **X** on the gamepad or touchscreen, or **H** on the keyboard. **Keyboard X** still rolls. These are the [default controls](#default-layout).
 
 For the shield, choose **Small Shield** or **Mirror Shield** and hold X to guard. **LB** or **G** raises the shield even when another tool is on X. On touchscreens a separate shield button appears when you equip another tool.
@@ -25,10 +25,13 @@ Open **Inventory → Settings**. Tap a value or move to the row with the up and 
 | Setting | What changes |
 | --- | --- |
 | **Normal** | The default mode hides both the quest message and the direction arrow. You still see interaction prompts, dungeon key counts and the Cucco timer. |
-| **Easy** | The current quest appears during play and in the adventure menu. A gold arrow points to the objective. It appears over nearby targets and turns toward distant targets at the edge of the screen. Combat difficulty and puzzle rules stay the same. |
+| **Easy** | You can show the current quest and a gold direction arrow independently during play. The quest also appears in the adventure menu. The arrow appears over nearby targets and turns toward distant targets at the edge of the screen. Combat difficulty and puzzle rules stay the same. |
 | **1×** | Standard game speed. This is the default. |
 | **2×** and **5×** | Movement, enemies, timed puzzles, countdowns and story animations run faster. Dialogue waits for your input. Music, menu controls and sound effects keep their normal playback speed. |
-| **Display HUD** | On by default. Turn it off to hide the gameplay overlays, including touch controls, timers, interaction prompts and Easy guidance. Dialogue and the bag button stay available. [Restore the HUD](Controls.md#display-hud) from Settings. |
+| **Display HUD** | Turn off the entire gameplay HUD, including prompts and timers. Dialogue and the bag button stay available. Turn it back on to restore your [HUD choices](Controls.md#display-hud). |
+| **Hearts**, **Rupees**, **Location** | Show or hide each status display independently during play. |
+| **Quest**, **Easy mode arrow** | Choose the message, the arrow, both or neither. Both require Easy mode. |
+| **Touch controls** | Show or hide the on-screen D-pad, action buttons and tool shortcuts. A connected gamepad hides them automatically. |
 | **Speedrun timer** | Display active play time to hundredths of a second. Changing game speed leaves the clock running at real speed. [Replay ×5 in Chapters](Controls.md#replay-and-speedrun-timer) shows the original time through your last autosave. |
 
 The arrow follows the next action. For a sword formation it marks the next panel or the turn needed to avoid another panel. In fights it can follow a moving enemy or an exposed weak point. When the quest calls for an Ocarina flight, [equip the Ocarina on X](#equip-an-item-on-x), resume play and use it to reach the named crest.
@@ -63,7 +66,7 @@ Compare the same roll on a phone with touch controls on the left and a connected
 
 Hold **Right** on the D-pad with one thumb and press **B** with the other. The roll starts as soon as B goes down. Lift B to keep walking right after the roll, or lift the steering thumb first to stop walking after the roll. You can press B again when the roll finishes without lifting your first thumb.
 
-With **Display HUD** on, the browser hides the D-pad, X/Y/A/B buttons and tool tray as soon as it detects a joystick or gamepad. They stay hidden while the controller is idle or you use the keyboard. Disconnect the last controller to restore the controls for your screen width. Hearts, Rupees, Inventory, the Cucco timer and the Easy objective keep their usual visibility. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Controls**.
+Disconnect the last joystick or gamepad to restore the on-screen controls for your screen width. Both **Display HUD** and **Touch controls** must be on. A detected controller keeps them hidden even when idle or while you use the keyboard. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Controls**.
 
 The local layout check (`proof/src/hud-width.cjs`) verified that the shortcuts disappear at 920 px and return at 921 px in both modes. It also checked the equipped Gust Jar with a touch press and release on X. Compare portrait (`proof/src/hud-width-390.png`), landscape (`proof/src/hud-width-844.png`) and desktop (`proof/src/hud-width-1366.png`).
 
@@ -126,7 +129,7 @@ The browser [checks the file](../src/save-files.js) for the game identifier, ver
 
 ## Remap buttons
 
-In **Inventory → Controls**, choose **Keyboard** or **Gamepad**. Select an action, then press the key or button you want. If it already controls another action, the two assignments trade places. To move the control for your equipped tool, select **X item**. To change the tool itself, use the [equipment icons](#equip-an-item-on-x) in Inventory or Settings.
+In **Inventory → Controls**, choose **Keyboard** or **Gamepad**. Select an action, then press the key or button you want. If it already controls another action, the two assignments trade places. To move the control for your equipped tool, select **X item**. To change the tool itself, use the [equipment icons](#equip-an-item-on-x) in **Inventory**.
 
 | Layout | Assign a control | Cancel | Restore defaults |
 | --- | --- | --- | --- |
@@ -189,6 +192,9 @@ The [HUD](../src/game.js) reads the target’s action and any alternate action. 
 
 Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
 
+- The [HUD regression test](../tests/room-regressions.test.cjs) runs with `node --run test`. In Link’s room it checks that each status display stays hidden when turned off and that switching between Normal and Easy restores the intended guidance.
+- `node proof/src/hud-options-check.cjs final` checked each switch in Chrome with a keyboard, simulated gamepad and emulated touch. A reload with **Display HUD** off preserved a mixed selection. Turning it back on restored the selected elements. Older settings with just the global switch retained their mode and speed.
+- The same check confirmed that a bottle equipped in Inventory appeared in both Controls layouts. At nine widths from 320 to 1280 pixels, the speedrun timer stayed clear of 20 hearts, **Ask Ezlo** and the bag button.
 - `node proof/src/menu-controls-check.cjs after --all` checked the four tabs in Chrome with keyboard, simulated gamepad and touch input. The header fit all 20 hearts at 23 screen sizes with both keyboard and controller hints. Both **Settings** and **Controls** fit without scrolling at 1280 × 768 and 1366 × 768.
 - The same check exported a save, previewed and cancelled an import, and verified that switching away from Settings ignores a late file selection. The save buttons remained available with the installation panel hidden. With the HUD off, the timer kept running, dialogue remained usable and a tap on the bag reopened the menu after reload.
 - `auto-push-test.cjs` and `push-late-test.cjs` checked directional contact, one push per press, passing an object at an angle and manual lifting and pulling. Puzzle checks included jars, boulders, shelves, ice, gravestones, clone blocks and the throne.

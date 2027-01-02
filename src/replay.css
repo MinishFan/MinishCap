@@ -25,8 +25,15 @@
  box-shadow:0 2px 5px #23190945;pointer-events:none
 }
 body:has(#sky[data-portal="playing"]) #runTimer{visibility:hidden}
+nav:has(#askEzlo:not([hidden])) + #runTimer{right:calc(3% + 118px)}
 @media(max-width:760px),(max-height:530px){
  #runTimer{top:16px;right:calc(3% + 43px);font-size:clamp(10px,2.7vw,13px);padding:.4em .6em}
+ nav:has(#askEzlo:not([hidden])) + #runTimer{right:calc(3% + 83px)}
+}
+@media(max-width:360px){
+ /* Leave room for ten hearts, the clock and both touch buttons. */
+ #playfield:has(#askEzlo:not([hidden])):has(#runTimer:not([hidden])) #hearts{--heart:4vw}
+ nav:has(#askEzlo:not([hidden])) + #runTimer{padding-inline:.4em}
 }
 @media(min-width:471px) and (max-width:600px){
  #windGauge:not([hidden])~#runTimer{top:64px;right:3%}

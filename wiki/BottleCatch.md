@@ -2,7 +2,7 @@
 
 [Controls](ControlsReference.md#equip-an-item-on-x) · [Castle supply alcove](Ending.md#fairies-during-the-escape) · [Fourth bottle](GoronCave.md)
 
-1. Open Inventory with **I** or **Start**. Choose an **Empty Bottle** below the equipment grid. You can also choose a bottle in **Settings → X item**. The X badge marks the selected slot.
+1. Open Inventory with **I** or **Start**. Choose an **Empty Bottle** below the equipment grid. The badge on the selected slot shows its current control.
 2. Stand about one tile away from a loose Fairy and face it. Tap **X** on the controller or touchscreen, or press **H** on the keyboard. The description follows your remapped key. Keyboard **X** rolls by default.
 3. Link swings the bottle. On a catch, a corked bottle with a pink Fairy replaces the empty icon in the same slot. A miss leaves it empty. **Interact** (default **E**) shows a hint without using a bottle.
 4. Press the equipped control again to release the Fairy and recover up to four hearts. Use it before you run out of health. Reaching zero hearts leaves stored Fairies in their bottles. Walking into a loose Fairy still gives a full refill.
@@ -11,7 +11,7 @@ The four bottle slots keep their own contents after saving and reloading. A bott
 
 ## Liquids and charms
 
-Choose a bottle in **Inventory** or **Settings → X item** to equip it. Close the menu, then press **H** on the keyboard or **X** on the controller or touchscreen. If you remapped **X item**, use that control. Each press uses the selected slot once. The same slot stays equipped when empty.
+Choose a bottle in **Inventory** to equip it. Close the menu, then press **H** on the keyboard or **X** on the controller or touchscreen. If you remapped **X item**, use that control. Each press uses the selected slot once. The same slot stays equipped when empty.
 
 The first empty bottle you own, reading left to right in Inventory, receives a new potion, Picolyte, milk, charm or water. A bottle of dog food stays reserved until you use it at the dish in Stockwell’s house. Acquiring a new bottle leaves the contents of every other slot in place.
 

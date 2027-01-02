@@ -3,27 +3,42 @@
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;
  padding-block:.52em;row-gap:.38em
 }
-#book #settingsPanel:has(#quickBar:not([hidden])){grid-template-rows:auto minmax(min-content,1fr)}
 #invSound,#gameSettings{
  position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;align-items:stretch;
  justify-content:space-between;padding:.42em 1.24em .54em;gap:.3em
 }
 #invSound:before{background:linear-gradient(130deg,#d2ac7273,#9e75495c),#60432c6b}
-#displayOptions{display:grid;gap:.12em}
-#displayOptions button{
+#screenOptions{grid-column:1/-1;display:grid;gap:.12em;border-top:1px solid var(--line);padding-top:.28em}
+#book .settingSwitch{
  justify-content:space-between;font:700 1.07em var(--soft-font);padding:.18em 0;min-height:max(1.95em,36px)
 }
-#displayOptions span{
+.settingSwitch span{
  display:flex;align-items:center;flex:none;width:2.95em;padding:.16em;
  border:1px solid var(--line);border-radius:1em;background:#372516b0
 }
-#displayOptions span::before{
+.settingSwitch span::before{
  content:"";width:1.04em;height:1.04em;background:var(--dim);border-radius:50%;box-shadow:0 1px 3px #2916088c
 }
-#displayOptions [aria-pressed=true] span{justify-content:flex-end;background:#f7d67e;border-color:#fff5be}
-#displayOptions [aria-pressed=true] span::before{background:#59371e}
+.settingSwitch[aria-pressed=true] span{justify-content:flex-end;background:#f7d67e;border-color:#fff5be}
+.settingSwitch[aria-pressed=true] span::before{background:#59371e}
 #gameSettings h2{padding:.2em 0;border-bottom:1px solid var(--line);color:var(--gold)}
-#gameSettings #displayLabel{display:flex;align-items:center;min-height:1.86em;padding-top:0}
+#displayOptions h2{padding-top:0}
+#book #hudToggle{width:100%;font:inherit;min-height:1.7em;padding:0}
+#hudToggle span{font-size:.84em}
+#hudOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15em .7em;padding-top:.45em}
+#book #hudOptions button{
+ justify-content:start;text-align:left;min-height:2.3em;padding:.28em 0;
+ font:700 1.04em/1.1 var(--soft-font)
+}
+#hudOptions button:disabled{opacity:.55}
+#hudOptions span{
+ display:grid;place-items:center;flex:none;width:1.22em;height:1.22em;
+ border:1px solid #e6c079a6;border-radius:.28em;background:#372516b0;box-shadow:0 .08em .12em #30190885
+}
+#hudOptions [aria-pressed=true] span{background:linear-gradient(145deg,#fff1bc,#e8ba64);border-color:#fff5be}
+#hudOptions [aria-pressed=true] span::before{
+ content:"";width:.32em;height:.6em;border:solid #59371e;border-width:0 .15em .15em 0;transform:translateY(-.06em) rotate(45deg)
+}
 #invSound h2{color:var(--gold)}
 #gameSettings :is(#saveActions,#pwaPanel) button{padding-inline:.25em;min-height:2.38em}
 #invInstrument{
@@ -158,7 +173,7 @@
  #invSound label{font-size:.98em}
  #invSound input{height:1.75em}
  #gameSettings{gap:.52em;padding-top:0}
- #displayOptions button,#gameSettings :is(#saveActions,#pwaPanel) button{min-height:40px}
+ #book #hudOptions button,#book #hudToggle,#screenOptions .settingSwitch,#gameSettings :is(#saveActions,#pwaPanel) button{min-height:40px}
  #bindHeader{flex-wrap:wrap}
  #controllerState{order:1;width:100%}
  #invReset{justify-content:center}

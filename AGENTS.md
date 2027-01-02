@@ -197,7 +197,9 @@ Clear leaves in the swamp during a charged Pegasus Boots dash. Keep the swamp te
 
 Stop Link’s roll and Roll Attack slide at a living enemy on his path. Let him roll away from contact and past defeated enemies or enemies on a separate floor. Preserve the existing attack, armor and boss mechanics.
 
-Let players remap keyboard and gamepad controls. Choosing a tool in Settings equips it on X. Keep the on-screen X item and the controller action in sync. With the shield equipped, holding X must guard and reflect the nut in the Scrub encounter, including when LB is also bound to the shield.
+Let players remap keyboard and gamepad controls. Choosing a tool in Inventory equips it on X. Keep the on-screen X item and the controller action in sync. With the shield equipped, holding X must guard and reflect the nut in the Scrub encounter, including when LB is also bound to the shield.
+
+Keep the equipment list in Inventory only. In Settings, preserve each choice for hearts, Rupees, location, quest, the Easy mode arrow and touch controls when Display HUD is switched off and back on. Keep the quest and arrow independent in Easy mode and hide both in Normal mode. Leave the bag button available.
 
 Hide the on-screen D-pad, action buttons and tool buttons while the browser detects a joystick or gamepad. Restore them when the last controller disconnects. Keep status indicators, the Easy objective and Inventory available.
 
@@ -211,7 +213,7 @@ Let Link equip an empty bottle as a tool and visibly swing it to catch a Fairy. 
 
 In the Cave of Flames, keep the Easy arrow visible from the west ledge landing through the Spiny Chuchus fight. Point to the next arrival until a living enemy is visible, then follow the nearest visible survivor. Switch to the Cane chest after the last defeat. Verify at ×5.
 
-Selecting a bottle in Inventory or Settings equips that physical slot on X. Only use its contents when the player presses the assigned control during play. Keep the same slot equipped after use. Show Din’s red, Nayru’s blue or Farore’s violet tunic in play and Inventory for the active charm’s duration, including after reload. Restore green on expiry and keep Ezlo, the cap and sword copies independent.
+Selecting a bottle in Inventory equips that physical slot on X. Only use its contents when the player presses the assigned control during play. Keep the same slot equipped after use. Show Din’s red, Nayru’s blue or Farore’s violet tunic in play and Inventory for the active charm’s duration, including after reload. Restore green on expiry and keep Ezlo, the cap and sword copies independent.
 
 Let Link use acquired equipment indoors, including Roc’s Cape and the Cane of Pacci. Keep the equipped X item, direct controls and gamepad combinations in sync. Respect collision layers and the conditions for each puzzle.
 

@@ -4,7 +4,7 @@
 
 [Play locally](../src/index.html) · [Fortress of Winds](FortressOfWinds.md) · [Library books](LibraryBooks.md) · [Swimming and diving](Flippers.md) · [Cave mechanisms and Temple foyer](DropletsEntry.md) · [Inside the Temple](TempleOfDroplets.md)
 
-Start at **75 · Ocarina of Wind** in Inventory → Chapters if you have reached the rooftop. [Equip the Ocarina on X](ControlsReference.md#equip-an-item-on-x) in Inventory or Settings. Resume at full size in Wind Ruins, press **X** on the controller or touchscreen (**H** on the keyboard) and choose **Lake Hylia**. The lake destination becomes available on the first flight. Other destinations depend on activated Wind Crests.
+Start at **75 · Ocarina of Wind** in Inventory → Chapters if you have reached the rooftop. [Equip the Ocarina on X](ControlsReference.md#equip-an-item-on-x) in **Inventory**. Resume at full size in Wind Ruins, press **X** on the controller or touchscreen (**H** on the keyboard) and choose **Lake Hylia**. The lake destination becomes available on the first flight. Other destinations depend on activated Wind Crests.
 
 ## Easy mode
 

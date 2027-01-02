@@ -152,8 +152,8 @@ function drawGuide(){
  if(target==='inventory'){
   const arrow=$('guideArrow'),box=$('journal').getBoundingClientRect?.();
   if(!box)return;
-  // With the touch advice button beside the bag, point up from below.
-  const beside=$('askEzlo').hidden;
+  // Point up from below when the clock or touch advice button is beside the bag.
+  const beside=$('askEzlo').hidden&&$('runTimer').hidden;
   arrow.style.left=(beside?box.left-28:box.left+box.width/2)+'px';
   arrow.style.top=(beside?box.top+box.height/2:box.bottom+28)+'px';
   arrow.style.transform='translate(-50%,-50%) rotate('+(beside?-90:180)+'deg)';

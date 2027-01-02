@@ -65,7 +65,7 @@ Small chests in the hall, outer passages, Mole Mitts room and east stair room ke
 
 The Mazaal clear flag is 49. The rooftop initializer sets `LV3_CLEAR` and updates global progress. Both tablet scripts start at (160, 88). `Npc4EWindRuinsTextBoard` requests `PlayerAtTextboard` on first inspection and loads the bird at (160, 176). If the Ocarina has dropped and is still unclaimed, the initializer loads the type 2 pickup at that position on re-entry. `Npc4EReceiveOcarina` waits for acquisition, plays Ezlo's line and uses the first NPC4E transition at 0x13AB6C to return to Wind Ruins room 4 at (408, 104).
 
-[Equip the Ocarina on X](ControlsReference.md#equip-an-item-on-x) in Inventory or Settings. Resume play outdoors at full size and press **X** on the controller or touchscreen (**H** on the keyboard) to call Zeffa. Select a star or cycle through the options with directional controls. Answering No returns to the map. Cancel restores Link at the launch point.
+[Equip the Ocarina on X](ControlsReference.md#equip-an-item-on-x) in **Inventory**. Resume play outdoors at full size and press **X** on the controller or touchscreen (**H** on the keyboard) to call Zeffa. Select a star or cycle through the options with directional controls. Answering No returns to the map. Cancel restores Link at the launch point.
 
 Link can [walk and turn](Controls.md#walking-while-using-items) while playing the [Ocarina tune](Music.md#ocarina-of-wind). Indoors, he stays in the room. Outdoors, Zeffa picks him up where the tune ends. Canceling the map returns control at that spot. The call uses Link’s three native Ocarina clips and the orange bird’s movement clip. The map uses the original Hyrule atlas, destination order and landing records at 0x128024.
 

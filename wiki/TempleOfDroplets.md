@@ -30,7 +30,7 @@ The local `proof/src/temple-cast-ocarina.cjs` check used these steps to reach th
 
 ## Controls and saves
 
-* Press **L**, **RB + L3** or the Lantern touch button to toggle the flame. You can also [equip the Lantern on X](ControlsReference.md#equip-an-item-on-x) in Inventory or Settings, resume play and press **X** or keyboard **H**. Face a wick, a web, ice or the frozen tail. The light follows Link in dark rooms.
+* Press **L**, **RB + L3** or the Lantern touch button to toggle the flame. You can also [equip the Lantern on X](ControlsReference.md#equip-an-item-on-x) in **Inventory**, resume play and press **X** or keyboard **H**. Face a wick, a web, ice or the frozen tail. The light follows Link in dark rooms.
 * Hold **F** to use the Gust Jar. To steer a leaf, point away from the destination and release. In deep water, use **Space** or **B** to dive or surface.
 * Hold **Space** on a glowing panel until the sword charges. Walk across another panel to create the double. Line up along a broad stone and press **E** once per push. The face must fit both Links. A lone Link can push the smaller marked stones once.
 * Use **Dungeon map** to switch between B1, B2 and B3. Small Keys, the Big Key, Map, Compass, visited rooms, opened chests and boss progress belong to this temple. The Lantern and Water Element appear in Inventory.

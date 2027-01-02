@@ -55,7 +55,7 @@ Move left or right to cycle through the answers. Going past either end wraps to 
 
 ## Equipment and remapping
 
-Choose a tool in **Inventory** or in the item row in **Settings** and confirm with Enter or gamepad A. The badge on the equipped item shows its current control. By default, keyboard **H** uses that item and keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.
+Choose a tool or bottle in **Inventory** and confirm with Enter or gamepad A. The badge on the equipped item shows its current control. By default, keyboard **H** uses that item and keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.
 
 Open **Controls** and choose **Keyboard** or **Gamepad**. Select the action, then press the desired key or button. Reusing an assigned control exchanges the two bindings. [Reset keys or Reset pad](ControlsReference.md#remap-buttons) restores only the selected layout.
 
@@ -81,19 +81,21 @@ You can use equipment in houses, shops, caves and dungeons. Try **J** to jump wi
 
 ## Display HUD
 
-Open **Settings → Display HUD** to hide or restore the on-screen controls, hearts, Rupees, location, prompts, timers and Easy guidance. The timer keeps running while hidden. Dialogue and the bag button stay available. On a touchscreen, tap the bag to reopen Settings and turn the HUD back on.
+In **Settings**, use **Display HUD** to hide or restore the whole gameplay HUD, including interaction prompts and timers. Timers keep running while hidden. Dialogue and the bag button stay available. On a touchscreen, tap the bag to reopen Settings.
 
-The HUD starts on. Your browser remembers the setting across reloads and save imports.
+You can also switch **Hearts**, **Rupees**, **Location**, **Quest**, **Easy mode arrow** and **Touch controls** on or off individually. For example, turn off **Quest** and leave **Easy mode arrow** on to follow the arrow without the message.
+
+All six options and **Display HUD** start on. Your browser remembers each choice across reloads and save imports. Turning the whole HUD off and on restores your previous selection.
 
 ## Touch and gamepads
 
-On screens up to 920 pixels wide, the item shortcuts stay hidden. Select a tool in **Inventory** or **Settings**, then tap or hold **X** to use it. You can still tap actions such as **Pull** and **Fuse** beside Link.
+On screens up to 920 pixels wide, the item shortcuts stay hidden. Select a tool in **Inventory**, then tap or hold **X** to use it. You can still tap actions such as **Pull** and **Fuse** beside Link.
 
-Hold a direction with one finger and use another to roll or activate an item. Release one touch to finish that action while the other stays active. With **Display HUD** on, the touch controls hide while a gamepad is connected and return when the last one disconnects. Check the connection on the **Controls** page.
+Hold a direction with one finger and use another to roll or activate an item. Release one touch to finish that action while the other stays active. Connecting a gamepad hides the touch controls. When the last gamepad disconnects, they return if both **Display HUD** and **Touch controls** are on. Check the connection on the **Controls** page.
 
 ## Mode and speed
 
-Easy mode shows the quest message and a gold arrow. Normal hides both. The same puzzles, combat and interaction prompts apply in either mode.
+Easy mode shows the quest message and gold arrow according to your [HUD choices](#display-hud). Normal hides both. The same puzzles, combat and interaction prompts apply in either mode.
 
 Choose 1×, 2× or 5× in Settings. Movement, timers and encounters speed up together. Dialogue still waits for input. Sound and menu navigation retain their regular speed.
 

@@ -20,7 +20,6 @@ const backpack=(()=>{
   $('restart').textContent='Start over';
   showMap(false);
   if(tab===$('controlsTab')||tab===$('settingsTab'))showControlArt();
-  if(tab===$('settingsTab'))markQuickItem();
   animateHero()
  }
  tabs.forEach(t=>t.onclick=()=>{openTab(t);t.focus({preventScroll:true})});
@@ -140,27 +139,23 @@ const backpack=(()=>{
  }
  function refreshBindings(){
   const key=gameControls.promptName('quick');
-  $('quickLabel').textContent=key+' item';
-  for(const button of $('quickItems').children)button.setAttribute('aria-label','Equip '+button.title+' on '+key);
   for(const group of [$('invTools'),$('invBottles')]){
    for(const button of group.children)if(button.dataset.id)button.dataset.binding=key
   }
  }
  function markQuickItem(){
   const id=quickItem();
+  const rows=$('invHelp').querySelectorAll('[data-action="quick"]');
   for(const button of [...$('invTools').children,...$('invBottles').children]){
-   if(button.dataset.id)button.classList.toggle('onX',button.dataset.id===id)
-  }
-  for(const button of $('quickItems').children){
+   if(!button.dataset.id)continue;
    const current=button.dataset.id===id;
-   button.setAttribute('aria-pressed',current);
+   button.classList.toggle('onX',current);
    if(!current)continue;
-   $('quickName').textContent=isBottle(id)?button.title:button.title.split(' · ')[0];
    hudIcon(id,button.dataset.model).then(url=>{
-    if(id===quickItem())for(const row of $('invHelp').querySelectorAll('[data-action="quick"]'))row.style.setProperty('--icon',url)
+    if(id===quickItem())for(const row of rows)row.style.setProperty('--icon',url)
    })
   }
-  if(!id)for(const row of $('invHelp').querySelectorAll('[data-action="quick"]'))row.style.removeProperty('--icon')
+  if(!id)for(const row of rows)row.style.removeProperty('--icon')
  }
  function equip(id){
   if(!available(id))return;
@@ -466,7 +461,8 @@ const backpack=(()=>{
      if(host===$('invBottles'))icons.push({id:'bottle',model:'ItemBottle',slot});
      continue
     }
-    slot.dataset.id=id;slot.setAttribute('aria-label',item.name);
+    slot.dataset.id=id;slot.dataset.model=item.model;
+    slot.setAttribute('aria-label',item.name);
     buttons.push(slot);
     icons.push({...item,slot});
     if(id==='piece'){
@@ -494,19 +490,6 @@ const backpack=(()=>{
   }
   while(story.length<10)story.push(null);
   fill($('invTools'),toolIds);
-  const strip=$('quickItems');
-  strip.replaceChildren();
-  for(const id of [...toolIds,...bootsQuest.bottles]){
-   const item=have.get(id);
-   if(!item||!available(id))continue;
-   const slot=document.createElement('button');
-   slot.dataset.id=id;slot.dataset.model=item.model;
-   slot.title=isBottle(id)?item.name+' · Bottle '+(bootsQuest.bottles.indexOf(id)+1):item.name;
-   slot.onclick=()=>equip(id);
-   strip.append(slot);icons.push({...item,slot})
-  }
-  strip.style.setProperty('--item-count',strip.childElementCount);
-  $('quickBar').hidden=!strip.childElementCount;
   fill($('invBottles'),bootsQuest.bottles);
   fill($('invStory'),story);
   fill($('invPiece'),['piece']);
@@ -569,9 +552,12 @@ const backpack=(()=>{
   setGameOptions(mode?mode==='easy':easyMode,speed?Number(speed):gameSpeed);
   settings()
  };
- $('hudToggle').onclick=()=>{
-  setHudVisibility(!showHud);
-  saveSettings()
+ const hudOptions=Array.from($('hudOptions').children);
+ for(const button of [$('hudToggle'),...hudOptions])button.onclick=()=>{
+  const part=button.dataset.hud;
+  if(part)hudElements[part]=!hudElements[part];
+  else showHud=!showHud;
+  applyHudSettings();saveSettings();settings()
  };
  const fullscreenToggle=$('fullscreenToggle');
  const canFullscreen=()=>Boolean(document.fullscreenEnabled&&document.documentElement?.requestFullscreen&&document.exitFullscreen);
@@ -592,6 +578,10 @@ const backpack=(()=>{
   document.addEventListener('fullscreenchange',updateFullscreen)
  }
  function settings(){
+  for(const button of hudOptions){
+   button.disabled=!showHud;
+   button.setAttribute('aria-pressed',hudElements[button.dataset.hud])
+  }
   for(const button of gameOptions){
    const {mode,speed}=button.dataset;
    const selected=mode?mode===(easyMode?'easy':'normal'):Number(speed)===gameSpeed;
@@ -708,11 +698,10 @@ const backpack=(()=>{
    const next=tabs[(tabs.indexOf(el)+dx+tabs.length)%tabs.length];openTab(next);next.focus();return
   }
   let step=k==='tab'?(e.shiftKey?-1:1):dy||dx;
-  if(dy&&el.parentElement===$('quickItems')){
-   const strip=el.parentElement,items=Array.from(strip.children);
-   const columns=getComputedStyle(strip).gridTemplateColumns.split(' ').length;
-   const row=items.indexOf(el)+columns*dy;
-   (items[row]||$(dy<0?'settingsTab':'audio')).focus();return
+  if(dy&&hudOptions.includes(el)){
+   const next=hudOptions[hudOptions.indexOf(el)+dy*2];
+   if(next||dy<0){(next||$('hudToggle')).focus();return}
+   step=hudOptions.length-hudOptions.indexOf(el)
   }
   if(dy&&[$('bindGrid'),$('padGrid')].includes(el.parentElement))step=getComputedStyle(el.parentElement).gridTemplateColumns.split(' ').length*dy;
   // Each group has a different number of columns. Move by the visible
