@@ -64,6 +64,9 @@ const roadItems=(()=>{
    fuse:life,phase:'rest',vy:0,bounces:0};
   if(b.remote){
    root.name='Remote bomb';b.light.visible=false;
+   root.kind='remoteBomb';root.userData.name='Lift bomb';
+   root.userData.promptHeight=2.65;
+   root.userData.lift=()=>lift(b);
    mat.color.setHex(0x71bfff);mat.emissive.setHex(0x061745)
   }
   b.light.position.y=diameter;
@@ -141,9 +144,21 @@ const roadItems=(()=>{
  function bombBlocked(){
   return busy()||slash||sword||!dungeon.road?.bag||!carried&&darkEnemies.cursed()
  }
- function looseBomb(){
-  return live.find(o=>o.phase==='rest'&&distance(o.root.position)<1.23&&
-   abs(o.root.position.y-hero.position.y)<.56)
+ function looseBomb(b){
+  return b.phase==='rest'&&distance(b.root.position)<1.23&&abs(b.root.position.y-hero.position.y)<.56
+ }
+ // Interact picks up the planted bomb. The bomb button stays available
+ // for detonation even when Link is standing right beside it.
+ function remoteTarget(){
+  if(!live.length||!dungeon.road.remoteBombs||carried||bombBlocked()||sky.busy()||palaceMotion.fieldJump())return;
+  const b=live.find(o=>o.remote&&looseBomb(o));
+  if(!b)return;
+  // A thrown bomb can land across a narrow barrier.
+  const p=hero.position,q=b.root.position;
+  for(const t of [.25,.5,.75]){
+   if(!valid(p.x+(q.x-p.x)*t,p.z+(q.z-p.z)*t))return
+  }
+  return b.root
  }
  function bombPrompt(){
   if(carried||!live.length&&!flames.here()||bombBlocked()||movingTool||sky.busy()||palaceMotion.fieldJump())return;
@@ -155,7 +170,7 @@ const roadItems=(()=>{
     return {key:'b',label:'Detonate',target};
    return
   }
-  const target=looseBomb()?.root||(flames.here()&&flameEnemies.bombTarget()?.actor);
+  const target=live.find(looseBomb)?.root||(flames.here()&&flameEnemies.bombTarget()?.actor);
   if(target)return {key:'b',label:'Lift bomb',target}
  }
  function drop(){
@@ -177,14 +192,19 @@ const roadItems=(()=>{
    return
   }
   // A bomb on the ground can be picked back up without resetting its fuse.
-  let b=looseBomb();
+  let b=live.find(looseBomb);
   if(!b&&flames.here()){
    b=flameEnemies.pickupBomb();
    if(b)live.push(b)
   }
-  b??=create();
-  if(!b)return;
-  if(b.fuse===life)place(b);
+  if(!b){
+   b=create();
+   if(!b)return;
+   place(b)
+  }
+  lift(b)
+ }
+ function lift(b){
   if(distance(b.root.position)>.12)face(hero,b.root);
   b.start=b.root.position.clone();b.phase='lift';b.queued=false;
   carried=b;holding=false;blocking=0;hero.animation.guarding=false;
@@ -226,11 +246,11 @@ const roadItems=(()=>{
  function updateBomb(b,dt){
   if(b===carried)carry(b);
   if(b.phase==='flight')fly(b,dt);
+  const p=b.root.position;
+  rockShadow(b.shade,p,groundHeight(p.x,p.z));
   if(b.remote&&b.fuse===life)return;
   b.fuse-=dt;
   if(b.fuse<1e-8){explode(b);return}
-  const p=b.root.position;
-  rockShadow(b.shade,p,groundHeight(p.x,p.z));
   if(b.enemy){b.pulse(dt);return}
   const urgent=b.fuse<warning;
   if(urgent&&b.fuse+dt>=warning)playFx('bombFuse');
@@ -353,7 +373,7 @@ const roadItems=(()=>{
   }
   for(let i=live.length-1;i>=0&&!sequence;i--)updateBomb(live[i],dt)
  }
- return {bomb,bombPrompt,drop,charge,repeatSpin,release:swordUp,demo,cancel,reset,update,detonate,spark,fuseSound:()=>playFx('bombFuse'),
+ return {bomb,bombPrompt,remoteTarget,drop,charge,repeatSpin,release:swordUp,demo,cancel,reset,update,detonate,spark,fuseSound:()=>playFx('bombFuse'),
   get great(){return sword?.turns||0},
   get holding(){return !!carried},get charging(){return !!sword&&sword.phase!=='spin'},
   get ready(){return sword?.phase==='charge'&&!!sword.ready},get spinning(){return sword?.phase==='spin'},

@@ -400,7 +400,7 @@ const backpack=(()=>{
   if(w?.mushroom)items.push({id:'wake',owned:true,model:'ItemSleepyMushroom',name:'Wake-up Mushroom',detail:'Take it to Rem in the shoe shop in Hyrule Town.'});
   if(w?.boots)items.push({id:'boots',owned:true,model:'ItemPegasusBoots',name:'Pegasus Boots',detail:'Hold Shift while moving to charge and dash. Start on dry ground before crossing the swamp.'});
   if(r.bag)items.push({id:'bombs',owned:true,model:'BombBag',name:(r.remoteBombs?'Remote Bombs':'Bomb Bag')+' · '+r.bombs+' / '+bombCapacity(r),
-   detail:r.remoteBombs?'Set a bomb and press B again to detonate it. Visit Belari to change bomb types.':'Press B to carry a lit bomb, then B again to throw. Shift + B sets it down. Move away before it explodes.'});
+   detail:r.remoteBombs?'Press B to set a bomb. Press E nearby to lift it, then E to throw. Press B after release to detonate. Visit Belari to change bomb types.':'Press B to carry a lit bomb, then B again to throw. Shift + B sets it down. Move away before it explodes.'});
   const bag=townFusion.bag();
   if(bag){
    const fusions=townFusion.total();

@@ -51,6 +51,7 @@ The [nearby actions](Controls.md#interaction-prompts) follow the last input devi
 | Situation | What to use |
 | --- | --- |
 | Talk, read, open a chest, lift or throw | Use the displayed Interact binding. Shop prompts can also show the price, the item to put back or the total at checkout. |
+| Remote Bomb | Use Bomb (**B** on keyboard, **RT** on gamepad) to plant one. Stand beside it and use Interact to lift it, then Interact to throw or **Place bomb** to set it down. Once released, use Bomb to detonate it from anywhere in the room. You can also tap the prompts. |
 | Wooden direction sign | A sword hit removes the board, its **Read** prompt and its collision for this visit. Saving on the cleared square places Link beside the restored sign on reload. Royal Valley keeps the current maze step. |
 | Fusion partner | Use **←** on the keyboard, **D-pad left** on the controller or tap **Fuse**. The left stick remains available for walking. |
 | Bottle required | **Find** means the required contents are missing. **Equip** opens Inventory. Once equipped, use the displayed item control. |
@@ -192,6 +193,8 @@ The [HUD](../src/game.js) reads the target’s action and any alternate action. 
 
 Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
 
+- The [Remote Bomb tests](../tests/room-regressions.test.cjs) cover lifting the last bomb, setting it down, queuing a throw, walking back to the landing spot, throwing it again and detonating it. A blocked half tile or a different floor prevents pickup.
+- `remote-relift-check.cjs` checked keyboard and emulated touch in Chrome. The bomb remained armed for another 260 ticks after the throw and exploded once with an empty bag. `interaction-prompts-test.cjs` also checked remapped keyboard and gamepad controls for **Lift bomb**, **Throw** and **Detonate**.
 - The [HUD regression test](../tests/room-regressions.test.cjs) runs with `node --run test`. In Link’s room it checks that each status display stays hidden when turned off and that switching between Normal and Easy restores the intended guidance.
 - `node proof/src/hud-options-check.cjs final` checked each switch in Chrome with a keyboard, simulated gamepad and emulated touch. A reload with **Display HUD** off preserved a mixed selection. Turning it back on restored the selected elements. Older settings with just the global switch retained their mode and speed.
 - The same check confirmed that a bottle equipped in Inventory appeared in both Controls layouts. At nine widths from 320 to 1280 pixels, the speedrun timer stayed clear of 20 hearts, **Ask Ezlo** and the bag button.

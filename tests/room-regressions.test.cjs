@@ -134,6 +134,77 @@ test('HUD choices survive room updates and keep the Easy arrow independent of th
   }
 });
 
+test('Interact lifts and throws the last Remote Bomb without spending or relighting it', () => {
+  enter('bed', 104, 92);
+  const {hero, roadItems, active, $, road} = run('({hero, roadItems, active, $, road:dungeon.road})');
+  Object.assign(road, {bag: true, remoteBombs: true, bombs: 1});
+  hero.rotation.y = Math.PI / 2;
+  press('b');
+  const bomb = active.getObjectByName('Remote bomb');
+  const start = bomb.position.clone();
+  assert.equal(road.bombs, 0);
+  assert.match($('prompt').innerHTML, /Lift bomb/);
+  assert.match($('alternatePrompt').innerHTML, /Detonate/);
+
+  hero.rotation.y = -Math.PI / 2;
+  press('e');
+  assert.ok(bomb.position.distanceTo(start) < .001, 'lift starts where the bomb was set');
+  step(33);
+  assert.ok(roadItems.holding && bomb.position.y > start.y + 1);
+  game.onkeydown({key: 'b', shiftKey: true, preventDefault() {}});
+  game.onkeyup({key: 'b'});
+  step(2);
+  assert.ok(roadItems.remoteTarget() === bomb);
+  press('e');
+  press('e'); // Queue the throw during the lift.
+  step(40);
+  assert.ok(!roadItems.holding && bomb.position.y > start.y);
+  step(260);
+  assert.ok(bomb.position.x > start.x + 2 && Math.abs(bomb.position.y - start.y) < .01);
+  assert.equal(roadItems.count, 1);
+  press('e');
+  assert.ok(!roadItems.holding, 'out of reach');
+  game.onkeydown({key: 'd', preventDefault() {}});
+  for (let i = 0; i < 90 && !roadItems.remoteTarget(); i++) step(1);
+  game.onkeyup({key: 'd'});
+  assert.ok(roadItems.remoteTarget() === bomb, 'landed bomb is reusable');
+  press('e');
+  step(32);
+  assert.ok(roadItems.holding);
+  press('e');
+  step(65);
+  press('b');
+  assert.equal(roadItems.count, 0);
+  assert.equal(road.bombs, 0);
+  assert.equal(run("effectBursts.filter(b => b.kind === 'bomb').length"), 1);
+});
+
+test('Remote Bomb pickup respects the floor and blocked half tiles', () => {
+  enter('bed', 99, 92);
+  const {hero, roadItems, homeMasks, W} = run('({hero, roadItems, homeMasks, W})');
+  run('Object.assign(dungeon.road, {bag:true, remoteBombs:true, bombs:1})');
+  hero.rotation.y = Math.PI / 2;
+  press('b');
+  const bomb = roadItems.remoteTarget();
+  assert.ok(bomb);
+  bomb.position.y += 1;
+  press('e');
+  assert.ok(!roadItems.holding);
+  bomb.position.y -= 1;
+  const tile = 5 * W + 6, mask = homeMasks[tile];
+  try {
+    homeMasks[tile] |= 1; // Block only the half tile between Link and the bomb.
+    press('e');
+    assert.ok(!roadItems.holding);
+    assert.ok(!roadItems.remoteTarget());
+  } finally {
+    homeMasks[tile] = mask;
+  }
+  assert.ok(roadItems.remoteTarget() === bomb);
+  press('b');
+  assert.equal(roadItems.count, 0, 'the Bomb button still detonates at close range');
+});
+
 test('Deepwood Shrine connects every playable room and leaves USA slot 0x13 isolated', () => {
   const {shrineRooms, rooms, isShrineRoom} = run('({shrineRooms, rooms, isShrineRoom})');
   assert.equal(shrineRooms.d19.index, 0x13);

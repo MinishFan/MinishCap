@@ -45,7 +45,8 @@ Approach an object or character and look for the button beside the action. The b
 - At Deepwood Shrine’s south mushroom, choose **Short jump** or **Long jump**. The return trip has one destination.
 - For a [Kinstone match](ControlsReference.md#interaction-prompts), use **Fuse** beside the partner. The conversation remains available separately.
 - At a bean, fireplace, dog dish or Fairy, **Equip** opens Inventory. Choose the correct bottle, then return to play. The prompt changes to the assigned item button for pouring, feeding or catching. Opening Inventory leaves the bottle contents alone.
-- When carrying a bomb, choose **Throw** or **Place bomb**. Step back up to a live bomb to lift it again. A nearby Remote Bomb offers **Detonate**.
+- When carrying a bomb, choose **Throw** or **Place bomb**. For a standard bomb, use the Bomb button to lift it again before the fuse runs out.
+- Stand beside a planted **Remote Bomb** and choose **Lift bomb** with Interact (**E** on keyboard, **A** on gamepad or touch). Face the direction you want and use Interact again to throw. You can pick it up again after it lands. Use the Bomb button to **Detonate** it, even with an empty bag.
 
 On a touchscreen, **A** interacts, **B** rolls, **X** uses the equipped item and **Y** normally swings the sword. **Y** changes to Resize at a portal and Dive or Surface in water. Tap the **?** beside Inventory to ask Ezlo for advice.
 

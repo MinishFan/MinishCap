@@ -869,6 +869,7 @@ function nearest(){
  if(movingTool){near=null;return}
  if(flippers.swimming){near=null;return}
  if(rolling||gust.active||heldStone||roadItems.holding||roadItems.spinning||rockBusy()){near=null;return}
+ if((near=roadItems.remoteTarget()))return;
  if(things.smithChest&&smithChestFront()&&cos(hero.rotation.y)<-Math.SQRT1_2){near=things.smithChest;return}
  if(townCucco.playing){near=townCucco.near();return}
  if((near=itemDrops.fairyTarget(true)))return;
@@ -1035,7 +1036,7 @@ function prompts(present=true){
   $('pull').dataset.mode=alternate;
   $('pull').innerHTML=gameControls.tag('e',true)+' '+alternate
  }
- const lifting=near?.kind==='pot'||near?.kind==='cucco'||near?.userData.rockCell!==undefined;
+ const lifting=near?.kind==='pot'||near?.kind==='cucco'||near?.kind==='remoteBomb'||near?.userData.rockCell!==undefined;
  $('askEzlo').hidden=!hudElements.touch||!gameControls.usingTouch||!cap||movingTool||flippers.swimming||heldStone||rockBusy()||
   rolling||gust.active||sky.busy()||palaceMotion.airborne()||flames.inPit||darkEnemies.cursed()||windCap.active;
  $('talk').hidden=false;
@@ -1081,6 +1082,7 @@ function interact(){
  if(heldStone)return throwRock();
  if(room==='pm0'&&dungeon.road.bean)return begin(ascent.throwBean());
  nearest();if(!near)return;
+ if(near.kind==='remoteBomb')return near.userData.lift();
  if(near.userData.drop===96)return note('Equip an empty bottle and press H.');
  if(near.userData.rockCell!==undefined)return liftRock(near);
  if(near.kind==='pot')return useJar(near,keys.shift);
