@@ -23,6 +23,12 @@ The collection uses the USA game’s 136 numbered records, names, descriptions a
 
 The collector checks the first 130 entries individually. All six post-credits entries count toward the medal only. The nearby visitor at (359,738) appears only at global progress 7 and gives a single Kinstone piece.
 
+### Carlov Medal
+
+After the last draw, Link holds up a gold medal with Carlov’s portrait in relief. Look for its round, beaded rim in **Inventory → Story items**. The medal takes the place of the Mysterious Shell counter. You keep any shells left after the final trade.
+
+The award and Inventory share [one model](../src/carlov-medal-data.js). It combines the LA `ObjManyItems` medal with the face of Carlov’s LA `NpcTarin` model. A recessed field separates the portrait from the rolled edge. The medal uses the Tingle Trophy’s gold reflections, with 1,957 triangles and one material.
+
 ### Figurine gallery
 
 Inspect the three miniatures on the left counter to open your collection. The nine display pieces around the shop are decorations. Your collection shows only the figurines you have won, in number order. The lever between the two glass dispensers on the right shows the result of a draw, including whether you already own it. Choose **Continue** to return to Carlov.
@@ -70,6 +76,8 @@ The merchant’s unsold stock rerolls when the market reloads. A sold slot stays
 The phonograph uses up and down to change the displayed number, Play or Stop for the current selection, and Quit to restore the room music. It follows the USA song ordering. Each position maps to a different [Minish Cap OST recording](Music.md). The introduction, fanfares and credits play once at their recorded length. The browser uses its standard dialogue and choice controls for the collection, stakes and player.
 
 ## Verification
+
+The [room regression](../tests/room-regressions.test.cjs) starts with 135 figurines, pulls the lever for No. 136 and checks the medal, its proportions and the saved award. The local browser check (`node proof/src/carlov-medal-review.cjs pass2`) captured the handoff and Inventory at 1280 × 760 and the reloaded Inventory at 390 × 844. It verified that the medal occupied the shell slot and that spending 100 of 126 shells left 26. Matched views are in `proof/src/carlov-medal-review/`.
 
 For No. 064, `node proof/src/tingle-figurine/check.cjs` checked the USA draw record at `0xFC5E4`, name, description and palette order. Reassembling the 14 sprite objects in frame 63 of sprite `0x1F8` reproduced every pixel of the original 80 × 64 portrait. The 3D pose follows that reference. The [room regression](../tests/room-regressions.test.cjs) checks the award, four independent poses, outfit colors and the live Tingle in South Hyrule Field.
 

@@ -197,28 +197,10 @@ const townGames=(()=>{
   if(!collection.length)return yield* speak(p,67,46);
   yield figurineGallery.page(collection)
  }
- // Reuse Carlov's LA face and its eye/mouth UVs in bind pose.
- // Only the front half of his head is embossed on the medal.
- let relief;
+ // Show a little of the rolled edge in both the award and Inventory.
  function medal(parent){
-  if(!relief){
-   relief=new T.Group();
-   if(!cache.NpcTarin)asset('NpcTarin',new T.Group());
-   const gold=new T.MeshStandardMaterial({color:0xffbd30,emissive:0x5c2800,metalness:.25,roughness:.43});
-   for(const part of cache.NpcTarin.root.children){
-    if(!/^(beard|face|nose)_/.test(part.name))continue;
-    const geo=part.geometry.clone(),p=geo.attributes.position,tri=geo.index.array,front=[];
-    for(let i=0;i<tri.length;i+=3){
-     if(Math.max(p.getZ(tri[i]),p.getZ(tri[i+1]),p.getZ(tri[i+2]))>0)front.push(tri[i],tri[i+1],tri[i+2])
-    }
-    geo.setIndex(front);
-    const face=part.name.startsWith('face_'),skin=face?part.material.clone():gold;
-    if(face)skin.color.setHex(0xffc545);
-    const m=new T.Mesh(geo,skin);
-    m.position.y=-.26;m.scale.z=.52;relief.add(m)
-   }
-  }
-  const o=relief.clone();parent.add(o);o.scale.setScalar(.78);o.position.z=.24;
+  const o=asset('CarlovMedal',parent,0,-.1,1.14);
+  o.rotation.y=-.16;
   return o
  }
  function* figurine(p){
@@ -251,7 +233,10 @@ const townGames=(()=>{
   }
   if(fresh.size>1)return yield* speak(p,67,37);
   yield* speak(p,67,total===136?41:total===130&&!staffRoll(s)?40:39);
-  if(total===136)yield* item(150,'NpcTarin',0,medal(hero))
+  if(total===136){
+   const prize=medal(hero);
+   yield* item(150,prize.name,0,prize)
+  }
  }
 
  // SittingPerson, variants 3 and 4, appear outside the collection room.

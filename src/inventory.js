@@ -370,7 +370,7 @@ const backpack=(()=>{
   if(fire.cane)items.push({id:'cane',owned:true,model:'ItemMagicRod',name:'Cane of Pacci',
     detail:'Face your target and press C to flip it over. Fire into a hole, then step in to spring upward.'});
   // The USA quest status panel gives the medal the shell counter's slot.
-  if(dungeon.town?.carlovMedal)items.push({id:'carlovMedal',owned:true,model:'NpcTarin',name:'Carlov Medal',
+  if(dungeon.town?.carlovMedal)items.push({id:'carlovMedal',owned:true,model:'CarlovMedal',name:'Carlov Medal',
    detail:'Carlov’s award for collecting all 136 figurines.'});
   else if(dungeon.shells)items.push({id:'shell',owned:true,model:'ItemSecretSeashell',name:'Mysterious Shell × '+dungeon.shells,
    detail:'Found in treasure chests. After the Earth Element, try cutting bushes and breaking jars.'});

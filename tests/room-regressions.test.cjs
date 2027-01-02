@@ -663,6 +663,40 @@ test('The return-town bell swings from a fixed mount and drops one Piece of Hear
   assert.equal(run('dungeon.pieces'), pieces + 1);
 });
 
+test('Carlov presents a round medal after the last draw and the award survives reload', () => {
+  enter('h35_7', 184, 84);
+  const {dungeon, hero, townGames, T} = run('({dungeon, hero, townGames, T})');
+  dungeon.shells = 126;
+  Object.assign(dungeon.town, {
+    staffRoll: true, figurines: Array.from({length: 135}, (_, i) => i + 1),
+    draw: 100, drawUnpaid: true
+  });
+  assert.deepEqual([...townGames.pool().fresh], [136]);
+  run('nearest(); interact()');
+  const pages = [];
+  for (let i = 0; i < 900 && run('sequence'); i++) {
+    const id = run('dialog?.id');
+    if (id && id !== pages.at(-1)) pages.push(id);
+    if (id === '5:150') break;
+    if (id) run('ack = true');
+    step(1);
+  }
+  assert.deepEqual(pages, ['9:136', '67:41', '5:150']);
+  const gift = hero.children.find(o => o.userData.award);
+  assert.ok(gift?.visible);
+  assert.equal(gift.name, 'CarlovMedal');
+  const icon = townGames.medal(new T.Group());
+  assert.equal(icon.children[0].geometry, gift.children[0].geometry);
+  const size = new T.Box3().setFromObject(icon).getSize(new T.Vector3());
+  assert.ok(Math.abs(size.x - size.y) < .05 * size.y && size.z < .35 * size.y);
+  run('ack = true');
+  step(40);
+  assert.ok(!gift.parent);
+  reload();
+  assert.ok(run('dungeon.town.carlovMedal && dungeon.allFigurines'));
+  assert.equal(run('dungeon.shells'), 26);
+});
+
 test('Carlov’s No. 064 displays four siblings as a single collectible', () => {
   enter('field', 952, 298);
   const {townGames, figurineModels, town, live, V} = run(

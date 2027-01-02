@@ -296,3 +296,5 @@ In Vaati’s Wrath, keep the shrinking stone visible at the top left of the plat
 Keep the Great Fairy visible over the pool at Mt. Crenel, in Minish Woods and in Royal Valley. Check the entrance, dialogue and repeat healing on desktop and phones, including when Link backs away after throwing a bomb. Preserve the USA event at (120,72) and restore the normal camera and room title when she leaves.
 
 Show one Kinstone Bag for all unspent ordinary and golden halves. Track the Wind Ruins passage as a world event triggered by the three statue fusions. Keep the passage open and spent pieces out of the bag after reload.
+
+Give the Carlov Medal a round gold rim with Carlov’s face in relief. Use the same medal above Link’s hands and in the shell slot after the 136th figurine. Check that the portrait is legible on phones and that remaining shells survive reload.
