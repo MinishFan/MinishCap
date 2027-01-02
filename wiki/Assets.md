@@ -141,6 +141,10 @@ The 3D room layouts use the [USA grids](Maps.md). Buildings and furniture retain
 
 ## Vaati and the Minish
 
+In [The Wish](Ending.md#the-wish-and-farewell), the restored sage carries an adapted LA `ItemMagicRod`. The grip follows the right wing and the jewel anchors the spell light. The detached Wishing Cap has a separate warm cloth finish. Link’s own LA mesh supplies the little green cap. Zelda’s prayer blends the arm, hand and head joints over the supplied EOW idle motion.
+
+The [nine credit illustrations](../src/credits/) are standalone SVGs. Portraits use a shared paper texture and the final arched window has a transparent surround. The Pages build lists all ten files for offline play.
+
 Interactive comparison (`proof/src/sprite-cast.html`) · Front (`proof/src/sprite-cast.png`) · Side (`proof/src/sprite-side.png`) · Back (`proof/src/sprite-back.png`) · Previous and updated cast in the game (`proof/src/cast-scenes.png`) · [Animation clips](Animations.md#vaati-and-the-minish)
 
 The USA sprite guide (`proof/src/sprite_refs/README.md`) lists the frame and palette for each view. Vaati and the Forest Minish have front, side and rear sprites. The game reuses the front sprite when Festari and Gentari face north, so their 3D backs are interpretations of the front and side views.

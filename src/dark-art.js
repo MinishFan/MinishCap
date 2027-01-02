@@ -5,7 +5,47 @@ const darkArt=(()=>{
  const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
  let tiles,types,masks;
  const lights=[],crystals=[],clouds=[];
- const sage=(parent,x,z,y=0)=>asset('MinishEzlo',parent,x,z,1.56,y);
+ function sage(parent,x,z,y=0){
+  const o=asset('MinishEzlo',parent,x,z,1.56,y),a=o.animation;
+  const wing=o.getObjectByName('wing_R_b'),hand=o.getObjectByName('wing_R_c');
+  const staff=o.userData.staff=group(o);
+  // Lengthen just the LA rod shaft, preserving the facet proportions and
+  // the socket. Keep the spell anchor inside the gem as Ezlo shrinks.
+  const rod=asset('ItemMagicRod',staff,0,0,.9),extra=.96/rod.scale.y;
+  for(const part of rod.children){
+   part.geometry.computeBoundingBox();
+   const bounds=part.geometry.boundingBox;
+   if(part.name.startsWith('rod_'))part.scale.y+=extra/bounds.max.y;
+   else part.position.y+=extra;
+   if(part.name.startsWith('magicRodJem')){
+    staff.userData.tip=group(part);
+    bounds.getCenter(staff.userData.tip.position)
+   }
+  }
+  const axes=new T.Quaternion(),turn=new T.Quaternion(),axis=new V();
+  let sampled;
+  staff.userData.pose=()=>{
+   if(sampled===a.clock)return;
+   sampled=a.clock;
+   // The two spell cues use the same supplied wing track at different
+   // rates. Lift the forewing in character space, then follow its grip.
+   const t=a.name==='serious_talk'?a.frame/a.clip.frames:0;
+   const lift=T.MathUtils.smoothstep(t,0,.26)*(1-T.MathUtils.smoothstep(t,.7,1));
+   if(lift){
+    axes.identity();
+    for(let b=wing.parent;b!==o;b=b.parent)axes.premultiply(b.quaternion);
+    axis.set(1,0,0).applyQuaternion(axes.invert());
+    wing.quaternion.premultiply(turn.setFromAxisAngle(axis,-2.25*lift))
+   }
+   o.worldToLocal(hand.getWorldPosition(staff.position));
+   staff.position.x-=.09;staff.position.z+=.08;
+   staff.rotation.set(.06+.24*lift,0,.14+.08*lift);
+   const floor=staff.position.y/(cos(staff.rotation.x)*cos(staff.rotation.z));
+   rod.position.y=-Math.min(floor,.5-.08*lift)
+  };
+  staff.userData.pose();
+  return o
+ }
  const cap=(parent,x,z,y=0)=>asset('WishingCap',parent,x,z,.88,y);
  function reset(){
   tiles=types=masks=null;

@@ -47,12 +47,78 @@ test('Minish Cap OST covers the rooms, story and all 52 phonograph selections', 
   }
 });
 
-test('Credits repeat through the staff roll and stop on completion or skip', async () => {
+test('The Wish keeps Link clear of the cap and stages the handoff before the Minish Door closes', async () => {
+  const play = await boot();
+  play(`muted = true;
+    startChapter({room:'h137_1', stage:186, x:168, y:136, dungeon:{
+      elderReported:true, road:{west:true, progress:186, whiteSword:true}, town:{flippers:true},
+      sanctuary:{four:true}, palace:{cape:true,wind:true}, sky:{source:true,layer:1,palace:true},
+      dark:{boss:true,ending:{page:6}}
+    }})`);
+  const {tick} = play('({tick})');
+  const at = id => {
+    for (let i = 0; i < 2500 && !play('dialog'); i++) tick(1 / 60);
+    assert.equal(play('dialog?.id'), '22:' + id);
+    assert.ok(play('darkEnding.filming'));
+  };
+  const advance = () => {
+    const id = play('dialog.id');
+    for (let n = 0; n < 20 && play('dialog?.id') === id; n++) {
+      play('ack = true');
+      tick(1 / 60);
+    }
+  };
+  const next = id => { advance(); at(id) };
+  const xy = name => Array.from(play(`[${name}.position.x * 16, ${name}.position.z * 16]`));
+  at(89);
+  assert.deepEqual(xy('hero'), [168, 136]);
+  assert.deepEqual(xy('zelda'), [104, 136]);
+  const hat = play('active.getObjectByName("WishingCap")');
+  assert.ok(hat.visible);
+  assert.deepEqual([hat.position.x * 16, hat.position.z * 16], [136, 168]);
+  next(90);
+  assert.ok(play('!companion.visible && original.crown.visible && hero.rotation.y === pi && zelda.rotation.y === pi'));
+  next(91);
+  next(92);
+  assert.deepEqual([hat.position.x * 16, hat.position.z * 16], [104, 136]);
+  assert.ok(hat.position.y > play('zelda.position.y') + 1);
+  next(93);
+  advance();
+  for (let i = 0; i < 120; i++) tick(1 / 60);
+  assert.equal(play('zelda.animation.prayer'), 1);
+  at(100);
+  assert.equal(hat.visible, false);
+  assert.deepEqual(xy('hero'), [168, 136]);
+  next(94);
+  next(95);
+  next(96);
+  assert.deepEqual(xy('hero'), [136, 128]);
+  next(97);
+  const gift = play('active.getObjectByName("Little green cap")');
+  assert.equal(gift.position.x, 136 / 16);
+  assert.equal(gift.position.z, 129 / 16);
+  advance();
+  for (let i = 0; i < 220; i++) tick(1 / 60);
+  assert.ok(play('hero.rotation.y === 0 && hero.animation.name === "item_get_lp"'));
+  at(98);
+  assert.equal(gift.parent, null);
+  assert.ok(play('!cap && sanctuary.state().gate && hero.rotation.y === pi'));
+  next(99);
+  next(101);
+  assert.deepEqual(xy('hero'), [136, 112]);
+  assert.deepEqual(xy('active.getObjectByName("MinishEzlo")'), [136, 78]);
+  advance();
+  for (let i = 0; i < 300; i++) tick(1 / 60);
+  assert.ok(play('stage === 187 && !sanctuary.state().gate'));
+});
+
+test('Nine illustrated credits play without text and the music stops on completion or skip', async () => {
   const play = await boot();
   play(`window.Audio = class {
     play() { this.paused = false; return Promise.resolve() }
     pause() { this.paused = true }
   };
+  document.body.prepend = element => { window.card = element };
   stage = 187;
   dungeon.dark = {ending: {roll: true}};
   unlocked = true;`);
@@ -63,12 +129,18 @@ test('Credits repeat through the staff roll and stop on completion or skip', asy
     assert.equal(credits.loop, true);
     if (skip) play('inputSerial++');
     let seconds = 0;
+    const pictures = [];
     while (play('action') && seconds < 600) {
       assert.equal(credits.paused, false);
+      const {dataset, innerHTML} = play('card');
+      if (pictures.at(-1) !== dataset.picture) pictures.push(dataset.picture);
+      assert.equal(innerHTML.replace(/<[^>]+>/g, '').trim(), '');
+      assert.ok(innerHTML.includes('src="credits/' + dataset.picture + '.svg"'));
       seconds += play('action.duration');
       play('pump(action.duration)');
     }
-    assert.ok(skip ? seconds <= 3 : seconds > 150);
+    assert.deepEqual(pictures, skip ? ['0'] : [...'012345678']);
+    assert.equal(Math.round(seconds * 60), skip ? 180 : 12460);
     assert.equal(play('dialog.id'), 'choice');
     assert.equal(play('zone'), null);
     assert.equal(credits.paused, true);

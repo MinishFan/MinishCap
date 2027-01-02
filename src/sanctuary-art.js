@@ -638,7 +638,7 @@ const sanctuaryArt=(()=>{
   if(room==='sanctuaryGate'){
    sliding(8.5,3.55,3.31,2.12,'stone',s=>s.gate);
    const glow=auraSprite(8.5,.87,3.96);
-   anim.push(s=>{glow.visible=!s.gate;glow.scale.setScalar(1.86+.44*sin(3*pulse))})
+   anim.push(s=>{glow.visible=!s.gate&&!darkEnding.filming;glow.scale.setScalar(1.86+.44*sin(3*pulse))})
   }
   if(room==='sanctuaryHall')sliding(12.5,32,2.95,1.64,'green',s=>s.gate);
   if(room==='sanctuary'){

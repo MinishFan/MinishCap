@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480">
+  <defs>
+    <linearGradient id="leafHat" x2="1" y2=".3">
+      <stop stop-color="#b2c74d"/>
+      <stop offset="1" stop-color="#678338"/>
+    </linearGradient>
+    <linearGradient id="forest" x1="0" x2=".28" y1=".88" y2=".03">
+      <stop stop-color="#dfbc72"/>
+      <stop offset=".46" stop-color="#6b603a"/>
+      <stop offset="1" stop-color="#2f281e"/>
+    </linearGradient>
+    <linearGradient id="wood" x2=".16" y2="1">
+      <stop stop-color="#a26536"/>
+      <stop offset=".38" stop-color="#da9f57"/>
+      <stop offset="1" stop-color="#633a23"/>
+    </linearGradient>
+    <linearGradient id="glassy" x2=".87" y2=".72">
+      <stop stop-color="#ffffaf"/>
+      <stop offset=".36" stop-color="#dfed72"/>
+      <stop offset=".72" stop-color="#a0bb3e"/>
+      <stop offset="1" stop-color="#657635"/>
+    </linearGradient>
+    <linearGradient id="puddle" x2=".23" y2="1">
+      <stop stop-color="#e6ef79"/>
+      <stop offset=".45" stop-color="#a2bc48"/>
+      <stop offset="1" stop-color="#606b2b"/>
+    </linearGradient>
+    <radialGradient id="eye" cx=".62" cy=".2" r=".75">
+      <stop stop-color="#fffdd8"/>
+      <stop offset=".79" stop-color="#ffedb9"/>
+      <stop offset="1" stop-color="#e2af62"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff6ae"/>
+      <stop offset=".36" stop-color="#f6f667" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f4d535" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" r=".69">
+      <stop offset=".59" stop-color="#3c200c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2c1b19" stop-opacity=".64"/>
+    </radialGradient>
+    <g id="mote">
+      <circle r="24" fill="url(#glow)"/>
+      <circle r="9" fill="#f3ed83" stroke="#82723a" stroke-width="1.5"/>
+      <path d="M-6 0Q-5-7 2-6" fill="none" stroke="#ffffd8" stroke-linecap="round" stroke-width="2.6"/>
+    </g>
+    <g id="spark" fill="#fffac4">
+      <path d="M0-12Q0 0 7 0Q0 0 0 12Q0 0-7 0Q0 0 0-12"/>
+    </g>
+  </defs>
+  <!-- A shaft of afternoon light reaches the floor of the shrine. -->
+  <path fill="url(#forest)" d="M0 0H360V480H0Z"/>
+  <g stroke="#31251b" stroke-width="4" fill="none" opacity=".77">
+    <path d="M2 472Q-9 272 72-15L166-9Q58 220 70 447M22 236Q13 340 30 462M66 29L80-8M81 470Q71 264 126 86"/>
+    <path d="M173-17Q299 97 387 354M236-12Q341 120 381 261M269-6L368 121M218 165Q306 250 331 396M234 152Q311 248 351 360M247 164L264 188"/>
+    <path fill="#55452c" d="M-8 145Q155 53 372 14L370 45Q160 84-6 174Z"/>
+    <path d="M-5 156Q132 80 239 62M243 54Q315 34 373 27M316 41L344 34M21 160L20 137M316 55L308 30"/>
+    <path stroke="#bc9351" stroke-width="2.3" d="M-3 171L43 145M305 58L360 45M51 34L34 97M309 97L328 123M333 131L354 164"/>
+  </g>
+  <path fill="#ffe59a" opacity=".16" d="M109-4H171L384 268V407ZM186-5H204L360 191V219ZM46-2H75L291 425L238 443Z"/>
+  <use href="#mote" transform="translate(52 309) scale(1.7)"/>
+  <use href="#mote" transform="translate(19 332) scale(.71)"/>
+  <use href="#mote" transform="translate(315 245) scale(1.65)"/>
+  <use href="#mote" transform="translate(327 300) scale(.91)"/>
+  <use href="#mote" transform="translate(297 283) scale(.49)"/>
+  <use href="#spark" transform="translate(300 219)"/>
+  <use href="#spark" transform="translate(39 274) scale(.77)"/>
+  <use href="#spark" transform="translate(325 320)"/>
+  <path d="M-8 444L372 353V490H-8Z" fill="url(#wood)" stroke="#362017" stroke-width="5"/>
+  <path fill="#fbe39a" d="M-5 451L268 383L361 367L361 393L325 390L351 403L268 391L322 438L265 413L281 435L233 422L216 462L206 447L183 475L188 444L145 468L167 440L101 469L122 444L27 478L71 451L-6 466Z"/>
+  <path d="M-7 460L61 442M11 478L102 444M82 483L119 465M285 482L327 465L360 451M298 460L360 438M340 403L362 411" fill="none" stroke="#704323" stroke-width="3.5"/>
+  <path fill="#522e1b" opacity=".68" d="M261 411L367 461L340 463L361 474L297 492L227 436L204 418L218 414Z"/>
+  <!-- The Chu rises out of the three overlapping folds of its puddle. -->
+  <g stroke="#362017" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#puddle)" d="M39 431Q24 414 57 391Q60 355 93 354Q126 348 191 384L246 369L303 303Q351 299 345 349Q304 375 249 394Q141 421 39 431Z"/>
+    <path d="M43 419Q39 409 64 398Q72 395 85 384M320 314Q336 317 338 332" stroke-width="4.5" stroke="#fff596" fill="none"/>
+    <path fill="url(#glassy)" d="M119 410C72 395 84 328 130 327C159 326 171 343 192 345C157 309 25 280 26 172C27 96 87 53 151 52C233 50 284 99 278 189Q274 238 251 294Q238 333 256 329C281 319 311 291 337 319C362 346 323 362 289 373Q232 397 119 410Z"/>
+    <path fill="#6a792f" stroke="none" d="M120 408C86 397 87 357 120 352C164 346 190 387 226 365C263 341 297 354 328 320Q312 347 290 354Q329 350 341 334Q352 358 261 381Z"/>
+    <path d="M192 344Q202 354 221 357M256 329L243 337M120 407L145 401M96 374Q103 354 121 357" stroke="#505226" fill="none" stroke-width="2.7"/>
+    <path stroke="none" fill="#839231" d="M43 141Q12 211 135 301Q82 276 55 245Q20 207 43 141M194 61Q290 87 275 205L276 158Q270 216 244 264Q263 206 246 154Q256 168 260 179Q256 111 194 61"/>
+    <path fill="#ffffb6" opacity=".6" stroke="none" d="M160 163Q216 143 235 123Q264 197 221 272Q225 202 160 163M221 286L216 304L217 282M63 241Q142 306 164 322Q122 306 63 241"/>
+    <path fill="#fcffb1" stroke="none" d="M103 352Q124 309 185 345Q133 332 103 352M301 316Q316 307 329 322Q315 317 301 325M260 118Q276 139 271 159Q265 129 260 118"/>
+    <path d="M176 64Q227 69 249 108" fill="none" stroke="#eff77c" stroke-width="4.6"/>
+    <g fill="#e1ee68" stroke="none">
+      <circle cx="221" cy="96" r="4"/><circle cx="232" cy="103" r="2.1"/>
+      <circle cx="72" cy="223" r="4.7"/><circle cx="59" cy="215" r="2.8"/>
+      <circle cx="236" cy="177" r="4.6"/><circle cx="229" cy="187" r="2.7"/>
+    </g>
+    <!-- Divergent eyes and the long, tilted grin. -->
+    <path d="M41 190Q128 192 236 114C215 161 92 218 41 190Z" fill="#2c201a" stroke-width="3"/>
+    <path d="M44 195Q76 218 156 185M225 138L239 121M37 181Q35 187 42 195" stroke="#82882d" fill="none" stroke-width="2.9"/>
+    <g fill="#a74431" stroke="#673a20" stroke-width="4.1">
+      <ellipse cx="70" cy="139" rx="43" ry="29" transform="rotate(-52 70 139)"/>
+      <ellipse cx="171" cy="95" rx="50" ry="36" transform="rotate(18 171 95)"/>
+    </g>
+    <g stroke="#552a19" stroke-width="3.1" fill="url(#eye)">
+      <ellipse cx="69" cy="132" rx="39" ry="23" transform="rotate(-52 69 132)"/>
+      <ellipse cx="172" cy="88" rx="44" ry="31" transform="rotate(18 172 88)"/>
+    </g>
+    <path d="M77 106Q94 100 90 121M145 78Q152 63 177 69" stroke="#fffdeb" stroke-width="5" fill="none"/>
+    <g fill="#ae4329" stroke-width="2.6">
+      <circle cx="55" cy="122" r="6.1"/>
+      <circle cx="191" cy="101" r="7.5"/>
+    </g>
+    <circle cx="56" cy="120" r="2.1" stroke="none" fill="#fff6c2"/>
+    <circle cx="193" cy="99" r="2.6" stroke="none" fill="#fff6c2"/>
+  </g>
+  <path fill="url(#vignette)" d="M0 0H360V480H0Z"/>
+  <!-- Link braces with his shield, Ezlo looking up from his crown. -->
+  <g transform="translate(-7 9)" stroke="#362017" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.9">
+    <path d="M202 232Q214 231 218 251Q230 249 235 260L233 270Q260 287 250 324L246 333L262 355L275 322L288 305L289 326L280 365L285 368L286 375L274 372L270 384L259 379L267 398L259 407L245 400L235 404L214 375Q203 407 181 399Q166 376 201 341L207 339Q191 329 191 313L182 313L193 297Q235 302 214 270L188 270L201 266L189 264L212 257Z"
+          fill="#ffef9f" stroke="#ffef9f" stroke-width="6.8" opacity=".65"/>
+    <ellipse cx="243" cy="428" rx="14" ry="3" fill="#573421" stroke="none"/>
+    <ellipse cx="268" cy="411" rx="12" ry="3" fill="#573421" stroke="none"/>
+    <g fill="#fff2b6">
+      <path d="M225 380L236 407L248 403L236 374ZM241 379L258 397L264 392L252 371Z"/>
+    </g>
+    <g fill="#934723">
+      <path d="M229 400L245 393L247 400L245 402Q255 420 248 427Q237 435 234 418L233 406Z"/>
+      <path d="M251 391L265 382L267 389L266 391Q277 407 270 411Q259 414 258 402L254 396Z"/>
+    </g>
+    <path d="M234 405L244 401M255 396L265 390M237 422Q241 425 249 419M261 407L271 403" fill="none" stroke-width="1.9"/>
+    <!-- Blade, guard and hilt. -->
+    <path fill="#fffbd8" d="M266 376L276 323L288 305L289 326L275 377Z"/>
+    <path fill="#bba570" stroke="none" d="M270 374L286 313L286 325L274 375Z"/>
+    <path d="M279 346L286 315" fill="none" stroke-width="1.3"/>
+    <path fill="#efb840" d="M262 386L265 370L256 366L259 361L285 368L286 375L274 372L270 388Z"/>
+    <path fill="#fac080" d="M247 355L260 365L266 365Q277 367 274 378Q270 387 260 379L249 374Z"/>
+    <path d="M266 372L274 374M265 378L273 379" stroke-width="1.6"/>
+    <path fill="#769538" d="M206 338L228 331Q253 333 262 358L253 365L264 378Q252 394 229 393L209 363L192 359Z"/>
+    <path d="M230 350L243 346L248 362L254 374Q248 386 232 387Z" fill="#43532d" stroke="none"/>
+    <path d="M244 347L253 365M247 354L253 358" fill="none" stroke-width="2"/>
+    <path d="M211 364Q225 371 252 358L254 366Q236 377 215 373Z" fill="#a46132"/>
+    <path d="M220 336L245 379L238 382L211 341Z" fill="#895235"/>
+    <path d="M241 367L248 363L250 368L243 371Z" fill="#fbce54" stroke-width="1.5"/>
+    <!-- Shield with a turned rim. -->
+    <path d="M203 341Q177 347 177 387Q182 409 200 392Q215 379 214 355Z" fill="#c6a567"/>
+    <path d="M200 351Q188 354 183 378Q182 401 195 388Q210 370 200 351Z" fill="#934623" stroke-width="2.2"/>
+    <path fill="none" d="M203 356L193 351M201 380L185 372M201 354Q201 371 187 390" stroke-width="1.7"/>
+    <ellipse cx="192" cy="370" rx="4" ry="7" transform="rotate(18 192 370)" fill="#ffca54" stroke-width="1.5"/>
+    <!-- Hair and ear peek from beneath Ezlo. -->
+    <path d="M191 304L232 295L243 329L227 342L211 341L201 333Q189 323 191 304Z" fill="#ffca7b"/>
+    <path d="M210 310L194 317L196 311L182 313L192 299L221 292L244 311L244 338L234 332L233 340L219 329L214 332Z" fill="#e69f30"/>
+    <path d="M206 324Q213 315 227 313Q225 326 215 328" fill="#ffd997"/>
+    <path d="M211 323L220 318M240 331L234 324M190 307L204 300M200 327L198 319" fill="none" stroke-width="1.9"/>
+    <path d="M201 261Q211 252 222 264L212 272L188 270Z" fill="#efad31"/>
+    <path d="M213 254Q212 244 201 231Q216 232 219 253Z" fill="#ffcb52"/>
+    <path d="M194 296Q217 301 222 290Q228 282 215 271Q205 263 214 255Q222 247 232 256Q239 265 231 272Q259 289 252 316Q251 330 239 328Q223 306 194 308Z" fill="url(#leafHat)"/>
+    <path d="M199 306Q227 304 241 326Q256 323 248 305Q249 322 232 310L226 305Q240 305 229 283Q230 304 199 306" fill="#3c512c" stroke="none"/>
+    <path d="M222 297Q235 290 222 276M235 282Q245 292 245 298" fill="none" stroke="#d4d95e" stroke-width="2.6"/>
+    <path d="M215 260L189 264L201 267L217 264Z" fill="#fff38d" stroke-width="1.9"/>
+    <ellipse cx="221" cy="261" rx="5.8" ry="6.3" fill="#fff6ca" stroke-width="1.7"/>
+    <circle cx="219" cy="259" r="3" fill="#362017" stroke="none"/>
+    <path d="M230 254Q236 242 242 252Q245 258 238 259" fill="#a4bd45" stroke-width="2"/>
+    <path d="M193 297Q188 302 194 309Q199 305 208 304" fill="#8cad48" stroke-width="2"/>
+  </g>
+  <use href="#spark" transform="translate(281 320) scale(.93)"/>
+  <use href="#spark" transform="translate(294 317) scale(.36)"/>
+</svg>

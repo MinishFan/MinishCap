@@ -7,7 +7,7 @@
 | 158 · Escape | After freeing Zelda, let the two characters walk down to the blocked entrance. Turn west and take the stairs north. Follow the corridor north, turn east, then head north through the center of the garden. |
 | 159 · Vaati’s Wrath | Approach the Minish Door with Zelda. The interruption leads to the final battle. |
 | 160 · The Wish | Advance Zelda’s and Ezlo’s dialogue through the restoration of Hyrule, the gift of the green cap and the closing of the Minish Door. |
-| 161 · The End | Watch the credits or press a movement or action key, or tap, to skip to the save choice. |
+| 161 · The End | Watch the nine illustrations or press a movement or action key, or tap, to skip to the save choice. |
 
 ### Fairies during the escape
 
@@ -22,6 +22,25 @@ The supply tests (`proof/src/dark-supplies-test.cjs`) cover saving, manual use, 
 The escape starts with Link at (408,456) and Zelda at (408,424) in castle room 136/0. Rubble blocks the old south exit. The west stairs enter 136/55 on layer 2. A tested path crosses 136/53 and 136/28 and enters the garden, 137/1, at (136,392). Walk north toward (136,64). Approaching within 48 pixels on foot triggers the interruption and transfer to 139/0 at (176,136). Coordinates in this guide are room-local USA pixels.
 
 Zelda follows the twenty most recent changes to Link’s position, facing, height and movement state. Saving the trail lets her resume following across stairs and after a reload. Each room uses its own rubble and blocked rectangles. The entrance warp pads at (360,456) and (456,456) disappear during the escape, even if both had been activated.
+
+## The Wish and farewell
+
+The [ending in the playthrough](https://youtu.be/UfEMNbjLd3Y?t=42518) starts at 11:48:38. Times below refer to that recording. The game waits for you to advance the dialogue, so your timing can vary.
+
+| Video | What to look for |
+| --- | --- |
+| [11:48:38](https://youtu.be/UfEMNbjLd3Y?t=42518) | Link stands east of Zelda at (168,136). Zelda moves from (88,136) to (104,136). The Wishing Cap lies at (136,168). Ezlo leaves Link’s head, lands at (136,104) and regains his form as a sage. Both characters turn north to watch. |
+| [11:49:37](https://youtu.be/UfEMNbjLd3Y?t=42577) | Ezlo raises his staff. The cap rises, travels to Zelda and settles on her head. She turns south, closes her eyes and brings her hands together. Three quick triangles and one slower pulse expand before the cap breaks. |
+| [11:50:05](https://youtu.be/UfEMNbjLd3Y?t=42605) | The castle returns to normal. The five guards and maids thaw together, then react and turn independently. The Octoroks in Minish Woods and Tektites on Mt. Crenel disappear in sequence. |
+| [11:51:08](https://youtu.be/UfEMNbjLd3Y?t=42668) | The three look toward the glowing Minish Door. Link approaches Ezlo at (136,128). |
+| [11:51:39](https://youtu.be/UfEMNbjLd3Y?t=42699) | The green cap appears above Link. He turns south to receive it with both hands, puts it on, adjusts it and faces Ezlo again. The camera turns slightly to keep both faces clear. |
+| [11:52:01](https://youtu.be/UfEMNbjLd3Y?t=42721) | Ezlo springs up, shrinks, lands and takes two walks north with a pause between them. Link follows to (136,112). Ezlo turns at (136,78) for his last line, leaves through the door at (136,64) and the light fades. |
+
+## Illustrated credits
+
+The [first portrait](https://youtu.be/UfEMNbjLd3Y?t=42740) appears at 11:52:20 in the recording. The eight parchment pictures show Link with the sheathed sword, Zelda with her shield, Ezlo, Link wearing Ezlo, a clover-carrying Minish, Vaati, Link laughing with Ezlo and the giant Chuchu. The [stained-glass finale](https://youtu.be/UfEMNbjLd3Y?t=42925) fills the last frame.
+
+The [redrawn illustrations](../src/credits/) alternate sides as in the original on wide screens and center on narrow screens. The roll has no visible title, names, jobs or gameplay controls. Selecting chapter 161 replays just the illustrations. The save choice appears over the courtyard with the door closed. **THE END** appears after your choice.
 
 ## The clear save
 
@@ -65,10 +84,12 @@ Two rematches from a completed bedroom save reached the ending through the castl
 
 [The scene controller](../src/dark-ending.js) uses the USA actor lists, transition records, positions, waits, movement targets and English message references. The extractor (`proof/src/dark-ending-rom.cjs`) reads the supplied retail USA ROM and the matching `tmc-master` scripts. It also supplies the script and message tables used by the earlier Sanctuary, castle and Vaati scenes.
 
-The regression checks compare the 125 script lists and their English messages against the supplied source. They also cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, all 25 staff cards, the save prompt and chapter replay. With the local proof tools and completed save available, run these checks from the workspace root.
+The regression checks compare 125 script lists and their English messages against the supplied source. They cover keyboard movement, tap routes, both warp pads, six sustained cape jumps against the rubble, Zelda’s trail across saves, all ten ending scenes, thirteen ending dialogue references in order, both caps, the Minish Door, nine pictures, the save prompt and chapter replay. With the local proof tools and completed save available, run these checks from the workspace root.
 
 ```powershell
 $env:PICORI_RELEASE = (Resolve-Path src).Path
+node proof/src/ending-sequence-check.cjs after
+node proof/src/replay-ending.cjs
 foreach ($suite in 'dark-story','dark-enemies','vaati-boss','postgame-ending') {
     node proof/src/return-endgame.cjs $suite
 }
@@ -84,4 +105,4 @@ The completed-save tests (`proof/src/boomerang-restore-test.cjs` and `proof/src/
 
 Garden, Minish Door and escape views (`proof/src/dark-art-comparison-2.png`) and the Wishing Cap scene (`proof/src/dark-art-comparison-8.png`) show the USA maps beside the 47° gameplay camera. The actors use the supplied EOW Zelda, guards and maids, LA Link and enemies, the animated Exelo bonnet and an adapted rig for Ezlo’s restored form. Link’s own LA cap mesh supplies the farewell gift. After the bonnet lifts off, a section of the same mesh with the LA hair texture closes the exposed crown.
 
-The 3D camera pans, character gestures, screen flashes, transformation effects and cap heights are adaptations. Their frame timing can differ from the sprite animations. The credits use the USA staff text and card order, typeset over a darkened live scene. The cartridge’s illustrated staff-roll backgrounds and palette transitions are not reproduced.
+The [regression tests](../tests/room-regressions.test.cjs) check positions, the prayer, cap handoff, final walk, image order, absence of visible text and the music stop on completion and skip. Chrome captures at 1280 × 760 and 390 × 844 compare the cards against the supplied USA references. The 3D gestures, camera movements, heights and spell effects are adaptations. The video was sampled at key moments and the USA scripts provide the movement targets. Individual frames can differ from the sprites.

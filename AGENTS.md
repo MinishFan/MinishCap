@@ -149,6 +149,8 @@ Assign named local music by area, encounter and scene. Preserve the supplied loo
 
 Loop the supplied Credits recording through the last credit card. Stop it at the save choice, including when the player skips the credits.
 
+In The Wish, keep the fallen Wishing Cap between and south of Link and Zelda. Show Zelda praying, the staff waking together, the little green cap appearing above Link and Ezlo shrinking before he walks away. In The End, show the nine illustrations in order with no names, jobs or other visible text during the roll. Keep the save choice and THE END separate.
+
 Play the story music during Chapter 00. When a browser blocks autoplay, let one tap enable sound without skipping the intro. Respect mute, volume and pause, and switch to the opening walk’s music when the intro ends.
 
 Once the Pegasus Boots finish charging, a dash damages each vulnerable enemy once per pass and knocks it to the side. Check the path of the shove against walls and floor heights. Keep armor, shields and boss mechanics intact.

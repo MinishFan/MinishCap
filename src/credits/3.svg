@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480">
+<defs>
+ <linearGradient id="Hair" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff5ad"/><stop offset="0.50" stop-color="#f4d263"/><stop offset="1.00" stop-color="#d69c38"/></linearGradient>
+ <linearGradient id="Skin" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff3d4"/><stop offset="0.50" stop-color="#ffdfb1"/><stop offset="1.00" stop-color="#f3b27e"/></linearGradient>
+ <linearGradient id="Tunic" x2=".28" y2="1"><stop offset="0.00" stop-color="#c5d068"/><stop offset="0.50" stop-color="#94af49"/><stop offset="1.00" stop-color="#6d8736"/></linearGradient>
+ <linearGradient id="Sleeve" x2=".28" y2="1"><stop offset="0.00" stop-color="#efcd7e"/><stop offset="0.50" stop-color="#c99752"/><stop offset="1.00" stop-color="#a36236"/></linearGradient>
+ <linearGradient id="Hat" x2=".28" y2="1"><stop offset="0.00" stop-color="#a5bc56"/><stop offset="0.50" stop-color="#728d39"/><stop offset="1.00" stop-color="#495d29"/></linearGradient>
+ <linearGradient id="Linen" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff9e0"/><stop offset="0.50" stop-color="#fceac5"/><stop offset="1.00" stop-color="#d3b184"/></linearGradient>
+ <linearGradient id="Leather" x2=".28" y2="1"><stop offset="0.00" stop-color="#c3783d"/><stop offset="0.50" stop-color="#934926"/><stop offset="1.00" stop-color="#602f1c"/></linearGradient>
+ <linearGradient id="Boot" x2=".28" y2="1"><stop offset="0.00" stop-color="#ae6032"/><stop offset="0.50" stop-color="#803e27"/><stop offset="1.00" stop-color="#582921"/></linearGradient>
+ <linearGradient id="Gold" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff7b0"/><stop offset="0.33" stop-color="#f6ba38"/><stop offset="0.67" stop-color="#bd6222"/><stop offset="1.00" stop-color="#f7c956"/></linearGradient>
+ <linearGradient id="Sheath" x2=".28" y2="1"><stop offset="0.00" stop-color="#ad5635"/><stop offset="0.50" stop-color="#823c27"/><stop offset="1.00" stop-color="#56251c"/></linearGradient>
+ <linearGradient id="Shield" x2=".28" y2="1"><stop offset="0.00" stop-color="#ca7343"/><stop offset="0.50" stop-color="#a64428"/><stop offset="1.00" stop-color="#753222"/></linearGradient>
+ <linearGradient id="Ivory" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff8d8"/><stop offset="0.50" stop-color="#f3ce91"/><stop offset="1.00" stop-color="#d69d54"/></linearGradient>
+ <linearGradient id="Metal" x2=".28" y2="1"><stop offset="0.00" stop-color="#ffefb5"/><stop offset="0.50" stop-color="#cba265"/><stop offset="1.00" stop-color="#93673c"/></linearGradient>
+</defs>
+<g transform="scale(3) translate(0 1) scale(.99)" stroke="#362017" stroke-width="1.23" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="68" cy="154" rx="22" ry="2.52" fill="#803b15" stroke="none" opacity="0.19"/>
+ <ellipse cx="68" cy="154" rx="14.96" ry="1.8" fill="#56251c" stroke="none" opacity="0.16"/>
+ <path d="M61 139L68 131L77 135Q77 137.5 74 141L71 151L60 148Z" fill="url(#Boot)"/>
+ <path d="M64 143L71 146M70 139L71 141M62 146L70 149" fill="none" stroke-width="0.74"/>
+ <path d="M51 124L64 122L63.6 133Q62.8 138 65 144L55.8 146ZM66 123L78 123Q81 136 74.4 138.9Q71.1 139.3 69.1 134Q67 130 66 123Z" fill="url(#Linen)"/>
+ <path d="M52 125L63 126L62.5 130L55 129L57.1 143L55.7 143ZM66.6 125L78 125L78 130L71 130L71 136L68 132Z" fill="#c4996b" stroke="none"/>
+ <path d="M68.3 133L71 132.7M62.9 134L60.6 135" fill="none" stroke-width="0.53" stroke="#a8653f"/>
+ <g transform="translate(60 141.65) rotate(-4) scale(-1 1)">
+ <path d="M-5 0L5 0L5 11Q4.6 12 3.2 12.4H1Q-.6 14-9 13.4Q-10.1 10.1-6.35 8L-5 6.9Z" fill="url(#Boot)"/>
+ <path d="M-8.6 11Q-8.2 8.9-4.4 8.2L-2 8.9Q-6.8 9.5-8.6 11" fill="#b86332" stroke="none"/>
+ <path d="M3 1L4.45 1V10.6Q1.5 9.5-3.8 10.7Q2 8.6 3 1" fill="#54251b" stroke="none"/>
+ <path d="M-8.9 11.7Q-5.2 12.35-1.7 11.35Q.3 10.6 4.5 10.8M-5.4 6.9Q-3.3 6.8-1 7.72M-3.5 5.45L-1.4 6.24" fill="none" stroke-width="0.65"/>
+ <path d="M-5.8-1.8Q-.4-.4 5.5-1.95L5.5 1.55Q-.5 3.4-5.4 1.42Z" fill="url(#Leather)" stroke-width="0.94"/>
+ <path d="M-4.65-.55L-.6-.04" fill="none" stroke-width="0.57" stroke="#f7c37a"/>
+ </g>
+ <path d="M75 82L85 94L91 83L96 89Q92.4 100.9 86.6 102.6Q82.5 102.7 73 91Z" fill="url(#Sleeve)"/>
+ <path d="M76 84L84 95L85 98L89 97L95 89Q90.69 104.12 84 101L76 93Z" fill="#935933" stroke="none"/>
+ <path d="M85.2 94L86 96M90 88L94 91" fill="none" stroke-width="0.74"/>
+ <path d="M55.3 82Q60.5 75.5 67 75.5L80.7 81.3L78.54 90.6Q75.97 104.94 79.9 126.67Q60.6 129.36 47 125L53.24 111L56.5 92.4L50 87.6Z" fill="url(#Tunic)"/>
+ <path d="M72.5 79Q79.7 82.4 77.5 95L78.4 123L73.5 117Q59 117 54 112L63.5 111.54L69 106.6L66.5 110.9L74 109Q76.7 91 72.5 79" fill="#556727" stroke="none"/>
+ <path d="M52 124Q66 127.35 78 125.1" fill="none" stroke-width="0.58" stroke="#f2e390"/>
+ <path d="M50.62 107.55Q65 112 77.54 111.37L78.38 117Q62.67 117.18 49 113Z" fill="url(#Leather)"/>
+ <g transform="translate(70.25 114.09) rotate(12)">
+ <ellipse cx="0" cy="0" rx="4.52" ry="4.72" fill="url(#Gold)" stroke-width="1"/>
+ <ellipse cx="0.05" cy="-0.08" rx="2.42" ry="2.72" fill="url(#Leather)" stroke-width="0.71"/>
+ <path d="M-.2-.75L4.1-.85L4 1H-.2Q-1.4.42-.2-.75Z" fill="url(#Gold)" stroke-width="0.5"/>
+ <path d="M-3.1-.75Q-2.5-3.12-.2-3.46" fill="none" stroke-width="0.8" stroke="#fff7be"/>
+ </g>
+ <path d="M58.2 75L68 74L70 80L68.3 87L59.5 80.4Z" fill="url(#Skin)" stroke-width="0.86"/>
+ <path d="M60.7 81L69.5 83M58.4 81L69.1 89.2L71.5 82" fill="none" stroke-width="0.7"/>
+ <g transform="translate(34 65) rotate(15)">
+ <path d="M0 0L7-5H44V5H7Z" fill="url(#Metal)"/>
+ <path d="M1.5.14L43 0L43 4.26H7Z" fill="#96764f" stroke="none"/>
+ <path d="M4 0H43" fill="none" stroke-width="0.65" stroke="#755135"/>
+ <path d="M8-5.3L18-5.25L18 5.3L8 5.3L5.2 0Z" fill="url(#Sheath)" stroke-width="0.79"/>
+ <path d="M10-5.3L7.8 0L10 5.3H13L10.64 0L13-5.3Z" fill="url(#Gold)" stroke-width="0.71"/>
+ <path d="M6-2L7.02-3.19" fill="none" stroke-width="0.58" stroke="#fff5bd"/>
+ <path d="M17-5L46-5.3L47 5H17Q14 0 17-5.1Z" fill="url(#Sheath)"/>
+ <path d="M42-7Q45-11 50-9L52 9Q47 11 42 8Q39 0 42-7Z" fill="url(#Leather)"/>
+ <path d="M47-9Q53.58-12 54 0Q54 11.6 47 9Q43 1 47-9Z" fill="url(#Metal)"/>
+ <path d="M50-3H70V3H50Q48 0 50-3Z" fill="url(#Leather)" stroke-width="1"/>
+ <path d="M52-2L54 3M56-2L58 3M64-2L66 3" fill="none" stroke-width="0.66"/>
+ <ellipse cx="70" cy="0" rx="3.62" ry="3.85" fill="url(#Gold)" stroke-width="1.15"/>
+ <ellipse cx="70" cy="0" rx="1.52" ry="1.95" fill="url(#Leather)" stroke-width="0.7"/>
+ </g>
+ <path d="M87 85Q84 81 86.4 78.9L88 78L88.35 75.77Q89.91 73.76 91.25 75.54Q93.73 74.34 95 76.31Q97 75.78 98.09 78.35L97 81.42Q96.63 83 94.53 81.87L94.74 85.65L96.51 87.35L94.43 91.06L87.75 87.67L88.2 85Z" fill="url(#Skin)" stroke-width="1"/>
+ <path d="M91.13 75.6Q89.77 80.35 92 80.25L93 80M94.92 76.11L94 79.85Q94 81.2 94.58 81.96M87.86 78Q87.6 80 90.73 80L91.75 80Q94 81.6 91.17 82.66L88.74 82.4" fill="none" stroke-width="0.71"/>
+ <path d="M59 86Q58.77 90 53.72 94L41.07 105.98L34.35 101.91Q45.15 89.18 54.41 83.31" fill="url(#Sleeve)" stroke-width="1.12"/>
+ <path d="M52.5 83.85Q57 81.75 59.16 88.16L55.5 94Q54 89 49 87Z" fill="url(#Tunic)" stroke-width="1"/>
+ <path d="M36.86 99.87L43.4 103.22" fill="none" stroke-width="0.85"/>
+ <g transform="translate(39 111) rotate(18)">
+ <path d="M-21-1Q-20-4 0-5Q20-4 21-1L20.5 19Q20.32 38.25 0 47Q-20.19 38.47-20.5 19Z" fill="url(#Metal)" stroke-width="1.33"/>
+ <path d="M-18 .85Q0-4.1 18 .85L17.5 19Q17 36 0 43.45Q-17 36-17.5 19Z" fill="url(#Shield)" stroke-width="0.94"/>
+ <path d="M-19.51 3L-18.92 20Q-17.96 36.03-.6 45M1.2-3.43Q12-3.24 18.87-1.3" fill="none" stroke-width="0.58" stroke="#fff5bd"/>
+ <g transform="scale(1 1)">
+ <path d="M14.4 10Q11 12.22 10 8.93Q9.59 6.1 13.11 6.21Q16 6.68 15 3.32Q11.4.36 7.91 2.27Q5 4.8 8 6Q9.63 7 6.5 8Q3.8 8 4 5.36Q4.91 2.58 1.47 2.62M14.8 14Q13.4 12.85 11.55 14.54" fill="none" stroke-width="0.88" stroke="#edb779"/>
+ <path d="M1 22L5 19L13.5 18L11.8 21.3L6 22L11.45 22.2L9.21 24.5L4 24L8.7 26.1L6.37 27.1L4 26L5.1 29.27L8.73 29L5.41 31.7L2.79 30.23L3.53 35.25L0 39L-.33 27Z" fill="url(#Ivory)" stroke-width="0.48" stroke="#914326"/>
+ </g>
+ <g transform="scale(-1 1)">
+ <path d="M14.4 10Q11 12.22 10 8.93Q9.59 6.1 13.11 6.21Q16 6.68 15 3.32Q11.4.36 7.91 2.27Q5 4.8 8 6Q9.63 7 6.5 8Q3.8 8 4 5.36Q4.91 2.58 1.47 2.62M14.8 14Q13.4 12.85 11.55 14.54" fill="none" stroke-width="0.88" stroke="#edb779"/>
+ <path d="M1 22L5 19L13.5 18L11.8 21.3L6 22L11.45 22.2L9.21 24.5L4 24L8.7 26.1L6.37 27.1L4 26L5.1 29.27L8.73 29L5.41 31.7L2.79 30.23L3.53 35.25L0 39L-.33 27Z" fill="url(#Ivory)" stroke-width="0.48" stroke="#914326"/>
+ </g>
+ <path d="M0 16L4 20L0 24L-4 20ZM0 25L2 28L0 31L-2 28Z" fill="url(#Gold)" stroke-width="0.53"/>
+ <path d="M0 7L6 17H-6Z" fill="url(#Gold)" stroke-width="0.73"/>
+ <path d="M-3 12H3L0 17Z" fill="url(#Shield)" stroke-width="0.57"/>
+ </g>
+ <path d="M33.4 102.29Q34.47 99.62 37 101L41.64 104.64Q43.3 107.8 40.1 108L39.45 106.36Q38.5 110 36.14 108Q34 110 32.87 107Q30.68 108 29.88 105.45L29.17 103.1Q29.38 100.22 31.64 101.69Z" fill="url(#Skin)" stroke-width="1"/>
+ <path d="M32.83 106.87Q31.8 104.96 32.4 103.85M36 108Q35 105.4 35.6 104M39.6 106L39 104.6" fill="none" stroke-width="0.7"/>
+ <path d="M47 54L81 51Q81 65 85.95 70Q79.6 69.3 78.89 65Q79.41 73.46 82.31 74L73 75L54.78 74Q50 78 45 74Q47.84 70.7 47 54Z" fill="url(#Hair)"/>
+ <g transform="translate(51 62) rotate(18) scale(0.84 1)">
+ <path d="M1 .9Q-3-3.6-12.47-3.78Q-9 3.2-2.2 5Q.5 5.8 1 .9Z" fill="url(#Skin)" stroke-width="1.04"/>
+ <path d="M-2.3 2.92Q-4-1.45-8.5-1.4Q-3.8-2.4-2.12-.4" fill="#d2784c" stroke-width="0.66"/>
+ <path d="M-4.5.44L-2.75 2.27" fill="none" stroke-width="0.6"/>
+ </g>
+ <g transform="translate(79.4 62.8) rotate(-21) scale(-0.78 1)">
+ <path d="M1 .9Q-3-3.6-12.47-3.78Q-9 3.2-2.2 5Q.5 5.8 1 .9Z" fill="url(#Skin)" stroke-width="1.04"/>
+ <path d="M-2.3 2.92Q-4-1.45-8.5-1.4Q-3.8-2.4-2.12-.4" fill="#d2784c" stroke-width="0.66"/>
+ <path d="M-4.5.44L-2.75 2.27" fill="none" stroke-width="0.6"/>
+ </g>
+ <path d="M49.7 49.41Q63.84 36.8 81.8 50.84L81.58 65.07Q80.49 75 67.23 76.37Q52.3 76.39 49.69 65Z" fill="url(#Skin)"/>
+ <path d="M50.3 54L79.65 47Q79.54 54.36 66 58.86L53.5 59.37Q51 72 64 75.53Q51 74 50.3 64.11Z" fill="#e4a470" stroke="none"/>
+ <g transform="translate(59.18 62) rotate(0) scale(1 1)">
+ <path d="M-5 2Q-4-5.8.8-5.2Q4-5 4 1Q3.4 6 0 5.7Q-4.8 5-5 2Z" fill="#fffcef" stroke="none"/>
+ <ellipse cx="0.44" cy="0" rx="3.04" ry="5.04" fill="#301a15" stroke="none"/>
+ <ellipse cx="0.44" cy="2.25" rx="2.4" ry="2.34" fill="#81462a" stroke="none"/>
+ <ellipse cx="0.44" cy="-0.4" rx="2.35" ry="3.83" fill="#281a17" stroke="none"/>
+ <ellipse cx="-0.56" cy="-2.36" rx="1.05" ry="1.34" fill="#ffffff" stroke="none"/>
+ <ellipse cx="1.79" cy="2.3" rx="0.57" ry="0.53" fill="#ffecab" stroke="none"/>
+ <path d="M-6.3-1.6Q-3.1-7.9 1.4-6.1Q4.5-5 4.25-1.15Q3-4.8.3-4.6Q-2.6-4.7-6.3-1.6Z" fill="#362017" stroke="none"/>
+ </g>
+ <g transform="translate(75.31 61.89) rotate(0) scale(0.92 1)">
+ <path d="M-5 2Q-4-5.8.8-5.2Q4-5 4 1Q3.4 6 0 5.7Q-4.8 5-5 2Z" fill="#fffcef" stroke="none"/>
+ <ellipse cx="0.35" cy="0" rx="3.04" ry="5.04" fill="#301a15" stroke="none"/>
+ <ellipse cx="0.35" cy="2.25" rx="2.4" ry="2.34" fill="#81462a" stroke="none"/>
+ <ellipse cx="0.35" cy="-0.4" rx="2.35" ry="3.83" fill="#281a17" stroke="none"/>
+ <ellipse cx="-0.65" cy="-2.36" rx="1.05" ry="1.34" fill="#ffffff" stroke="none"/>
+ <ellipse cx="1.7000000000000002" cy="2.3" rx="0.57" ry="0.53" fill="#ffecab" stroke="none"/>
+ <path d="M-6.3-1.6Q-3.1-7.9 1.4-6.1Q4.5-5 4.25-1.15Q3-4.8.3-4.6Q-2.6-4.7-6.3-1.6Z" fill="#362017" stroke="none"/>
+ </g>
+ <g transform="translate(58 55) rotate(-1) scale(1 1)">
+ <path d="M-5 0Q-1.4-3.1 4.45-1.3L5 .85Q.1-1.5-5 .22Z" fill="#63321e" stroke="none"/>
+ </g>
+ <g transform="translate(75 55) rotate(-4) scale(-1 1)">
+ <path d="M-5 0Q-1.4-3.1 4.45-1.3L5 .85Q.1-1.5-5 .22Z" fill="#63321e" stroke="none"/>
+ </g>
+ <ellipse cx="55.8" cy="68.09" rx="3.6" ry="1.65" fill="#ec8356" stroke="none" opacity="0.34"/>
+ <g transform="translate(55.8 68.09)">
+ <path d="M-1.82.67l.95-1.42M.05.76l1-1.52" fill="none" stroke-width="0.38" stroke="#b85534"/>
+ </g>
+ <ellipse cx="78.4" cy="67.48" rx="3.6" ry="1.65" fill="#ec8356" stroke="none" opacity="0.34"/>
+ <g transform="translate(78.4 67.48)">
+ <path d="M-1.82.67l.95-1.42M.05.76l1-1.52" fill="none" stroke-width="0.38" stroke="#b85534"/>
+ </g>
+ <path d="M67.2 66L69.12 66.61Q67.36 68.12 67.2 66" fill="#ac5633" stroke="none"/>
+ <path d="M62.81 70.19Q68.3 71.8 72.18 69.85" fill="none" stroke-width="0.89"/>
+ <path d="M42.86 54Q40.46 41 61 27Q81 31.9 86.87 48.21Q88.6 53.37 82 62.63Q81 52 77.91 49.55Q72.8 57.34 54.1 57.37L57.8 53.72L49.93 56.74L51.24 66Q46.61 64.05 45.7 57.28L41.86 58.35Z" fill="url(#Hair)"/>
+ <path d="M44.7 55.74L63 40L58.46 53.06Q51 56 48.9 55.75L49.82 61L46.38 56ZM56 56.51Q69 54 78.1 42L78 48.45Q70.5 56 56 56.51ZM79 46Q85 51 84 57L82.35 60L81.22 51Z" fill="#c78831" stroke="none"/>
+ <path d="M57.42 54.2L63.8 45.47M46 57L49.73 56.3" fill="none" stroke-width="0.8"/>
+ <path d="M49 51Q66 31 73 38L62 41.3L62 39.5Z" fill="#fff4aa" stroke="none"/>
+ <path d="M42.1 56.48Q38.95 36.65 46 28.27Q52 21 63.53 20.48L58 15.18Q52.7 11 58 6.49Q62 3.48 65 7.78Q67.46 12 62.31 14.02L66.09 19Q73 15.59 76 25.14L73.12 36.83Q55.52 33.43 42.1 56.48Z" fill="url(#Hat)" stroke-width="1.32"/>
+ <path d="M42 42Q47 33 58 28L56 24L66 22L61 33.83Q48.07 37.86 42.39 54Z" fill="#4b6028" stroke="none"/>
+ <path d="M44 38Q46 25.52 58.15 24.28L53 27.12L54.22 24.99Q47 28 44 38M58 10Q60 5 63 8Q61 7.34 58 10" fill="#cfda75" stroke="none"/>
+ <path d="M62 14Q59 14.2 60.2 11Q61 10 62 11.02M63.3 20.5L65.46 22.6" fill="none" stroke-width="0.82"/>
+ <g transform="translate(68 30) scale(1)">
+ <path d="M-8 0Q-5-7 0-5Q6-4 5 4Q-4 6-8 0Z" fill="url(#Linen)" stroke-width="1"/>
+ <ellipse cx="1" cy="0" rx="2.95" ry="3.8" fill="#362017" stroke="none"/>
+ <ellipse cx="-0.16" cy="-1.16" rx="0.85" ry="0.85" fill="#fff5ca" stroke="none"/>
+ <path d="M-8.5 0Q-7-8-1-8Q3.4-8 6.3-1.6Q-1.3-6.5-8.5 0Z" fill="url(#Hat)" stroke-width="1.13"/>
+ <path d="M-6.7-3Q-3.4-9.36 2.4-5.8Q-3-7.5-6.7-3" fill="#c8d878" stroke="none"/>
+ </g>
+ <path d="M70.7 29.43Q80.1 29.81 95.48 44.25Q89 43.84 85 41.72L88.83 46.96Q75.9 42.36 70.7 29.43Z" fill="url(#Gold)" stroke-width="1.13"/>
+ <path d="M71.75 30.84Q79 39.17 85.1 41.99" fill="none" stroke-width="0.76"/>
+</g>
+</svg>

@@ -61,6 +61,9 @@ def dependencies():
         effects += ["SE_SYSTEM/007_" + part for part in re.findall(r"'(\d{4}_SE_SY_[A-Z0-9_]+)'", script)]
         required.update(f"audio/effects/{effect}.wav" for effect in effects)
 
+    # The ending selects the nine illustrations at runtime. The paper texture
+    # comes from credits.css, so neither is a direct dependency of index.html.
+    required.update(f"credits/{image}.svg" for image in (*range(9), "paper"))
     files = {f.relative_to(SOURCE).as_posix() for f in SOURCE.rglob("*") if f.is_file()}
     if files != required:
         raise SystemExit(f"Missing files {sorted(required - files)}, unused files {sorted(files - required)}")

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480">
+  <defs>
+    <linearGradient id="leaf" x2=".28" y2="1">
+      <stop stop-color="#abbc53"/>
+      <stop offset=".46" stop-color="#7f993d"/>
+      <stop offset="1" stop-color="#46582a"/>
+    </linearGradient>
+    <linearGradient id="coat" x2=".75" y2="1">
+      <stop stop-color="#d6db63"/>
+      <stop offset=".56" stop-color="#93ad3e"/>
+      <stop offset="1" stop-color="#526d32"/>
+    </linearGradient>
+    <linearGradient id="fur" x2=".18" y2="1">
+      <stop stop-color="#fff5c3"/>
+      <stop offset=".6" stop-color="#fff0c8"/>
+      <stop offset="1" stop-color="#dbab71"/>
+    </linearGradient>
+    <linearGradient id="plume" x2=".8" y2="1">
+      <stop stop-color="#ffab49"/>
+      <stop offset=".5" stop-color="#dc5527"/>
+      <stop offset="1" stop-color="#8f3023"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#73432b" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#a35c2c" stop-opacity="0"/>
+    </radialGradient>
+    <g id="lobe">
+      <path fill="url(#leaf)" d="M0 0C-72 7-124-5-128-46C-131-73-111-87-94-87C-88-105-66-115-44-107C-6-94-10-52 0 0Z"/>
+      <path stroke="none" fill="#c6cc6b" d="M-62-8Q-92-29-94-64Q-68-79-27-63L-35-61Q-25-57-21-46Q-43-56-70-47Q-71-32-53-14L-61-18Z"/>
+      <path fill="none" stroke="#435027" stroke-width="2.7" d="M-4-3Q-33-36-85-59M-32-28L-56-28M-49-39L-56-56M-20-15L-24-34"/>
+      <path fill="none" stroke="#e5df80" stroke-width="2.5" d="M-84-88Q-68-109-44-99M-35-94L-30-89M-117-61Q-113-71-102-74"/>
+    </g>
+  </defs>
+  <ellipse cx="187" cy="441" rx="139" ry="17" fill="url(#shadow)"/>
+  <g stroke="#362017" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Each leaflet tips independently over the Minish. -->
+    <g transform="translate(171 134)">
+      <use href="#lobe" transform="rotate(5) scale(.98 1)"/>
+      <use href="#lobe" transform="rotate(11) scale(1.02 -.73)"/>
+      <use href="#lobe" transform="rotate(4) scale(-.9 -.63)"/>
+      <use href="#lobe" transform="rotate(6) scale(-1 .99)"/>
+    </g>
+    <path fill="#76913a" d="M182 121C127 167 91 308 83 399L89 408C108 298 134 194 182 121Z"/>
+    <path fill="none" stroke="#d4d662" stroke-width="3" d="M145 175Q129 205 124 228M90 390L92 373"/>
+    <!-- Full brush tail and splayed little feet. -->
+    <path fill="url(#plume)" d="M212 394Q276 402 296 353Q311 313 329 325Q343 332 336 351L343 344Q347 371 324 390Q291 419 221 409Z"/>
+    <path fill="#fff1c8" stroke="none" d="M216 396Q253 399 275 384L273 392L294 388L287 399Q311 396 322 390Q285 415 221 407Z"/>
+    <path fill="none" stroke-width="2.6" d="M256 393Q286 394 321 362M302 379L306 357M318 365L332 362M319 351L326 343"/>
+    <path fill="none" stroke="#ffc169" stroke-width="3" d="M305 346Q314 325 325 332"/>
+    <g stroke-width="3.2" fill="url(#fur)">
+      <path d="M139 408L135 425C121 426 92 439 106 444Q112 446 124 438Q115 448 120 449Q124 451 137 439Q135 449 140 448Q147 445 153 431L154 406Z"/>
+      <path d="M196 407L194 430C182 434 170 453 182 449L193 441C184 461 198 458 201 443Q206 460 211 451L210 440C220 449 229 450 222 440L209 427L213 408Z"/>
+    </g>
+    <path fill="#49572c" d="M158 307Q113 336 105 424Q142 415 163 433Q196 409 250 424Q223 356 191 309Z"/>
+    <!-- Upturned palm. -->
+    <path fill="url(#fur)" d="M182 302C192 311 204 336 214 340Q227 344 247 332C247 320 253 311 261 304Q269 299 266 308L261 319Q274 319 284 307C292 299 295 305 292 310Q301 305 300 316Q305 319 301 325Q306 333 292 338Q269 347 253 346C227 360 211 366 193 353Q178 341 170 320Z"/>
+    <path fill="none" stroke-width="2.4" d="M272 324Q286 322 292 310M276 330Q293 327 300 316M278 335Q292 334 301 325"/>
+    <path fill="#597334" stroke-width="3" d="M233 339L246 330L254 347L239 354Z"/>
+    <!-- Overlapping leaves and tiny gold fasteners. -->
+    <path fill="url(#coat)" d="M151 290Q123 331 127 382L139 429L145 422L157 446Q183 421 202 402Q210 354 172 293Z"/>
+    <path fill="#637933" stroke="none" d="M139 341Q151 389 187 373Q197 351 174 314L200 343L200 401L157 443L141 415Z"/>
+    <path fill="url(#coat)" d="M164 301Q197 310 223 373Q240 410 276 428Q259 431 236 421L245 435Q197 430 185 383Q177 347 155 330Z"/>
+    <path fill="url(#coat)" d="M150 304Q127 315 112 361C100 397 72 413 74 441Q94 431 113 408L110 417Q126 407 134 375Q140 347 153 319Z"/>
+    <path fill="#647831" d="M138 295L143 331Q185 314 192 298L186 290Z"/>
+    <path fill="none" stroke="#d2cd57" stroke-width="3" d="M147 324Q173 312 185 300"/>
+    <path fill="none" stroke-width="2.5" d="M140 336L149 388M193 367Q203 400 225 412M122 370Q113 393 99 405"/>
+    <path fill="#a8bf4a" d="M91 367Q70 384 74 441Q94 429 91 367Z"/>
+    <path fill="#f3bf4c" stroke-width="2.5" d="M139 341Q150 337 158 340Q165 348 153 349L139 349Q134 346 139 341ZM141 358Q152 355 158 357Q165 363 156 366L141 365Q135 364 141 358Z"/>
+    <!-- Fingers wrap around the clover stalk. -->
+    <path fill="url(#fur)" stroke-width="3.2" d="M121 350Q124 337 112 334Q111 325 104 326L89 327Q80 330 88 336Q78 341 87 344Q79 350 88 352Q83 360 100 358Q108 362 114 356Z"/>
+    <path fill="none" stroke-width="2.4" d="M88 336L99 335M87 344L97 343M88 352L95 351M112 334Q111 341 106 342Q101 345 107 351L114 346"/>
+    <path fill="#71903b" stroke-width="2.5" d="M110 358L119 346L126 352L116 368Z"/>
+    <!-- Swept cap, ears and fine whiskers. -->
+    <path fill="#dfad72" d="M127 250C104 241 78 231 63 237Q79 257 118 264Z"/>
+    <path fill="url(#fur)" d="M103 265C108 219 169 188 203 216Q216 230 239 222Q238 244 211 271Q194 292 160 296L149 306L146 297Q114 292 103 265Z"/>
+    <path fill="url(#plume)" d="M100 284Q64 196 132 166C110 207 182 198 201 215C156 213 135 252 100 284Z"/>
+    <path stroke="none" fill="#802e25" d="M99 280Q79 223 109 193Q102 219 142 237Z"/>
+    <path fill="none" stroke="#ffba58" stroke-width="3" d="M125 185Q124 201 152 206M160 207L168 209"/>
+    <path fill="#92653e" d="M104 264Q122 241 146 236L130 256L144 254L126 281Z"/>
+    <path fill="url(#fur)" d="M138 263C126 249 86 244 46 251Q85 285 139 282"/>
+    <path fill="#d4835c" stroke="none" d="M72 256Q104 250 129 271Q100 266 72 256"/>
+    <path fill="none" stroke-width="2.3" d="M88 255Q111 256 128 270M120 262L114 264"/>
+    <ellipse cx="178" cy="257" rx="17" ry="8" transform="rotate(-27 178 257)" fill="#ed9767" stroke="none"/>
+    <ellipse cx="186" cy="237" rx="13" ry="10.5" transform="rotate(-39 186 237)" fill="#291b17" stroke-width="2.4"/>
+    <circle cx="191" cy="234" r="4.3" fill="#ffffe9" stroke="none"/>
+    <path fill="#513125" d="M228 225L239 222L235 232Q229 231 228 225Z"/>
+    <path fill="none" stroke-width="2.2" d="M209 251Q219 255 227 244M213 248L239 242M211 259L235 265M159 217L165 214"/>
+  </g>
+</svg>

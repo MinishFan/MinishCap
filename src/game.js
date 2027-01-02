@@ -309,7 +309,7 @@ companion=original.ezlo;
 equip();
 function equip(){
  const bottle=showBottleSwing(original,action?.kind==='bottle'?action:null);
- const hands=bottle||fortRoute.digging||windCombat.aiming||windCap.active||sanctuary.placing||flames.casting||portalFilm.state||gust.active||rolling||heldStone||roadItems.holding||/^(ocarina_|ladder_|float|carry|throw|idle_carry|push|item_get|ev_sleep|ev_wakeup|ev_outbed)/.test(hero.animation.name);
+ const hands=bottle||darkEnding.filming||fortRoute.digging||windCombat.aiming||windCap.active||sanctuary.placing||flames.casting||portalFilm.state||gust.active||rolling||heldStone||roadItems.holding||/^(ocarina_|ladder_|float|carry|throw|idle_carry|push|item_get|ev_sleep|ev_wakeup|ev_outbed)/.test(hero.animation.name);
  // In the field Ezlo speaks from the ground. During the wish he leaves
  // to become the sage. The earlier rescue in the woods keeps Link's cap.
  const bare=cap ? !companion.visible&&hero.visible : !!capGround&&room==='castleNorth';
@@ -1149,8 +1149,11 @@ function simulate(dt,present){
  look.x=clampView(look.x,W,camera.right/camera.zoom);
  look.z=clampView(look.z,H,viewHalfDepth());
  focus.lerp(look,1-Math.exp(-7*cameraDt));
- camera.position.copy(focus).add(viewOffset);camera.lookAt(focus);camera.updateMatrixWorld();
+ camera.position.copy(viewOffset);
+ if(aim?.orbit)camera.position.applyAxisAngle(camera.up,aim.orbit);
+ camera.position.add(focus);camera.lookAt(focus);camera.updateMatrixWorld();
  daylight.follow(focus);
+ if(darkEnding.filming)darkEnding.visuals();
  $('flash').style.opacity=flash*2;prompts(present)
 }
 // Sample controls once per display frame. Run accelerated play in whole

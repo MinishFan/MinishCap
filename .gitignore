@@ -35,6 +35,9 @@
 !/src/social-preview.jpg
 !/src/favicon.svg
 !/src/intro-glass.svg
+!/src/credits/
+/src/credits/*
+!/src/credits/*.svg
 !/src/favicon.png
 !/src/apple-touch-icon.png
 !/src/manifest.webmanifest

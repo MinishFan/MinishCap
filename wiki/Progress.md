@@ -2,6 +2,10 @@
 
 > These notes cover the original development workspace. Test tools, builds and visual references under `proof/` are local only. See the [current setup](../README.md#run-locally) and [wiki](README.md) for a fresh clone.
 
+## The Wish and illustrated credits
+
+Compared the [ending](Ending.md#the-wish-and-farewell) with the video and the supplied USA scripts. Corrected Link’s starting position, both cap sequences, Zelda’s prayer, the castle staff’s reactions and Ezlo’s departure. Replaced the text roll with nine pictures. The local browser checks covered both save choices, chapter replay, a skip, continuing and reloading beside the bed with Ezlo and the Boomerang. A separate ×5 recording from chapter 160 reached the same bedroom with its finish time preserved.
+
 ## Linting and regression checks
 
 The [local and pull request checks](Development.md#lint-coverage) passed on a clean local install. After the JavaScript and CSS cleanup, the full ×5 replay matched all 2,395 checkpoints across 370 rooms, 1,500 dialogue pages and 25 credit cards. It returned to the bedroom at `00:36:05.04` with no position differences. The local report is `proof/src/lint-replay-audit.json`.

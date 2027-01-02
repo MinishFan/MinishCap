@@ -109,6 +109,7 @@ function expression(a,f){
   if(n==='exciting'){eye=6;mouth=a.speaking&&a.voice>.22?2:0}
   if(n==='surprise_lp'){eye=10;mouth=14}
   if(n==='tremble'){eye=f<6?11:5;mouth=5}
+  if(a.prayer>.4){eye=1;mouth=0}
  }
  if(a.key==='CastleMinister'&&n.startsWith('surprise')){
   eye=5;mouth=5
@@ -413,6 +414,21 @@ function deferTownRig(o,a){
   T.Skeleton.prototype.update.call(this)
  }
 }
+// Local rotations on Zelda's EOW rig. Bring the palms together just below
+// her chin, then bow. The native wait clip still drives her breath and dress.
+const wishPose={
+ arm_L_a:[-.59467,.11685,-.67063,.42774],arm_R_a:[-.59436,.11429,-.67512,.42176],
+ arm_L_b:[.03063,.16058,-.31268,.93568],arm_R_b:[.03932,.15789,-.30437,.93855],
+ hand_L:[.48013,-.4365,-.24486,.72041],hand_R:[.47772,-.43464,-.2445,.72325],
+ head:[.01162,.00254,-.04083,.9991]
+};
+function zeldaPrayer(a){
+ a.wishJoints??=a.bones.filter(b=>Object.hasOwn(wishPose,b.name));
+ for(const b of a.wishJoints){
+  const weight=b.name==='head'?T.MathUtils.smoothstep(a.prayer,.32,1):T.MathUtils.smoothstep(a.prayer,0,.8);
+  b.quaternion.slerp(tempQuat.fromArray(wishPose[b.name]).normalize(),weight)
+ }
+}
 function advanceActor(o,dt,speaker){
  const a=o.animation;
  if(!a||a.frozen||!o.visible)return;
@@ -456,7 +472,16 @@ function advanceActor(o,dt,speaker){
   a.clip.loop&&!a.once?a.frame%end:Math.min(a.frame,end);
  const blend=a.fade>0?Math.min(1,dt/a.fade):1;
  a.fade=Math.max(0,a.fade-dt);
+ if(a.key==='Zelda')a.prayer=T.MathUtils.clamp((a.prayer||0)+dt*(o.userData.praying?2.5:-4),0,1);
  sampleBones(a,a.frame,blend);
+ if(o===hero&&action?.adjustCap){
+  // Keep the nod and leg motion. Blend just the arms back up toward
+  // the brim three times, using the native overhead hold.
+  const t=action.elapsed/action.duration;
+  const hold=a.clips.item_get_lp;decodeMotion(hold);
+  a.capArms??=a.bones.slice(0,a.bones.findIndex(b=>b.name==='head'));
+  sampleJoints(a.capArms,hold,0,.94*sin(3*pi*t)**2,5)
+ }
  // In Playerlink, waist and both legs are the final subtree. Keep each
  // tool's upper-body clip and advance the legs by actual travel distance.
  if(o===hero&&a.name.startsWith('ladder_'))o.rotation.y=pi;
@@ -470,6 +495,7 @@ function advanceActor(o,dt,speaker){
  }
  if(o!==hero&&typeof townCastMotion!=='undefined')townCastMotion.pose(o,a,dt,speed,speaker);
  if(o!==hero&&typeof storyCastMotion==='function')storyCastMotion(o,dt,speaker);
+ if(a.prayer)zeldaPrayer(a);
  a.cloth?.step(dt,pos.x,pos.z,o.rotation.y);
  if(o.attackPose)earlyEnemyMotion.pose(o,a,dt)
 }

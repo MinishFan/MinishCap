@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" stroke="#362017" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="hair" x2=".95" y2=".3">
+   <stop stop-color="#fff5b4"/><stop offset=".47" stop-color="#edc857"/><stop offset="1" stop-color="#bf8632"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".3" y2="1">
+   <stop stop-color="#ffefa6"/><stop offset=".43" stop-color="#eab65a"/><stop offset=".6" stop-color="#fff09c"/><stop offset="1" stop-color="#b97030"/>
+  </linearGradient>
+  <linearGradient id="dress" x2=".7" y2="1">
+   <stop stop-color="#fff6e8"/><stop offset=".74" stop-color="#efbfc2"/><stop offset="1" stop-color="#ca8895"/>
+  </linearGradient>
+  <linearGradient id="silk" x2=".85" y2=".5">
+   <stop stop-color="#d45668"/><stop offset=".4" stop-color="#ee7b83"/><stop offset="1" stop-color="#ac394d"/>
+  </linearGradient>
+  <linearGradient id="velvet" x2=".4" y2="1">
+   <stop stop-color="#743d5b"/><stop offset=".6" stop-color="#986598"/><stop offset="1" stop-color="#633756"/>
+  </linearGradient>
+  <linearGradient id="wood" x2=".65" y2=".8">
+   <stop stop-color="#dc9766"/><stop offset="1" stop-color="#8f442b"/>
+  </linearGradient>
+  <radialGradient id="skin" cx=".35" cy=".72" r=".7">
+   <stop stop-color="#fff4e3"/><stop offset=".75" stop-color="#ffdfc5"/><stop offset="1" stop-color="#e5ae88"/>
+  </radialGradient>
+  <g id="ruby" stroke-width="2.4">
+   <path fill="url(#gold)" d="M-14-6 0-17 14-6 11 7 0 17-11 7Z"/>
+   <path fill="#992249" d="M-9-5 0-12 9-5 7 4 0 11-7 4Z" stroke-width="1.5"/>
+   <path fill="#f46289" stroke="none" d="M-7-5 0-10 6-5 3 2-1 4-6 1Z"/>
+   <ellipse fill="#fff3db" stroke="none" cx="-3" cy="-4" rx="2.6" ry="3"/>
+  </g>
+  <g id="bird" fill="currentColor" stroke="none">
+   <path d="M-1 2-3-3-7-4-10-10-6-9-4-7-3-15 0-18 3-15 4-7 6-9 10-10 7-4 3-3 1 2 6 6 3 11 0 15-3 11-6 6Z"/>
+   <path id="wing" d="M4 1 10-2 14-13 22-16 21-10 17-8 22-8 20-3 16-2 20 0 16 4 12 3 14 7 10 6Z"/>
+   <use href="#wing" transform="scale(-1 1)"/>
+   <path d="M0 19 3 23 0 27-3 23Z"/>
+  </g>
+  <g id="eye">
+   <path fill="#fff9ee" stroke="none" d="M-15-6Q-2-22 13-7C14 6 9 13-2 12Q-15 11-15-6"/>
+   <ellipse rx="9.5" ry="13.8" cx="-3" cy="-.6" fill="#341c20" stroke-width="2"/>
+   <path d="M-10 5Q-4 11 4 4Q0 15-8 10Z" fill="#985337" stroke="none"/>
+   <ellipse cx="-7" cy="-7" rx="3.7" ry="4.4" fill="ivory" stroke="none"/>
+   <circle cx="2" cy="1" r="1.7" fill="#fff0d3" stroke="none"/>
+   <path fill="#28141b" stroke="none" d="M-19-3Q-7-26 13-14L17-17 15-12 21-13 16-8Q16-2 13 1C10-14-4-17-19-3"/>
+  </g>
+ </defs>
+ <ellipse cx="153" cy="449" rx="111" ry="9" stroke="none" fill="#794129" opacity=".19"/>
+ <!-- Waist-length hair and far sleeve -->
+ <path fill="url(#hair)" d="M119 170 94 157Q106 161 108 156C72 57 164 35 211 67Q236 81 232 130L246 119 232 146C239 210 305 300 237 366L239 331 224 348 220 296 140 256 120 316Q97 304 91 266L89 292C68 261 88 209 96 175L93 152Z"/>
+ <path stroke="none" fill="#935620" opacity=".62" d="M220 107C207 209 290 262 239 353L234 306 190 288 121 300C99 282 145 236 99 180L131 164 190 125Z"/>
+ <path stroke="none" fill="#fff5b7" d="M106 181Q72 248 110 292Q95 265 110 223L102 236Z"/>
+ <path stroke="#885323" fill="none" stroke-width="2" d="M116 191Q135 224 111 275M221 155Q231 193 242 219"/>
+ <path fill="url(#dress)" d="M189 218Q189 177 206 189L225 210 218 222Z"/>
+ <!-- Full skirt, pleats and embroidered tabard -->
+ <path fill="url(#dress)" d="M153 286Q112 390 45 434L93 432 83 443 127 447 124 453Q197 464 240 446C216 403 230 345 224 313Z"/>
+ <path stroke="none" fill="#a95f7d" opacity=".62" d="M157 308 180 323 166 410 141 433 146 417 116 444 119 412 95 429 56 432Q88 418 115 391L108 405 129 394 132 416 150 390 149 403 166 390ZM209 435 226 426 223 392 236 445 216 451Z"/>
+ <path fill="#fff4de" opacity=".72" stroke="none" d="M160 319Q147 377 136 391L138 377 116 397ZM110 402 85 423 101 417ZM137 446 166 417 153 446Z"/>
+ <path stroke-width="2.1" fill="none" d="M93 432 119 405M127 447 144 428M230 448 220 411"/>
+ <path fill="url(#velvet)" d="M185 311 225 311 220 416 194 448 168 424Z"/>
+ <path fill="none" stroke="#edb788" stroke-width="1.7" d="M188 320 173 422 194 442 216 414 221 321"/>
+ <use href="#bird" transform="translate(201 346) rotate(5) scale(.75)" color="#ffe4cf"/>
+ <use href="#bird" transform="translate(195 414) rotate(3) scale(.78)" color="#ebc4d2"/>
+ <path fill="url(#gold)" d="M198 366 204 378H191ZM191 378 197 390H184ZM204 378 210 390H197Z" stroke-width="1.5"/>
+ <path d="M183 395H212" stroke-width="1.3" stroke="#ffe0ab"/>
+ <!-- Bodice and belt -->
+ <path fill="url(#silk)" d="M149 213 172 193 198 195Q228 204 216 249L224 299 161 295Q160 269 145 242Z"/>
+ <path fill="#a32f4a" stroke="none" d="M152 221 203 227 215 214 205 285 190 284 198 242 164 249 151 242Z"/>
+ <path fill="url(#gold)" d="M153 214 180 218 211 207 215 220 180 240 150 232Z"/>
+ <path fill="url(#gold)" d="M151 279 228 297 225 326Q187 323 145 306Z"/>
+ <path fill="none" stroke-width="2.5" d="M169 284 164 312M187 288 182 317"/>
+ <circle cx="208" cy="310" r="16" fill="url(#gold)"/>
+ <circle cx="208" cy="310" r="9" fill="#a66c36" stroke-width="2"/>
+ <path fill="#ffe895" d="M202 309 209 303 214 311 207 317Z" stroke-width="1.5"/>
+ <!-- Glove and puffed sleeve -->
+ <path fill="url(#skin)" d="M131 207 128 257 145 260 155 211Z"/>
+ <path fill="#fff1db" d="M126 248 146 254 128 329 117 346Q113 347 114 336L104 352Q96 355 96 345L115 320Z"/>
+ <path fill="#dab099" stroke="none" d="M128 251 143 255 126 326 120 332 135 261Z"/>
+ <path stroke-width="1.6" fill="none" d="M114 336 119 324M100 344 108 334"/>
+ <path fill="url(#dress)" d="M156 187Q143 184 135 200L117 214Q136 219 153 221Q172 197 156 187Z"/>
+ <path fill="#bc7180" stroke="none" d="M154 193 146 211 129 215 152 219 160 204Z"/>
+ <!-- Choker -->
+ <path fill="url(#skin)" d="M158 171 159 190 149 194 173 217 201 201 184 188 183 166Z"/>
+ <path fill="url(#gold)" d="M150 187Q168 198 188 187L207 208Q180 209 165 220Z"/>
+ <use href="#ruby" transform="translate(155 197) rotate(-22) scale(.68)"/>
+ <use href="#ruby" transform="translate(192 196) rotate(-16) scale(.78)"/>
+ <use href="#ruby" transform="translate(172 203) rotate(-16)"/>
+ <!-- Face, ear and earring -->
+ <path fill="url(#skin)" d="M110 109Q101 128 108 151C111 169 135 184 153 185Q195 183 203 150L206 103 177 81Z"/>
+ <path stroke="none" fill="#de976b" opacity=".55" d="M107 121 139 118 143 126 181 101 198 136 192 155Q192 166 177 177Q210 166 201 109L177 83Z"/>
+ <path fill="url(#skin)" d="M207 145 238 122Q233 153 202 159Z"/>
+ <path fill="#d88f62" d="M210 146 230 132 216 146 211 153" stroke-width="1.5"/>
+ <use href="#eye" transform="translate(123 137) scale(.74 .93)"/>
+ <use href="#eye" transform="translate(171 137) rotate(-4)"/>
+ <path stroke-width="2.4" fill="none" d="M112 118Q120 113 128 117M154 116Q168 107 178 113M138 151 135 153 138 154M139 164Q145 166 151 162"/>
+ <path fill="#da8053" stroke="none" opacity=".35" d="M160 153q12-6 23 0-13 8-23 0M111 151q5-3 12 3-8 3-12-3"/>
+ <!-- Forelocks and diadem -->
+ <path fill="url(#hair)" d="M107 129 99 116 94 161 113 167 105 193Q102 165 86 177L95 137C72 65 134 44 179 56Q245 62 224 134L208 148 219 166 198 191Q209 166 188 171C204 152 201 120 178 91Q156 115 133 119L139 108Q111 109 107 129Z"/>
+ <path fill="#fff5b3" stroke="none" d="M103 88Q126 46 184 62Q157 62 132 79L142 66ZM95 123 99 159 91 154ZM187 93Q206 106 207 133L210 121 205 102Z"/>
+ <path stroke="#986125" stroke-width="1.9" fill="none" d="M195 78Q225 92 214 125M105 102Q115 73 145 66M142 112Q155 104 163 94"/>
+ <circle cx="211" cy="153" r="6" fill="url(#gold)" stroke-width="2.5"/>
+ <circle cx="209" cy="151" r="1.8" fill="#fff5c8" stroke="none"/>
+ <path fill="url(#gold)" d="M99 117 111 82 133 75 140 83 158 78 177 65 202 79 218 112 202 115 178 82 144 112 125 94Z"/>
+ <path stroke-width="1.9" fill="none" d="M107 103 125 86 145 103 173 77M184 77 196 85 204 103"/>
+ <path fill="#fff0ce" d="M102 120Q79 110 82 88L92 98Q87 81 96 67Q99 89 112 95ZM205 113 199 92Q220 84 219 63Q233 83 222 100L238 85Q237 111 205 113Z"/>
+ <path fill="none" stroke-width="1.8" d="M101 107 92 98M209 106 222 100"/>
+ <use href="#ruby" transform="translate(145 85) rotate(-6) scale(1.13)"/>
+ <!-- Carved shield -->
+ <g transform="translate(224 192) skewY(-6) skewX(-10)">
+  <path fill="#8e5637" d="M8 16 99 2Q107 3 108 12L108 69Q103 107 55 142L35 128Z"/>
+  <path fill="#edc793" d="M1 22Q1 13 10 10Q50-3 92 0Q102 1 102 11L99 59C97 103 72 120 52 140Q-1 112 0 75Z"/>
+  <path fill="url(#wood)" stroke-width="2.3" d="M9 22Q54 6 93 9L90 62Q89 98 52 128Q8 102 9 76Z"/>
+  <g fill="none" stroke="#74412d" stroke-width="1.8" opacity=".65">
+   <path d="M32 17V104M68 13V112M80 17 77 43M16 73 18 42M56 12 55 33M43 101 46 115"/>
+  </g>
+  <g fill="none" stroke="#ffdaa3" stroke-width="3">
+   <path id="scroll" d="M42 43C43 29 16 44 20 28C23 18 38 24 31 30M29 38C15 52 37 48 30 63Q23 70 21 62Q21 57 26 58"/>
+   <use href="#scroll" transform="translate(101 -6) scale(-1 1)"/>
+  </g>
+  <path fill="#ffe094" stroke-width="2.3" d="M50 41 57 53H43ZM43 53 50 65H36ZM57 53 64 65H50Z"/>
+  <use href="#bird" transform="translate(50 87) scale(1.37 1.15)" color="#ffdfae"/>
+  <path d="M9 16Q58 1 95 5" stroke="#fff1c8" stroke-width="2" fill="none"/>
+  <g fill="url(#gold)" stroke-width="1.3">
+   <circle cx="52" cy="133" r="2.6"/><circle cx="5" cy="24" r="2.4"/><circle cx="97" cy="10" r="2.4"/>
+  </g>
+ </g>
+</svg>

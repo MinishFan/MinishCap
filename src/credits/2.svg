@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480">
+  <defs>
+    <linearGradient id="felt" x2=".85" y2=".6">
+      <stop stop-color="#d3d568"/>
+      <stop offset=".44" stop-color="#98aa48"/>
+      <stop offset="1" stop-color="#657735"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#606b32"/>
+      <stop offset="1" stop-color="#384528"/>
+    </linearGradient>
+    <linearGradient id="bill" x2=".45" y2=".85">
+      <stop stop-color="#fff5a2"/>
+      <stop offset=".5" stop-color="#f8cb59"/>
+      <stop offset="1" stop-color="#cf7f30"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#73432b" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#a35c2c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="198" cy="441" rx="131" ry="20" fill="url(#shadow)"/>
+  <g stroke="#362017" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The bonnet curls back from the crown to its hollow, turned-up brim. -->
+    <path fill="url(#felt)" d="M197 128C265 111 328 171 325 255Q324 316 271 381C303 391 284 422 253 435Q204 455 166 422Q64 379 46 295C39 258 52 251 78 257C144 271 215 244 242 204Q267 164 208 160Z"/>
+    <path stroke="none" fill="url(#shade)" d="M205 132Q253 126 279 179C303 232 268 279 216 300C178 315 146 341 160 399Q153 352 131 318Q101 280 60 270C112 319 102 373 167 419Q205 451 252 432C279 421 299 395 269 382Q321 318 323 256C326 169 256 117 205 132"/>
+    <path stroke="none" fill="#d2d869" d="M70 258Q124 271 192 245C162 269 128 270 105 273Q87 263 70 258M228 225Q278 185 247 151Q272 168 265 202Q263 196 259 192Q252 212 228 225"/>
+    <path fill="none" stroke-width="2.4" d="M273 380Q265 390 265 402M299 189Q306 200 306 210M312 216L313 224M271 410Q265 420 252 423"/>
+    <path fill="#8b9b45" d="M48 269C73 240 129 295 147 352C158 386 158 407 171 425Q96 402 58 327Q39 288 48 269Z"/>
+    <path fill="#343322" stroke-width="3" d="M56 280C65 266 106 293 128 340C140 365 146 398 157 415C88 380 47 298 56 280Z"/>
+    <path fill="#50572d" stroke="none" d="M68 287Q89 293 112 327L103 322Q122 341 134 385Q86 342 68 287"/>
+    <path fill="none" stroke="#e8dd78" stroke-width="2.7" d="M52 270Q68 256 98 281M106 287L111 292"/>
+    <!-- Curled tuft, head, and the hooded eye. -->
+    <path fill="url(#felt)" d="M198 124Q218 109 211 84C181 79 183 49 201 31C227 4 269 30 256 67C250 84 225 96 218 123Z"/>
+    <path stroke="none" fill="#526130" d="M211 83Q238 90 231 62Q227 50 215 59Q233 39 252 54C258 75 225 91 215 118L204 120Q218 105 211 83"/>
+    <path fill="none" stroke-width="3" d="M210 84C236 91 241 55 223 55Q216 55 214 61"/>
+    <path stroke="none" fill="#e2db77" d="M197 58C197 34 225 20 240 40Q227 32 218 40L220 34Q206 38 197 58"/>
+    <path fill="url(#felt)" d="M153 153C140 128 166 97 195 104Q219 107 234 124L223 124Q239 137 228 161C218 181 174 179 158 161Z"/>
+    <path fill="#505d2d" stroke="none" d="M162 158Q182 119 212 116L206 123Q222 119 231 134L223 133Q234 142 224 160Q201 181 162 158"/>
+    <path fill="#fff5d4" d="M170 162Q191 128 225 136C239 168 199 186 170 162Z"/>
+    <path fill="#271c16" stroke="none" d="M189 143Q201 131 221 136C229 167 184 169 189 143"/>
+    <ellipse cx="209" cy="144" rx="4" ry="3" fill="#fffbe7" stroke="none"/>
+    <path fill="none" stroke-width="5" d="M172 158Q194 125 228 135"/>
+    <path fill="none" stroke-width="2" d="M173 138Q190 117 210 119M164 140L166 132"/>
+    <path fill="#e5dd7e" stroke="none" d="M157 135Q161 107 193 110L184 115L193 114Q172 120 157 135"/>
+    <!-- The two halves of the bill open independently. -->
+    <path fill="url(#bill)" d="M157 148Q175 148 179 166Q155 234 75 247Q101 216 126 189Z"/>
+    <path stroke-width="2.6" fill="#a45728" d="M76 246C87 207 126 173 167 158C141 193 111 228 76 246Z"/>
+    <path stroke="none" fill="#f3a347" d="M84 237Q93 216 127 183Q117 210 84 237"/>
+    <path stroke="none" fill="#fff1a0" d="M99 236Q136 219 153 189Q141 224 99 236"/>
+    <path fill="url(#bill)" d="M172 158Q151 179 116 193Q65 215 18 215Q52 163 144 145Q163 141 172 158Z"/>
+    <path stroke="none" fill="#fff1a5" d="M35 204Q68 163 141 151L116 163L122 157Q68 184 35 204"/>
+    <path stroke="none" fill="#ac6126" d="M32 212Q116 197 165 156Q134 198 32 212"/>
+    <path fill="none" stroke-width="2.5" d="M132 160Q142 154 148 157M148 168L154 165"/>
+  </g>
+</svg>
