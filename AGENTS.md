@@ -251,6 +251,8 @@ Seat the Oracle rentals on their stone foundations, including the raised west te
 
 Keep the school and inn arches above the open door tiles in Hyrule Town. Leave the narrow lane beside the northeast classroom visible for Minish Link, with stonework on the blocked half. Preserve both classroom cracks, the normal-size barriers and the walk behind the school.
 
+In both Hyrule Town layouts, seat the silver bell arch on tapered stone piers over the north steps. Keep the winged crest and bronze bell on both visits, with bows, stars and lanterns only during the festival. Check the center of the steps after the raffle and the Cape jump for the Piece of Heart on return.
+
 On the third hit against outdoor Cuccos, send a swarm diving at Link from every direction. Keep it pursuing him across outdoor transfers and reloads until he takes shelter in a house or dies. Count each attack once and keep the escape doors usable.
 
 Round the borders around Wind Crest spirals and the outer rims of teleport pads. Fit the markings to the ground and keep the original transfer points, walking heights and collision masks.

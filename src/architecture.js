@@ -1,7 +1,6 @@
 'use strict';
 // Visual instances only. Coordinates are local 16 px tile boundaries. Keep
 // collisions, room exits, script anchors and delayed entities in ROM space.
-let stairGateGeometry;
 const townDoorways=new WeakMap(),townWing=new WeakMap();
 const townReliefs=new WeakMap();
 // Keep the native Kanalet albedos, normal and occlusion maps. The field
@@ -349,28 +348,7 @@ function buildArchitecture(id){
    if(!festival)townSign(upper,'TownLedger',0,1.84,.56,0,.77);
    townSign(house('Library',shift+3.5,11.06,4.94,2.05,2.79),'TownLedger',0,2.38,.68,0,.92);
    house('BedRoom',shift+25.5,20,4.94,3.94,2.93);
-   // Gatehouse's lane sits 0.75 units to the right of its source pivot.
-   // Remove only the two strips of level bridge decking and the narrow
-   // lips beneath them. The steps sit on a slope below those strips.
-   const gate=fit('Gatehouse',shift+11.97,21.28,10.6,4.8,5.25,-1.82);
-   for(const m of gate.children){
-     if(m.name.endsWith('Kanaletto_06'))m.visible=false;
-     if(!m.name.endsWith('Kanaletto_07'))continue;
-     const original=m.geometry;
-     if(!stairGateGeometry){
-       const g=original.clone(),p=g.attributes.position,idx=g.index.array,tris=[];
-       for(let i=0;i<idx.length;i+=3){
-         const tri=[idx[i],idx[i+1],idx[i+2]];
-         if(tri.every(n=>p.getY(n)<3.05&&p.getX(n)>-1.52&&p.getX(n)<3.02))continue;
-         tris.push(...tri)
-       }
-       g.setIndex(tris);stairGateGeometry=g
-     }
-     m.geometry=stairGateGeometry
-   }
-   wall(shift+8.1,22.58,2.55,1.6,1.75);
-   wall(shift+16.9,22.58,2.55,1.6,1.75,true);
-   for(const x of [9.5,15.5])turret(x+shift,21.9,1.84,4.1);
+   townBelfry.build(shift+12.5,festival);
    townBridge.art();
    if(festival){
      fit('TownFountain',3,25.6,...streetBasin).getObjectByName(fountainWater).visible=false;

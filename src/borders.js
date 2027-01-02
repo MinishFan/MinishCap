@@ -258,9 +258,9 @@ const outdoorBorders=(()=>{
     if(!(c>=16&&c<=19||t===427&&m<180||cliff(t)||t===965||t===973||t===1009||t===1010||moatCorner||
      t===135&&c===41&&room==='north'))continue
    }
-   // Keep the Eastern Hills stairs and ranch approach open before the
-   // shrine. The remaining early maps still block collision 41.
-   if(c===41&&!['center','east','ranch'].includes(id)&&typeof stage!=='undefined'&&stage<28){
+   // Leave the festival bell stairs, Eastern Hills stairs and ranch
+   // approach open. The remaining early maps still block collision 41.
+   if(c===41&&!['center','east','ranch','town'].includes(id)&&typeof stage!=='undefined'&&stage<28){
     for(const dir of [-1,1])if(groundCodes[i+dir*W]!==41){
      const edge=z+dir*.39;
      for(const dx of [-.38,.38])put('WoodFenceSingle',x+dx,edge,.17,-.05,0,.66);

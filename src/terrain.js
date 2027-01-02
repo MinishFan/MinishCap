@@ -212,10 +212,12 @@ function valid(x,z,bridgeLayer=townBridge.current(),throughGrass=false,enterDeep
    if(landTypes[i]===57||landTypes[i]===58)return c===48||c===34
   }
   if(throughGrass&&c===29&&bootsCanCut(i))return true;
-  if(c>=16){
-   const code=(tiny?cartridge.tinyLookup:cartridge.playerLookup)[c-16]??15;
-   return !(cartridge.playerMasks[code][v]&(0x8000>>u))
-  }
+ }
+ // The festival bell stairs use the same player mask as the return visit.
+ // The early object mask blocks their centre. The raffle gate is scripted.
+ if(c>=16&&(stage>=28||room==='town'&&c===41&&landTypes[i]===135)){
+  const code=(tiny?cartridge.tinyLookup:cartridge.playerLookup)[c-16]??15;
+  return !(cartridge.playerMasks[code][v]&(0x8000>>u))
  }
  if(!c)return true;
  if(c<16)return !(c&(8>>((u>>3)+2*(v>>3))));

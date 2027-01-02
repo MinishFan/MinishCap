@@ -179,6 +179,7 @@ function buildNature(id){
     put('LACanopy',x+.5,z+.5,1.97,-.08,rot,1.18);
     flower(x+.54,z+.43,1.04,i,1.09)
    }else if(planters.has(m)&&kind===112){
+    if(id==='town'&&m===1709&&townBelfry.lamp(x,z))continue;
     put('ObjHousePot',x,z,.72,-.03,rot,.63);
     put('LAGrassSingle',x,z,.9,.42,rot,.38);
     flower(x,z,.92,i,.736)

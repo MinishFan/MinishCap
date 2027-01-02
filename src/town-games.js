@@ -405,14 +405,7 @@ const townGames=(()=>{
   carpet();
   beedle();
   const base=groundHeight(31.5,20);
-  // LA ItemSeaLilysBell, also used in the Dark Hyrule Castle tower.
-  // Carry the bell on the two tower caps, leaving the street open below.
-  for(const side of [-1,1]){
-   const span=shrineModel('StoneWall',active,31.5+1.24*side,20,2.7,.42,.71,base+3.75,0,0x96a7bf);
-   span.rotation.z=-side*.22
-  }
-  shrineModel('StonePillar',active,31.5,20,.61,.65,.82,base+3.89,0,0xffd284);
-  bell={actor:asset('DarkBell',active,31.5,20,1.15,base+2.87),base,frame:0};
+  bell={actor:townBelfry.hang(31.5,base),base,frame:0};
   const level=townRoute.progress();
   function resident(e,key,name,height,action){
    if(!(e.flags&(1<<level))||people.some(p=>p.userData.rom===e.addr))return;

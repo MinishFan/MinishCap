@@ -619,6 +619,50 @@ test('Tingle and his siblings animate at their USA positions and share one troph
   assert.deepEqual(interact(), ['63:46']);
 });
 
+test('The festival bell stairs open down the centre after the raffle', () => {
+  const approach = stage => {
+    const goal = stage === 12
+      ? {label: 'Leave town to the north', auto: true, x: 12.5, z: 14 / 16, r: 1.55}
+      : {label: 'Talk to Zelda', auto: false};
+    game.startChapter({room: 'town', stage, x: 200, y: 432, hp: 3, goal, dungeon: {},
+      escort: stage === 12 ? {x: 200, y: 455, heading: Math.PI} : undefined});
+    game.onkeydown({key: 'w', preventDefault() {}});
+    step(100);
+    game.onkeyup({key: 'w'});
+    return run('hero.position.z');
+  };
+  assert.ok(Math.abs(approach(11) - 26.2) < .001);
+  assert.ok(approach(12) < 19);
+  const valid = run('valid');
+  for (const layer of [1, 2]) for (const z of [21.5, 22.5, 23.5]) {
+    for (const x of [11.75, 12.5, 13.25]) assert.ok(valid(x, z, layer));
+    for (const x of [11.25, 13.75]) assert.ok(!valid(x, z, layer));
+  }
+});
+
+test('The return-town bell swings from a fixed mount and drops one Piece of Heart', () => {
+  enter('returnTown', 504, 320);
+  const pivot = run("active.getObjectByName('DarkBell').parent");
+  const anchor = pivot.position.clone();
+  const pieces = run('dungeon.pieces');
+  assert.equal(anchor.x, 31.5);
+  assert.equal(anchor.z, 20);
+  game.onkeydown({key: 'j', preventDefault() {}});
+  let swung = false;
+  for (let i = 0; i < 32; i++) {
+    step(1);
+    assert.ok(pivot.position.equals(anchor));
+    if (Math.abs(pivot.rotation.z) > .1) swung = true;
+  }
+  game.onkeyup({key: 'j'});
+  assert.ok(swung);
+  assert.ok(!run('dungeon.town.bellHeart'));
+  step(130);
+  assert.equal(pivot.rotation.z, 0);
+  assert.ok(run('dungeon.town.bellHeart'));
+  assert.equal(run('dungeon.pieces'), pieces + 1);
+});
+
 test('Carlov’s No. 064 displays four siblings as a single collectible', () => {
   enter('field', 952, 298);
   const {townGames, figurineModels, town, live, V} = run(
