@@ -246,7 +246,7 @@ test('An aimed Boomerang defeats the Red Wisp before it can curse Link', () => {
   assert.ok(!game.skyActors.foes.some(a => a.id === 52));
 });
 
-test('The three Oracles keep Malon’s motions, inn positions and distinct Carlov figurines', () => {
+test('The three Oracles keep Malon’s rig, inn positions and distinct Carlov figurines', () => {
   enter('h33_8', 136, 120);
   step(1);
   const {people, journeyLocks, townRoomsData, figurineModels, animationData, T} = run(
@@ -263,6 +263,9 @@ test('The three Oracles keep Malon’s motions, inn positions and distinct Carlo
     assert.equal(actor.userData.fuser, townRoomsData.rent.fusers[id].id);
     assert.equal(actor.animation.clips, animationData.NpcMarin.animations);
     assert.equal(actor.animation.faces.length, 2);
+    // The headless client skips rendering. Refresh the skinned mesh's
+    // inverse bind before measuring it alongside the unskinned props.
+    actor.updateMatrixWorld(true);
     const bounds = new T.Box3().setFromObject(actor, true);
     assert.ok(bounds.min.y >= actor.position.y - .025, name + ' stays above the floor');
     assert.ok(bounds.min.x > right, name + ' clears her neighbor');
@@ -275,6 +278,69 @@ test('The three Oracles keep Malon’s motions, inn positions and distinct Carlo
     assert.ok(outfit.isSkinnedMesh && outfit.geometry.attributes.color);
     assert.equal(figure.getObjectByName('costume').geometry, outfit.geometry);
   }
+});
+
+test('Din turns in place, Nayru plucks strings and Farore turns a page between conversations', () => {
+  enter('h33_8', 136, 88);
+  step(1);
+  const {people, advanceActor} = run('({people, advanceActor})');
+  const actors = ['Din', 'Nayru', 'Farore'].map(name => people.find(o => o.userData.name === name));
+  const anchors = actors.map(o => o.position.clone());
+  const [din, nayru, farore] = actors.map(o => o.animation.townPose);
+  const strings = nayru.oracle.prop.getObjectByName('strings');
+  const page = farore.oracle.prop.getObjectByName('page');
+  assert.equal(din.oracle.prop, null);
+  const wrist = nayru.joints.hand_R.quaternion.clone();
+  const start = din.joints.n_hara.quaternion.clone();
+  const plucked = new Set();
+  let turned = false, reading = false, resumed = false;
+  for (let frame = 0; frame < 360; frame++) {
+    for (const o of actors) advanceActor(o, 1 / 60, null);
+    if (din.joints.n_hara.quaternion.angleTo(start) > 2.9) turned = true;
+    strings.morphTargetInfluences.forEach((value, i) => {
+      if (Math.abs(value) > .001) plucked.add(i);
+    });
+    if (page.visible) reading = true;
+    else if (reading) resumed = true;
+  }
+  assert.ok(turned, 'Din completes the turning step');
+  assert.ok(plucked.size >= 3 && wrist.angleTo(nayru.joints.hand_R.quaternion) > .01);
+  assert.ok(resumed, 'the leaf crosses the book and settles');
+  actors.forEach((o, i) => assert.ok(o.position.equals(anchors[i])));
+
+  press('e');
+  assert.equal(run('dialog?.id'), '69:19');
+  step(15);
+  assert.equal(nayru.oracle.prop.visible, false);
+  assert.equal(actors[1].animation.name, 'talk');
+  assert.ok(farore.oracle.prop.visible && din.oracle.amount === 1);
+  for (let i = 0; i < 10 && run('!!dialog'); i++) press('e');
+  step(28);
+  assert.ok(nayru.oracle.prop.visible && nayru.oracle.amount === 1);
+  assert.equal(actors[1].animation.name, 'wait');
+  actors.forEach((o, i) => assert.ok(o.position.equals(anchors[i])));
+});
+
+test('Farore puts the book away for a Kinstone choice and resumes after cancellation', () => {
+  enter('h33_8', 160, 88);
+  run('dungeon.road.kinstone = true; dungeon.road.cavePieces = [112]');
+  step(1);
+  const {p, f} = run('townRent.nearby()');
+  assert.equal(p.userData.name, 'Farore');
+  assert.equal(f.offer, 27);
+  const book = p.animation.townPose.oracle.prop;
+  assert.ok(book.visible);
+  press('arrowleft');
+  for (let i = 0; i < 10 && run('dialog?.id') !== 'choice'; i++) press('e');
+  assert.equal(run('dialog?.id'), 'choice');
+  step(30);
+  assert.equal(book.visible, false);
+  run('dialog.select(1)');
+  for (let i = 0; i < 10 && run('!!dialog'); i++) press('e');
+  step(28);
+  assert.equal(run('townRent.nearby()?.p'), p);
+  assert.equal(run('townFusion.count(112)'), 1);
+  assert.ok(book.visible && p.animation.townPose.oracle.amount === 1);
 });
 
 test('Tingle and his siblings animate at their USA positions and share one trophy', t => {

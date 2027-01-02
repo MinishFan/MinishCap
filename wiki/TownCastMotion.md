@@ -26,11 +26,25 @@ The [three Oracle models](../src/oracle-models.js) use the farmer girl Malon’s
 
 The models retain Marin’s weighted hands, face and body, with reshaped ears and a separate hairstyle and outfit for each woman. Each uses three skinned meshes and three materials. The eyes and mouth keep the native expressions. The body uses vertex colors and a small texture that controls highlights on fabric, hair, gold and gems. Each actor has her own pose. The gallery shares geometry with the town actors, so changing a figurine’s pose leaves the live character alone.
 
+### Activities at the inn and at home
+
+The three women have [individual routines](../src/oracle-motion.js) at the inn and after moving in. Talk to one of them mid-action and she pauses to face Link. She stays engaged through a choice, charm handoff or Kinstone fusion, even when the dialogue box gives way to the two halves. The others carry on. The garden house welcome keeps its scripted greeting and walk to the door.
+
+| Oracle | What to watch for |
+| --- | --- |
+| [Din](../src/oracle-dance.js) | She alternates heel taps and sweeping arm gestures, then hops and turns once in an eight-count dance. The 4.8-second routine uses Marin’s idle and jump clips. After an interruption she starts with both feet planted. |
+| [Nayru](../src/oracle-harp.js) | Her left hand steadies the harp while her right hand draws a string aside and releases it. The string vibrates between fixed pins. She sways and briefly closes her eyes. The harp animation leaves the room soundtrack unchanged. |
+| [Farore](../src/oracle-reader.js) | She scans four lines, slides a hand out from under the book and sweeps a curling page over the spine. The cycle takes six seconds. |
+
+The [harp and open book](../src/oracle-props.js) use the supplied LA `ItemSurfHarp` and `ObjBookColor` meshes. The [arm solver](../src/oracle-arm.js) positions each wrist relative to its prop. The accessories belong to the actor and have no collision or interaction of their own. The dance rotates Din’s skeleton in place. The scripts still control her position and facing. Carlov’s figurines keep their display poses.
+
 ### Checks for the Oracles
 
 * At the inn (`h33_8`), Din, Nayru and Farore stand at (112, 72), (136, 72) and (160, 72) when all three are present. The [room regression test](../tests/room-regressions.test.cjs) checks those positions, visible spacing, floor clearance, solid actors, talk and fusion targets, shared motions and the three figurines.
 * Matched 47° views also cover the east house (`h34_9`, 120, 72), west house (`h34_1`, 120, 104) and postgame garden house (`h34_11`, 120, 72). Model height allows for the different hairstyles. The room scripts still set the actor positions.
-* The local `proof/src/oracle-actors-check.cjs` check used a completed save at ×5 to exercise all six rental orders. It passed 150 actor placement checks, 70 reloads, 90 conversations, three inn fusions, 18 charm checks and six garden welcomes. A separate check sampled all 900 idle, speech and walking frames across the three models. The lowest point of Nayru’s hair stayed above the floor even during her speaking gesture.
+* The activity tests in `tests/room-regressions.test.cjs` follow a full dance, string movement and a page turn. They check Nayru’s dialogue and Farore’s cancelled fusion, including the return to idle and the unused Kinstone.
+* The local `proof/src/oracle-animation-interactions.cjs` check compared 18 actor records, including positions, layers, script pointers and fusion data, with the supplied USA ROM. It also checked 55 message entries against the USA translation. A completed save at ×5 covered all six rental orders, 76 reloads, 90 conversations, the rental and butterfly fusions, six cancellations, 18 charm checks and six garden welcomes.
+* `proof/src/oracle-animation-footprints.cjs` compared collision and interaction selection at 4,752 inn positions before and during the activities. Both matched. The comparison views and animation preview are in `proof/src/oracle-activity-views/`.
 
 The editable Blender scene is in `proof/assets/BlenderModels/OracleTrio/Oracles.blend`. The local exporter `proof/src/oracle-marin.py` uses the Marin mesh and supplied LA textures. Comparison renders are in `proof/src/oracle-studio/` and `proof/src/oracle-cast-views/`. The playable build only needs the files under `src/`.
 

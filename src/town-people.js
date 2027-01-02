@@ -90,6 +90,7 @@ const townCastMotion=(()=>{
   if(!applies(o))return;
   const s=a.townPose||prepare(o,a),b=s.joints;
   s.time+=dt*60;
+  if(a.key.startsWith('Oracle')&&oracleMotion(o,a,s,dt,speed,speaker))return;
   const sibling=a.key==='TingleSibling';
   if(sibling){
    if(tingleFusion.pose(o,a,dt))return;
