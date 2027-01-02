@@ -51,6 +51,7 @@ The [nearby actions](Controls.md#interaction-prompts) follow the last input devi
 | Situation | What to use |
 | --- | --- |
 | Talk, read, open a chest, lift or throw | Use the displayed Interact binding. Shop prompts can also show the price, the item to put back or the total at checkout. |
+| [Regular bomb](Bombs.md#picking-up-and-throwing-bombs) | Use Interact to lift the nearest reachable bomb, then Interact to throw it or **Place bomb** to set it down. The Bomb button also lifts and throws. The fuse keeps burning throughout. |
 | Remote Bomb | Use Bomb (**B** on keyboard, **RT** on gamepad) to plant one. Stand beside it and use Interact to lift it, then Interact to throw or **Place bomb** to set it down. Once released, use Bomb to detonate it from anywhere in the room. You can also tap the prompts. |
 | Wooden direction sign | A sword hit removes the board, its **Read** prompt and its collision for this visit. Saving on the cleared square places Link beside the restored sign on reload. Royal Valley keeps the current maze step. |
 | Fusion partner | Use **←** on the keyboard, **D-pad left** on the controller or tap **Fuse**. The left stick remains available for walking. |
@@ -193,7 +194,8 @@ The [HUD](../src/game.js) reads the target’s action and any alternate action. 
 
 Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
 
-- The [Remote Bomb tests](../tests/room-regressions.test.cjs) cover lifting the last bomb, setting it down, queuing a throw, walking back to the landing spot, throwing it again and detonating it. A blocked half tile or a different floor prevents pickup.
+- The [bomb tests](../tests/room-regressions.test.cjs) check that lifting a regular bomb leaves its original 230-tick fuse running. In South Hyrule Field the held blast costs Link one heart. A late throw explodes in midair on the same tick. The tests also check the nearest of two bombs, repeat throws with the last Remote Bomb, and blocked half tiles and different floors for both types.
+- `regular-relift-check.cjs` checked keyboard and emulated touch in Chrome. A regular bomb exploded once on tick 230 whether carried, set down or thrown. The prompts cleared when it exploded and left the spark visible in all four directions. `interaction-prompts-test.cjs` checked remapped controls and lifting a regular bomb beside a rock.
 - `remote-relift-check.cjs` checked keyboard and emulated touch in Chrome. The bomb remained armed for another 260 ticks after the throw and exploded once with an empty bag. `interaction-prompts-test.cjs` also checked remapped keyboard and gamepad controls for **Lift bomb**, **Throw** and **Detonate**.
 - The [HUD regression test](../tests/room-regressions.test.cjs) runs with `node --run test`. In Link’s room it checks that each status display stays hidden when turned off and that switching between Normal and Easy restores the intended guidance.
 - `node proof/src/hud-options-check.cjs final` checked each switch in Chrome with a keyboard, simulated gamepad and emulated touch. A reload with **Display HUD** off preserved a mixed selection. Turning it back on restored the selected elements. Older settings with just the global switch retained their mode and speed.

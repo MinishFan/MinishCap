@@ -2,6 +2,14 @@
 
 The USA cartridge contains **37 distinct bombable wall records**. The post-shrine road has 14, the Cave of Flames has five and the Temple of Droplets has two. The other 16 are listed in the audit below. Walls on opposite sides of one passage can share a flag.
 
+## Picking up and throwing bombs
+
+Use **Bomb** to take out a lit bomb, or **Shift + B** on the keyboard or **RB + RT** on a gamepad to place one directly on the ground. Stand beside it and use **Interact** (**E** or **A**) to lift it. Walk to aim, then use **Interact** again to throw or choose **Place bomb** to put it down. You can tap the [action prompts](Controls.md#interaction-prompts) on a touchscreen.
+
+The regular bomb’s fuse lasts **230 game ticks** (about 3.8 seconds at 1×). It keeps burning in your hands and in the air. Picking it up again costs no ammunition and gives you no extra time. If another object has the Interact prompt, use the Bomb button to lift the nearest reachable regular bomb.
+
+[Remote Bombs](FuserRooms.md) use the same lift and throw controls. Once you release one, use Bomb to detonate it from anywhere in the room, even with an empty bag.
+
 ## What stays open
 
 The local archive keeps a record of cleared routes for the whole playthrough. Entering another room, reloading the browser, replaying an earlier chapter or resuming the furthest checkpoint preserves the openings. The selected chapter still supplies Link’s inventory, health and story state. A new game clears the archive.

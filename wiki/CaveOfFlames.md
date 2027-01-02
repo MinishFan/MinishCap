@@ -15,7 +15,7 @@ Choose **Inventory → Chapters → Cave of Flames** on a save that has reached 
 | Move or tap | Walk, take the stairs or guide Link through an updraft. Use Shift to run. |
 | E | Ride a cart, open a chest, push a pillar, roll a Rollobite, lift a curled one or throw it. |
 | Shift + E | Pull a pillar while stepping back, or push a small jar. |
-| B | Lift a bomb. Use B or E to throw it. Shift + B sets a bomb down. A stunned Bob-omb keeps its own fuse. |
+| B | Take out a bomb or lift a stunned Bob-omb. Use E or B to lift a planted regular bomb or throw a carried one. Shift + B sets it down. Each fuse keeps burning while Link carries it. |
 | Hold F or hold X with the Gust Jar equipped | Remove a mask, extinguish fire or draw in a small pot or curled Rollobite. Turn and release to shoot. |
 | R | Shrink or grow at a Minish portal. |
 | Space | Cut floor flames, curl a Rollobite, strike a rail switch or hit the lever on the four-hole bridge. |

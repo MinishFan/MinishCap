@@ -94,8 +94,8 @@ function step(n) {
   for (let i = 0; i < n; i++) game.tick(1 / 60);
 }
 
-function press(key) {
-  game.onkeydown({key, preventDefault() {}});
+function press(key, shiftKey = false) {
+  game.onkeydown({key, shiftKey, preventDefault() {}});
   step(1);
   game.onkeyup({key});
 }
@@ -134,6 +134,75 @@ test('HUD choices survive room updates and keep the Easy arrow independent of th
   }
 });
 
+test('A regular bomb picked up with Interact explodes in Link’s hands on tick 230', () => {
+  game.startChapter({room: 'field', x: 510, y: 152, stage: 49, dungeon: {
+    jar: true, earth: true, elderReported: true, road: {west: true, progress: 49, bag: true, bombs: 1}
+  }});
+  const {hero, roadItems, $, road} = run('({hero, roadItems, $, road:dungeon.road})');
+  hero.rotation.y = 0;
+  const health = run('hp');
+  press('b', true);
+  step(59);
+  assert.equal(road.bombs, 0);
+  assert.equal($('prompt').dataset.key, 'e');
+  assert.match($('prompt').innerHTML, /Lift bomb/);
+  assert.ok($('alternatePrompt').hidden);
+  press('e');
+  step(168);
+  assert.ok(roadItems.holding);
+  assert.equal(run('hp'), health);
+  step(1);
+  assert.ok(!roadItems.holding && !roadItems.count);
+  assert.equal(run('hp'), health - 1);
+  assert.equal(road.bombs, 0);
+  assert.ok($('prompt').hidden, 'the expired bomb leaves no action prompt');
+});
+
+test('Setting down, lifting and throwing a regular bomb keeps the original fuse in flight', () => {
+  enter('bed', 104, 92);
+  const {hero, roadItems, road} = run('({hero, roadItems, road:dungeon.road})');
+  Object.assign(road, {bag: true, bombs: 1});
+  hero.rotation.y = Math.PI / 2;
+  press('b', true);
+  const bomb = roadItems.liftTarget();
+  const start = bomb.position.clone();
+  step(149);
+  press('e');
+  step(31);
+  assert.ok(roadItems.holding);
+  press('b', true);
+  assert.ok(roadItems.liftTarget() === bomb);
+  press('e');
+  press('e'); // Queue the throw while lifting at tick 185.
+  step(44);
+  assert.ok(!roadItems.holding && roadItems.count === 1);
+  assert.ok(bomb.position.x > start.x + .5 && bomb.position.y > start.y + .5);
+  step(1);
+  assert.equal(roadItems.count, 0);
+  assert.equal(road.bombs, 0);
+  assert.equal(run("effectBursts.filter(b => b.kind === 'bomb').length"), 1);
+});
+
+test('Interact lifts the nearest regular bomb when two are in reach', () => {
+  enter('bed', 104, 92);
+  const {hero, roadItems, road} = run('({hero, roadItems, road:dungeon.road})');
+  Object.assign(road, {bag: true, bombs: 2});
+  hero.rotation.y = Math.PI / 2;
+  press('b', true);
+  const first = roadItems.liftTarget();
+  hero.rotation.y = -Math.PI / 2;
+  press('b', true);
+  press('a');
+  const closer = roadItems.liftTarget();
+  assert.ok(first && closer && first !== closer);
+  assert.ok(first.position.distanceTo(hero.position) < 1.23);
+  press('e');
+  step(33);
+  assert.ok(roadItems.holding && closer.position.y > first.position.y + 1);
+  assert.equal(roadItems.count, 2);
+  assert.equal(road.bombs, 0);
+});
+
 test('Interact lifts and throws the last Remote Bomb without spending or relighting it', () => {
   enter('bed', 104, 92);
   const {hero, roadItems, active, $, road} = run('({hero, roadItems, active, $, road:dungeon.road})');
@@ -151,10 +220,9 @@ test('Interact lifts and throws the last Remote Bomb without spending or relight
   assert.ok(bomb.position.distanceTo(start) < .001, 'lift starts where the bomb was set');
   step(33);
   assert.ok(roadItems.holding && bomb.position.y > start.y + 1);
-  game.onkeydown({key: 'b', shiftKey: true, preventDefault() {}});
-  game.onkeyup({key: 'b'});
-  step(2);
-  assert.ok(roadItems.remoteTarget() === bomb);
+  press('b', true);
+  step(1);
+  assert.ok(roadItems.liftTarget() === bomb);
   press('e');
   press('e'); // Queue the throw during the lift.
   step(40);
@@ -165,9 +233,9 @@ test('Interact lifts and throws the last Remote Bomb without spending or relight
   press('e');
   assert.ok(!roadItems.holding, 'out of reach');
   game.onkeydown({key: 'd', preventDefault() {}});
-  for (let i = 0; i < 90 && !roadItems.remoteTarget(); i++) step(1);
+  for (let i = 0; i < 90 && !roadItems.liftTarget(); i++) step(1);
   game.onkeyup({key: 'd'});
-  assert.ok(roadItems.remoteTarget() === bomb, 'landed bomb is reusable');
+  assert.ok(roadItems.liftTarget() === bomb, 'landed bomb is reusable');
   press('e');
   step(32);
   assert.ok(roadItems.holding);
@@ -179,13 +247,14 @@ test('Interact lifts and throws the last Remote Bomb without spending or relight
   assert.equal(run("effectBursts.filter(b => b.kind === 'bomb').length"), 1);
 });
 
-test('Remote Bomb pickup respects the floor and blocked half tiles', () => {
+for (const type of ['Regular', 'Remote']) test(`${type} bomb pickup respects the floor and blocked half tiles`, () => {
+  const remoteBombs = type === 'Remote';
   enter('bed', 99, 92);
-  const {hero, roadItems, homeMasks, W} = run('({hero, roadItems, homeMasks, W})');
-  run('Object.assign(dungeon.road, {bag:true, remoteBombs:true, bombs:1})');
+  const {hero, roadItems, homeMasks, W, road} = run('({hero, roadItems, homeMasks, W, road:dungeon.road})');
+  Object.assign(road, {bag: true, remoteBombs, bombs: 1});
   hero.rotation.y = Math.PI / 2;
-  press('b');
-  const bomb = roadItems.remoteTarget();
+  press('b', true);
+  const bomb = roadItems.liftTarget();
   assert.ok(bomb);
   bomb.position.y += 1;
   press('e');
@@ -196,13 +265,18 @@ test('Remote Bomb pickup respects the floor and blocked half tiles', () => {
     homeMasks[tile] |= 1; // Block only the half tile between Link and the bomb.
     press('e');
     assert.ok(!roadItems.holding);
-    assert.ok(!roadItems.remoteTarget());
+    assert.ok(!roadItems.liftTarget());
+    if (!remoteBombs) {
+      press('b');
+      assert.ok(!roadItems.holding, 'the Bomb shortcut respects the same barrier');
+    }
   } finally {
     homeMasks[tile] = mask;
   }
-  assert.ok(roadItems.remoteTarget() === bomb);
+  assert.ok(roadItems.liftTarget() === bomb);
   press('b');
-  assert.equal(roadItems.count, 0, 'the Bomb button still detonates at close range');
+  if (remoteBombs) assert.equal(roadItems.count, 0, 'the Bomb button still detonates at close range');
+  else assert.ok(roadItems.holding, 'the Bomb button still lifts a regular bomb');
 });
 
 test('Deepwood Shrine connects every playable room and leaves USA slot 0x13 isolated', () => {

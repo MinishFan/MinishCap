@@ -66,7 +66,7 @@ An ordinary heart restores one heart, capped at Link’s maximum. Only a Fairy, 
 
 Small clay jars can be pushed, lifted and thrown. They shatter on landing or on sword contact. Keep large puzzle pots available for pushing and pulling, and keep loose rocks resistant to sword strikes.
 
-Let Link lift a grounded Remote Bomb with Interact, carry it, set it down or throw it again. Keep it armed until detonation and spend ammunition only on the initial placement. Preserve remote detonation with an empty bag.
+Let Link lift a grounded regular or Remote Bomb with Interact, carry it, set it down or throw it again. Spend ammunition only when taking out a new bomb. Keep a regular bomb’s fuse running through every lift, carry and throw. Keep a Remote Bomb armed until detonation, even with an empty bag.
 
 Keep changes local between releases. Only rebuild the release or update the ChatGPT Site when I request a new release.
 

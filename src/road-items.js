@@ -62,11 +62,11 @@ const roadItems=(()=>{
   const mat=mesh.material=mesh.material.clone();
   const b={root,body,mat,light:spark(root),shade:shadow(active,p.x,p.z,.47),remote:!!r.remoteBombs,
    fuse:life,phase:'rest',vy:0,bounces:0};
+  root.kind='playerBomb';root.userData.name='Lift bomb';
+  root.userData.promptHeight=2.65;
+  root.userData.lift=()=>lift(b);
   if(b.remote){
    root.name='Remote bomb';b.light.visible=false;
-   root.kind='remoteBomb';root.userData.name='Lift bomb';
-   root.userData.promptHeight=2.65;
-   root.userData.lift=()=>lift(b);
    mat.color.setHex(0x71bfff);mat.emissive.setHex(0x061745)
   }
   b.light.position.y=diameter;
@@ -75,6 +75,7 @@ const roadItems=(()=>{
  }
  function remove(b){
   live.splice(live.indexOf(b),1);
+  if(near===b.root)near=null;
   if(!b.enemy){b.mat.dispose();b.root.removeFromParent();b.shade.removeFromParent()}
   if(carried===b){
    carried=null;
@@ -144,21 +145,29 @@ const roadItems=(()=>{
  function bombBlocked(){
   return busy()||slash||sword||!dungeon.road?.bag||!carried&&darkEnemies.cursed()
  }
- function looseBomb(b){
-  return b.phase==='rest'&&distance(b.root.position)<1.23&&abs(b.root.position.y-hero.position.y)<.56
- }
- // Interact picks up the planted bomb. The bomb button stays available
- // for detonation even when Link is standing right beside it.
- function remoteTarget(){
-  if(!live.length||!dungeon.road.remoteBombs||carried||bombBlocked()||sky.busy()||palaceMotion.fieldJump())return;
-  const b=live.find(o=>o.remote&&looseBomb(o));
-  if(!b)return;
-  // A thrown bomb can land across a narrow barrier.
-  const p=hero.position,q=b.root.position;
+ function clearReach(q){
+  const p=hero.position;
   for(const t of [.25,.5,.75]){
-   if(!valid(p.x+(q.x-p.x)*t,p.z+(q.z-p.z)*t))return
+   if(!valid(p.x+(q.x-p.x)*t,p.z+(q.z-p.z)*t))return false
   }
-  return b.root
+  return true
+ }
+ // Up to three lit bombs can be on the ground. Both pickup controls
+ // choose the closest one on this floor without reaching through a wall.
+ function looseBomb(){
+  let best,range=1.23;
+  for(const b of live){
+   if(b.phase!=='rest')continue;
+   const p=b.root.position,d=distance(p);
+   if(d>=range||abs(p.y-hero.position.y)>=.56||!b.enemy&&!clearReach(p))continue;
+   best=b;range=d
+  }
+  return best
+ }
+ function liftTarget(){
+  if(!live.length||carried||bombBlocked()||sky.busy()||palaceMotion.fieldJump())return;
+  const b=looseBomb();
+  if(b&&!b.enemy)return b.root
  }
  function bombPrompt(){
   if(carried||!live.length&&!flames.here()||bombBlocked()||movingTool||sky.busy()||palaceMotion.fieldJump())return;
@@ -170,7 +179,8 @@ const roadItems=(()=>{
     return {key:'b',label:'Detonate',target};
    return
   }
-  const target=live.find(looseBomb)?.root||(flames.here()&&flameEnemies.bombTarget()?.actor);
+  if(near?.kind==='playerBomb')return;
+  const target=looseBomb()?.root||(flames.here()&&flameEnemies.bombTarget()?.actor);
   if(target)return {key:'b',label:'Lift bomb',target}
  }
  function drop(){
@@ -192,7 +202,7 @@ const roadItems=(()=>{
    return
   }
   // A bomb on the ground can be picked back up without resetting its fuse.
-  let b=live.find(looseBomb);
+  let b=looseBomb();
   if(!b&&flames.here()){
    b=flameEnemies.pickupBomb();
    if(b)live.push(b)
@@ -373,7 +383,7 @@ const roadItems=(()=>{
   }
   for(let i=live.length-1;i>=0&&!sequence;i--)updateBomb(live[i],dt)
  }
- return {bomb,bombPrompt,remoteTarget,drop,charge,repeatSpin,release:swordUp,demo,cancel,reset,update,detonate,spark,fuseSound:()=>playFx('bombFuse'),
+ return {bomb,bombPrompt,liftTarget,drop,charge,repeatSpin,release:swordUp,demo,cancel,reset,update,detonate,spark,fuseSound:()=>playFx('bombFuse'),
   get great(){return sword?.turns||0},
   get holding(){return !!carried},get charging(){return !!sword&&sword.phase!=='spin'},
   get ready(){return sword?.phase==='charge'&&!!sword.ready},get spinning(){return sword?.phase==='spin'},

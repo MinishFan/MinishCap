@@ -219,10 +219,10 @@ For [interaction prompts](ControlsReference.md#interaction-prompts), keep the ac
 | Shift while moving | Run |
 | X or the Roll button | [Roll forward](Animations.md#forward-roll) in the movement direction or the direction Link faces. |
 | Click or tap | Walk toward a point or select a nearby character |
-| E or Enter | Talk, advance dialogue, lift a loose jar or rock, or throw the carried object |
-| Tap Lift or Throw | Use the same jar and rock actions on a touchscreen. While carrying, move to face the throw direction. |
+| E or Enter | Talk, advance dialogue, lift a loose jar, rock or grounded bomb, or throw the carried object |
+| Tap Lift or Throw | Use the same jar, rock and bomb actions on a touchscreen. While carrying, move to face the throw direction. |
 | Space | Advance dialogue, hold the shield before the castle, swing the sword to break jars after the assembly or throw a carried jar or rock |
-| B or Bomb | Take out a bomb or lift a lit one. Throw with B, E or Space. Use Shift + B to place it at your feet. |
+| B or Bomb | Take out a bomb or lift a lit one. Throw with B, E or Space. Use Shift + B to place it at your feet. A [regular bomb’s fuse](Bombs.md#picking-up-and-throwing-bombs) keeps running. |
 | Hold Space or Slash | Release at the first chime for a Spin Attack. After the first infusion, hold through the second chime and cross two glowing tiles to split. |
 | ← or Interact | Fuse with the Hurdy-Gurdy Man. Use Left or Right to select a dialogue choice, then E to confirm. |
 | E at Mt. Crenel | Fill the bottle, carry or plant the green bean, or push a marked stone. |

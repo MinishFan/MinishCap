@@ -869,7 +869,14 @@ function nearest(){
  if(movingTool){near=null;return}
  if(flippers.swimming){near=null;return}
  if(rolling||gust.active||heldStone||roadItems.holding||roadItems.spinning||rockBusy()){near=null;return}
- if((near=roadItems.remoteTarget()))return;
+ const bomb=roadItems.liftTarget();
+ // The Bomb button detonates a remote. For a regular bomb it can still
+ // lift the bomb while Interact operates a nearby object.
+ if(bomb&&dungeon.road.remoteBombs){near=bomb;return}
+ nearestObject();
+ if(!near&&bomb)near=bomb
+}
+function nearestObject(){
  if(things.smithChest&&smithChestFront()&&cos(hero.rotation.y)<-Math.SQRT1_2){near=things.smithChest;return}
  if(townCucco.playing){near=townCucco.near();return}
  if((near=itemDrops.fairyTarget(true)))return;
@@ -991,7 +998,9 @@ function showActions(actions,lifting){
  group.hidden=!actions.length&&!partner;
  if(group.hidden)return;
  const p=target.position;
- const height=target.userData.promptHeight??(target===hero?2.45*hero.scale.x:lifting?1.31:partner===target?2.55:1.9);
+ // Leave the burning fuse visible between the carry animation and the prompts.
+ const heroHeight=roadItems.holding?3.4:2.45;
+ const height=target.userData.promptHeight??(target===hero?heroHeight*hero.scale.x:lifting?1.31:partner===target?2.55:1.9);
  const [sx,sy]=project(p.x,p.y+height,p.z);
  const compact=innerWidth<=760||innerHeight<=530;
  const margin=(group.offsetWidth||150)/2+8,h=group.offsetHeight||48;
@@ -1036,7 +1045,7 @@ function prompts(present=true){
   $('pull').dataset.mode=alternate;
   $('pull').innerHTML=gameControls.tag('e',true)+' '+alternate
  }
- const lifting=near?.kind==='pot'||near?.kind==='cucco'||near?.kind==='remoteBomb'||near?.userData.rockCell!==undefined;
+ const lifting=near?.kind==='pot'||near?.kind==='cucco'||near?.kind==='playerBomb'||near?.userData.rockCell!==undefined;
  $('askEzlo').hidden=!hudElements.touch||!gameControls.usingTouch||!cap||movingTool||flippers.swimming||heldStone||rockBusy()||
   rolling||gust.active||sky.busy()||palaceMotion.airborne()||flames.inPit||darkEnemies.cursed()||windCap.active;
  $('talk').hidden=false;
@@ -1082,7 +1091,7 @@ function interact(){
  if(heldStone)return throwRock();
  if(room==='pm0'&&dungeon.road.bean)return begin(ascent.throwBean());
  nearest();if(!near)return;
- if(near.kind==='remoteBomb')return near.userData.lift();
+ if(near.kind==='playerBomb')return near.userData.lift();
  if(near.userData.drop===96)return note('Equip an empty bottle and press H.');
  if(near.userData.rockCell!==undefined)return liftRock(near);
  if(near.kind==='pot')return useJar(near,keys.shift);
