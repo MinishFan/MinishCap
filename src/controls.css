@@ -1,13 +1,31 @@
-/* Audio, gameplay and control assignments share keyboard and pad actions. */
+/* Keep game options separate from the keyboard and controller assignments. */
 #book #settingsPanel{
- display:grid;grid-template-columns:31.5% minmax(0,1fr);column-gap:4%;grid-template-rows:minmax(min-content,1fr) auto;
- padding-block:.58em .44em;row-gap:.36em
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%;
+ padding-block:.52em;row-gap:.38em
 }
-#invSound{
+#book #settingsPanel:has(#quickBar:not([hidden])){grid-template-rows:auto minmax(min-content,1fr)}
+#invSound,#gameSettings{
  position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;align-items:stretch;
- justify-content:space-evenly;padding:.48em 1.24em .56em;gap:.1em
+ justify-content:space-between;padding:.42em 1.24em .54em;gap:.3em
 }
 #invSound:before{background:linear-gradient(130deg,#d2ac7273,#9e75495c),#60432c6b}
+#displayOptions{display:grid;gap:.12em}
+#displayOptions button{
+ justify-content:space-between;font:700 1.07em var(--soft-font);padding:.18em 0;min-height:max(1.95em,36px)
+}
+#displayOptions span{
+ display:flex;align-items:center;flex:none;width:2.95em;padding:.16em;
+ border:1px solid var(--line);border-radius:1em;background:#372516b0
+}
+#displayOptions span::before{
+ content:"";width:1.04em;height:1.04em;background:var(--dim);border-radius:50%;box-shadow:0 1px 3px #2916088c
+}
+#displayOptions [aria-pressed=true] span{justify-content:flex-end;background:#f7d67e;border-color:#fff5be}
+#displayOptions [aria-pressed=true] span::before{background:#59371e}
+#gameSettings h2{padding:.2em 0;border-bottom:1px solid var(--line);color:var(--gold)}
+#gameSettings #displayLabel{display:flex;align-items:center;min-height:1.86em;padding-top:0}
+#invSound h2{color:var(--gold)}
+#gameSettings :is(#saveActions,#pwaPanel) button{padding-inline:.25em;min-height:2.38em}
 #invInstrument{
  position:relative;align-self:center;display:grid;place-items:center;
  min-width:0;height:2.16em;aspect-ratio:2;color:#f4d284;pointer-events:none
@@ -42,7 +60,7 @@
 }
 #gameOptions{
  grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
- gap:.24em .6em;border-top:1px solid var(--line);padding:.41em 0 .25em;
+ gap:.46em .88em;border-top:1px solid var(--line);padding:.8em 0 .25em;
  font:700 1.07em var(--soft-font)
 }
 #gameOptions [role=radiogroup]{
@@ -50,7 +68,7 @@
  border:1px solid var(--line);background:#372516b0;border-radius:.42em;padding:.13em
 }
 #gameOptions button{
- min-width:0;border-radius:.29em;font-size:.95em;padding:.26em .05em;min-height:1.75em
+ min-width:0;border-radius:.29em;font-size:.95em;padding:.26em .05em;min-height:2.15em
 }
 #gameOptions button:hover{background:#ffdf9426}
 #book #gameOptions [aria-checked=true]{
@@ -59,7 +77,7 @@
 }
 #book #gameOptions button:focus-visible,#book.usingPad #gameOptions button:focus{z-index:1;outline-offset:1px}
 #gameOptions #modeHint{
- grid-column:1/-1;text-align:center;color:var(--dim);font-size:.87em;margin-bottom:.08em
+ grid-column:1/-1;text-align:center;color:var(--dim);font-size:.9em;margin-bottom:.08em
 }
 @media(forced-colors:active){
  #gameOptions [aria-checked=true]{text-decoration:underline}
@@ -67,13 +85,14 @@
 #controllerState{display:flex;align-items:center;justify-content:center;gap:.5em;color:var(--dim);font:italic .94em/1.1 var(--soft-font)}
 #controllerState:before{content:"";flex:none;width:.49em;height:.49em;border-radius:50%;border:1px solid #e6deab96}
 #controllerState[data-connected=true]:before{background:#96edab;box-shadow:0 0 .45em #89efa38c}
-#invReset{border-top:1px solid var(--line);text-align:center;padding-top:.31em}
-#invReset #restart{background:linear-gradient(90deg,transparent,#823d29 20% 80%,transparent);width:100%;padding:.28em;color:#ffe1bf;font:700 1.07em var(--soft-font)}
+#invReset{border-top:1px solid var(--line);display:flex;align-items:center;gap:.7em;padding-top:.55em}
+#invReset #restart{background:#823d29ad;border:1px solid #ffc99166;border-radius:.34em;flex:none;padding:.46em .8em;color:#ffe1bf;font:700 1em var(--soft-font)}
 #invReset #restart:hover{color:white;background:#813822}
 #invReset #restartNote{font-size:.92em;color:#ffdeb3;margin-top:.14em}
-#invHelp{display:flex;flex-direction:column;gap:.4em;min-width:0}
+#book #controlsPanel{display:flex;flex-direction:column;gap:.48em;padding-block:.62em}
+#invHelp{flex:1;display:flex;flex-direction:column;gap:.38em;min-width:0}
 #bindHeader,#bindHeader>div{display:flex;align-items:center;gap:.4em}
-#bindHeader{justify-content:space-between}
+#bindHeader{justify-content:space-between;padding-bottom:.28em;border-bottom:1px solid var(--line)}
 #bindHeader button{font:700 1.15em var(--soft-font);color:var(--dim);padding:.31em .65em;gap:.4em}
 #bindHeader button svg{height:1.07em;width:1.36em}
 #bindHeader button[aria-pressed=true]{color:#fff3ae;background:linear-gradient(90deg,#fccc6c33,#e8ba5b5e,#fccc6c33)}
@@ -81,7 +100,7 @@
 #bindHeader #bindReset svg{width:1em;stroke-width:2.4}
 #bindGrid,#padGrid{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.15em;
- flex:1;grid-auto-rows:minmax(1.84em,1fr);align-content:center
+ flex:1;grid-auto-rows:minmax(1.87em,1fr)
 }
 :is(#bindGrid,#padGrid) button{
  display:flex;align-items:center;justify-content:space-between;padding:.09em .43em;
@@ -112,10 +131,8 @@
 #bindCopy #bindStatus{font-weight:bold;font-size:1.11em;color:#fff2ba}
 #bindCopy #bindTips{font-size:.97em;margin-top:.13em}
 @media(min-width:601px){
- #book #settingsPanel:has(#quickBar:not([hidden])){padding-block:.32em;row-gap:.22em}
- #settingsPanel:has(#quickBar:not([hidden])) :is(#bindGrid,#padGrid){grid-auto-rows:minmax(1.70em,1fr)}
- #settingsPanel:has(#quickBar:not([hidden])) #bindGrid button{padding-block:.02em}
- #settingsPanel:has(#quickBar:not([hidden])) #bindGrid span:before{height:1.43em}
+ #book #controlsPanel{font-size:.93em}
+ #book #settingsPanel{font-size:.96em}
 }
 @media(min-width:761px){
  #controls{flex-wrap:wrap;justify-content:flex-end;gap:11px 15px}
@@ -123,7 +140,7 @@
 }
 @media(max-width:740px){
  #book #settingsPanel{column-gap:2%}
- #invSound{padding-inline:.8em}
+ #invSound,#gameSettings{padding-inline:.72em}
  #gameOptions{font-size:1em;column-gap:.38em}
  #bindGrid,#padGrid{column-gap:.6em}
  #bindHeader button{padding-inline:.46em}
@@ -132,7 +149,7 @@
  #invHelp [data-action] span:before{width:1.32em;height:1.32em}
 }
 @media(max-width:600px){
- #book #settingsPanel{display:flex;flex-direction:column;padding-block:.85em;gap:1em}
+ #book #settingsPanel{display:flex;flex-direction:column;padding-block:.6em;gap:.5em}
  #invSound{display:grid;grid-template-columns:1fr 1fr;gap:.42em .9em;padding:.6em 1.3em 1em}
  #invSound .invLabel{grid-column:1/-1;padding-inline:1%}
  #gameOptions{grid-template-columns:1fr 2.7fr;padding-bottom:0}
@@ -140,16 +157,17 @@
  #gameOptions #modeHint{font-size:.94em}
  #invSound label{font-size:.98em}
  #invSound input{height:1.75em}
- #controllerState{grid-column:1/-1}
- #invReset{display:flex;align-items:center;gap:.7em;grid-column:1/-1;justify-content:center}
- #invReset #restart{width:auto;padding-inline:1em}
+ #gameSettings{gap:.52em;padding-top:0}
+ #displayOptions button,#gameSettings :is(#saveActions,#pwaPanel) button{min-height:40px}
+ #bindHeader{flex-wrap:wrap}
+ #controllerState{order:1;width:100%}
+ #invReset{justify-content:center}
  #invReset #restartNote{font-size:.88em}
  #invHelp{gap:.6em}
  #bindGrid{grid-auto-rows:minmax(2.55em,1fr)}
  #padGrid{grid-auto-rows:minmax(2.13em,1fr)}
  :is(#bindGrid,#padGrid) button{font-size:.98em;padding-inline:.32em}
- #bindCopy{order:1}
- #bindHeader button{font-size:1.08em}
+ #bindHeader button{font-size:1.04em;padding:.52em .35em}
 }
 @media(max-width:365px),(min-width:601px) and (max-width:665px){
  #invHelp [data-action] span:before{display:none}
@@ -159,7 +177,7 @@
 @media(min-width:601px) and (max-height:419px){
  #book #settingsPanel{padding-block:.6em;gap:.42em 3%}
  #invInstrument{height:1.9em}
- #invSound{gap:.12em}
+ #invSound,#gameSettings{gap:.25em;padding-block:.5em}
  #bindGrid,#padGrid{grid-auto-rows:minmax(1.68em,1fr)}
  #bindCopy{font-size:.93em}
 }

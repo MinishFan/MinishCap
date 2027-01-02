@@ -5,6 +5,10 @@
  --slot:clamp(46px,6.65vmin,56px);
  --brass:linear-gradient(155deg,#fff6c1 4%,#eac07a 35%,#9f6533 69%,#ffe8a3);
 }
+/* Keep the bag reachable by touch. Individual HUD elements still follow
+   the active room, controller, difficulty and timers while concealed. */
+#playfield.hudHidden > :is(header,#location,#runTimer,#guideArrow,#splitMeter,#windGauge,#actionsPrompt,#resizePrompt,footer),
+#playfield.hudHidden #askEzlo{display:none}
 #playfield footer{
  inset:auto max(var(--edge),env(safe-area-inset-right)) max(var(--edge),env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
  display:block;pointer-events:none

@@ -9,19 +9,18 @@ const backpack=(()=>{
 
  function openTab(tab){
   gameControls.cancel();
-  if(tab===$('settingsTab'))gameControls.settings();
+  if(tab===$('controlsTab'))gameControls.openBindings();
   tabs.forEach((t,i)=>{
    const on=t===tab;
-   t.dataset.side=on?'center':tabs[(i+1)%tabs.length]===tab?'left':'right';
    t.setAttribute('aria-selected',on);
    t.tabIndex=on?0:-1;
    pages[i].hidden=!on;
    if(on)pages[i].scrollTop=0
   });
   $('restart').textContent='Start over';
-  $('saveActions').hidden=tab===$('gearTab');
   showMap(false);
-  if(tab===$('settingsTab')){showControlArt();markQuickItem()}
+  if(tab===$('controlsTab')||tab===$('settingsTab'))showControlArt();
+  if(tab===$('settingsTab'))markQuickItem();
   animateHero()
  }
  tabs.forEach(t=>t.onclick=()=>{openTab(t);t.focus({preventScroll:true})});
@@ -570,6 +569,10 @@ const backpack=(()=>{
   setGameOptions(mode?mode==='easy':easyMode,speed?Number(speed):gameSpeed);
   settings()
  };
+ $('hudToggle').onclick=()=>{
+  setHudVisibility(!showHud);
+  saveSettings()
+ };
  const fullscreenToggle=$('fullscreenToggle');
  const canFullscreen=()=>Boolean(document.fullscreenEnabled&&document.documentElement?.requestFullscreen&&document.exitFullscreen);
  const updateFullscreen=()=>{
@@ -613,8 +616,7 @@ const backpack=(()=>{
   applyVolume();settings()
  };
 
- // Chapters and Settings share the same two file actions. Preview an
- // import before touching storage, with Cancel as the initial selection.
+ // Preview the import before touching storage, with Cancel selected.
  const prompt=$('savePrompt'),picker=$('savePicker');
  let proposal,reading;
  function showPrompt(title,message,file=null){
@@ -647,7 +649,7 @@ const backpack=(()=>{
  };
  picker.onchange=async()=>{
   const file=picker.files[0];
-  if(!file||$('shade').hidden||$('saveActions').hidden)return;
+  if(!file||$('shade').hidden||$('settingsPanel').hidden)return;
   reading=file;
   showPrompt('Import save','Checking the save file…');
   try{

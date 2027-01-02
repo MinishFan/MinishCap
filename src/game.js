@@ -3,11 +3,16 @@
 
 let hp=3,near,focus=new V(),dest=null,keys={},last=null,hurt=0,slash=0,timeout,holding=false,blocking=0,reflected=false,time=0;
 const testing=location.pathname.endsWith('/test.html')||runReplay.child;
-let musicVolume=1,effectsVolume=1,easyMode=false,gameSpeed=1;
+let musicVolume=1,effectsVolume=1,easyMode=false,gameSpeed=1,showHud=true;
 let speedRemainder=0;
 const validSpeed=n=>n===2||n===5?n:1;
 function saveSettings(){
- persist('minishSettings',{muted,musicVolume,effectsVolume,easyMode,gameSpeed})
+ persist('minishSettings',{muted,musicVolume,effectsVolume,easyMode,gameSpeed,showHud})
+}
+function setHudVisibility(visible){
+ showHud=visible;
+ $('playfield').classList?.toggle('hudHidden',!visible);
+ $('hudToggle').setAttribute('aria-pressed',String(visible))
 }
 function setGameOptions(easy,speed){
  easyMode=easy===true;gameSpeed=validSpeed(speed);speedRemainder=0;
@@ -1366,6 +1371,7 @@ function pickFloor(e){
 }
 scene.add(sun.target);
 const prefs=stored('minishSettings');
+setHudVisibility(prefs?.showHud!==false);
 if(prefs){
  muted=!!prefs.muted;
  easyMode=prefs.easyMode===true;gameSpeed=validSpeed(prefs.gameSpeed);

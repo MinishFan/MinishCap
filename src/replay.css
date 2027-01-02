@@ -12,22 +12,9 @@
 #book #replayWatch:hover:enabled{filter:brightness(1.09)}
 #book #replayWatch:disabled{background:#40291680;color:var(--dim);border-color:var(--line);box-shadow:none;text-shadow:none}
 #replayHint{font:italic 1em/1.25 var(--soft-font);color:var(--dim);font-variant-numeric:tabular-nums}
-#book #timerToggle,#book #fullscreenToggle{
- grid-column:1/-1;justify-content:space-between;font:inherit;padding:.18em 0;min-height:2em
-}
-#timerToggle span,#fullscreenToggle span{
- display:flex;align-items:center;flex:none;width:2.95em;padding:.16em;
- border:1px solid var(--line);border-radius:1em;background:#372516b0
-}
-#timerToggle span::before,#fullscreenToggle span::before{
- content:"";width:1.04em;height:1.04em;background:var(--dim);border-radius:50%;box-shadow:0 1px 3px #2916088c
-}
-#timerToggle[aria-pressed=true] span,#fullscreenToggle[aria-pressed=true] span{justify-content:flex-end;background:#f7d67e;border-color:#fff5be}
-#timerToggle[aria-pressed=true] span::before,#fullscreenToggle[aria-pressed=true] span::before{background:#59371e}
 @media(max-width:520px){
  #replayRow{padding:.5em;gap:.6em}
  #book #replayWatch{padding-inline:.65em;min-height:40px}
- #book #timerToggle,#book #fullscreenToggle{min-height:2.35em}
 }
 
 /* The live timer sits beside the journal, clear of the air gauge and touch controls. */

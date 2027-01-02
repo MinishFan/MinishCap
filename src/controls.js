@@ -498,7 +498,7 @@ const gameControls=(()=>{
  window.addEventListener('focus',()=>{focused=true;selectPad(readPad())});
  window.addEventListener('gamepadconnected',e=>{if(connected===null)selectPad(e.gamepad)});
  window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===connected)selectPad(readPad(connected))});
- return {init,down,up,blur,poll,pause,cancel,refresh,hint,keyName,padName,promptName,interactName,tag,stillHeld,releaseStick,modifier,touch,cancelTouch,panel,settings:()=>panel(padMode),
+ return {init,down,up,blur,poll,pause,cancel,refresh,hint,keyName,padName,promptName,interactName,tag,stillHeld,releaseStick,modifier,touch,cancelTouch,panel,openBindings:()=>panel(padMode),
   get usingTouch(){return touchControls()},
   readPad,replayPress,replayRelease,stickHeld:key=>held.has('pad:'+key),replayPower:value=>{power=value},
   get speed(){return power},get usingPad(){return padMode},get connected(){return connected!==null}}

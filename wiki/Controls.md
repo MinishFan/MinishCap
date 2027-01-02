@@ -57,7 +57,7 @@ Move left or right to cycle through the answers. Going past either end wraps to 
 
 Choose a tool in **Inventory** or in the item row in **Settings** and confirm with Enter or gamepad A. The badge on the equipped item shows its current control. By default, keyboard **H** uses that item and keyboard **X** rolls. If the shield is equipped, hold the item button to guard. The separate shield control remains available.
 
-Under **Settings**, choose **Keyboard** or **Gamepad**, select the action, then press the desired control. Reusing an assigned control exchanges the two bindings.
+Open **Controls** and choose **Keyboard** or **Gamepad**. Select the action, then press the desired key or button. Reusing an assigned control exchanges the two bindings. [Reset keys or Reset pad](ControlsReference.md#remap-buttons) restores only the selected layout.
 
 Hold the Cape button to cross wider gaps and steer while airborne. For duplication, hold the sword button until charged and step on the glowing panels. The faded copies turn solid on the last panel.
 
@@ -79,11 +79,17 @@ You can use equipment in houses, shops, caves and dungeons. Try **J** to jump wi
 
 **Ocarina of Wind** — Equip it on X and press **H** or tap **X**. You can walk during the tune, even indoors. Outdoors at full size, Zeffa picks you up where you finish playing and opens the [Wind Crest map](FortMaps.md#rooftop-and-fast-travel). Taking a hit or leaving the room interrupts the tune. Adjust the volume with **Settings → Sound effects**.
 
+## Display HUD
+
+Open **Settings → Display HUD** to hide or restore the on-screen controls, hearts, Rupees, location, prompts, timers and Easy guidance. The timer keeps running while hidden. Dialogue and the bag button stay available. On a touchscreen, tap the bag to reopen Settings and turn the HUD back on.
+
+The HUD starts on. Your browser remembers the setting across reloads and save imports.
+
 ## Touch and gamepads
 
 On screens up to 920 pixels wide, the item shortcuts stay hidden. Select a tool in **Inventory** or **Settings**, then tap or hold **X** to use it. You can still tap actions such as **Pull** and **Fuse** beside Link.
 
-Hold a direction with one finger and use another to roll or activate an item. Release one touch to finish that action while the other stays active. The touch controls hide while a gamepad is connected and return when the last one disconnects.
+Hold a direction with one finger and use another to roll or activate an item. Release one touch to finish that action while the other stays active. With **Display HUD** on, the touch controls hide while a gamepad is connected and return when the last one disconnects. Check the connection on the **Controls** page.
 
 ## Mode and speed
 
@@ -124,8 +130,8 @@ Recordings stay in the browser profile where you played. Older saves and importe
 
 If you [install the game](OfflinePlay.md), check your chapter in the installed app. Some devices keep a separate save for the home screen app. Use these steps to transfer your adventure.
 
-1. Reach a checkpoint, then open **Settings** or **Chapters**. Choose **Export save** to download the current adventure as JSON. During a cutscene, the last autosave is exported.
-2. On the destination site, back up any current adventure first. Choose **Import save**, select the file and verify the current and furthest chapters.
+1. Reach a checkpoint, then choose **Settings → Export save** to download the current adventure as JSON. During a cutscene, the last autosave is exported.
+2. On the destination site, back up any current adventure first. Choose **Settings → Import save**, select the file and verify the current and furthest chapters.
 3. **Replace save** replaces the entire adventure and its saved chapters, then reloads the game. **Cancel** leaves your progress untouched.
 
-The file includes inventory, chapter starts, quest progress, open passages and defeated enemies for the current life. Difficulty, speed, volume, bindings and preferred X item stay in the browser. Different websites, profiles and local copies have separate storage.
+The file includes inventory, chapter starts, quest progress, open passages and defeated enemies for the current life. Difficulty, speed, HUD visibility, volume, bindings and preferred X item stay in the browser. Different websites, profiles and local copies have separate storage.

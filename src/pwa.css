@@ -4,10 +4,9 @@
  width:clamp(6px,.38em,10px);aspect-ratio:1;border-radius:50%;
  background:#ffe17f;box-shadow:0 0 .4em #efb430,0 .05em .1em #281603
 }
-/* Share the Settings column with the mode and speed controls. */
+/* Keep the save controls available even when installation is unavailable. */
 #pwaPanel{
- grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.22em .4em;
- padding-block:.35em;border-top:1px solid var(--line);text-align:center
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.22em .5em;text-align:center
 }
 #pwaPanel button,#pwaDialog button{
  padding:.4em .15em;border:1px solid #e6c07980;border-radius:.37em;
@@ -43,7 +42,4 @@
 @media(max-width:600px){
  #pwaPanel{gap:.4em .6em;padding-top:.6em}
  #pwaPanel button,#pwaDialog button{min-height:2.7em}
-}
-@media(min-width:741px) and (min-height:520px){
- #invSound:has(#pwaPanel:not([hidden])){font-size:max(.87em,12px);padding-block:.23em;gap:.05em}
 }

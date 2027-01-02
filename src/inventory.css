@@ -1,4 +1,4 @@
-/* One paused scene behind the three pages of the adventure menu. */
+/* One paused scene behind the adventure menu. */
 #shade {
  --gold:#ffe5a0;--paper:#fff8df;--dim:#f5e1b5;--line:#e6c07961;--ink:#291608;
  --menu-font:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
@@ -30,7 +30,7 @@
 #book p{margin:0;color:var(--paper);font:italic 1.07em/1.2 var(--soft-font)}
 #book h2,#book h3{margin:0;font:700 1.27em/1.15 var(--soft-font)}
 #book small{font:italic 1em/1.15 var(--soft-font);color:var(--gold);letter-spacing:normal;margin:0}
-#book kbd,#invTabs button[aria-selected=false]:before{
+#book kbd,#invTabs:before,#invTabs:after{
  display:inline-grid;place-items:center;min-width:1.57em;padding:.1em .33em;margin:0;
  background:linear-gradient(135deg,#fffdd5,#f7dda2);color:#40321b;border-radius:.32em;
  box-shadow:inset 0 0 0 1px #fff3b280,0 .14em .14em #1f120980;
@@ -67,16 +67,26 @@
 #invRupees{display:flex;gap:.25em;font:700 1.32em var(--soft-font)}
 #invRupees svg{width:.82em;height:1.2em}
 #invTabs{
- position:absolute;left:50%;transform:translateX(-50%);display:grid;
- grid-template-columns:6.2em 10.1em 6.2em;align-items:center;text-align:center
+ position:absolute;left:50%;transform:translateX(-50%);display:grid;align-items:center;
+ width:min(32em,calc(100% - 29.5em));grid-template-columns:repeat(4,minmax(0,1fr));
+ --prev:"←";--next:"→"
 }
-#invTabs button{grid-row:1;flex-direction:column;gap:.12em;padding:.25em .1em;color:var(--gold);font:italic 1.1em var(--soft-font)}
-#invTabs button[data-side=left]{grid-column:1;--key:"←"}
-#invTabs button[data-side=right]{grid-column:3;--key:"→"}
-#book.usingPad button[data-side=left]{--key:"LB"}
-#book.usingPad button[data-side=right]{--key:"RB"}
-#invTabs button[aria-selected=false]:before{content:var(--key);font-style:normal;background:linear-gradient(120deg,#fff1ad,#d1ad62);border-radius:.13em}
-#invTabs button[aria-selected=true]{grid-column:2;font:700 2.16em/1 var(--soft-font);color:#fffbee;letter-spacing:-.03em}
+#book.usingPad #invTabs{--prev:"LB";--next:"RB"}
+#invTabs:before,#invTabs:after{position:absolute;font-size:.84em}
+#invTabs:before{content:var(--prev);right:100%}
+#invTabs:after{content:var(--next);left:100%}
+#invTabs button{
+ flex-direction:column;gap:.18em;padding:.38em .08em;color:var(--gold);
+ font:700 1.12em/1.1 var(--soft-font);min-height:44px
+}
+#invTabs button svg{width:1.41em;height:1.41em;filter:drop-shadow(0 .08em .06em #241304)}
+#invTabs button[aria-selected=true]{
+ color:#fffbee;background:linear-gradient(90deg,transparent,#ffc75f40,transparent)
+}
+#invTabs button[aria-selected=true]::before{
+ content:"";position:absolute;inset:auto 8% 0;height:.13em;
+ background:linear-gradient(90deg,transparent,#ffe38c 30% 70%,transparent)
+}
 #invTabs button[aria-selected=true]:focus{outline:0}
 #invTabs button[aria-selected=true]:focus-visible,#book.usingPad #invTabs button:focus{color:#fff8c2;text-shadow:0 2px 3px #241304,0 0 .5em #ffdd688c}
 #invFoot{background-position:center top;padding:0 .35em}
@@ -86,7 +96,7 @@
 #invQuest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 1.08em var(--soft-font)}
 #book #resume{flex-shrink:0;padding:.52em .3em .52em 1em;font:italic 1.2em var(--soft-font)}
 #book #resume kbd{font-size:.77em;border-radius:1em;min-width:1.38em;min-height:1.38em}
-#saveActions{display:flex;align-items:center;gap:.45em;margin-inline:.6em}
+#saveActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
 #saveActions button,#savePrompt button{
  color:var(--gold);font:700 1em var(--soft-font);gap:.32em;white-space:nowrap;
  padding:.46em .7em;border:1px solid var(--line);border-radius:.32em;background:#ba8c4426
@@ -106,15 +116,6 @@
 #savePrompt button{min-width:6em}
 #savePrompt #saveReplace{background:#853e28;color:#fff4d8}
 #savePrompt #saveReplace:hover{background:#a54b2b}
-@media(max-width:680px){
- #invFoot:has(#saveActions:not([hidden]))>div{display:none}
- #saveActions{margin:0}
- #saveActions button{padding:.52em .45em}
- #book #invFoot:has(#saveActions:not([hidden])) #resume{padding-left:.2em;font-size:1.06em;gap:.27em}
-}
-@media(max-width:390px){
- #saveActions button svg{display:none}
-}
 #book [role=tabpanel]{
  padding:1.05em 3.5%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
  scrollbar-color:#dfbc76a1 transparent;scrollbar-width:thin
@@ -157,7 +158,6 @@
  min-width:1.55em;width:max-content;height:1.55em;padding-inline:.25em;box-sizing:border-box;border-radius:1em;font:bold .92em Arial,sans-serif;
  color:#ffecaa;background:#103431;border:1px solid #ffe399;box-shadow:0 .08em .25em #2f1e1499
 }
-#book #settingsPanel:has(#quickBar:not([hidden])){grid-template-rows:auto minmax(min-content,1fr) auto}
 #quickBar{
  display:flex;align-items:center;gap:1em;grid-column:1/-1;
  padding:.15em 1.24em .43em;border-bottom:1px solid var(--line)
@@ -186,7 +186,6 @@
  #quickItems{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;flex:auto;gap:.46em}
 }
 @media(min-width:601px){
- #book #settingsPanel:has(#quickBar:not([hidden])){font-size:.875em}
  #book #quickBar{padding-block:.12em .3em}
 }
 #invGrid .invSlots button[aria-pressed=true]{
@@ -263,14 +262,21 @@
 #invChapters b{grid-row:span 2;display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--line);border-radius:50%;background:#492c17a3;color:var(--gold)}
 #invChapters strong{font:700 1.04em/1.1 var(--soft-font)}
 #invChapters span{font:italic .94em/1.15 var(--soft-font);color:var(--dim)}
+@media(min-width:681px) and (max-width:885px){
+ #invTabs button{font-size:1.01em}
+ #invHearts{grid-template-columns:repeat(10,1.04em)}
+ #invTabs{width:calc(100% - 27em)}
+}
 @media(max-width:680px){
  #book{width:95vw;grid-template-rows:var(--crown,5.3em) minmax(0,1fr) 3.9em}
  #book:has(#invHearts>:nth-child(11)){--crown:6em}
  #invCrown{padding:.1em .45em 0;align-items:start}
  #invHearts{grid-template-columns:repeat(10,.89em);padding-top:.22em}
  #invRupees{font-size:1.04em;padding-top:.12em}
- #invTabs{bottom:.34em;grid-template-columns:5.8em 9.2em 5.8em}
- #invTabs button[aria-selected=true]{font-size:1.8em}
+ #invTabs{bottom:.29em;width:min(100%,30em)}
+ #invTabs button{font-size:1em;gap:.06em;padding-block:.28em}
+ #invTabs button svg{width:1.15em;height:1.15em}
+ #invTabs:before,#invTabs:after{display:none}
  #invFoot>div{display:block}
  #invQuest{display:block;font-size:1em}
  #invChapters{grid-template-columns:1fr}
@@ -305,12 +311,13 @@
 /* Only place the tabs beside the hearts if both fit on the same line. */
 @media(max-height:419px) and (min-width:568px){
  #book{grid-template-rows:4.15em minmax(0,1fr) 3em}
- #invTabs{bottom:auto}
+}
+@media(max-height:419px) and (min-width:568px) and (max-width:680px){
+ #invTabs{bottom:auto;width:min(28em,calc(100% - 21.5em))}
  #invCrown{align-items:center}
 }
 @media(max-width:350px){
- #invTabs{grid-template-columns:5.3em 8em 5.3em}
- #invTabs button[aria-selected=true]{font-size:1.6em}
+ #invTabs button{font-size:.91em}
 }
 
 .hyrule{position:relative;margin:0 auto;width:min(100%,436px,61dvh);aspect-ratio:5/4}

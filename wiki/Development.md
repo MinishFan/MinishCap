@@ -84,7 +84,7 @@ Download version 28 (`proof/release/The-Minish-Road.zip`) · [Play](https://mini
 
 **Hyrule Town activities** · [Simon’s dream battle](TownDream.md) · [Anju’s ten Cucco rounds](TownCuccos.md) · [Carlov, Borlov and the music room](TownGames.md) · [Kinstone partners and rewards](TownFusions.md).
 
-**Version 9** updates Inventory, Chapters and Settings. Find bottles below your equipment, story items opposite, and the four Elements beside a heart that fills one quarter at a time. Open **Dungeon map** to check that dungeon’s Small Keys, Big Key, Map and Compass. Use **Chapters** or **Settings** to [move your save between browsers or devices](ControlsReference.md#import-and-export-saves).
+**Version 9** updates Inventory, Chapters and Settings. Find bottles below your equipment, story items opposite, and the four Elements beside a heart that fills one quarter at a time. Open **Dungeon map** to check that dungeon’s Small Keys, Big Key, Map and Compass. In the current game, use **Settings** to [move your save between browsers or devices](ControlsReference.md#import-and-export-saves).
 
 [Version 8](Release.md#version-8--27-december-2026) introduced the 47° camera, outdoor lighting and more of Hyrule Town, including the inn, the shops and the Minish route across the clothesline. Download the version 8 archive (`proof/release/The-Minish-Road-v8.zip`).
 
@@ -159,7 +159,7 @@ Open [src/index.html](../src/index.html) in a WebGL 2 browser. From PowerShell i
 | [`proof/release/`](Release.md) | Local staging, offline builds and historical packages |
 | `proof/sites/` | Archived checkout of the former ChatGPT Site |
 
-The [game](../src/index.html) runs through all four floors of the [Cave of Flames](CaveOfFlames.md), [Gleerok](Gleerok.md) and the Fire Element. Return to Melari for the [White Sword and Elemental Sanctuary](Sanctuary.md), then play the two-Link exit puzzle. [Gamepad support and keyboard remapping](ControlsReference.md) are available under **Inventory → Settings**. See [passage checks and recovery of older Cave of Flames saves](Passages.md).
+The [game](../src/index.html) runs through all four floors of the [Cave of Flames](CaveOfFlames.md), [Gleerok](Gleerok.md) and the Fire Element. Return to Melari for the [White Sword and Elemental Sanctuary](Sanctuary.md), then play the two-Link exit puzzle. [Gamepad and keyboard remapping](ControlsReference.md#remap-buttons) are available under **Inventory → Controls**. See [passage checks and recovery of older Cave of Flames saves](Passages.md).
 
 [Cave of Flames ledges and walls](FlameDrops.md) · [Gliding with Ezlo](Gliding.md) · [Mushroom launches](Mushrooms.md) · [Enemy defeats and revival](EnemyPersistence.md) · [Cave and Minish entrances](Entrances.md) · [Mt. Crenel scenery](CrenelScenery.md) · [Rounded borders](RoundedBorders.md)
 
@@ -209,7 +209,7 @@ Compare Link’s two costumes, Ezlo and the Octoroks (`proof/src/companions.html
 
 ## Controls
 
-[View the full gamepad layout and keyboard settings](ControlsReference.md). Press **I** or **Start**, open **Settings** and select **Keyboard** to change an assignment. The table shows defaults.
+[View the full gamepad layout and keyboard settings](ControlsReference.md). Press **I** or **Start**, then open **Controls** and select **Keyboard** or **Gamepad** to change an assignment. The table shows defaults.
 
 For [interaction prompts](ControlsReference.md#interaction-prompts), keep the actor’s name separate from the action label. Set `userData.prompt` to a string or a function that reads current state, and `userData.alternate` to the action available with the Run modifier. Keep the same reach and availability checks as the action itself. Resolve the key at display time with `gameControls.promptName()`. Verify the displayed command after changing devices, including a tap on the prompt while moving. See [local checks](ControlsReference.md#implementation-and-checks).
 
@@ -233,7 +233,7 @@ For [interaction prompts](ControlsReference.md#interaction-prompts), keep the ac
 | Shift + E | Push a small jar one tile. Pull a statue or large pot. Make the long mushroom jump in the west gallery. |
 | Hold F | Aim the Gust Jar with the movement keys. Clear ash, pull off masks or hold until the mushroom reaches the nozzle and launches Link. On a lily pad, release to propel it. |
 | Hold G | Raise the shield, including while walking or carrying the sword. Use the Shield button on touchscreens. |
-| I, J, Escape or the bag icon | Open or close Inventory. Choose Chapters to replay the story or Settings to change the sound. |
+| I, Escape, the bag icon or J before finding Roc’s Cape | Open or close Inventory. Choose Chapters to replay the story, Controls to remap buttons or Settings to adjust sound and [HUD visibility](Controls.md#display-hud). |
 | Arrows or WASD in Inventory | Navigate tabs and items. Use Enter or Space to select. |
 | Q | Ask Ezlo for help. After Gentari opens the passage, Q repeats the current objective. After the Fire Element it uses Ezlo’s USA hints on the White Sword route. |
 | R or the Shrink / Grow button | Change size beside a [Minish portal](Portals.md) |
@@ -336,9 +336,11 @@ The Chapters tab adds seven checkpoints from the mineral spring through the Cave
 
 ## Saves
 
-Choose **Export save** in Chapters or Settings to download your last checkpoint and chapter archive together. On the destination device, export any progress you want to keep before using **Import save**. Check the chapter numbers before confirming replacement. Sound and key settings stay on each device. [Step-by-step transfer guide](ControlsReference.md#import-and-export-saves).
+Choose **Settings → Export save** to download your last checkpoint and chapter archive together. On the destination device, export any progress you want to keep before using **Settings → Import save**. Check the chapter numbers before confirming replacement. Sound, display and control preferences stay on each device. [Step-by-step transfer guide](ControlsReference.md#import-and-export-saves).
 
-The game saves the current checkpoint under `minishChapter3`, chapter starts and the furthest checkpoint under `minishArchive`, audio preferences under `minishSettings` and keyboard assignments under `minishControls`. Older saves under `minishChapter2` and `picori1` remain untouched because room coordinates have changed. Checkpoints retain room, position, height layer, health, objective, size, quest flags, barrel crate positions, dungeon items, opened doors, collected treasure and lily pad state. Old saves at the stump resume on the walkable side. Reloading during a scene resumes at the previous checkpoint. Confirming a restart clears both current and archived progress and keeps sound preferences. Local saves depend on the browser allowing storage at this file location.
+The game stores the current checkpoint under `minishChapter3`. The `minishArchive` entry keeps chapter starts and the furthest checkpoint. Audio, mode, speed and HUD preferences live under `minishSettings`, keyboard assignments under `minishControls` and gamepad assignments under `minishPadControls`.
+
+Older saves under `minishChapter2` and `picori1` remain untouched because room coordinates have changed. Checkpoints retain room, position, height layer, health, objective, size, quest flags, barrel crate positions, dungeon items, opened doors, collected treasure and lily pad state. Old saves at the stump resume on the walkable side. Reloading during a scene resumes at the previous checkpoint. Confirming a restart clears both current and archived progress and keeps sound preferences. Local saves depend on the browser allowing storage at this file location.
 
 ## Maintenance
 

@@ -128,9 +128,10 @@
  <div id="invCrown">
   <div id="invHearts"></div>
  <div role="tablist" aria-label="Adventure menu" id="invTabs">
-  <button id="gearTab" role="tab" aria-controls="gearPanel" aria-selected="true">Inventory</button>
-  <button id="chapterTab" role="tab" aria-controls="chapterPanel" aria-selected="false">Chapters</button>
-  <button id="settingsTab" role="tab" aria-controls="settingsPanel" aria-selected="false">Settings</button>
+  <button id="gearTab" role="tab" aria-controls="gearPanel" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 11 3 19q0 2 3 2h12q3 0 3-2l-2-8M3 7h18v5l-9 2-9-2Z"/><path d="m12 11 2.5 2.5L12 16l-2.5-2.5Z" fill="currentColor"/></svg>Inventory</button>
+  <button id="chapterTab" role="tab" aria-controls="chapterPanel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 5v6l1.5-1.5L9 11V5"/></svg>Chapters</button>
+  <button id="controlsTab" role="tab" aria-controls="controlsPanel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6q5-2 7 6c2 10-2 9-7 4H9c-5 5-9 6-7-4q2-8 7-6Z"/><path d="M5 11h5M7.5 8.5v5M15 12h.2M18 10h.2"/></svg>Controls</button>
+  <button id="settingsTab" role="tab" aria-controls="settingsPanel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.8 2.1 1.1 2.6-.7 2 3.5-2 2v2.6l2 2-2 3.5-2.6-.7-2.1 1.1L14 22h-4l-.7-2.8-2.1-1.1-2.6.7-2-3.5 2-2v-2.6l-2-2 2-3.5 2.6.7 2.1-1.1Z"/><circle cx="12" cy="12" r="3.5"/></svg>Settings</button>
  </div>
   <div id="invRupees"></div>
  </div>
@@ -227,27 +228,40 @@
      <button id="speed2" role="radio" data-speed="2" aria-checked="false" aria-label="2× speed" tabindex="-1">2×</button>
      <button id="speed5" role="radio" data-speed="5" aria-checked="false" aria-label="5× speed" tabindex="-1">5×</button>
     </div>
+   </div>
+  </div>
+  <div id="gameSettings">
+   <div id="displayOptions" role="group" aria-labelledby="displayLabel">
+    <h2 id="displayLabel">Display</h2>
+    <button id="hudToggle" type="button" aria-pressed="true" aria-controls="hearts location controls guideArrow">Display HUD<span aria-hidden="true"></span></button>
     <button id="timerToggle" type="button" aria-pressed="false" aria-controls="runTimer">Speedrun timer<span aria-hidden="true"></span></button>
     <button id="fullscreenToggle" type="button" aria-pressed="false" hidden>Fullscreen<span aria-hidden="true"></span></button>
    </div>
+   <h2 id="filesLabel">Game &amp; saves</h2>
    <div id="pwaPanel" role="group" aria-label="Game installation" hidden>
     <button id="installGame" type="button">Install Game</button>
     <button id="offlineGame" type="button" aria-haspopup="dialog" aria-controls="pwaDialog" aria-describedby="pwaHint">Offline play</button>
     <p id="pwaHint" role="status"></p>
    </div>
-   <div id="controllerState" role="status"></div>
+   <div id="saveActions" role="group" aria-labelledby="filesLabel">
+    <button id="importSave" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 16V3m-5 5 5-5 5 5"/></svg>Import save</button>
+    <button id="exportSave"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 3v13m-5-5 5 5 5-5"/></svg>Export save</button>
+   </div>
    <div id="invReset"><button id="restart" aria-describedby="restartNote">Start over</button><p id="restartNote">Clears your saved chapters.</p></div>
   </div>
+ </div>
+ <div id="controlsPanel" role="tabpanel" aria-labelledby="controlsTab" hidden>
   <div id="invHelp">
    <div id="bindHeader">
     <div role="group" aria-label="Control reference">
      <button id="bindKeys" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 28 20"><rect x="1" y="2" width="26" height="16" rx="3"/><path d="M5 6h1m3 0h1m3 0h1m3 0h1m3 0h1M5 10h1m3 0h1m3 0h1m3 0h1m3 0h1M9 14h10"/></svg>Keyboard</button>
      <button id="bindPad" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 28 20"><path d="M9 3h10q5-2 7 7c2 10-1 11-7 4H9c-6 7-9 6-7-4q2-9 7-7Z"/><path d="M6 9h5m-2.5-2.5v5M18 10h.3M21 7h.3"/></svg>Gamepad</button>
     </div>
+    <div id="controllerState" role="status"></div>
     <button id="bindReset" title="Restore all default keys"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v6h6M4 9a8.5 8.5 0 1 1 0 7"/></svg>Reset keys</button>
    </div>
    <div id="bindGrid" aria-label="Key assignments"></div>
-   <div id="padGrid" hidden></div>
+   <div id="padGrid" aria-label="Gamepad assignments" hidden></div>
   </div>
   <div id="bindCopy">
    <p id="bindStatus" role="status"></p>
@@ -256,10 +270,6 @@
  </div>
  <div id="invFoot">
   <div id="invObjective" hidden><small>Current quest</small><span id="invQuest"></span></div>
-  <span id="saveActions" hidden>
-   <button id="importSave" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 16V3m-5 5 5-5 5 5"/></svg>Import save</button>
-   <button id="exportSave"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 3v13m-5-5 5 5 5-5"/></svg>Export save</button>
-  </span>
   <button id="resume"><kbd aria-hidden="true">Esc</kbd>Resume</button>
  </div>
  <dialog id="pwaDialog" aria-labelledby="pwaTitle" aria-describedby="pwaNote pwaStatus">

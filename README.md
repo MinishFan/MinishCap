@@ -13,11 +13,13 @@
 
 ## Getting started
 
-In **Settings**, choose Easy mode for a quest message and direction arrow, change the game speed, or remap your controls. On a keyboard, move with **WASD** or the **arrow keys**, interact with **E**, and roll with **X**.
+On a keyboard, move with **WASD** or the **arrow keys**, interact with **E**, and roll with **X**. Press **I**, press **Start** on a gamepad or tap the bag to open the menu.
+
+Open **Controls** to [remap keyboard keys or gamepad buttons](wiki/ControlsReference.md#remap-buttons). In **Settings**, choose Easy mode for a quest message and direction arrow, change the game speed or turn **Display HUD** on or off.
 
 Choose **Settings → Install Game** to add The Minish Road to your device. For travel, open the game where you plan to play it, then choose **Settings → Offline play → Download for offline play**. Allow about 205 MB and wait for **Ready offline**. See [installation, updates and saves](wiki/OfflinePlay.md).
 
-**Moving to another browser, site or device?** Export your save from Settings first. When you open the game again, choose **Settings → Import save** and check the chapter before replacing your progress.
+**Moving to another browser, site or device?** Choose **Settings → Export save** first. When you open the game again, choose **Settings → Import save** and check the chapter before replacing your progress.
 
 ## Contribute
 

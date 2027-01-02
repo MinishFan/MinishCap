@@ -20,7 +20,7 @@ The browser remembers your choice. When the current chapter lacks that tool, X u
 
 ## Mode and speed
 
-Open **Inventory → Settings**. Both choices take effect when you resume. Tap a value or move to the row with the up and down arrows. Use left and right to change the selection. The D-pad works the same way.
+Open **Inventory → Settings**. Tap a value or move to the row with the up and down arrows. Use left and right to change the selection. The D-pad works the same way.
 
 | Setting | What changes |
 | --- | --- |
@@ -28,6 +28,7 @@ Open **Inventory → Settings**. Both choices take effect when you resume. Tap a
 | **Easy** | The current quest appears during play and in the adventure menu. A gold arrow points to the objective. It appears over nearby targets and turns toward distant targets at the edge of the screen. Combat difficulty and puzzle rules stay the same. |
 | **1×** | Standard game speed. This is the default. |
 | **2×** and **5×** | Movement, enemies, timed puzzles, countdowns and story animations run faster. Dialogue waits for your input. Music, menu controls and sound effects keep their normal playback speed. |
+| **Display HUD** | On by default. Turn it off to hide the gameplay overlays, including touch controls, timers, interaction prompts and Easy guidance. Dialogue and the bag button stay available. [Restore the HUD](Controls.md#display-hud) from Settings. |
 | **Speedrun timer** | Display active play time to hundredths of a second. Changing game speed leaves the clock running at real speed. [Replay ×5 in Chapters](Controls.md#replay-and-speedrun-timer) shows the original time through your last autosave. |
 
 The arrow follows the next action. For a sword formation it marks the next panel or the turn needed to avoid another panel. In fights it can follow a moving enemy or an exposed weak point. When the quest calls for an Ocarina flight, [equip the Ocarina on X](#equip-an-item-on-x), resume play and use it to reach the named crest.
@@ -36,7 +37,7 @@ A wall, pit or other obstacle can require a detour. The arrow hides during story
 
 Easy ×5 in the Sanctuary, Wind Ruins, castle and Vaati fight (`proof/src/guide-x5.png`) · Library rafters (`proof/src/guide-library.png`) · Bedroom stairs (`proof/src/guide-bedroom.png`) · Distant objective in South Hyrule Field (`proof/src/guide-field.png`)
 
-Both choices are saved in this browser independently of your adventure. Loading a chapter or importing a save keeps your settings.
+These preferences are saved in this browser independently of your adventure. Loading a chapter or importing a save keeps your settings.
 
 ## Interaction prompts
 
@@ -62,7 +63,7 @@ Compare the same roll on a phone with touch controls on the left and a connected
 
 Hold **Right** on the D-pad with one thumb and press **B** with the other. The roll starts as soon as B goes down. Lift B to keep walking right after the roll, or lift the steering thumb first to stop walking after the roll. You can press B again when the roll finishes without lifting your first thumb.
 
-The browser hides the D-pad, X/Y/A/B buttons and tool tray as soon as it detects a joystick or gamepad. They stay hidden while the controller is idle or you use the keyboard. Disconnect the last controller to restore the controls for your screen width. Hearts, Rupees, Inventory, the Cucco timer and the Easy objective keep their usual visibility. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Settings**.
+With **Display HUD** on, the browser hides the D-pad, X/Y/A/B buttons and tool tray as soon as it detects a joystick or gamepad. They stay hidden while the controller is idle or you use the keyboard. Disconnect the last controller to restore the controls for your screen width. Hearts, Rupees, Inventory, the Cucco timer and the Easy objective keep their usual visibility. If the browser needs a first input to detect a controller, press and release a gamepad button and check **Controls**.
 
 The local layout check (`proof/src/hud-width.cjs`) verified that the shortcuts disappear at 920 px and return at 921 px in both modes. It also checked the equipped Gust Jar with a touch press and release on X. Compare portrait (`proof/src/hud-width-390.png`), landscape (`proof/src/hud-width-844.png`) and desktop (`proof/src/hud-width-1366.png`).
 
@@ -91,13 +92,13 @@ The touch buttons keep their positions when you [remap keyboard or gamepad contr
 
 ## Adventure menu
 
-Settings beside the reference (`proof/src/options-comparison.png`) · Inventory beside the reference (`proof/src/menu-items.png`) · Chapters (`proof/src/menu-chapters.png`)
+Local menu views in `proof/src/menu-controls-check/` include `after-1280-settings.png`, `after-1280-controls.png` and `after-390-settings-bottom.png`.
 
-The active page appears in the center. Tap a neighboring title to switch pages, or focus the title and use the left and right arrows. On a controller, **LB** and **RB** switch pages. The hearts and Rupees in the corners show the current save. Settings, Inventory and Chapters show **ten hearts per row**, so all 20 fit in two even rows. The bottom line shows the button to resume and, in Easy mode, the current quest.
+Choose **Inventory**, **Chapters**, **Controls** or **Settings**. Tap a title to switch pages, or focus a title and use the left and right arrows. On a controller, **LB** and **RB** switch pages. All four pages show your Rupees and **ten hearts per row**, so all 20 fit in two even rows. The bottom line shows the button to resume and, in Easy mode, the current quest.
 
-In **Settings**, the ocarina marks the sound controls. Toggle **Sound** or adjust music and effects separately. Focus a slider and press left or right to adjust it by 5%, or drag the handle. On narrow screens the sound controls sit above the bindings. Scroll the middle of the menu to reach any rows below the fold. **Start over** asks for a second press before clearing the adventure. Switching tabs cancels that confirmation.
+In **Controls**, choose **Keyboard** or **Gamepad** to [remap buttons](#remap-buttons). Gold corners mark the selected input layout and the action being edited. The equipment pictures label actions even before you collect the items.
 
-Gold corners mark the selected input layout and the action being edited. The equipment pictures label actions even before you collect the items.
+In **Settings**, the ocarina marks the sound controls. Toggle **Sound** or adjust music and effects separately. Focus a slider and press left or right to adjust it by 5%, or drag the handle. Scroll the middle of the menu to reach any rows below the fold. **Start over** asks for a second press before clearing the adventure. Switching tabs cancels that confirmation.
 
 ## Inventory and dungeon maps
 
@@ -113,21 +114,19 @@ Choose **Dungeon map** below Link to check the Small Key count, Big Key, Map and
 
 ## Import and export saves
 
-Settings (`proof/src/options-comparison.png`) · Chapters (`proof/src/menu-chapters.png`) · Import confirmation (`proof/src/save-confirm.png`)
-
-Open Inventory and choose either **Chapters** or **Settings**. Both pages have the same two buttons next to **Resume**. On a narrow screen, these buttons take the place of the quest label.
+Open **Inventory → Settings** and find **Game & saves**. This is the only place with **Import save** and **Export save**. On supported browsers, you’ll also find [Install Game and Offline play](OfflinePlay.md) here.
 
 1. Choose **Export save** to download a JSON file. The file name shows your active chapter and the date. If you have just started, reach the first checkpoint before exporting.
 2. To move the adventure, copy the file to the other device or browser. Export any progress you want to keep on that device first.
 3. Choose **Import save** and select the JSON file. Check the incoming chapter and, when different, the furthest chapter. **Cancel**, **Esc** or gamepad **B** leaves your progress alone. **Replace save** replaces the whole adventure and reloads the game.
 
-The file contains the last autosave, chapter replay points, furthest progress, equipment, puzzle flags, opened routes and defeated enemies for the current life. Exporting during a cutscene keeps the last saved position. If you replay the opening, the file can start there while preserving later chapters under **Resume furthest progress**. Mode, speed, sound levels, keyboard and gamepad bindings and your preferred X item stay in each browser.
+The file contains the last autosave, chapter replay points, furthest progress, equipment, puzzle flags, opened routes and defeated enemies for the current life. Exporting during a cutscene keeps the last saved position. If you replay the opening, the file can start there while preserving later chapters under **Resume furthest progress**. Mode, speed, HUD visibility, sound levels, keyboard and gamepad bindings and your preferred X item stay in each browser.
 
 The browser [checks the file](../src/save-files.js) for the game identifier, version, file size, room names, positions and checkpoint data. Version 9 introduces the transfer buttons. If you played version 8, open version 9 in the same browser at the same address or local file path. Check that your progress appears before exporting it.
 
 ## Remap buttons
 
-In **Inventory → Settings**, choose **Keyboard** or **Gamepad**. Select an action, then press the key or button you want. If it already controls another action, the two assignments trade places. To move the control for your equipped tool, select **X item**. To change the tool itself, use the [equipment icons](#equip-an-item-on-x).
+In **Inventory → Controls**, choose **Keyboard** or **Gamepad**. Select an action, then press the key or button you want. If it already controls another action, the two assignments trade places. To move the control for your equipped tool, select **X item**. To change the tool itself, use the [equipment icons](#equip-an-item-on-x) in Inventory or Settings.
 
 | Layout | Assign a control | Cancel | Restore defaults |
 | --- | --- | --- | --- |
@@ -140,7 +139,7 @@ Reset affects only the selected layout. The browser stores keyboard bindings in 
 
 ## Default layout
 
-Settings shows the connection status. The game keeps the first controller it detects until that device disconnects. If another is available, release its controls to neutral before playing. The labels below follow the standard Xbox button positions. On a PlayStation controller, A, B, X and Y correspond to Cross, Circle, Square and Triangle.
+The **Controls** page shows the connection status. The game keeps the first controller it detects until that device disconnects. If another is available, release its controls to neutral before playing. The labels below follow the standard Xbox button positions. On a PlayStation controller, A, B, X and Y correspond to Cross, Circle, Square and Triangle.
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
@@ -178,7 +177,7 @@ To send a beam in each cardinal direction, release the charged Four Sword while 
 
 Once Link has Roc’s Cape, **hold J** for wide gaps. You can jump first and then steer with **WASD** or the arrow keys. A tap gives a half-second jump in place at 1×. On a gamepad hold **RB + B** and steer with the left stick. On a touchscreen hold **Jump** and tap the landing. Inventory shows the current binding if you remap J. Use the sword in midair to attack. In a rising current, steer with the direction controls and use **E** or **Space** to land.
 
-When upgrading an earlier keyboard layout, the game keeps your existing bindings. If **H** is already assigned, check **Settings → Keyboard → X item** for the available key chosen in its place.
+When upgrading an earlier keyboard layout, the game keeps your existing bindings. If **H** is already assigned, check **Controls → Keyboard → X item** for the available key chosen in its place.
 
 After the White Sword absorbs both elements, hold the same sword control and cross two glowing tiles to create a double. For a Kinstone match use the interact button or D-pad left at the Hurdy-Gurdy Man.
 
@@ -190,6 +189,8 @@ The [HUD](../src/game.js) reads the target’s action and any alternate action. 
 
 Local checks use the playable client under `src/`. The tools and screenshots in `proof/src/` stay outside Git.
 
+- `node proof/src/menu-controls-check.cjs after --all` checked the four tabs in Chrome with keyboard, simulated gamepad and touch input. The header fit all 20 hearts at 23 screen sizes with both keyboard and controller hints. Both **Settings** and **Controls** fit without scrolling at 1280 × 768 and 1366 × 768.
+- The same check exported a save, previewed and cancelled an import, and verified that switching away from Settings ignores a late file selection. The save buttons remained available with the installation panel hidden. With the HUD off, the timer kept running, dialogue remained usable and a tap on the bag reopened the menu after reload.
 - `auto-push-test.cjs` and `push-late-test.cjs` checked directional contact, one push per press, passing an object at an angle and manual lifting and pulling. Puzzle checks included jars, boulders, shelves, ice, gravestones, clone blocks and the throne.
 - `interaction-prompts-test.cjs` checked 53 prompt states, including keyboard and gamepad swaps, catching a Fairy with an empty bottle, finding and equipping water, and swimming at ×5.
 - `sign-cut-test.cjs` checked 40 sign placements and story or maze states, including saving on a cleared square. It also checked a return trip through Hyrule Town, the next Royal Valley sign and a touch attack at Easy ×5. `sign-cut-review.cjs` compared the intact, breaking, cleared and restored signs in North Hyrule Field and Eastern Hills in Chrome.
