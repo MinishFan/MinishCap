@@ -27,7 +27,9 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
  geo.setIndex(new T.BufferAttribute(new Uint16Array(raw64(idx)),1));geo.computeVertexNormals();
  if(animated)skinAttributes(key,name,geo);
  if(!materials[id]){
- if(id==='MI_shieldBMirror_alb'){
+ if(id==='oraclePaint'){
+  materials[id]=oraclePaint(geo)
+ }else if(id==='MI_shieldBMirror_alb'){
   // LA supplies a sphere map for the mirror. Its albedo is black.
   materials[id]=new T.MeshMatcapMaterial({matcap:albedoMap(maps.MI_shieldB_sphere),side:T.DoubleSide})
  }else if(id==='trophyGold'){
@@ -48,6 +50,8 @@ function asset(key,parent,x=0,z=0,height=1,y=0){
   m.roughness=.24;
   m.emissive.setHex(elementGlow[key])
  }
+ // Din's native eye and mouth patches meet the warmer skin of her cheeks.
+ if(key==='OracleDin'&&id.startsWith('MI_'))materials[id].color.setHex(0xf1c99f);
  // Vaati and the Wishing Cap share a palette. The matching linear
  // swatches give the cloth, circlet and jewel different highlights.
  if(id==='palette'&&maps.finish){

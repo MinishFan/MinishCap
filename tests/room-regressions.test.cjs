@@ -246,6 +246,37 @@ test('An aimed Boomerang defeats the Red Wisp before it can curse Link', () => {
   assert.ok(!game.skyActors.foes.some(a => a.id === 52));
 });
 
+test('The three Oracles keep Malon’s motions, inn positions and distinct Carlov figurines', () => {
+  enter('h33_8', 136, 120);
+  step(1);
+  const {people, journeyLocks, townRoomsData, figurineModels, animationData, T} = run(
+    '({people, journeyLocks, townRoomsData, figurineModels, animationData, T})');
+  let right = -Infinity;
+  for (const [name, id, x, number] of [
+    ['Din', 23, 112, 35], ['Nayru', 24, 136, 33], ['Farore', 25, 160, 34]
+  ]) {
+    const actor = people.find(p => p.visible && p.userData.name === name);
+    assert.ok(actor, name);
+    assert.equal(actor.animation.key, 'Oracle' + name);
+    assert.deepEqual([actor.position.x * 16, actor.position.z * 16], [x, 72]);
+    assert.ok(actor.userData.talk && journeyLocks.includes(actor));
+    assert.equal(actor.userData.fuser, townRoomsData.rent.fusers[id].id);
+    assert.equal(actor.animation.clips, animationData.NpcMarin.animations);
+    assert.equal(actor.animation.faces.length, 2);
+    const bounds = new T.Box3().setFromObject(actor, true);
+    assert.ok(bounds.min.y >= actor.position.y - .025, name + ' stays above the floor');
+    assert.ok(bounds.min.x > right, name + ' clears her neighbor');
+    right = bounds.max.x;
+
+    const figure = figurineModels.create(number).children[0];
+    assert.equal(figure.animation.key, actor.animation.key);
+    assert.notEqual(figure.animation.skeleton, actor.animation.skeleton);
+    const outfit = actor.getObjectByName('costume');
+    assert.ok(outfit.isSkinnedMesh && outfit.geometry.attributes.color);
+    assert.equal(figure.getObjectByName('costume').geometry, outfit.geometry);
+  }
+});
+
 test('Tingle and his siblings animate at their USA positions and share one trophy', t => {
   const {sceneFor, populateJourney, townFusion, valid, T} = run('({sceneFor, populateJourney, townFusion, valid, T})');
   // The headless client omits Inventory, which draws the fusion reveal map.

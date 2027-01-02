@@ -17,6 +17,8 @@ The [chapter 4.2 audit](https://www.zeldadungeon.net/the-minish-cap-walkthrough/
 | The two rentals | Fuse with Farore at the inn, talk to Gorman, then choose the first tenant. Fuse with the carpenter near the Post Office and leave and reenter the street twice. Speak with Gorman again and invite a second tenant. Reloading on the street does not advance construction. |
 | [DLC 01 · Garden rental](DLC.md) | After defeating Vaati and filling both rentals, ask Gorman south of the library to build the last Oracle a house. |
 
+Look for [Din’s red ponytail, Nayru’s long blue hair and Farore’s green buns](TownCastMotion.md#din-nayru-and-farore) at the inn or in their homes. Farore wears green and her charm turns Link’s tunic violet.
+
 Visit each tenant and talk again after the introduction. The tenant scripts (`proof/assets/GBA-assets/tmc-master/data/scripts/hyruleTown/script_NayruMovedIn.inc`) look for the requested charm first, then an empty bottle. You can carry one charm from each tenant at once. [Equip a bottle on X](BottleCatch.md#liquids-and-charms), resume play and press **H** on the keyboard or **X** on the controller or touchscreen. Link’s tunic changes for 60 seconds of play. Din gives red, Nayru blue and Farore violet. Drinking a second charm replaces the first effect. Older saves still place a single charm in the first bottle.
 
 Din doubles attack power. Farore increases it by half and halves incoming damage. Nayru reduces incoming damage to one quarter. Damage calculation (`proof/assets/GBA-assets/tmc-master/src/collision.c`) now charges protected hits immediately, with a minimum of one eighth of a heart.

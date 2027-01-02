@@ -14,6 +14,26 @@ The paired views (`proof/src/town-cast-motion.png`) show version 34 on the left 
 | Ranch and workshops | Malon uses a second speaking motion. Epona turns her head and swishes her tail. Cows chew and flick their ears. Syrup looks down while mixing. Rem keeps his sleep, wake and work sequences. |
 | Pets and poultry | Dogs wag faster as Link approaches. Cats have a slower tail sweep. Ears twitch independently. Chicks and Cuccos dip their heads when idle. Lift, flight, landing and attack cues take priority. |
 
+## Din, Nayru and Farore
+
+The [three Oracle models](../src/oracle-models.js) use the farmer girl Malon’s proportions, facial expressions and 59-bone LA `NpcMarin` skeleton. Their hair and clothing distinguish them even from behind at the 47° gameplay angle. The [inn, rentals and garden house](OptionalTown.md#temple-of-droplets-town-detours) and [Carlov’s gallery](../src/figurine-models.js) use the same designs.
+
+| Oracle | Identifying details | Figurine | Triangles |
+| --- | --- | --- | ---: |
+| Din | High red ponytail with a gold band, flared side locks, red dancer’s dress, bangles and crossed sandal straps | 035 | 7,101 |
+| Nayru | Long blue waves, curled forelock, jeweled diadem, bell sleeves and a teal tunic over a pale blue skirt | 033 | 7,829 |
+| Farore | Twin green buns, puffed sleeves, turquoise bodice, gold triangles over a petal hem and brown boots | 034 | 7,532 |
+
+The models retain Marin’s weighted hands, face and body, with reshaped ears and a separate hairstyle and outfit for each woman. Each uses three skinned meshes and three materials. The eyes and mouth keep the native expressions. The body uses vertex colors and a small texture that controls highlights on fabric, hair, gold and gems. Each actor has her own pose. The gallery shares geometry with the town actors, so changing a figurine’s pose leaves the live character alone.
+
+### Checks for the Oracles
+
+* At the inn (`h33_8`), Din, Nayru and Farore stand at (112, 72), (136, 72) and (160, 72) when all three are present. The [room regression test](../tests/room-regressions.test.cjs) checks those positions, visible spacing, floor clearance, solid actors, talk and fusion targets, shared motions and the three figurines.
+* Matched 47° views also cover the east house (`h34_9`, 120, 72), west house (`h34_1`, 120, 104) and postgame garden house (`h34_11`, 120, 72). Model height allows for the different hairstyles. The room scripts still set the actor positions.
+* The local `proof/src/oracle-actors-check.cjs` check used a completed save at ×5 to exercise all six rental orders. It passed 150 actor placement checks, 70 reloads, 90 conversations, three inn fusions, 18 charm checks and six garden welcomes. A separate check sampled all 900 idle, speech and walking frames across the three models. The lowest point of Nayru’s hair stayed above the floor even during her speaking gesture.
+
+The editable Blender scene is in `proof/assets/BlenderModels/OracleTrio/Oracles.blend`. The local exporter `proof/src/oracle-marin.py` uses the Marin mesh and supplied LA textures. Comparison renders are in `proof/src/oracle-studio/` and `proof/src/oracle-cast-views/`. The playable build only needs the files under `src/`.
+
 ## Art and animation
 
 The exporter (`proof/src/town-cast-motion.py`) reads the supplied LA and EOW archives. It adds [18 upper-body tracks](../src/town-cast-motion-data.js) to the existing skins and bones.

@@ -51,7 +51,8 @@ const townCastMotion=(()=>{
   const joints=Object.fromEntries(a.bones.map(b=>[b.name,b]));
   const seed=(o.userData.rom||Math.round(o.position.x*116+o.position.z*207))%179;
   const s=a.townPose={joints,seed,time:seed,look:0,nod:0,gesture:0,elapsed:0};
-  const spec=townCastClips[a.key==='TingleSibling'?'NpcQuadrupletGreen':a.key];
+  const source=a.key==='TingleSibling'?'NpcQuadrupletGreen':a.key.startsWith('Oracle')?'NpcMarin':a.key;
+  const spec=townCastClips[source];
   if(spec){
    if(!decoded.has(spec)){
     const clip={...spec};decodeMotion(clip);decoded.set(spec,clip)
@@ -194,7 +195,8 @@ const townPeople=(()=>{
   Sturgeon:['NpcGrandpaUlrira','Sturgeon'], LibraryVisitor:['FestivalTown0','Townsperson'],
   LibrarianLeft:['FestivalTown10','Librarian'], LibrarianRight:['FestivalTown11','Librarian'],
   LibrarianLeftWithQuest:['FestivalTown10','Librarian'], Emma:['FestivalTown7','Emma'],
-  Din:['FestivalPina','Din'], Nayru:['CastleMaid','Nayru'], Farore:['NpcMarin','Farore'],
+  // Match Malon's shoulder height, allowing for the ponytail, curl and buns.
+  Din:['OracleDin','Din',1.74], Nayru:['OracleNayru','Nayru',1.56], Farore:['OracleFarore','Farore',1.42],
   WindTribespeopleVisitor:['FestivalStoryteller','Stranger'], DrLeft:['NpcDrWrite','Dr. Left'],
   TownspersonInDogHouse:['FestivalTown8','Romio'], DogPersonInCatHouse:['FestivalTown8','Romio'],
   CatPerson:['FestivalTown11','Julietta'], CatPersonTalkingToDogPerson:['FestivalTown11','Julietta'],
@@ -852,8 +854,8 @@ const townPeople=(()=>{
  function* housewarming(e,door){
   // The resident walks in once. Her normal conversation and charm are
   // available inside, using the same actor record as the first two homes.
-  const [key,name]=recipe[townRent.leases[e.subtype]];
-  const guest=actor(name,key,door.x,door.y+3,1.5);
+  const [key,name,height]=recipe[townRent.leases[e.subtype]];
+  const guest=actor(name,key,door.x,door.y+3,height);
   guest.position.y+=.223; // Second tread of the raised doorstep.
   const {tx,ty}=townRent.thirdExit;
   face(hero,guest);face(guest,hero);
